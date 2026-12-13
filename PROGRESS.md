@@ -10,7 +10,8 @@
   extend RTB (needs a license from its author).
 
 ## Environment notes
-- cache.mathlib.org, release.lean-lang.org, reservoir.lean-lang.org are blocked from the cloud
+- cache.mathlib.org is allowed since 2026-12-13 (`lake exe cache get` works; local check.sh
+  passes in ~40 s). release.lean-lang.org and reservoir.lean-lang.org are still blocked from the cloud
   machine. Lean toolchains come from GitHub releases (`elan toolchain link`). Mathlib is a git
   dependency, not a Reservoir one. Full builds run in GitHub Actions.
 
@@ -21,7 +22,6 @@
 - License for RTB: requested by the user on 2026-12-13 in murbard/RischTragerBronstein issue #1
   (https://github.com/murbard/RischTragerBronstein/issues/1). No answer yet. Don't copy or
   modify its code until it has a license.
-- Allow cache.mathlib.org in the environment to make local builds practical.
 
 ## CI
 - `check` workflow: passed on main (M0 gate met, 2026-12-13).

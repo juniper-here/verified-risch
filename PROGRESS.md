@@ -18,7 +18,9 @@
 - `VerifiedRisch.derivative_X_sq` (skeleton only).
 
 ## Open decisions for the user
-- License for RTB (ask its author) before copying or modifying its code.
+- License for RTB: requested by the user on 2026-12-13 in murbard/RischTragerBronstein issue #1
+  (https://github.com/murbard/RischTragerBronstein/issues/1). No answer yet. Don't copy or
+  modify its code until it has a license.
 - Allow cache.mathlib.org in the environment to make local builds practical.
 
 ## CI

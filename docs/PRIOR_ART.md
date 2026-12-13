@@ -11,7 +11,8 @@ project's M1–M3 exists, and it was last updated three days ago.**
 - **Size:** 2,408 Lean files, about 656,000 lines. Lean `v4.34.0`, Mathlib `v4.34.0`.
 - **License:** none in the repository (no LICENSE file, nothing in README or lakefile). Without a
   license, copying its code into this Apache-2.0 repo is not permitted. Using it as an unmodified
-  external dependency, and auditing it, does not copy it. See "Decisions for the user".
+  external dependency, and auditing it, does not copy it. A license was requested on 2026-12-13 in
+  [issue #1](https://github.com/murbard/RischTragerBronstein/issues/1); no answer yet.
 - **What it claims** (README status table, about 40 rows), with "no `sorry`, no extra axioms, no
   `native_decide`; kernel computations use `decide +kernel`":
   - `HasElementaryIntegral` defined faithfully to Bronstein Def. 5.1.1–5.1.3 (constants may grow,

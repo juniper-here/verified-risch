@@ -1,0 +1,49 @@
+name: audit-rtb
+# Independent rebuild of murbard/RischTragerBronstein at a pinned commit, with an axiom audit of
+# its headline theorems. Manual trigger only: the build is long.
+on:
+  workflow_dispatch:
+    inputs:
+      rev:
+        description: RischTragerBronstein commit to audit
+        default: abeb546753744a75694912c755598ac561bcdc35
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Clone RTB
+        run: |
+          git clone https://github.com/murbard/RischTragerBronstein rtb
+          git -C rtb checkout "${{ inputs.rev }}"
+          git -C rtb log -1 --format='%H %cd'
+      - name: Source scan
+        working-directory: rtb
+        run: |
+          echo "files: $(find RischTragerBronstein -name '*.lean' | wc -l)  lines: $(find RischTragerBronstein -name '*.lean' -exec cat {} + | wc -l)"
+          echo "-- axiom/opaque/extern/implemented_by/native_decide declarations:"
+          grep -rnE '^\s*(private |protected )?(axiom|opaque)\b|@\[(extern|implemented_by)|native_decide|\bunsafe\b' --include='*.lean' RischTragerBronstein Main.lean | head -50 || true
+      - name: Fetch Mathlib build cache
+        working-directory: rtb
+        run: lake exe cache get
+      - name: Build library
+        working-directory: rtb
+        run: |
+          set -o pipefail
+          lake build RischTragerBronstein 2>&1 | tee build.log | grep -E "error|declaration uses 'sorry'" | head -100 || true
+          test "${PIPESTATUS[0]}" = 0
+          ! grep -q "declaration uses 'sorry'" build.log
+      - name: Axiom audit
+        working-directory: rtb
+        run: |
+          cp ../audit/RtbAxioms.lean RtbAxioms.lean
+          lake env lean RtbAxioms.lean
+      - name: Kernel replay (leanchecker)
+        working-directory: rtb
+        continue-on-error: true
+        run: timeout 7200 lake env leanchecker RischTragerBronstein 2>&1 | tail -20

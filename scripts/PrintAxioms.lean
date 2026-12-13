@@ -1,0 +1,38 @@
+import VerifiedRisch
+import Lean
+
+/-!
+Prints `#print axioms`-style output for every theorem declared in a `VerifiedRisch.*` module,
+and fails if any theorem depends on an axiom outside the allowed list.
+
+Allowed for general theorems: `propext`, `Classical.choice`, `Quot.sound`.
+`Lean.ofReduceBool` (from `native_decide`) is allowed only in modules under
+`VerifiedRisch.Examples`, and such theorems are labelled `[native_decide]`.
+-/
+
+open Lean Meta Elab Command
+
+def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+run_cmd do
+  let env ← getEnv
+  let mut bad : Array String := #[]
+  let mut count := 0
+  for (n, ci) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let mod := env.header.moduleNames[idx.toNat]!
+    unless (`VerifiedRisch).isPrefixOf mod do continue
+    unless ci matches .thmInfo _ do continue
+    if n.isInternal then continue
+    count := count + 1
+    let axs ← liftCoreM <| collectAxioms n
+    let isExample := (`VerifiedRisch.Examples).isPrefixOf mod
+    let extra := axs.filter fun a =>
+      !(allowedAxioms.contains a || (isExample && a == ``Lean.ofReduceBool))
+    let tag := if axs.contains ``Lean.ofReduceBool then " [native_decide]" else ""
+    logInfo m!"{n}{tag}: {axs.toList}"
+    if !extra.isEmpty then
+      bad := bad.push s!"{n}: {extra.toList}"
+  logInfo m!"checked {count} theorems"
+  unless bad.isEmpty do
+    throwError m!"disallowed axioms:\n{String.intercalate "\n" bad.toList}"

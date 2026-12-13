@@ -21,5 +21,14 @@
 - License for RTB (ask its author) before copying or modifying its code.
 - Allow cache.mathlib.org in the environment to make local builds practical.
 
+## CI
+- `check` workflow: passed on main (M0 gate met, 2026-12-13).
+- `audit-rtb` workflow: started 2026-12-13 on RTB abeb546. Results land on the `audit-results`
+  branch under results/<rev>/ (00-rev, 01-scan, 02-cache, 03-build, 04-axioms, 05-leanchecker).
+  Read them with `git fetch origin audit-results && git show origin/audit-results:results/...`.
+  The Actions API (logs, re-runs) is blocked from the cloud machine; push to audit/** to re-run.
+
 ## Next step
-- Run `audit-rtb` (manual workflow) and record the result here.
+- Read the audit results and record them here.
+- If the user approves the revised plan: spec review of RTB headline statements
+  (docs/RTB_SPEC_REVIEW.md), then differential testing of `rtb` vs SymPy/FriCAS on the Rubi suite.

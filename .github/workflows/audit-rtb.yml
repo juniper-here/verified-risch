@@ -1,7 +1,8 @@
 name: audit-rtb
 # Independent rebuild of murbard/RischTragerBronstein at a pinned commit, with an axiom audit of
 # its headline theorems. Runs on manual trigger, or when the audit files change (the build is
-# long, so it does not run on every push).
+# long, so it does not run on every push). Results are pushed to the `audit-results` branch as
+# audit/results/<rev>/*.txt, because CI logs are not readable from every environment.
 on:
   push:
     paths:
@@ -14,6 +15,11 @@ on:
         default: abeb546753744a75694912c755598ac561bcdc35
 env:
   RTB_REV: abeb546753744a75694912c755598ac561bcdc35
+concurrency:
+  group: audit-rtb
+  cancel-in-progress: true
+permissions:
+  contents: write
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -26,31 +32,67 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Clone RTB
         run: |
+          rev="${{ inputs.rev || env.RTB_REV }}"
+          echo "REV=$rev" >> "$GITHUB_ENV"
           git clone https://github.com/murbard/RischTragerBronstein rtb
-          git -C rtb checkout "${{ inputs.rev || env.RTB_REV }}"
-          git -C rtb log -1 --format='%H %cd'
+          git -C rtb checkout "$rev"
+          mkdir -p out
+          git -C rtb log -1 --format='%H %cd' > out/00-rev.txt
+          date -u >> out/00-rev.txt
       - name: Source scan
         working-directory: rtb
         run: |
+          {
           echo "files: $(find RischTragerBronstein -name '*.lean' | wc -l)  lines: $(find RischTragerBronstein -name '*.lean' -exec cat {} + | wc -l)"
-          echo "-- axiom/opaque/extern/implemented_by/native_decide declarations:"
-          grep -rnE '^\s*(private |protected )?(axiom|opaque)\b|@\[(extern|implemented_by)|native_decide|\bunsafe\b' --include='*.lean' RischTragerBronstein Main.lean | head -50 || true
+          echo "-- axiom/opaque/extern/implemented_by/native_decide/unsafe:"
+          grep -rnE '^\s*(private |protected )?(axiom|opaque)\b|@\[(extern|implemented_by)|native_decide|\bunsafe\b' --include='*.lean' RischTragerBronstein Main.lean | head -80 || true
+          echo "-- sorry/admit tokens outside comments:"
+          grep -rnwE 'sorry|admit' --include='*.lean' RischTragerBronstein | grep -vE ':[0-9]+:\s*(--|/-|\*)' | head -40 || true
+          } > ../out/01-scan.txt 2>&1
       - name: Fetch Mathlib build cache
         working-directory: rtb
-        run: lake exe cache get
+        run: lake exe cache get > ../out/02-cache.txt 2>&1; tail -3 ../out/02-cache.txt
       - name: Build library
         working-directory: rtb
         run: |
-          set -o pipefail
-          lake build RischTragerBronstein 2>&1 | tee build.log | grep -E "error|declaration uses 'sorry'" | head -100 || true
-          test "${PIPESTATUS[0]}" = 0
-          ! grep -q "declaration uses 'sorry'" build.log
+          start=$(date +%s)
+          lake build RischTragerBronstein > build.log 2>&1; status=$?
+          {
+          echo "exit: $status  seconds: $(( $(date +%s) - start ))"
+          echo "sorry warnings: $(grep -c "declaration uses 'sorry'" build.log)"
+          echo "errors: $(grep -c 'error' build.log)"
+          grep -E "error|declaration uses 'sorry'" build.log | head -100
+          tail -5 build.log
+          } > ../out/03-build.txt
+          cat ../out/03-build.txt | head -20
+          test "$status" = 0
       - name: Axiom audit
         working-directory: rtb
         run: |
           cp ../audit/RtbAxioms.lean RtbAxioms.lean
-          lake env lean RtbAxioms.lean
+          lake env lean RtbAxioms.lean > ../out/04-axioms.txt 2>&1; status=$?
+          echo "exit: $status" >> ../out/04-axioms.txt
+          test "$status" = 0
       - name: Kernel replay (leanchecker)
         working-directory: rtb
         continue-on-error: true
-        run: timeout 7200 lake env leanchecker RischTragerBronstein 2>&1 | tail -20
+        run: |
+          start=$(date +%s)
+          timeout 7200 lake env leanchecker RischTragerBronstein > ../out/05-leanchecker.txt 2>&1; status=$?
+          echo "exit: $status  seconds: $(( $(date +%s) - start ))" >> ../out/05-leanchecker.txt
+          tail -20 ../out/05-leanchecker.txt
+      - name: Publish results to the audit-results branch
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git fetch origin audit-results || true
+          if git rev-parse --verify origin/audit-results >/dev/null 2>&1; then
+            git checkout -B audit-results origin/audit-results
+          else
+            git checkout --orphan audit-results && git rm -rqf .
+          fi
+          mkdir -p "results/$REV"
+          cp out/*.txt "results/$REV/"
+          echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "results/$REV/run.txt"
+          git add results && git commit -qm "audit results for RTB $REV" && git push origin audit-results

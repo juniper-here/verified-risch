@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Build the library, refuse `sorry`/`admit`, and audit the axioms of every theorem.
+# Usage: ./check.sh            (whole library)
+set -uo pipefail
+cd "$(dirname "$0")"
+fail() { echo "FAIL: $*"; exit 1; }
+
+echo "== sorry/admit scan"
+if grep -rnwE 'sorry|admit' --include='*.lean' VerifiedRisch VerifiedRisch.lean \
+     | grep -vE ':[0-9]+:\s*(--|/-|\*)'; then
+  fail "sorry or admit in source"
+fi
+
+echo "== build (errors and sorry warnings only)"
+log=$(mktemp)
+lake build > "$log" 2>&1; status=$?
+grep -E "error|declaration uses 'sorry'" "$log" | head -60
+[ "$status" = 0 ] || fail "lake build exited with $status"
+grep -q "declaration uses 'sorry'" "$log" && fail "build reports sorry"
+
+echo "== axioms"
+lake env lean scripts/PrintAxioms.lean > "$log" 2>&1; status=$?
+sed -E 's/^[^ ]*:[0-9]+:[0-9]+: (info: )?//' "$log" | tail -n 400
+[ "$status" = 0 ] || fail "disallowed axioms (or audit script error)"
+echo "== OK"

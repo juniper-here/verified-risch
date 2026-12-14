@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Risch coverage tree</title>
-<meta name="claude:search" content="Flowchart of the Risch algorithm decision process with coverage by RischTragerBronstein (Lean-verified), FriCAS and SymPy: minimal core: transcendental case (rational, log, exp), algebraic case (Trager, mixed), RDE, parametric problems; later extensions">
+<meta name="claude:search" content="Flowchart of the Risch algorithm decision process with coverage by RischTragerBronstein (Lean-verified), FriCAS and SymPy: minimal core: monomial case (rational, log, exp), algebraic case (Trager, mixed), RDE, parametric problems; later extensions">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
@@ -113,8 +113,8 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
       <button data-filter="gap" aria-pressed="false">Gaps everywhere</button>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one transcendental case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
-    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every transcendental generator (the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down. "→ 4" and "→ 5" mark calls to the subroutines at the bottom. The dashed panel on the right lists extensions kept out of the core for now (real forms with atan, tan as a generator, special-function answers).</p>
+    <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
+    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down. "→ 4" and "→ 5" mark calls to the subroutines at the bottom. The dashed panel on the right lists extensions kept out of the core for now (real forms with atan, tan as a generator, special-function answers).</p>
   </div>
   <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, and what each implementation does there.</p></div>
   <div class="panel">
@@ -157,7 +157,7 @@ const BY = {};
 
 // ---- layout of the chart (SVG user units) ----
 const W=1340, H=1360;
-const cx={P:170,T:300,X:430,A:760};
+const cx={P:170,M:300,X:430,A:760};
 // shape: b box, d diamond, g dashed side box; lab: lines; ne: has a "not elementary" exit; rec: recurses; calls
 const L = [
  {k:"0",x:560,y:40,w:300,s:"b",lab:["0. Integrand f(x)"]},
@@ -167,9 +167,9 @@ const L = [
  {k:"2b",x:560,y:276,w:180,s:"b",lab:["2b. Constants:","zero test"]},
  {k:"2c",x:790,y:276,w:200,s:"b",lab:["2c. Algebraic generators:","function field"]},
  {k:"3",x:560,y:384,w:240,h:84,s:"d",lab:["3. What is the top","generator t?"]},
- {k:"T1",x:cx.T,y:500,w:250,s:"b",lab:["T1. Split: polynomial + normal part"]},
- {k:"T2",x:cx.T,y:574,w:250,s:"b",lab:["T2. Hermite reduction over K[t]"]},
- {k:"T3",x:cx.T,y:664,w:190,h:84,s:"d",lab:["T3. Residues","constant?"],ne:1},
+ {k:"M1",x:cx.M,y:500,w:250,s:"b",lab:["M1. Split: polynomial + normal part"]},
+ {k:"M2",x:cx.M,y:574,w:250,s:"b",lab:["M2. Hermite reduction over K[t]"]},
+ {k:"M3",x:cx.M,y:664,w:190,h:84,s:"d",lab:["M3. Residues","constant?"],ne:1},
  {k:"P1",x:cx.P,y:810,w:170,h:80,s:"d",lab:["P1. Limited","integration ok?"],ne:1,rec:1,calls:"→ 5"},
  {k:"X1",x:cx.X,y:800,w:160,h:78,s:"d",lab:["X1. RDE for each","tⁱ solvable?"],ne:1,calls:"→ 4"},
  {k:"X2",x:cx.X,y:900,s:"b",lab:["X2. Constant term a₀"],rec:1,calls:"→ 5"},
@@ -200,12 +200,12 @@ const POS={}; for(const n of L){ n.w=n.w||(n.s==="d"?150:160); n.h=n.h||(n.s==="
 const E = [
  ["0","1"],["1","2"],["2","2a"],["2","2b"],["2","2c"],
  ["2a","3","yes"],["2b","3"],["2c","3"],
- ["T1","T2"],["T2","T3"],
+ ["M1","M2"],["M2","M3"],
  ["X1","X2","yes"],
  ["A1","A2"],["A2","A3"],["A3","A4"],["A4","A5"],["A5","A6","yes"],["A6","A7"],
  ["4a","4b"],["4b","4c"],["4c","4d"],["4d","4e"],["4e","4f"],["4f","4g"]
 ];
-const FAN = [["T","transcendental: x, log u, exp u"],["A","algebraic: y over K"]];
+const FAN = [["M","monomial: x, log u, exp u"],["A","algebraic: y over K"]];
 const TERM = [["P",920,"elementary","P1"],["X",990,"elementary","X2"],["A",1050,"elementary","A7"]];
 
 const state={view:"combined", filter:"all", sel:null};
@@ -235,7 +235,7 @@ function draw(){
   }
   // groups
   el("rect",{class:"grp",x:60,y:450,width:500,height:580,rx:12},svg);
-  el("text",{class:"gtitle",x:76,y:472},svg,"T. Transcendental t");
+  el("text",{class:"gtitle",x:76,y:472},svg,"M. Monomial t");
   el("text",{class:"elab",x:316,y:470},svg,"t = x is the rational case");
   el("rect",{class:"grp",x:640,y:450,width:280,height:640,rx:12},svg);
   el("text",{class:"gtitle",x:774,y:472},svg,"A. Algebraic t");
@@ -272,11 +272,11 @@ function draw(){
   // fan from 3 into T and A
   const fy=436;
   el("path",{class:"edge",d:`M ${d3.x} ${bottom(d3)} L ${d3.x} ${fy}`},svg);
-  el("path",{class:"edge",d:`M ${cx.T} ${fy} L ${cx.A} ${fy}`},svg);
+  el("path",{class:"edge",d:`M ${cx.M} ${fy} L ${cx.A} ${fy}`},svg);
   for(const [c,lab] of FAN){ const first=POS[c+"1"]; el("path",{class:"edge",d:`M ${cx[c]} ${fy} L ${cx[c]} ${top(first)-2}`,"marker-end":"url(#ah)"},svg);
-    el("text",{class:"elab",x:cx[c]+(c==="T"?-6:6),y:fy-6,"text-anchor":(c==="T"?"end":"start")},svg,lab); }
+    el("text",{class:"elab",x:cx[c]+(c==="M"?-6:6),y:fy-6,"text-anchor":(c==="M"?"end":"start")},svg,lab); }
   // split under T3 into P (x, log) and X (exp)
-  const t3=POS.T3, sy=bottom(t3)+24;
+  const t3=POS.M3, sy=bottom(t3)+24;
   el("path",{class:"edge",d:`M ${t3.x} ${bottom(t3)} L ${t3.x} ${sy} M ${cx.P} ${sy} L ${cx.X} ${sy}`},svg);
   el("text",{class:"elab",x:t3.x+6,y:bottom(t3)+14},svg,"yes");
   for(const [c,lab] of [["P","t = x or log u"],["X","t = exp u"]]){ const first=POS[c+"1"];

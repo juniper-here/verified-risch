@@ -154,6 +154,9 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     solved coefficient by coefficient with `K`'s own parametric solver, the unknowns kept as
     linear forms in constant parameters. Proved sound (`polyPrde_sound`) and complete
     (`polyPrde_complete`) for any given `n`. No fuel: it always returns.
+  - `VerifiedRisch/RatIntRoots.lean`: the field interface gains `intRoots`, the integer roots
+    of a nonzero polynomial with constant coefficients (needed for the denominator and degree
+    bounds). Over `ℚ` it filters RTB's rational-root candidates (`ratIntRoots_spec`, exact).
 
 ## Next step
 - For the parametric Risch equation over `K(t)`: the bound on `deg q`, the denominator

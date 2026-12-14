@@ -11,3 +11,6 @@ import VerifiedRisch.StepNonElem
 import VerifiedRisch.StepComplete
 import VerifiedRisch.LinSolve
 import VerifiedRisch.ExpDecide
+import VerifiedRisch.ExpShape
+import VerifiedRisch.ExpIntegrate
+import VerifiedRisch.ExpIntegrateSpec

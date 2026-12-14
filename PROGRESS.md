@@ -119,5 +119,22 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     any base that has a lift, including the Risch-equation conditions. With `exists_lift`,
     they are the main reuse for steps 1.6–1.8.
 
+- **Steps 1.6–1.8, exponential level** (in progress):
+  - `VerifiedRisch/Descent.lean`: adjoining constants creates no new solutions of a Risch
+    equation `y′ + f y = g`; `exists_lift` now also gives this descent, which RTB's `ExpLift`
+    needs.
+  - `VerifiedRisch/LinSolve.lean`: Gaussian elimination over the constants with checked
+    answers (a solution, or a row that shows there is none); `rdeSolve` gets the Risch
+    equation `y′ + a y = b` in `K` from the field's parametric one. Soundness proved;
+    that elimination never gives up is not proved yet.
+  - `VerifiedRisch/ExpDecide.lean`: `exp_decides`, one exponential level decided by the
+    residue test, Risch equations in `K` and integration in `K` (RTB's `expGen_decides`).
+  - `VerifiedRisch/ExpShape.lean`, `ExpIntegrate.lean`, `ExpIntegrateSpec.lean`:
+    `expIntegrate` integrates at `t = exp u` over a `RischField` for `K` (step 1.5, the
+    Risch equations for the Laurent coefficients, one integral in `K`), and
+    `expIntegrate_spec` proves every answer it gives, "not elementary" included. Not proved
+    yet: that it never gives up.
+
 ## Next step
-- Steps 1.6–1.8 on top of RTB's `ExpGen`/`PrimGen` with `exists_lift`.
+- Primitive level (RTB's `PrimGen` with `exists_lift`): decision and computable step.
+- Then the parametric Risch equation and the log-derivative test over `K(t)`, for Theorem A.

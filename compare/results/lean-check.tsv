@@ -8,117 +8,117 @@ T03	known	outside the syntax (asin)
 T03	fricas	outside the syntax (asin)
 T04	known	outside the syntax (tan)
 T04	fricas	outside the syntax (tan)
-T05	known	proved
-T05	fricas	proved
-T05	sympy	proved
-T06	known	proved
-T06	fricas	proved
-T06	sympy	proved
-T07	known	proved
-T07	fricas	proved
-T07	sympy	proved
-T08	known	proved
-T08	fricas	proved
-T08	sympy	proved
-T09	known	proved
-T09	fricas	proved
-T09	sympy	proved
-T10	known	proved
-T10	fricas	proved
-T10	sympy	proved
+T05	known	proved near x = 2
+T05	fricas	proved near x = 2
+T05	sympy	proved near x = 2
+T06	known	proved near x = 2
+T06	fricas	proved near x = 2
+T06	sympy	proved near x = 2
+T07	known	proved near x = 2
+T07	fricas	proved near x = 2
+T07	sympy	proved near x = 2
+T08	known	proved near x = 2
+T08	fricas	proved near x = 2
+T08	sympy	proved near x = 2
+T09	known	proved near x = 2
+T09	fricas	proved near x = 2
+T09	sympy	proved near x = 2
+T10	known	proved near x = 2
+T10	fricas	proved near x = 2
+T10	sympy	proved near x = 2
 T11	-	curve (implicit y): outside the syntax
-T12	known	proved
-T12	fricas	proved
-T12	sympy	proved
-T13	known	proved
-T13	fricas	proved
-T13	sympy	proved
-T14	known	proved
-T14	fricas	proved
-T14	sympy	proved
-T15	known	proved
-T15	fricas	proved
-T15	sympy	proved
-T16	known	proved
-T16	fricas	proved
-T16	sympy	proved
+T12	known	proved near x = 2
+T12	fricas	proved near x = 2
+T12	sympy	proved near x = 2
+T13	known	proved near x = 2
+T13	fricas	proved near x = 2
+T13	sympy	proved near x = 2
+T14	known	proved near x = 2
+T14	fricas	proved near x = 2
+T14	sympy	proved near x = 2
+T15	known	proved near x = 2
+T15	fricas	proved near x = 2
+T15	sympy	proved near x = 2
+T16	known	proved near x = 2
+T16	fricas	proved near x = 2
+T16	sympy	proved near x = 2
 T17	known	outside the syntax (atan)
 T17	fricas	outside the syntax (atan)
 T17	sympy	outside the syntax (atan)
-T18	known	proved
-T18	fricas	proved
-T18	sympy	proved
-T19	known	proved
-T19	fricas	proved
-T19	sympy	proved
-T20	known	proved
-T20	fricas	proved
-T20	sympy	proved
-T21	known	proved
-T21	fricas	proved
-T21	sympy	proved
-T22	known	proved
-T22	fricas	proved
+T18	known	proved near x = 2
+T18	fricas	proved near x = 2
+T18	sympy	proved near x = 2
+T19	known	proved near x = 2
+T19	fricas	proved near x = 2
+T19	sympy	proved near x = 2
+T20	known	proved near x = 2
+T20	fricas	proved near x = 2
+T20	sympy	proved near x = 2
+T21	known	proved near x = 2
+T21	fricas	proved near x = 2
+T21	sympy	proved near x = 2
+T22	known	proved near x = 2
+T22	fricas	proved near x = 2
 T22	sympy	outside the syntax (RootSum)
-T23	known	proved
-T23	fricas	proved
-T23	sympy	proved
+T23	known	proved near x = 2
+T23	fricas	proved near x = 2
+T23	sympy	proved near x = 2
 T24	-	no antiderivative to check
 T25	-	no antiderivative to check
-T26	known	proved
-T26	fricas	proved
-T26	sympy	proved
-T27	known	proved
-T27	fricas	proved
-T27	sympy	proved
+T26	known	proved near x = 2
+T26	fricas	proved near x = 2
+T26	sympy	proved near x = 2
+T27	known	proved near x = 2
+T27	fricas	proved near x = 2
+T27	sympy	proved near x = 2
 T28	-	no antiderivative to check
 T29	-	no antiderivative to check
-T30	known	proved
-T30	fricas	proved
-T30	sympy	proved
-T31	known	proved
-T31	fricas	proved
-T31	sympy	proved
+T30	known	proved near x = 2
+T30	fricas	proved near x = 2
+T30	sympy	proved near x = 2
+T31	known	proved near x = 2
+T31	fricas	proved near x = 2
+T31	sympy	proved near x = 2
 T32	-	no antiderivative to check
 T33	-	no antiderivative to check
-T34	known	proved
-T34	fricas	proved
-T34	sympy	proved
+T34	known	proved near x = 2
+T34	fricas	proved near x = 2
+T34	sympy	proved near x = 2
 T35	-	no antiderivative to check
-T36	known	proved
-T36	fricas	proved
-T36	sympy	proved
-T37	known	proved
-T37	fricas	proved
-T37	sympy	proved
+T36	known	proved near x = 2
+T36	fricas	proved near x = 2
+T36	sympy	proved near x = 2
+T37	known	proved near x = 2
+T37	fricas	proved near x = 2
+T37	sympy	proved near x = 2
 T38	-	no antiderivative to check
-T39	known	proved
-T39	fricas	proved
-T39	sympy	proved
-T40	known	proved
-T40	fricas	proved
-T40	sympy	proved
+T39	known	proved near x = 2
+T39	fricas	proved near x = 2
+T39	sympy	proved near x = 2
+T40	known	proved near x = 2
+T40	fricas	proved near x = 2
+T40	sympy	proved near x = 2
 T41	-	no antiderivative to check
-T42	known	proved
-T42	fricas	proved
-T43	known	proved
-T43	fricas	proved
-T44	known	proved
-T44	fricas	proved
-T45	known	proved
-T45	fricas	proved
+T42	known	proved near x = 2
+T42	fricas	proved near x = 2
+T43	known	proved near x = 2
+T43	fricas	proved near x = 2
+T44	known	proved near x = 2
+T44	fricas	proved near x = 2
+T45	known	proved near x = 5
+T45	fricas	proved near x = 5
 T46	-	no antiderivative to check
 T47	-	no antiderivative to check
-T48	known	proved
-T48	fricas	proved
+T48	known	proved near x = 2
+T48	fricas	proved near x = 2
 T49	-	curve (implicit y): outside the syntax
 T50	-	curve (implicit y): outside the syntax
 T51	-	curve (implicit y): outside the syntax
 T52	-	curve (implicit y): outside the syntax
 T53	-	curve (implicit y): outside the syntax
-T54	known	proved
-T54	fricas	proved
-T55	known	proved
+T54	known	proved near x = 2
+T54	fricas	proved near x = 2
+T55	known	proved near x = 2
 T56	-	no antiderivative to check
 T57	-	no antiderivative to check
 T58	-	curve (implicit y): outside the syntax

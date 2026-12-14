@@ -73,4 +73,4 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 
 ## Next step
 - Checker: kept as a separate verifier (2026-12-14). Later: implicit algebraic `y` (curves), trig via `exp(ix)` if needed.
-- Risch part: undecided between building our own differential-field tower and waiting on RTB's license.
+- Risch part (2026-12-14): tentatively assume RTB gets a Mathlib-like license; docs/GAPS.md lists what is then left for a minimal full Risch (G1–G8, also marked on the chart). No integrator code yet.

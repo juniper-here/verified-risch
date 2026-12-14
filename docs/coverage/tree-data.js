@@ -134,3 +134,16 @@ const TREE = [
   ]}
  ]}
 ];
+
+// Gaps for a minimal full Risch algorithm, assuming RTB's code can be reused (docs/GAPS.md).
+const GAPS = {
+ "0":  [["G3","Link to the actual function: no theorem that the formula's function gives a model of RTB's hypotheses; parser unverified. Size L."]],
+ "1":  [["G3","The rewrites trig → exp(iu) and inverse trig → log are unverified code. Size L."],["G4","Sines and cosines need i next to other algebraic constants. Size M."]],
+ "2a": [["G5","Tower reduction is proved only for some dependent nodes (exp(kb), roots of one radicand); a verified structure-theorem step for every input is missing. Size M."]],
+ "2b": [["G4","Only one algebraic constant at a time (2ˣ·sin x needs ℚ(λ, i)); new constants only to height 3. Size M."]],
+ "2c": [["G1","No reading of several algebraic nodes as one curve: nested radicals, several radicands, mixed multiplicities get no answer. Largest gap. Size XL."]],
+ "A1": [["G1","Over a transcendental field, only Kummer radicals. Size XL."],["G7","Cube and fourth roots often time out. Size M to L."]],
+ "A5": [["G2","Mordell–Weil case over an exponential: answers none when two classes are non-torsion. Size L to XL."],["G7","General-curve torsion test is decidable but not practical. Size M to L."]],
+ "A7": [["G1","No exp or log on a curve given by its equation (T11, T58, T59); no general RDE on a curve. Size XL."],["G2","Mordell–Weil case, as at A5."]],
+ "6":  [["G6","Several total theorems on overlapping classes, each returning a Bool; antiderivatives only on separate routes. Size M once the others are done."]]
+};

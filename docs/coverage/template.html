@@ -73,6 +73,8 @@ main{max-width:1420px;margin:0 auto;padding:12px 12px 60px}
 #chart .badge{font-size:10.5px;font-weight:600;fill:var(--accent)}
 #chart .opt .shape{stroke-dasharray:5 4} #chart text.optt{font-size:10px;font-style:italic;fill:var(--muted)} #chart .optbox{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4}
 #chart .call{stroke:var(--accent);stroke-width:1.4;fill:none;stroke-dasharray:4 3} #chart .recs{stroke:var(--accent);stroke-width:1.8;fill:none} #chart .callbox{fill:var(--paper);stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3} #chart text.callt{font-size:11px;font-weight:600;fill:var(--accent)}
+#chart .gap-r{fill:var(--n);stroke:none} #chart text.gap-t{fill:#fff;font-size:10px;font-weight:700}
+.tag.gaptag{color:var(--n)}
 #chart .dotl{font-size:8px;font-weight:700;fill:#fff}
 #details{min-height:80px}
 #details h3{font:600 17px Outfit,Inter,sans-serif;margin:0 0 6px}
@@ -118,10 +120,25 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
       <button data-filter="verified" aria-pressed="false">Verified in Lean</button>
       <button data-filter="unverified" aria-pressed="false">Implemented, not verified</button>
       <button data-filter="gap" aria-pressed="false">Gaps everywhere</button>
+      <button data-filter="minimal" aria-pressed="false">Left for a minimal full Risch</button>
     </div>
     <div class="legend" id="legend"></div>
     <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
-    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. Clicking a step also lists the hand-picked test integrals aimed at it, with each tool's result. The dashed panel on the right lists extensions kept out of the core for now.</p>
+    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. Clicking a step also lists the hand-picked test integrals aimed at it, with each tool's result. The dashed panel on the right lists extensions kept out of the core for now. Red tags G1 to G8 mark what is left for a minimal full Risch algorithm if RTB's code can be reused (listed below the chart, details in docs/GAPS.md).</p>
+  </div>
+  <div class="panel" id="gaps">
+    <h2>Left for a minimal full Risch, if RTB's code can be reused</h2>
+    <p class="small">RTB's top theorems decide elementarity totally, but only on a checked class of inputs, in several versions, and return a yes/no answer. Ranked by how much each gap blocks the goal; sizes are rough (S days, M weeks, L one to three months, XL longer or new mathematics).</p>
+    <ul class="small">
+      <li><b>G1, algebraic functions in general (2c, A1, A7), XL:</b> several radicals read as one curve; exp and log on a curve; the mixed case beyond Kummer radicals.</li>
+      <li><b>G2, Mordell–Weil case (A5, A7), L to XL:</b> radicals over an exponential where two classes are non-torsion.</li>
+      <li><b>G3, link to the actual function (0, 1, 6), L:</b> no theorem that the typed formula gives one of RTB's models; parser and rewrites unverified.</li>
+      <li><b>G4, constants (2b, 1), M:</b> several algebraic constants at once.</li>
+      <li><b>G5, tower reduction (2a), M:</b> a structure-theorem step proved for every input.</li>
+      <li><b>G6, one theorem with the antiderivative (6), M:</b> merge the class versions and return F, not just yes/no.</li>
+      <li><b>G7, speed (A1, A5), M to L:</b> cube and fourth roots and general-curve torsion time out.</li>
+      <li><b>G8, building on RTB, S to M:</b> the theorems needed import 333k lines, about half of RTB, and there is no published build cache.</li>
+    </ul>
   </div>
   <div class="panel" id="verifier">
     <h2>Separate tool: the F′ = f verifier</h2>
@@ -242,6 +259,7 @@ function combined(s){ let best=null, who=[]; for(const [k,name] of IMPL){ const 
 function statusFor(n){ const s=n&&n.s; if(!s) return null; if(state.view==="combined") return combined(s)[0]; return (s[state.view]||["u"])[0]; }
 function matches(n){
   if(state.filter==="all") return true;
+  if(state.filter==="minimal") return !!(n&&GAPS[n.key]);
   const s=n&&n.s; if(!s) return false;
   const vals=IMPL.map(([k])=>s[k]?s[k][0]:"u");
   const ver = s.rtb && (s.rtb[0]==="v"||s.rtb[0]==="c");
@@ -356,6 +374,9 @@ function draw(){
         const c=el("circle",{class:"d-"+sv,cx:xs[i],cy:dy,r:6},g); el("title",{},c,name+": "+S[sv].label);
         el("text",{class:"dotl",x:xs[i],y:dy+3,"text-anchor":"middle"},g,name[0]); });
     }
+    if(t&&GAPS[t.key]){ const gs=GAPS[t.key].map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i);
+      const w=8+gs.length*22; const gx=n.x-n.w/2+2, gy=n.y-n.h/2-9;
+      el("rect",{class:"gap-r",x:gx,y:gy-8,width:w,height:15,rx:4},g); el("text",{class:"gap-t",x:gx+4,y:gy+3},g,gs.join(" ")); }
     if(n.ne){
       P(`M ${right(n)} ${n.y} L ${right(n)+11} ${n.y}`,"ne","ahn");
       el("rect",{class:"ne-r",x:right(n)+12,y:n.y-10,width:56,height:20,rx:5},svg);
@@ -371,6 +392,7 @@ function select(k){
   if(n.optnote){ const p=el2("p",d,""); el2("span",p,"Optional").className="tag"; p.appendChild(document.createTextNode(n.optnote)); }
   if(n.b){ const p=el2("p",d,""); el2("span",p,"Branches").className="tag"; const ul=el2("ul",d,""); n.b.forEach(x=>el2("li",ul,x)); }
   if(n.r){ const p=el2("p",d,""); el2("span",p,"Recurses").className="tag"; p.appendChild(document.createTextNode(n.r)); }
+  if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]){ const p=el2("p",d,""); el2("span",p,"Gap "+gid).className="tag gaptag"; p.appendChild(document.createTextNode(txt)); }
   if(n.s){ const g=el2("div",d,""); g.className="notes";
     for(const [k,name] of IMPL){ const x=n.s[k]; if(!x) continue; el2("span",g,name).className="k";
       const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); } }
@@ -405,6 +427,7 @@ function renderTree(nodes, parent, depth){
     if(n.optnote) el2("p",body,n.optnote);
     if(n.b){ const ul=el2("ul",body,""); n.b.forEach(x=>el2("li",ul,x)); }
     if(n.r) el2("p",body,"Recurses: "+n.r);
+    if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]) el2("p",body,"Gap "+gid+": "+txt);
     if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]; if(x) el2("p",body,name+": "+S[x[0]].label+(x[1]?". "+x[1]:".")); }
     det.appendChild(body);
     if(n.kids) renderTree(n.kids, det, depth+1);

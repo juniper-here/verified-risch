@@ -1,21 +1,20 @@
-import VerifiedRisch.Spec
+import VerifiedRisch.ConstNull
 
 /-!
-# Linear systems over the constants: checked answers
+# Linear systems over the constants
 
 The `prde` of a `RischField` describes its solutions by a spanning family `hs` and linear
 conditions `rows` on the constants. Asking for one particular equation, say `c₀ = 1`, needs the
 solvability of a linear system `Σₖ ρₖ₊₁ dₖ = −ρ₀` (one per row `ρ`) in constants `dₖ`.
 
-`linSolve` runs an untrusted Gauss–Jordan elimination, then checks its answer:
+`linSolve` takes the constant solutions of the homogeneous system (`constNull`) and looks for one
+whose first entry is not zero:
 
-* a solution `ds`: every row vanishes at `1 :: ds`, and every `dₖ` is a constant
+* if there is one, scaled to first entry `1` it is a solution in constants
   (`linSolve_sound_some`);
-* or a certificate of unsolvability: a combination of the rows whose first entry is non-zero and
-  whose other entries vanish (`linSolve_sound_none`); then no `ds` at all works.
+* if not, no constants `ds` solve the system (`linSolve_sound_none`).
 
-A failed check gives `none` ("gave up"), so both answers are proved whatever the elimination
-does.
+It never gives up (`linSolve_ne_none`).
 -/
 
 open Differential
@@ -24,163 +23,105 @@ namespace VerifiedRisch
 
 variable {α : Type*} (O : COps α)
 
-/-- `Σ aₖ xₖ` on codes, over the first `n` entries (missing entries count as `0`). -/
-def dotC : ℕ → List α → List α → α
-  | 0, _, _ => O.zero
-  | n + 1, a, x => O.add (dotC n a x) (O.mul (a.getD n O.zero) (x.getD n O.zero))
-
-/-- `Σᵣ λᵣ ρᵣ` on codes, entries `0, …, n − 1`. -/
-def combRowsC (n : ℕ) (lam : List α) (rows : List (List α)) : List α :=
-  (List.range n).map fun k ↦ dotC O rows.length lam (rows.map fun ρ ↦ ρ.getD k O.zero)
-
-/-- One elimination step on the augmented rows `(A | b | track)`: pivot on column `j`. -/
-def elimStep (j : ℕ) (st : List (ℕ × List α) × List (List α)) :
-    List (ℕ × List α) × List (List α) :=
-  match st.2.findIdx? (fun r ↦ !O.isZero (r.getD j O.zero)) with
-  | none => st
-  | some i =>
-    let r := st.2.getD i []
-    let r' := r.map fun a ↦ O.mul (O.inv (r.getD j O.zero)) a
-    let red := fun (x : List α) ↦
-      (List.zip x r').map fun p ↦ O.add p.1 (O.mul (O.neg (x.getD j O.zero)) p.2)
-    ((j, r') :: st.1.map (fun p ↦ (p.1, red p.2)), (st.2.eraseIdx i).map red)
-
-/-- The untrusted elimination. Unknowns `d₀, …, d_{m−1}`; each row `ρ` gives
-`Σₖ ρₖ₊₁ dₖ = −ρ₀`. Returns `inl ds` (a candidate solution) or `inr λ` (a candidate certificate). -/
-def linElim (m : ℕ) (rows : List (List α)) : List α ⊕ List α :=
-  let nr := rows.length
-  let aug := (List.range nr).map fun i ↦
-    let ρ := rows.getD i []
-    (List.range m).map (fun k ↦ ρ.getD (k + 1) O.zero) ++ [O.neg (ρ.getD 0 O.zero)] ++
-      (List.range nr).map fun i' ↦ if i' = i then O.one else O.zero
-  let st := (List.range m).foldl (fun st j ↦ elimStep O j st) ([], aug)
-  match st.2.find? (fun r ↦ !O.isZero (r.getD m O.zero)) with
-  | some r => .inr (r.drop (m + 1))
-  | none => .inl ((List.range m).map fun k ↦
-      match st.1.find? (·.1 == k) with
-      | some p => p.2.getD m O.zero
-      | none => O.zero)
-
-/-- **Checked solution of the system**: `some (some ds)` (checked solution in constants),
-`some none` (checked: no solution), `none` (the checks failed). -/
+/-- **Solution of the system in constants**: `some (some ds)` (a solution) or `some none` (none
+exists). The outer `none` never happens. -/
 def linSolve (m : ℕ) (rows : List (List α)) : Option (Option (List α)) :=
-  match linElim O m rows with
-  | .inl ds =>
-    if ds.length = m ∧ rows.all (fun ρ ↦ O.isZero (dotC O (m + 1) ρ (O.one :: ds))) ∧
-        ds.all (fun d ↦ O.isZero (O.deriv d)) then some (some ds) else none
-  | .inr lam =>
-    let v := combRowsC O (m + 1) lam rows
-    if !O.isZero (v.getD 0 O.zero) ∧ (List.range m).all (fun k ↦ O.isZero (v.getD (k + 1) O.zero))
-    then some none else none
+  match (constNull O (m + 1) rows).find? (fun v ↦ !O.isZero (v.getD 0 O.zero)) with
+  | some v => some (some ((List.range m).map fun k ↦
+      O.mul (v.getD (k + 1) O.zero) (O.inv (v.getD 0 O.zero))))
+  | none => some none
+
+theorem linSolve_ne_none (m : ℕ) (rows : List (List α)) : linSolve O m rows ≠ none := by
+  unfold linSolve; split <;> simp
 
 section Semantics
 
 variable {O} {K : Type*} [Field K] [Differential K] (M : CField α K O)
 
-/-- `Σ_{k < n} aₖ xₖ`. -/
-def dotN (n : ℕ) (a x : List K) : K := ∑ k ∈ Finset.range n, a.getD k 0 * x.getD k 0
+lemma deriv_inv_eq_zero {a : K} (ha : a′ = 0) : (a⁻¹)′ = 0 := by
+  rcases eq_or_ne a 0 with h | h
+  · rw [h, inv_zero, map_zero]
+  · have := congrArg (fun y : K ↦ y′) (mul_inv_cancel₀ h)
+    simp only [Derivation.leibniz, ha, add_zero, smul_eq_mul, mul_zero,
+      Derivation.map_one_eq_zero] at this
+    exact (mul_eq_zero.mp this).resolve_left h
 
-lemma getD_map_sem (l : List α) (k : ℕ) : (l.map M.sem).getD k 0 = M.sem (l.getD k O.zero) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
-  cases l[k]? <;> simp [M.sem_zero]
+/-- `combo` of a row with `x` as a sum, for `x` of length `m + 1`. -/
+lemma combo_rapp (m : ℕ) (ρ : List α) (x : List K) (hx : x.length = m + 1) :
+    combo (ρ.map M.sem) x = rapp M (m + 1) ρ (fun j ↦ x.getD j 0) := by
+  rw [combo_eq_dotN _ _ (m + 1) hx.le, dotN, rapp]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [getD_map_sem]
 
-lemma sem_dotC (n : ℕ) (a x : List α) :
-    M.sem (dotC O n a x) = dotN n (a.map M.sem) (x.map M.sem) := by
-  induction n with
-  | zero => simp [dotC, dotN, M.sem_zero]
-  | succ n ih =>
-    rw [dotC, M.sem_add, M.sem_mul, ih, dotN, dotN, Finset.sum_range_succ, getD_map_sem,
-      getD_map_sem]
-
-omit [Differential K] in
-/-- `combo` is `dotN` over any bound at least the length of the variables. -/
-lemma combo_eq_dotN (a x : List K) (n : ℕ) (hn : x.length ≤ n) : combo a x = dotN n a x := by
-  induction x generalizing a n with
-  | nil => simp [combo, dotN]
-  | cons y x ih =>
-    cases a with
-    | nil => simp [combo, dotN]
-    | cons b a =>
-      obtain ⟨n, rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by simp at hn; omega⟩
-      rw [combo_cons, ih a n (by simp at hn; omega), dotN, dotN, Finset.sum_range_succ']
-      simp [add_comm]
-
-/-- **A solution is checked.** -/
+/-- **A returned solution is one, in constants.** -/
 theorem linSolve_sound_some {m : ℕ} {rows : List (List α)} {ds : List α}
     (h : linSolve O m rows = some (some ds)) :
     ds.length = m ∧ (∀ ρ ∈ rows, combo (ρ.map M.sem) (1 :: ds.map M.sem) = 0) ∧
       ∀ d ∈ ds, (M.sem d)′ = 0 := by
   unfold linSolve at h
   split at h
-  · split_ifs at h with hc
-    obtain ⟨hl, hr, hd⟩ := hc
+  · rename_i v hv
     cases h
-    refine ⟨hl, fun ρ hρ ↦ ?_, fun d hd' ↦ ?_⟩
-    · have := (M.isZero_iff _).1 (List.all_eq_true.1 hr ρ hρ)
-      rw [sem_dotC] at this
-      rw [combo_eq_dotN _ _ (m + 1) (by simp [hl])]
-      simpa [M.sem_one] using this
-    · have := (M.isZero_iff _).1 (List.all_eq_true.1 hd d hd')
-      rwa [M.sem_deriv] at this
-  · dsimp only at h
-    split_ifs at h; simp at h
+    obtain ⟨h1, h2, -⟩ := constNull_spec M (m + 1) rows
+    have hvm := List.mem_of_find?_eq_some hv
+    have hv0 : M.sem (v.getD 0 O.zero) ≠ 0 := by
+      have := List.find?_some hv
+      intro h0; rw [← M.isZero_iff, List.getD_eq_getElem?_getD] at h0; simp [h0] at this
+    have hds : ∀ k < m, (((List.range m).map fun k ↦
+        O.mul (v.getD (k + 1) O.zero) (O.inv (v.getD 0 O.zero))).map M.sem).getD k 0 =
+        vec M v (k + 1) * (vec M v 0)⁻¹ := fun k hk ↦ by
+      rw [List.getD_eq_getElem _ _ (by simpa using hk)]
+      simp [M.sem_mul, M.sem_inv, vec]
+    refine ⟨by simp, fun ρ hρ ↦ ?_, fun d hd ↦ ?_⟩
+    · rw [combo_rapp M m ρ _ (by simp)]
+      have h0 := h2 v hvm ρ hρ
+      rw [rapp] at h0 ⊢
+      rw [Finset.sum_range_succ'] at h0 ⊢
+      have : ∀ k ∈ Finset.range m, M.sem (ρ.getD (k + 1) O.zero) *
+          (1 :: ((List.range m).map fun k ↦
+            O.mul (v.getD (k + 1) O.zero) (O.inv (v.getD 0 O.zero))).map M.sem).getD (k + 1) 0 =
+          (vec M v 0)⁻¹ * (M.sem (ρ.getD (k + 1) O.zero) * vec M v (k + 1)) := fun k hk ↦ by
+        rw [List.getD_cons_succ, hds k (by simpa using hk)]; ring
+      rw [Finset.sum_congr rfl this, ← Finset.mul_sum, List.getD_cons_zero, mul_one]
+      have hv0' : vec M v 0 ≠ 0 := hv0
+      field_simp
+      linear_combination h0
+    · simp only [List.mem_map, List.mem_range] at hd
+      obtain ⟨k, -, rfl⟩ := hd
+      have hc0 := h1 v hvm 0
+      have hck := h1 v hvm (k + 1)
+      simp only [vec] at hc0 hck
+      rw [M.sem_mul, M.sem_inv, Derivation.leibniz, deriv_inv_eq_zero hc0, hck]
+      simp
+  · cases h
 
-/-- **Unsolvability is checked.** -/
+/-- **"No solution" is correct**: no constants solve the system. -/
 theorem linSolve_sound_none {m : ℕ} {rows : List (List α)}
-    (h : linSolve O m rows = some none) (ds : List K) (hds : ds.length = m) :
+    (h : linSolve O m rows = some none) (ds : List K) (hds : ds.length = m)
+    (hc : ∀ d ∈ ds, d′ = 0) :
     ∃ ρ ∈ rows, combo (ρ.map M.sem) (1 :: ds) ≠ 0 := by
   unfold linSolve at h
   split at h
-  · split_ifs at h
-    simp at h
-  rename_i lam _
-  dsimp only at h
-  split_ifs at h with hc
-  obtain ⟨h0, hk⟩ := hc
+  · cases h
+  rename_i hfind
   by_contra hall
   push Not at hall
-  set v := combRowsC O (m + 1) lam rows
-  -- the entries of `v`
-  have hv : ∀ k < m + 1, M.sem (v.getD k O.zero) =
-      ∑ r ∈ Finset.range rows.length, M.sem (lam.getD r O.zero) *
-        M.sem ((rows.getD r []).getD k O.zero) := by
-    intro k hk'
-    simp only [v, combRowsC]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hk']
-    simp only [Option.map_some, Option.getD_some]
-    rw [sem_dotC, dotN]
-    refine Finset.sum_congr rfl fun r hr ↦ ?_
-    have hr' : r < rows.length := by simpa using hr
-    rw [getD_map_sem, getD_map_sem]
-    congr 2
-    rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hr',
-      List.getD_eq_getElem?_getD (l := rows), List.getElem?_eq_getElem hr']
-    rfl
-  set x : List K := 1 :: ds
-  have hx : x.length = m + 1 := by simp [x, hds]
-  -- `Σ_k v_k x_k = Σ_r λ_r (Σ_k ρ_{r,k} x_k) = 0`
-  have hsum : ∑ k ∈ Finset.range (m + 1), M.sem (v.getD k O.zero) * x.getD k 0 = 0 := by
-    rw [Finset.sum_congr rfl fun k hk' ↦ by rw [hv k (Finset.mem_range.1 hk')]]
-    simp_rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero fun r hr ↦ ?_
-    have hρ : rows.getD r [] ∈ rows := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simpa using hr)]
-      exact List.getElem_mem _
-    have := hall _ hρ
-    rw [combo_eq_dotN _ _ (m + 1) hx.le, dotN] at this
-    simp_rw [mul_assoc]
-    rw [← Finset.mul_sum]
-    convert mul_zero (M.sem (lam.getD r O.zero)) using 2
-    refine (Finset.sum_congr rfl fun k _ ↦ ?_).trans this
-    rw [getD_map_sem]
-  rw [Finset.sum_range_succ'] at hsum
-  have hrest : ∑ k ∈ Finset.range m, M.sem (v.getD (k + 1) O.zero) * x.getD (k + 1) 0 = 0 :=
-    Finset.sum_eq_zero fun k hk' ↦ by
-      rw [(M.isZero_iff _).1 (List.all_eq_true.1 hk k (by simpa using hk')), zero_mul]
-  rw [hrest, zero_add] at hsum
-  simp only [x, List.getD_cons_zero, mul_one] at hsum
-  exact (by simpa using h0 : ¬O.isZero (v.getD 0 O.zero) = true) ((M.isZero_iff _).2 hsum)
+  obtain ⟨-, -, h3⟩ := constNull_spec M (m + 1) rows
+  obtain ⟨z, -, hz⟩ := h3 (fun j ↦ (1 :: ds).getD j 0)
+    (fun j _ ↦ deriv_getD_eq_zero (1 :: ds) (fun v hv ↦ by
+      rcases List.mem_cons.mp hv with rfl | h
+      · exact Derivation.map_one_eq_zero _
+      · exact hc v h) j)
+    (fun ρ hρ ↦ by rw [← combo_rapp M m ρ _ (by simp [hds])]; exact hall ρ hρ)
+  have := hz 0 (by omega)
+  simp only [List.getD_cons_zero, bval] at this
+  rw [Finset.sum_eq_zero fun l hl ↦ ?_] at this
+  · exact one_ne_zero this
+  · have hmem : (constNull O (m + 1) rows).getD l [] ∈ constNull O (m + 1) rows := by
+      rw [List.getD_eq_getElem _ _ (by simpa using hl)]; exact List.getElem_mem _
+    have h' : O.isZero (((constNull O (m + 1) rows).getD l []).getD 0 O.zero) = true := by
+      simpa using List.find?_eq_none.mp hfind _ hmem
+    rw [vec, (M.isZero_iff _).mp h', mul_zero]
 
 end Semantics
 
@@ -236,8 +177,8 @@ theorem rdeSolve_none {a b : α} (h : rdeSolve P a b = some none) (y : K) :
   split at h
   · simp at h
   · rename_i hn
-    obtain ⟨ds, hl, -, -, hrows⟩ := (hspec y [1] rfl (by simp)).1 (by simpa [combo] using hy)
-    obtain ⟨ρ, hρ, hne⟩ := linSolve_sound_none R.M hn ds (by simpa using hl)
+    obtain ⟨ds, hl, hdc, -, hrows⟩ := (hspec y [1] rfl (by simp)).1 (by simpa [combo] using hy)
+    obtain ⟨ρ, hρ, hne⟩ := linSolve_sound_none R.M hn ds (by simpa using hl) hdc
     exact hne (by simpa using hrows (ρ.map R.M.sem) (List.mem_map.2 ⟨ρ, hρ, rfl⟩))
   · simp at h
 

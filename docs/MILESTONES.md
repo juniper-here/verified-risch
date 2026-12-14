@@ -89,6 +89,12 @@ parallel with 1.5–1.8.
   (milestone 2) turns out to need it anyway, so that only one of the two is ever built. The
   constants sit behind their own interface (D2).
 - *Dropped:* dynamic evaluation, now a later speed-up (DESIGN D2 says where it would be needed).
+- *Integer roots over a number field (D6):* the field interface's `intRoots`. Write a coefficient
+  of p in the basis 1, z, …, z^(d−1), so p = Σⱼ pⱼ zʲ with pⱼ ∈ ℚ[X]. For an integer n, p(n) = 0
+  exactly when every pⱼ(n) = 0, since the pⱼ(n) are the coordinates of p(n). So take the integer
+  roots of one nonzero pⱼ (`ratIntRoots`, already exact over ℚ) and keep those where p(n) = 0.
+  Needs only that coordinates in the basis are unique, which RTB's reduced number-field codes
+  give. Small (well under 1k lines). Over ℚ it is done (`RatIntRoots.lean`).
 
 **1.4 Linear algebra (5c).**
 - *Theorem:* Gaussian elimination returns a basis of the solution space of A·x = b over a

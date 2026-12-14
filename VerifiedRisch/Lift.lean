@@ -1,4 +1,5 @@
 import VerifiedRisch.ConstBridge
+import VerifiedRisch.Descent
 import RischTragerBronstein.Mixed.PrimGen
 
 /-!
@@ -27,14 +28,27 @@ theorem exists_lift (hconst : ∀ a : K, a′ = 0 → a ∈ Set.range (algebraMa
     (E : Type*) [Field E] [Differential E] [Algebra K E] [DifferentialAlgebra K E] :
     ∃ F₁ : IntermediateField (constants E) E, DerivClosed F₁ ∧
       (∀ f : F₀, algebraMap K E (algebraMap F₀ K f) ∈ F₁) ∧
-      Transcendental F₁ (algebraMap K E t) := by
+      Transcendental F₁ (algebraMap K E t) ∧
+      ∀ y ∈ F₁, ∀ f g : F₀, y′ + algebraMap K E (algebraMap F₀ K f) * y =
+        algebraMap K E (algebraMap F₀ K g) → ∃ y₀ : F₀, y₀′ + f * y₀ = g := by
   classical
   let j₀ : F₀ →+* E := (algebraMap K E).comp (algebraMap F₀ K)
   have hj₀ : ∀ f : F₀, (j₀ f)′ = j₀ f′ := fun f ↦ by
     change (algebraMap K E (algebraMap F₀ K f))′ = algebraMap K E (algebraMap F₀ K f′)
     rw [deriv_algebraMap, deriv_algebraMap]
   let F₁ : IntermediateField (constants E) E := IntermediateField.adjoin _ (Set.range j₀)
-  refine ⟨F₁, ?_, fun f ↦ IntermediateField.subset_adjoin _ _ ⟨f, rfl⟩, ?_⟩
+  let _ : Algebra F₀ E := j₀.toAlgebra
+  have : IsScalarTower F₀ K E := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  set T := IntermediateField.adjoin F₀ {c : E | c′ = 0} with hTdef
+  have hle : ∀ x ∈ F₁, x ∈ T := by
+    intro x hx
+    have hx' : x ∈ F₁.toSubfield := hx
+    rw [IntermediateField.adjoin_toSubfield] at hx'
+    refine (Subfield.closure_le (t := T.toSubfield).2 ?_) hx'
+    rintro _ (⟨c, rfl⟩ | ⟨f, rfl⟩)
+    · exact IntermediateField.subset_adjoin _ _ c.2
+    · exact T.algebraMap_mem f
+  refine ⟨F₁, ?_, fun f ↦ IntermediateField.subset_adjoin _ _ ⟨f, rfl⟩, ?_, ?_⟩
   · -- closed under the derivation
     let _ : Differential (constants E) := ⟨0⟩
     have : DifferentialAlgebra (constants E) E := ⟨fun c ↦ c.2⟩
@@ -49,18 +63,7 @@ theorem exists_lift (hconst : ∀ a : K, a′ = 0 → a ∈ Set.range (algebraMa
         (IntermediateField.subset_adjoin _ _ ⟨_, rfl⟩))
     rwa [bot_sup_eq] at h
   · -- transcendental, by the constants bridge
-    let _ : Algebra F₀ E := j₀.toAlgebra
-    have : IsScalarTower F₀ K E := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
     have hT := transcendental_adjoin_constants (K := F₀) (E := E) hconst t ht
-    set T := IntermediateField.adjoin F₀ {c : E | c′ = 0} with hTdef
-    have hle : ∀ x ∈ F₁, x ∈ T := by
-      intro x hx
-      have hx' : x ∈ F₁.toSubfield := hx
-      rw [IntermediateField.adjoin_toSubfield] at hx'
-      refine (Subfield.closure_le (t := T.toSubfield).2 ?_) hx'
-      rintro _ (⟨c, rfl⟩ | ⟨f, rfl⟩)
-      · exact IntermediateField.subset_adjoin _ _ c.2
-      · exact T.algebraMap_mem f
     let φ : F₁ →+* T :=
       { toFun := fun x ↦ ⟨x, hle x x.2⟩
         map_one' := rfl
@@ -71,5 +74,11 @@ theorem exists_lift (hconst : ∀ a : K, a′ = 0 → a ∈ Set.range (algebraMa
     refine hT ⟨p.map φ, (Polynomial.map_ne_zero_iff φ.injective).2 hp0, ?_⟩
     rw [aeval_def, eval₂_map]
     exact hp
+  · -- solutions of Risch equations descend
+    intro y hy f g h
+    have : DifferentialAlgebra F₀ E := ⟨hj₀⟩
+    have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
+    have : CharZero F₀ := (algebraMap F₀ K).charZero
+    exact rde_descent f g (hle y hy) h
 
 end VerifiedRisch

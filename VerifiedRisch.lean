@@ -4,6 +4,7 @@ import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart
 import VerifiedRisch.ConstBridge
+import VerifiedRisch.Descent
 import VerifiedRisch.Lift
 import VerifiedRisch.NotElementary
 import VerifiedRisch.StepNonElem

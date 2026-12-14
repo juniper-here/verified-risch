@@ -28,6 +28,9 @@ theorem T06_fricas : check (mul (add (const (-1)) var) (exp var)) (mul var (exp 
 -- T06 sympy: F = (x - 1)*exp(x)
 set_option maxRecDepth 100000 in
 theorem T06_sympy : check (mul (add (const (-1)) var) (exp var)) (mul var (exp var)) 12 = true := by decide +kernel
+-- T07 known: F = log(x)^2
+set_option maxRecDepth 100000 in
+theorem T07_known : check (pow (log var) 2) (div (log (pow var 2)) var) 12 = true := by decide +kernel
 -- T07 fricas: F = (log(x^2)^2)/4
 set_option maxRecDepth 100000 in
 theorem T07_fricas : check (mul (const (1/4)) (pow (log (pow var 2)) 2)) (div (log (pow var 2)) var) 12 = true := by decide +kernel
@@ -43,6 +46,15 @@ theorem T08_fricas : check (mul (const (2/3)) (exp (mul (const (3/2)) var))) (ex
 -- T08 sympy: F = 2*exp(3*x/2)/3
 set_option maxRecDepth 100000 in
 theorem T08_sympy : check (mul (const (2/3)) (exp (mul (const (3/2)) var))) (exp (mul (const (3/2)) var)) 12 = true := by decide +kernel
+-- T09 known: F = exp(2*x+1)/2
+set_option maxRecDepth 100000 in
+theorem T09_known : check (mul (const (1/2)) (exp (add (const (1)) (mul (const (2)) var)))) (mul (exp var) (exp (add (const (1)) var))) 12 = true := by decide +kernel
+-- T09 fricas: F = (exp(x+1)^2)/(2*exp(1))
+set_option maxRecDepth 100000 in
+theorem T09_fricas : check (div (mul (const (1/2)) (exp (add (const (2)) (mul (const (2)) var)))) (exp (const 1))) (mul (exp var) (exp (add (const (1)) var))) 12 = true := by decide +kernel
+-- T09 sympy: F = E*exp(2*x)/2
+set_option maxRecDepth 100000 in
+theorem T09_sympy : check (mul (mul (const (1/2)) (exp (const 1))) (exp (mul (const (2)) var))) (mul (exp var) (exp (add (const (1)) var))) 12 = true := by decide +kernel
 -- T10 known: F = (x^2-2*x+2)*exp(x)
 set_option maxRecDepth 100000 in
 theorem T10_known : check (mul (add (add (const (2)) (pow var 2)) (mul (const (-2)) var)) (exp var)) (mul (pow var 2) (exp var)) 12 = true := by decide +kernel
@@ -70,6 +82,15 @@ theorem T13_fricas : check (log (add var (mul (const (-1)) (root (const (2)) 2))
 -- T13 sympy: F = log(x - sqrt(2))
 set_option maxRecDepth 100000 in
 theorem T13_sympy : check (log (add var (mul (const (-1)) (root (const (2)) 2)))) (div (const (1)) (add var (mul (const (-1)) (root (const (2)) 2)))) 12 = true := by decide +kernel
+-- T14 known: F = log(2)*x^2/2
+set_option maxRecDepth 100000 in
+theorem T14_known : check (mul (mul (const (1/2)) (pow var 2)) (log (const (2)))) (mul var (add (mul (const (-1)) (log var)) (log (mul (const (2)) var)))) 12 = true := by decide +kernel
+-- T14 fricas: F = (x^2*log(2))/2
+set_option maxRecDepth 100000 in
+theorem T14_fricas : check (mul (mul (const (1/2)) (pow var 2)) (log (const (2)))) (mul var (add (mul (const (-1)) (log var)) (log (mul (const (2)) var)))) 12 = true := by decide +kernel
+-- T14 sympy: F = x**2*log(2)/2
+set_option maxRecDepth 100000 in
+theorem T14_sympy : check (mul (mul (const (1/2)) (pow var 2)) (log (const (2)))) (mul var (add (mul (const (-1)) (log var)) (log (mul (const (2)) var)))) 12 = true := by decide +kernel
 -- T15 known: F = x^4/4+log(x+1)
 set_option maxRecDepth 100000 in
 theorem T15_known : check (add (mul (const (1/4)) (pow var 4)) (log (add (const (1)) var))) (add (pow var 3) (div (const (1)) (add (const (1)) var))) 12 = true := by decide +kernel

@@ -1,0 +1,15 @@
+RischTragerBronstein.Mixed.EllCertExample exit:0 87s
+RischTragerBronstein.Algebraic.SupCoverExample exit:0 491s
+RischTragerBronstein.Torsion.TriExample exit:0 134s
+RischTragerBronstein.Torsion.TriQExample exit:0 335s
+RischTragerBronstein.Torsion.EllElemExample exit:1 190s
+RischTragerBronstein.Mixed.NKInf2Example exit:0 148s
+RischTragerBronstein.Mixed.NKInf2UnitExpExample exit:0 76s
+RischTragerBronstein.Mixed.NKInfRExample exit:0 201s
+RischTragerBronstein.Mixed.NKInf2NExRes exit:1 119s
+RischTragerBronstein.Mixed.NKInfRNExample exit:0 222s
+RischTragerBronstein.Mixed.NKInfRVExpExRes exit:137 116s
+RischTragerBronstein.Mixed.NKInf2KExChk1 exit:0 111s
+RischTragerBronstein.Mixed.NKBCMR exit:0 489s
+RischTragerBronstein.Mixed.NKInf2KExpExRes exit:1 94s
+DONE

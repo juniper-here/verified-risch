@@ -32,8 +32,8 @@
 
 ## RTB audit (2026-12-14)
 - Local rebuild of RTB abeb546: no errors, no sorry; all 27 headline theorems use only the
-  three standard axioms. 14 example modules ran out of memory (retrying). See docs/RTB_AUDIT.md.
+  three standard axioms. 14 example modules ran out of memory; 10 passed when rebuilt alone, 4 need >15 GB. See docs/RTB_AUDIT.md.
 
 ## Next step
-- If the user approves the revised plan: spec review of RTB headline statements
+- On hold: the user said "not yet" to the revised plan (2026-12-14). When approved: spec review of RTB headline statements
   (docs/RTB_SPEC_REVIEW.md), then differential testing of `rtb` vs SymPy/FriCAS on the Rubi suite.

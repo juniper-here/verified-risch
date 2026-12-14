@@ -1,0 +1,39 @@
+-- FriCAS: elementary integral returned unevaluated; root cause in ratDsolve.
+-- Run in a fresh session:  fricas -nosman < mwe.input   (or )read mwe.input)
+)version
+)set output algebra on
+
+-- 1. The integral. Antiderivative: F = exp(sqrt(x))/sqrt(sqrt(x)+1).
+--    Expected: F (up to a constant).  Observed: integral(...) unevaluated,
+--    which FriCAS uses to mean "proved not elementary".
+F := exp(sqrt(x))/sqrt(sqrt(x)+1)
+unparse(integrate(D(F, x), x)::InputForm)
+
+-- 2. Near cases that work (each should return its F):
+unparse(integrate(D(exp(sqrt(x))/(sqrt(x)+1), x), x)::InputForm)
+unparse(integrate(D(exp(sqrt(x))*sqrt(sqrt(x)+1), x), x)::InputForm)
+unparse(integrate(D(exp(sqrt(x))/sqrt(x+1), x), x)::InputForm)
+unparse(integrate(D(exp(u)/sqrt(u+1), u), u)::InputForm)
+
+-- 3. Root cause, with no integration and no algebraic functions: a first-order
+--    linear ODE over Q(x) whose rational solution ratDsolve misses.
+--    op = D + 1/(x^2-1), g = op(1/(x-1)) = -x/((x-1)^2*(x+1)).
+--    Expected: particular = 1/(x-1).  Observed: particular = "failed".
+Q ==> Fraction Integer
+UP ==> UnivariatePolynomial(x, Q)
+RF ==> Fraction UP
+LQ ==> LinearOrdinaryDifferentialOperator1 RF
+X : RF := x::UP::RF
+Dx : LQ := D()
+op : LQ := Dx + (1/(X^2-1))::LQ
+ratDsolve(op, op(1/(X-1)))$RationalLODE(Q, UP)
+ratDsolve(op, op(1/(X+1)))$RationalLODE(Q, UP)
+
+-- 4. Near cases that work:
+--    Expected: particular = 1/(x^2-1)
+ratDsolve(op, op(1/(X^2-1)))$RationalLODE(Q, UP)
+--    Expected: particular = (3x+1)/(x-1), basis = [2x/(x-1)];
+--    1/(x-1) = particular - (3/2)*basis.
+op1 : LQ := Dx + (1/(X*(X-1)))::LQ
+ratDsolve(op1, op1(1/(X-1)))$RationalLODE(Q, UP)
+)quit

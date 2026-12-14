@@ -11,6 +11,9 @@ import VerifiedRisch.DenSpecial
 import VerifiedRisch.ExpRegular
 import VerifiedRisch.ExpSpecBound
 import VerifiedRisch.DenKt
+import VerifiedRisch.DegBound
+import VerifiedRisch.PrimDeg
+import VerifiedRisch.PrimSpecBound
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

@@ -171,7 +171,14 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     the multiplicity of `t` in `H` and, when `t ∤ Q`, from the log-derivative test on the value
     of the coefficient at `t = 0` (`expSpecBound_spec`). Built on RTB's `sys_den_bound` and its
     exponential pole-order lemmas.
+  - `VerifiedRisch/DegBound.lean`, `PrimDeg.lean`, `PrimSpecBound.lean`: degree bounds for the
+    polynomial equation `A W′ + B W = G`. `deg A < deg B`: from the top coefficient
+    (`deg_bound_gt`). Exponential level, `deg B ≤ deg A`: above `deg G − deg A` only a special
+    degree, unique and read off the log-derivative test (`deg_bound_hom`,
+    `expSpecBound_spec_neg`). Primitive level, `deg B ≤ deg A`: RTB's `sys_deg_primL` for one
+    equation (`deg_bound_prim`), the special degree found by `K`'s parametric solver and
+    `linSolve` (`primSpecBound_spec`).
 
 ## Next step
-- For the parametric Risch equation over `K(t)`: the bound on `deg q` and the glue into `PRDESpec`. Then the log-derivative test over `K(t)`, for Theorem A (a
+- For the parametric Risch equation over `K(t)`: the glue into `PRDESpec`. Then the log-derivative test over `K(t)`, for Theorem A (a
   `RischField` for `K(t)`), and with it the exp/log tower.

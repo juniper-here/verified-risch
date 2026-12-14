@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Risch coverage tree</title>
+<meta name="claude:search" content="Flowchart of the Risch algorithm decision process with coverage by RischTragerBronstein (Lean-verified), FriCAS and SymPy: rational, primitive, hyperexponential, hypertangent, RDE, parametric problems, Trager algebraic case, mixed towers">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --field:#4fb3e8; --ink:#10223a; --paper:#ffffff; --bg:#f3f8fc; --line:#d5e4ef; --muted:#4d6178;
+  --accent:#ff7a1a; --code:#eaf3fa; --edge:#5a6f86;
+  --v:#1f8a4c; --vbg:#d9f2e2; --c:#2b7a9e; --cbg:#d8edf7; --i:#6b5bd6; --ibg:#e6e2fb;
+  --p:#b26a00; --pbg:#fbe9cc; --n:#b3261e; --nbg:#f9dcd9; --u:#5f6b78; --ubg:#e6e9ed;
+}
+:root[data-theme="dark"]{
+  --ink:#e6eef7; --paper:#11233a; --bg:#0b1726; --line:#22384f; --muted:#9db0c4; --code:#16304b; --edge:#8ea3b8;
+  --v:#6fd69a; --vbg:#14402a; --c:#7cc6e8; --cbg:#123a4e; --i:#b1a7f5; --ibg:#2b2655;
+  --p:#f2b35c; --pbg:#4a3214; --n:#f08b84; --nbg:#4c1c19; --u:#a9b4bf; --ubg:#24323f;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ink:#e6eef7; --paper:#11233a; --bg:#0b1726; --line:#22384f; --muted:#9db0c4; --code:#16304b; --edge:#8ea3b8;
+  --v:#6fd69a; --vbg:#14402a; --c:#7cc6e8; --cbg:#123a4e; --i:#b1a7f5; --ibg:#2b2655;
+  --p:#f2b35c; --pbg:#4a3214; --n:#f08b84; --nbg:#4c1c19; --u:#a9b4bf; --ubg:#24323f; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--field);color:#10223a;padding:20px 18px 16px}
+header h1{font:600 28px/1.15 Outfit,Inter,sans-serif;margin:0 0 6px}
+header p{margin:0;max-width:900px}
+main{max-width:1420px;margin:0 auto;padding:12px 12px 60px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.panel h2{font:600 17px Outfit,Inter,sans-serif;margin:0 0 6px}
+.small{font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls .lab{font-size:13px;color:var(--muted);margin-right:2px}
+.controls button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.controls button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.controls .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.s-v{color:var(--v);background:var(--vbg)} .s-c{color:var(--c);background:var(--cbg)}
+.s-i{color:var(--i);background:var(--ibg)} .s-p{color:var(--p);background:var(--pbg)}
+.s-n{color:var(--n);background:var(--nbg)} .s-u{color:var(--u);background:var(--ubg)}
+.chartwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;border-radius:10px}
+#chart{display:block;width:100%;min-width:1040px;height:auto;color:var(--ink)}
+#chart text{font-family:Inter,system-ui,sans-serif;fill:currentColor}
+#chart .node{cursor:pointer}
+#chart .node:hover .shape{stroke-width:2.6}
+#chart .node.sel .shape{stroke:var(--accent);stroke-width:3}
+#chart .node.dim{opacity:.22}
+#chart .shape{stroke-width:1.6}
+.f-v{fill:var(--vbg);stroke:var(--v)} .f-c{fill:var(--cbg);stroke:var(--c)} .f-i{fill:var(--ibg);stroke:var(--i)}
+.f-p{fill:var(--pbg);stroke:var(--p)} .f-n{fill:var(--nbg);stroke:var(--n)} .f-u{fill:var(--ubg);stroke:var(--u)}
+.f-none{fill:var(--paper);stroke:var(--edge)}
+.d-v{fill:var(--v)} .d-c{fill:var(--c)} .d-i{fill:var(--i)} .d-p{fill:var(--p)} .d-n{fill:var(--n)} .d-u{fill:var(--u)}
+#chart .edge{stroke:var(--edge);stroke-width:1.4;fill:none}
+#chart .rec{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:6 4}
+#chart .ne{stroke:var(--n);stroke-width:1.4;fill:none}
+#chart .elab{font-size:11px;fill:var(--muted)}
+#chart .ttl{font-size:12px;font-weight:600}
+#chart .gtitle{font:600 14px Outfit,Inter,sans-serif}
+#chart .grp{fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:4 4}
+#chart .ne-r{fill:var(--nbg);stroke:var(--n)} #chart text.ne-t{fill:var(--n);font-size:10px;font-weight:600}
+#chart .el-r{fill:var(--vbg);stroke:var(--v)} #chart text.el-t{fill:var(--v);font-size:11px;font-weight:600}
+#chart .badge{font-size:10.5px;font-weight:600;fill:var(--accent)}
+#chart .dotl{font-size:8px;font-weight:700;fill:#fff}
+#details{min-height:80px}
+#details h3{font:600 17px Outfit,Inter,sans-serif;margin:0 0 6px}
+#details p{margin:4px 0}
+#details ul{margin:4px 0;padding-left:18px}
+.tag{font:600 11px Inter,sans-serif;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+.notes{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:8px;font-size:14px;align-items:baseline}
+.notes .k{font-weight:600}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--code);padding:1px 4px;border-radius:4px}
+details.outline > summary{cursor:pointer;font:600 17px Outfit,Inter,sans-serif}
+.tree details{border-left:2px solid var(--line);margin:6px 0 6px 6px;padding-left:10px}
+.tree details.root{border-left:none;margin-left:0;padding-left:0}
+.tree summary{cursor:pointer;list-style:none;padding:6px 8px;border-radius:8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.tree summary::-webkit-details-marker{display:none}
+.tree summary:hover{background:var(--code)}
+.tree summary .tw{font-weight:600;color:var(--accent);width:12px;flex:none}
+.tree details[open]>summary .tw{transform:rotate(90deg);display:inline-block}
+.tree summary .ttl{font-weight:600;flex:1 1 260px}
+.tree summary .pills{display:flex;gap:4px;flex-wrap:wrap}
+.tree .body{padding:2px 8px 6px 30px;font-size:14px}
+.tree .body p{margin:4px 0}
+.tree .body ul{margin:4px 0;padding-left:18px}
+footer{font-size:13px;color:var(--muted);margin-top:24px}
+@media (max-width:520px){ header h1{font-size:23px} .notes{grid-template-columns:1fr} .tree .body{padding-left:12px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Risch coverage tree</h1>
+  <p>The Risch–Bronstein–Trager decision process drawn as a flowchart, coloured by what each implementation covers and what is checked in Lean. Click any step to read what it does.</p>
+</header>
+<main>
+  <div class="panel">
+    <div class="controls" id="controls">
+      <span class="lab">Colour by</span>
+      <button data-view="combined" aria-pressed="true">Best of all</button>
+      <button data-view="rtb" aria-pressed="false">RTB (Lean)</button>
+      <button data-view="fricas" aria-pressed="false">FriCAS</button>
+      <button data-view="sympy" aria-pressed="false">SymPy</button>
+      <span class="sep"></span>
+      <span class="lab">Highlight</span>
+      <button data-filter="all" aria-pressed="true">Everything</button>
+      <button data-filter="verified" aria-pressed="false">Verified in Lean</button>
+      <button data-filter="unverified" aria-pressed="false">Implemented, not verified</button>
+      <button data-filter="gap" aria-pressed="false">Gaps everywhere</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into the rational, primitive, exponential, tangent, algebraic and mixed cases, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
+    <p class="small">Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down, until the rational case at the bottom of the tower. "→ 4" and "→ 5" mark calls to the subroutines at the bottom.</p>
+  </div>
+  <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, and what each implementation does there.</p></div>
+  <div class="panel">
+    <h2>How far to trust the colours</h2>
+    <p class="small">Statuses are as of 14 December 2026. RTB is RischTragerBronstein at commit <code>abeb546</code>; its headline theorems build with standard axioms only. A first review of the statements (docs/RTB_SPEC_REVIEW.md) found that the headline theorems verify the yes/no answer (antiderivatives are verified on some separate routes), and that the tower and curve theorems hold for any field realizing the tower, while the step from a typed formula to that field is not proved. RTB's marks for the inner steps of the differential-equation solver are inferred from the decision theorems that use them. Maxima, Mathematica and Maple are not assessed. Rubi is a rule-based integrator, not a decision procedure, and serves only as a source of test problems. SymPy is rated on <code>risch_integrate</code>, not on the heuristics its everyday <code>integrate()</code> also tries.</p>
+  </div>
+  <div class="panel">
+    <details class="outline"><summary>The same steps as a text outline</summary><div class="tree" id="tree"></div></details>
+  </div>
+  <footer>Sources: RTB README and Lean sources at <code>abeb546</code> plus the local axiom audit; FriCAS wiki page RischImplementationStatus and FriCAS 1.3.10; SymPy <code>risch.py</code>, <code>rde.py</code>, <code>prde.py</code> (1.14). Source of this page: <code>docs/coverage/</code> in the verified-risch repository.</footer>
+</main>
+<script>
+{
+const S = {
+  v:{label:"Verified in Lean", short:"Verified"},
+  c:{label:"Verified, conditional on a checked certificate or stated hypothesis", short:"Verified*"},
+  i:{label:"Implemented, not verified", short:"Implemented"},
+  p:{label:"Partial", short:"Partial"},
+  n:{label:"Not implemented", short:"Missing"},
+  u:{label:"Not assessed or unclear", short:"Unclear"}
+};
+const RANK = {v:0,c:1,i:2,p:3,n:4,u:5};
+const IMPL = [["rtb","RTB"],["fricas","FriCAS"],["sympy","SymPy"]];
+
+/*TREE*/
+
+// index the tree by step key ("0", "2a", "A3", "4g", ...)
+const BY = {};
+(function walk(ns){ for(const n of ns){ n.key=n.t.split(" ")[0].replace(".",""); BY[n.key]=n; if(n.kids) walk(n.kids);} })(TREE);
+
+// ---- layout of the chart (SVG user units) ----
+const W=1340, H=1300;
+const cx={A:120,B:340,C:560,D:780,E:1000,F:1220};
+// shape: b box, d diamond, g dashed side box; lab: lines; ne: has a "not elementary" exit; rec: recurses; calls
+const L = [
+ {k:"0",x:670,y:40,w:300,s:"b",lab:["0. Integrand f(x)"]},
+ {k:"1",x:670,y:112,w:300,s:"b",lab:["1. Rewrite into exp, log, radicals"]},
+ {k:"2",x:670,y:184,w:300,s:"b",lab:["2. Build the tower K₀ ⊂ K₁ ⊂ … ⊂ Kₙ"]},
+ {k:"2a",x:450,y:276,w:190,h:78,s:"d",lab:["2a. New exp/log","independent?"],calls:"→ 5"},
+ {k:"2b",x:670,y:276,w:180,s:"b",lab:["2b. Constants:","zero test"]},
+ {k:"2c",x:900,y:276,w:200,s:"b",lab:["2c. Algebraic generators:","function field"]},
+ {k:"3",x:670,y:384,w:240,h:84,s:"d",lab:["3. What is the top","generator t?"]},
+ {k:"A1",x:cx.A,y:500,s:"b",lab:["A1. Polynomial part"]},
+ {k:"A2",x:cx.A,y:578,s:"b",lab:["A2. Hermite reduction"]},
+ {k:"A3",x:cx.A,y:656,s:"b",lab:["A3. Log part:","one log per residue"]},
+ {k:"A4",x:cx.A,y:734,s:"b",lab:["A4. Real form (atan)"]},
+ {k:"B1",x:cx.B,y:500,s:"b",lab:["B1. Split: polynomial","+ normal part"]},
+ {k:"B2",x:cx.B,y:578,s:"b",lab:["B2. Hermite over K[t]"]},
+ {k:"B3",x:cx.B,y:664,s:"d",lab:["B3. Residues","constant?"],ne:1},
+ {k:"B4",x:cx.B,y:764,s:"d",lab:["B4. Limited","integration ok?"],ne:1,rec:1,calls:"→ 5"},
+ {k:"B5",x:cx.B,y:936,s:"g",lab:["B5. Proved special","towers (li, log log)"]},
+ {k:"C1",x:cx.C,y:500,s:"b",lab:["C1. Split t-powers,","Hermite"]},
+ {k:"C2",x:cx.C,y:586,s:"d",lab:["C2. Residues","constant?"],ne:1},
+ {k:"C3",x:cx.C,y:684,s:"d",lab:["C3. RDE for each","tⁱ solvable?"],ne:1,calls:"→ 4"},
+ {k:"C4",x:cx.C,y:786,s:"b",lab:["C4. Constant term a₀"],rec:1,calls:"→ 5"},
+ {k:"C5",x:cx.C,y:936,s:"g",lab:["C5. exp of exp,","exp over log, curve"]},
+ {k:"D1",x:cx.D,y:500,s:"b",lab:["D1. Hermite, residues,","log part"]},
+ {k:"D2",x:cx.D,y:760,s:"d",lab:["D2. Coupled RDE","(tan) solvable?"],ne:1,calls:"→ 4"},
+ {k:"E1",x:cx.E,y:500,s:"b",lab:["E1. Integral basis"]},
+ {k:"E2",x:cx.E,y:578,s:"b",lab:["E2. Algebraic Hermite"]},
+ {k:"E3",x:cx.E,y:656,s:"b",lab:["E3. Places at infinity"]},
+ {k:"E4",x:cx.E,y:734,s:"b",lab:["E4. Residues →","divisors D"]},
+ {k:"E5",x:cx.E,y:828,s:"d",lab:["E5. Some n·D","principal?"],ne:1},
+ {k:"E6",x:cx.E,y:922,s:"b",lab:["E6. h with div h = n·D","(Riemann–Roch)"]},
+ {k:"F1",x:cx.F,y:500,s:"b",lab:["F1. exp/log towers","over a curve"]},
+ {k:"F2",x:cx.F,y:578,s:"b",lab:["F2. Radical over","an exp/log level"]},
+ {k:"F3",x:cx.F,y:656,s:"b",lab:["F3. RDE on a curve","(and log-derivatives)"]},
+ {k:"4a",x:100,y:1122,w:112,s:"b",lab:["4a. Weak","normalisation"]},
+ {k:"4b",x:222,y:1122,w:112,s:"b",lab:["4b. Normal","denominator"]},
+ {k:"4c",x:344,y:1122,w:112,s:"b",lab:["4c. Special","denominator"]},
+ {k:"4d",x:466,y:1122,w:112,s:"b",lab:["4d. Degree","bound"]},
+ {k:"4e",x:588,y:1122,w:112,s:"b",lab:["4e. SPDE","reduction"]},
+ {k:"4f",x:710,y:1122,w:112,s:"b",lab:["4f. No","cancellation"]},
+ {k:"4g",x:832,y:1122,w:112,s:"b",lab:["4g. Cancellation","cases"],rec:1},
+ {k:"5a",x:1040,y:1122,w:150,s:"b",lab:["5a. Parametric RDE,","limited integration"]},
+ {k:"5b",x:1220,y:1122,w:150,s:"b",lab:["5b. Parametric","log-derivative"]},
+ {k:"6",x:520,y:1250,w:300,s:"b",lab:["6. Output: antiderivative","or proof of none"]},
+ {k:"7",x:900,y:1250,w:280,s:"g",lab:["7. Beyond: Ei, erf, li answers","(not part of Risch)"]}
+];
+const POS={}; for(const n of L){ n.w=n.w||(n.s==="d"?150:160); n.h=n.h||(n.s==="d"?74:(n.lab.length>1?44:36)); POS[n.k]=n; }
+
+// edges: [from, to, label, kind, side]  kinds: e normal
+const E = [
+ ["0","1"],["1","2"],["2","2a"],["2","2b"],["2","2c"],
+ ["2a","3","yes"],["2b","3"],["2c","3"],
+ ["A1","A2"],["A2","A3"],["A3","A4"],
+ ["B1","B2"],["B2","B3"],["B3","B4","yes"],
+ ["C1","C2"],["C2","C3","yes"],["C3","C4","yes"],
+ ["D1","D2"],
+ ["E1","E2"],["E2","E3"],["E3","E4"],["E4","E5"],["E5","E6","yes"],
+ ["F1","F2"],["F2","F3"],
+ ["4a","4b"],["4b","4c"],["4c","4d"],["4d","4e"],["4e","4f"],["4f","4g"]
+];
+const FAN = [["A","none: rational"],["B","primitive: log, atan"],["C","exponential"],["D","tangent"],["E","algebraic over C(x)"],["F","mixed"]];
+const TERM = [["A",812,"always elementary"],["B",852,"elementary"],["C",852,"elementary"],["D",852,"elementary"],["E",1000,"elementary"]];
+
+const state={view:"combined", filter:"all", sel:null};
+const NS="http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+function combined(s){ let best=null, who=[]; for(const [k,name] of IMPL){ const x=s[k]; if(!x) continue; if(best===null||RANK[x[0]]<RANK[best]){best=x[0];who=[name];} else if(x[0]===best) who.push(name);} return [best||"u", who.join(", ")]; }
+function statusFor(n){ const s=n&&n.s; if(!s) return null; if(state.view==="combined") return combined(s)[0]; return (s[state.view]||["u"])[0]; }
+function matches(n){
+  if(state.filter==="all") return true;
+  const s=n&&n.s; if(!s) return false;
+  const vals=IMPL.map(([k])=>s[k]?s[k][0]:"u");
+  const ver = s.rtb && (s.rtb[0]==="v"||s.rtb[0]==="c");
+  if(state.filter==="verified") return ver;
+  if(state.filter==="unverified") return !ver && vals.some(v=>v==="i");
+  if(state.filter==="gap") return vals.every(v=>v==="n"||v==="p"||v==="u");
+  return true;
+}
+function bottom(n){ return n.y + n.h/2; } function top(n){ return n.y - n.h/2; }
+
+function draw(){
+  const svg=document.getElementById("chart"); svg.textContent="";
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  const defs=el("defs",{},svg);
+  for(const [id,cls] of [["ah","var(--edge)"],["ahr","var(--accent)"],["ahn","var(--n)"]]){
+    const m=el("marker",{id:id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
+    el("path",{d:"M0,0 L10,5 L0,10 z",style:"fill:"+cls},m);
+  }
+  // groups for subroutines
+  el("rect",{class:"grp",x:30,y:1050,width:870,height:130,rx:12},svg);
+  el("text",{class:"gtitle",x:46,y:1074},svg,"4. Risch differential equation y′ + a·y = b  (called by C3, D2)");
+  el("rect",{class:"grp",x:930,y:1050,width:380,height:130,rx:12},svg);
+  el("text",{class:"gtitle",x:946,y:1074},svg,"5. Parametric problems  (called by 2a, B4, C4, 4g)");
+  // recursion loop on the left margin back to step 3
+  const d3=POS["3"];
+  el("path",{class:"rec",d:`M 34 990 L 14 990 L 14 ${d3.y} L ${d3.x-d3.w/2-4} ${d3.y}`,"marker-end":"url(#ahr)"},svg);
+  el("text",{class:"badge",x:24,y:d3.y-8},svg,"↻ recurse: rerun step 3 on K, one level down");
+  el("text",{class:"badge",x:40,y:995},svg,"↻ from B4, C4, 4g");
+  // loop from 2a "no" back to 2
+  const a=POS["2a"], two=POS["2"];
+  el("path",{class:"edge",d:`M ${a.x-a.w/2} ${a.y} L ${a.x-a.w/2-40} ${a.y} L ${a.x-a.w/2-40} ${two.y} L ${two.x-two.w/2} ${two.y}`,"marker-end":"url(#ah)"},svg);
+  el("text",{class:"elab",x:a.x-a.w/2-46,y:a.y+16,"text-anchor":"end"},svg,"no: rewrite with");
+  el("text",{class:"elab",x:a.x-a.w/2-46,y:a.y+30,"text-anchor":"end"},svg,"earlier generators");
+  // edges
+  for(const [f,t,lab] of E){
+    const A=POS[f], B=POS[t];
+    let d;
+    if(Math.abs(A.y-B.y)<4){ d=`M ${A.x+A.w/2} ${A.y} L ${B.x-B.w/2-2} ${B.y}`; }
+    else if(Math.abs(A.x-B.x)<4){ d=`M ${A.x} ${bottom(A)} L ${B.x} ${top(B)-2}`; }
+    else { const my=(bottom(A)+top(B))/2; d=`M ${A.x} ${bottom(A)} L ${A.x} ${my} L ${B.x} ${my} L ${B.x} ${top(B)-2}`; }
+    el("path",{class:"edge",d:d,"marker-end":"url(#ah)"},svg);
+    if(lab) el("text",{class:"elab",x:(Math.abs(A.x-B.x)<4?A.x+6:B.x+6),y:(Math.abs(A.x-B.x)<4?bottom(A)+13:top(B)-6)},svg,lab);
+  }
+  // fan from 3
+  const fy=440;
+  el("path",{class:"edge",d:`M ${d3.x} ${bottom(d3)} L ${d3.x} ${fy}`},svg);
+  el("path",{class:"edge",d:`M ${cx.A} ${fy} L ${cx.F} ${fy}`},svg);
+  for(const [c,lab] of FAN){ const first=POS[c+"1"]; el("path",{class:"edge",d:`M ${cx[c]} ${fy} L ${cx[c]} ${top(first)-2}`,"marker-end":"url(#ah)"},svg);
+    el("text",{class:"elab",x:cx[c]+6,y:fy+16},svg,lab); }
+  // column headers (clickable via the A..F tree nodes)
+  // terminals
+  for(const [c,y,lab] of TERM){
+    const last=L.filter(n=>n.k[0]===c && n.s!=="g").sort((p,q)=>q.y-p.y)[0];
+    el("path",{class:"edge",d:`M ${cx[c]} ${bottom(last)} L ${cx[c]} ${y-14}`,"marker-end":"url(#ah)"},svg);
+    el("rect",{class:"el-r",x:cx[c]-62,y:y-13,width:124,height:26,rx:13},svg);
+    el("text",{class:"el-t",x:cx[c],y:y+4,"text-anchor":"middle"},svg,lab);
+  }
+  // F has no terminal: open end
+  el("text",{class:"elab",x:cx.F,y:bottom(POS.F3)+22,"text-anchor":"middle"},svg,"decided only in part,");
+  el("text",{class:"elab",x:cx.F,y:bottom(POS.F3)+36,"text-anchor":"middle"},svg,"by any implementation");
+  // nodes
+  for(const n of L){
+    const t=BY[n.k]; const st=statusFor(t)||"none";
+    const g=el("g",{class:"node"+(state.sel===n.k?" sel":"")+(matches(t)?"":" dim"),tabindex:"0",role:"button","aria-label":t?t.t:n.lab.join(" ")},svg);
+    g.addEventListener("click",()=>select(n.k));
+    g.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.k);} });
+    if(n.s==="d"){
+      el("polygon",{class:"shape f-"+st,points:`${n.x},${n.y-n.h/2} ${n.x+n.w/2},${n.y} ${n.x},${n.y+n.h/2} ${n.x-n.w/2},${n.y}`},g);
+    } else {
+      el("rect",{class:"shape f-"+st,x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:8,style:n.s==="g"?"stroke-dasharray:5 4":""},g);
+    }
+    const lh=14, y0=n.y-(n.lab.length-1)*lh/2+4-(n.s==="d"?6:3);
+    n.lab.forEach((s,i)=>el("text",{class:"ttl",x:n.x,y:y0+i*lh,"text-anchor":"middle"},g,s));
+    // three dots: RTB, FriCAS, SymPy
+    if(t&&t.s){
+      const dy=n.s==="d"? n.y+n.h/2-15 : n.y+n.h/2+0.5; const xs=n.s==="d"?[n.x-13,n.x,n.x+13]:[n.x+n.w/2-40,n.x+n.w/2-27,n.x+n.w/2-14];
+      IMPL.forEach(([k,name],i)=>{ const sv=(t.s[k]||["u"])[0];
+        const c=el("circle",{class:"d-"+sv,cx:xs[i],cy:dy,r:6},g); el("title",{},c,name+": "+S[sv].label);
+        el("text",{class:"dotl",x:xs[i],y:dy+3,"text-anchor":"middle"},g,name[0]); });
+    }
+    if(n.ne){
+      el("path",{class:"ne",d:`M ${n.x+n.w/2} ${n.y} L ${n.x+n.w/2+11} ${n.y}`,"marker-end":"url(#ahn)"},svg);
+      el("rect",{class:"ne-r",x:n.x+n.w/2+12,y:n.y-10,width:56,height:20,rx:5},svg);
+      el("text",{class:"ne-t",x:n.x+n.w/2+40,y:n.y+4,"text-anchor":"middle"},svg,"not elem.");
+      el("text",{class:"elab",x:n.x+n.w/2+2,y:n.y-7},svg,"no"); }
+    if(n.rec) el("text",{class:"badge",style:"font-size:15px",x:(n.s==="d"?n.x+12:n.x+n.w/2+3),y:(n.s==="d"?n.y-n.h/2+8:n.y-n.h/2+4)},svg,"↻");
+    if(n.calls) el("text",{class:"badge",x:(n.s==="d"?n.x+n.w/4+6:n.x-n.w/2),y:(n.s==="d"?n.y+n.h/4+12:n.y+n.h/2+13),"text-anchor":"start"},svg,n.calls);
+  }
+}
+function select(k){
+  state.sel=k; draw(); const n=BY[k]; const d=document.getElementById("details"); d.textContent="";
+  if(!n) return;
+  el2("h3",d,n.t);
+  if(n.d) el2("p",d,n.d);
+  if(n.b){ const p=el2("p",d,""); el2("span",p,"Branches").className="tag"; const ul=el2("ul",d,""); n.b.forEach(x=>el2("li",ul,x)); }
+  if(n.r){ const p=el2("p",d,""); el2("span",p,"Recurses").className="tag"; p.appendChild(document.createTextNode(n.r)); }
+  if(n.s){ const g=el2("div",d,""); g.className="notes";
+    for(const [k,name] of IMPL){ const x=n.s[k]; if(!x) continue; el2("span",g,name).className="k";
+      const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); } }
+  if(n.kids){ const p=el2("p",d,""); p.className="small"; p.textContent="Sub-steps: "+n.kids.map(c=>c.t.split(" ")[0]).join(" ")+" (click them in the chart)."; }
+}
+function el2(tag,parent,text){ const e=document.createElement(tag); if(text) e.textContent=text; parent.appendChild(e); return e; }
+
+// text outline (secondary)
+function pill(code, text){ const e=document.createElement("span"); e.className="pill s-"+code; e.textContent=text; e.title=S[code].label; return e; }
+function renderTree(nodes, parent, depth){
+  for(const n of nodes){
+    const det=document.createElement("details"); if(depth===0) det.className="root"; if(depth<1) det.open=true;
+    const sum=document.createElement("summary");
+    const tw=document.createElement("span"); tw.className="tw"; tw.textContent="›"; sum.appendChild(tw);
+    const ttl=document.createElement("span"); ttl.className="ttl"; ttl.textContent=n.t; sum.appendChild(ttl);
+    const pills=document.createElement("span"); pills.className="pills";
+    if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]||["u",""]; pills.appendChild(pill(x[0], name+": "+S[x[0]].short)); }
+    sum.appendChild(pills); det.appendChild(sum);
+    const body=document.createElement("div"); body.className="body";
+    if(n.d) el2("p",body,n.d);
+    if(n.b){ const ul=el2("ul",body,""); n.b.forEach(x=>el2("li",ul,x)); }
+    if(n.r) el2("p",body,"Recurses: "+n.r);
+    if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]; if(x) el2("p",body,name+": "+S[x[0]].label+(x[1]?". "+x[1]:".")); }
+    det.appendChild(body);
+    if(n.kids) renderTree(n.kids, det, depth+1);
+    parent.appendChild(det);
+  }
+}
+const lg=document.getElementById("legend");
+for(const k of ["v","c","i","p","n","u"]){ const sp=document.createElement("span"); sp.appendChild(pill(k,S[k].short)); sp.appendChild(document.createTextNode(S[k].label)); lg.appendChild(sp); }
+document.getElementById("controls").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.view){ state.view=b.dataset.view; document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed", x===b)); }
+  if(b.dataset.filter){ state.filter=b.dataset.filter; document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed", x===b)); }
+  draw();
+});
+renderTree(TREE, document.getElementById("tree"), 0);
+draw();
+}
+</script>
+</body>
+</html>

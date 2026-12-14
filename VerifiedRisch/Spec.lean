@@ -11,8 +11,8 @@ into `K`. On top of the field operations, a field that the Risch algorithm can w
 three procedures, collected in `RischOps`:
 
 * `integrate f`: either an elementary antiderivative of `f`, in the form
-  `f = g′ + Σ_{R(γ) = 0} γ · (S(γ))′ / S(γ)` (a rational part and a Rothstein–Trager log part),
-  or the verdict that `f` has no elementary antiderivative;
+  `f = g′ + Σ_{R(γ) = 0} C(γ) · (S(γ))′ / S(γ)` with every `C(γ)` a constant, or the verdict that
+  `f` has no elementary antiderivative;
 * `prde a bs`: all solutions `y` and constants `c` of the parametric equation
   `y′ + a y = Σ cᵢ bᵢ`, as a spanning family together with linear conditions;
 * `logDerivRel f ws`: a relation `n f = v′ / v + Σ cᵢ wᵢ` with `n ≠ 0` and rational `cᵢ`, or the
@@ -23,8 +23,10 @@ builds a `RischField` for `K(t)` from one for `K`; this file only states the con
 `VerifiedRisch.Base` gives the instance for `ℚ`.
 
 The specification of a log part quantifies over every differential extension `E` of `K` in which
-the polynomials `R` split, so it says nothing about how roots are represented. For an empty log
-part it is just `f = g′`.
+the polynomials `R` split, so it says nothing about how roots are represented. A Rothstein–Trager
+log part is the case `C = z` (with `R` the resultant); a log part read off the residues of `b / s`
+is `R = s`, `C = ` the residue polynomial, `S = t - z`. For an empty log part the specification
+is just `f = g′`.
 -/
 
 universe u
@@ -44,10 +46,11 @@ def combo {K : Type*} [Mul K] [AddCommMonoid K] (cs bs : List K) : K :=
     combo (c :: cs) (b :: bs) = c * b + combo cs bs := by
   simp [combo]
 
-/-- One term `Σ_{R(γ) = 0} γ · logDeriv (S(γ))` of a log part, as codes: `R` and `S` are
+/-- One term `Σ_{R(γ) = 0} C(γ) · logDeriv (S(γ))` of a log part, as codes: `R`, `C` and `S` are
 polynomials in a new variable `z` with coefficients in the field. -/
 structure LogTerm (α : Type*) where
   R : GPoly α
+  C : GPoly α
   S : GPoly α
 
 /-- The answer of the integrator. -/
@@ -61,26 +64,37 @@ section Semantics
 
 variable {K : Type u} [Field K] [Differential K]
 
-/-- The value in `E` of one log term `(R, S)` over `K`: the sum of `γ · logDeriv (S(γ))` over the
-roots `γ` of `R` in `E`, counted with multiplicity. -/
-noncomputable def logTermValue (E : Type u) [Field E] [Differential E] [Algebra K E]
-    (R S : K[X]) : E :=
-  ((R.map (algebraMap K E)).roots.map fun γ ↦
-    γ * logDeriv ((S.map (algebraMap K E)).eval γ)).sum
+/-- A log term `(R, C, S)` over `K`, as polynomials. -/
+structure LogPoly (K : Type*) [Field K] where
+  R : K[X]
+  C : K[X]
+  S : K[X]
 
-/-- `f = g′ + Σ (log terms)` holds in every differential extension of `K` in which each `R`
-splits. -/
-def Holds (f g : K) (logs : List (K[X] × K[X])) : Prop :=
+/-- The roots in `E` of `R`, counted with multiplicity. -/
+noncomputable def LogPoly.roots (E : Type u) [Field E] [Algebra K E] (l : LogPoly K) :
+    Multiset E :=
+  (l.R.map (algebraMap K E)).roots
+
+/-- The value in `E` of one log term: the sum of `C(γ) · logDeriv (S(γ))` over the roots `γ` of
+`R` in `E`, counted with multiplicity. -/
+noncomputable def LogPoly.value (E : Type u) [Field E] [Differential E] [Algebra K E]
+    (l : LogPoly K) : E :=
+  (l.roots E |>.map fun γ ↦
+    (l.C.map (algebraMap K E)).eval γ * logDeriv ((l.S.map (algebraMap K E)).eval γ)).sum
+
+/-- In every differential extension `E` of `K` in which each `R` splits, every coefficient `C(γ)`
+is a constant and `f = g′ + Σ (log terms)`. -/
+def Holds (f g : K) (logs : List (LogPoly K)) : Prop :=
   ∀ (E : Type u) [Field E] [Differential E] [Algebra K E] [DifferentialAlgebra K E],
-    (∀ l ∈ logs, (l.1.map (algebraMap K E)).roots.card = l.1.natDegree) →
-      algebraMap K E f =
-        (algebraMap K E g)′ + (logs.map fun l ↦ logTermValue E l.1 l.2).sum
+    (∀ l ∈ logs, Multiset.card (l.roots E) = l.R.natDegree) →
+      (∀ l ∈ logs, ∀ γ ∈ l.roots E, ((l.C.map (algebraMap K E)).eval γ)′ = 0) ∧
+      algebraMap K E f = (algebraMap K E g)′ + (logs.map fun l ↦ l.value E).sum
 
 /-- With no log part, `Holds` is the equation `f = g′` in `K`. -/
 lemma holds_nil_iff (f g : K) : Holds f g [] ↔ f = g′ := by
   constructor
   · intro h
-    have := h K (fun _ h ↦ by simp at h)
+    have := (h K (fun _ h ↦ by simp at h)).2
     simpa using this
   · intro h E _ _ _ _ _
     simp [h, deriv_algebraMap]
@@ -88,7 +102,7 @@ lemma holds_nil_iff (f g : K) : Holds f g [] ↔ f = g′ := by
 /-- The specification of `integrate` at `f`, given the semantics `sem` of codes and `toPoly` of
 coefficient lists. -/
 def IntSpec {α : Type*} (sem : α → K) (toPoly : GPoly α → K[X]) (f : K) : IntResult α → Prop
-  | .elem g logs => Holds f (sem g) (logs.map fun l ↦ (toPoly l.R, toPoly l.S))
+  | .elem g logs => Holds f (sem g) (logs.map fun l ↦ ⟨toPoly l.R, toPoly l.C, toPoly l.S⟩)
   | .nonElem => ¬ HasElementaryIntegral f
 
 /-- The specification of `prde a bs = (hs, rows)`: for every `y` and constants `cs`, `y` solves

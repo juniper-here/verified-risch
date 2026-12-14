@@ -14,15 +14,15 @@ T05	sympy	proved
 T06	known	proved
 T06	fricas	proved
 T06	sympy	proved
-T07	known	not confirmed
+T07	known	proved
 T07	fricas	proved
 T07	sympy	proved
 T08	known	proved
 T08	fricas	proved
 T08	sympy	proved
-T09	known	not confirmed
-T09	fricas	not confirmed
-T09	sympy	not confirmed
+T09	known	proved
+T09	fricas	proved
+T09	sympy	proved
 T10	known	proved
 T10	fricas	proved
 T10	sympy	proved
@@ -33,9 +33,9 @@ T12	sympy	proved
 T13	known	proved
 T13	fricas	proved
 T13	sympy	proved
-T14	known	not confirmed
-T14	fricas	not confirmed
-T14	sympy	not confirmed
+T14	known	proved
+T14	fricas	proved
+T14	sympy	proved
 T15	known	proved
 T15	fricas	proved
 T15	sympy	proved

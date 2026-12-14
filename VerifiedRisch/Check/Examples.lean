@@ -44,4 +44,13 @@ example : check G₁ f₁ = true := by decide +kernel
 /-- A wrong answer is not accepted: `exp(√x) / √(√x + 2)` against `f₁`. -/
 example : check (div (exp sx) (root (add sx (const 2)) 2)) f₁ = false := by decide +kernel
 
+/-- The `exp` rewrite does not make wrong answers pass: `exp(2x)/2` is not an antiderivative of
+`exp(x) exp(x + 1)` (it is off by the factor `e`). -/
+example : check (div (exp (mul (const 2) var)) (const 2)) (mul (exp var) (exp (add var (const 1))))
+    = false := by decide +kernel
+
+/-- Nor does the `log` rewrite: `log(x)^2 / 2` is not an antiderivative of `log(x^2) / x`. -/
+example : check (div (pow (log var) 2) (const 2)) (div (log (pow var 2)) var) = false := by
+  decide +kernel
+
 end VerifiedRisch.Check.Examples

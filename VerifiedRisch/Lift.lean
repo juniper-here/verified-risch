@@ -1,5 +1,5 @@
 import VerifiedRisch.ConstBridge
-import VerifiedRisch.Descent
+import VerifiedRisch.LimDescent
 import RischTragerBronstein.Mixed.PrimGen
 
 /-!
@@ -29,8 +29,12 @@ theorem exists_lift (hconst : ∀ a : K, a′ = 0 → a ∈ Set.range (algebraMa
     ∃ F₁ : IntermediateField (constants E) E, DerivClosed F₁ ∧
       (∀ f : F₀, algebraMap K E (algebraMap F₀ K f) ∈ F₁) ∧
       Transcendental F₁ (algebraMap K E t) ∧
-      ∀ y ∈ F₁, ∀ f g : F₀, y′ + algebraMap K E (algebraMap F₀ K f) * y =
-        algebraMap K E (algebraMap F₀ K g) → ∃ y₀ : F₀, y₀′ + f * y₀ = g := by
+      (∀ y ∈ F₁, ∀ f g : F₀, y′ + algebraMap K E (algebraMap F₀ K f) * y =
+        algebraMap K E (algebraMap F₀ K g) → ∃ y₀ : F₀, y₀′ + f * y₀ = g) ∧
+      ∀ y ∈ F₁, ∀ κ : E, κ′ = 0 → ∀ f g h : F₀,
+        y′ + algebraMap K E (algebraMap F₀ K f) * y = algebraMap K E (algebraMap F₀ K g) +
+          κ * algebraMap K E (algebraMap F₀ K h) →
+        ∃ y₀ e : F₀, e′ = 0 ∧ y₀′ + f * y₀ = g + e * h := by
   classical
   let j₀ : F₀ →+* E := (algebraMap K E).comp (algebraMap F₀ K)
   have hj₀ : ∀ f : F₀, (j₀ f)′ = j₀ f′ := fun f ↦ by
@@ -48,7 +52,7 @@ theorem exists_lift (hconst : ∀ a : K, a′ = 0 → a ∈ Set.range (algebraMa
     rintro _ (⟨c, rfl⟩ | ⟨f, rfl⟩)
     · exact IntermediateField.subset_adjoin _ _ c.2
     · exact T.algebraMap_mem f
-  refine ⟨F₁, ?_, fun f ↦ IntermediateField.subset_adjoin _ _ ⟨f, rfl⟩, ?_, ?_⟩
+  refine ⟨F₁, ?_, fun f ↦ IntermediateField.subset_adjoin _ _ ⟨f, rfl⟩, ?_, ?_, ?_⟩
   · -- closed under the derivation
     let _ : Differential (constants E) := ⟨0⟩
     have : DifferentialAlgebra (constants E) E := ⟨fun c ↦ c.2⟩
@@ -80,5 +84,11 @@ theorem exists_lift (hconst : ∀ a : K, a′ = 0 → a ∈ Set.range (algebraMa
     have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
     have : CharZero F₀ := (algebraMap F₀ K).charZero
     exact rde_descent f g (hle y hy) h
+  · -- limited-integration problems descend
+    intro y hy κ hκ f g h heq
+    have : DifferentialAlgebra F₀ E := ⟨hj₀⟩
+    have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
+    have : CharZero F₀ := (algebraMap F₀ K).charZero
+    exact lim_descent f g h (hle y hy) hκ heq
 
 end VerifiedRisch

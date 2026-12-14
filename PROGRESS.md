@@ -97,8 +97,11 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     output satisfies the spec (`A/D − q = g′ + log part`).
   - `VerifiedRisch/Examples/NormalPart.lean`: `1/(x² − 2)` and `x³/(x² + 1)` over `ℚ(x)`,
     checked with `native_decide` (labelled in the axiom audit).
-  - Left in 1.5: the exponential special part, and the "not elementary" direction when a
-    residue is not constant (needs a general bridge for new constants).
+  - `VerifiedRisch/ExpPart.lean`: at an exponential level, `expNormalPart` first splits off
+    `t ^ k` (RTB's `expSplit`), then runs `normalPart`; `expNormalPart_sound` leaves a Laurent
+    polynomial `q + v / t ^ k` for steps 1.6–1.8. Example: `(t + 1)/(t (t − 1))` at `t = eˣ`.
+  - Left in 1.5: the "not elementary" direction when a residue is not constant (needs a
+    general bridge for new constants), and that the internal checks always pass.
 
 ## Next step
-- Step 1.5: the exponential special part, then the "not elementary" direction.
+- Step 1.5: the "not elementary" direction (constants bridge) and completeness of the checks.

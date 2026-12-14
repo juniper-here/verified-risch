@@ -14,6 +14,14 @@ import VerifiedRisch.DenKt
 import VerifiedRisch.DegBound
 import VerifiedRisch.PrimDeg
 import VerifiedRisch.PrimSpecBound
+import VerifiedRisch.NormFrac
+import VerifiedRisch.KtEq
+import VerifiedRisch.KtCode
+import VerifiedRisch.KtDeg
+import VerifiedRisch.KtFacts
+import VerifiedRisch.KtDen
+import VerifiedRisch.KtRows
+import VerifiedRisch.KtSpec
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

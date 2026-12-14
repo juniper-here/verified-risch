@@ -1,4 +1,5 @@
 import VerifiedRisch.Spec
+import VerifiedRisch.RatIntRoots
 import RischTragerBronstein.Liouville.Strong
 
 /-!
@@ -115,6 +116,13 @@ def ratOps : RischOps ℚ where
   prde a bs := ([1], [bs.map Neg.neg ++ [a]])
   logDerivRel f ws :=
     if f = 0 ∨ sumSq ws ≠ 0 then some (1, ws.map fun w ↦ f * w / sumSq ws, 1) else none
+  intRoots := ratIntRoots
+
+lemma toPoly_ofDecidableField (p : List ℚ) :
+    GPoly.toPoly (CField.ofDecidableField ℚ rat_deriv) p = CPoly.toPoly p := by
+  induction p with
+  | nil => rfl
+  | cons a p ih => simp only [GPoly.toPoly_cons, CPoly.toPoly_cons, ih]; rfl
 
 /-- `ratOps` meets the specification. -/
 def ratRischField : RischField ℚ ratOps where
@@ -158,5 +166,9 @@ def ratRischField : RischField ℚ ratOps where
       have hv : logDeriv v = 0 := (logDeriv_eq_zero _).2 (rat_deriv v)
       rw [hv, zero_add, combo_eq_zero_of_forall _ _ (eq_zero_of_sumSq_eq_zero h.2)] at hrel
       exact h.1 ((mul_eq_zero.1 hrel).resolve_left (by exact_mod_cast hn))
+  intRoots_spec p _ hp n := by
+    have e := toPoly_ofDecidableField p
+    exact (ratIntRoots_spec p (e ▸ hp) n).trans
+      (Iff.of_eq (congrArg (fun P : ℚ[X] ↦ P.eval (n : ℚ) = 0) e.symm))
 
 end VerifiedRisch

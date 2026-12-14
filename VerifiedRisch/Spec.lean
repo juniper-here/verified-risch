@@ -16,7 +16,8 @@ three procedures, collected in `RischOps`:
 * `prde a bs`: all solutions `y` and constants `c` of the parametric equation
   `y′ + a y = Σ cᵢ bᵢ`, as a spanning family together with linear conditions;
 * `logDerivRel f ws`: a relation `n f = v′ / v + Σ cᵢ wᵢ` with `n ≠ 0` and rational `cᵢ`, or the
-  verdict that none exists.
+  verdict that none exists;
+* `intRoots p`: the integer roots of a nonzero polynomial whose coefficients are constants.
 
 `RischField` holds the proofs that these do what they say. The tower construction (later steps)
 builds a `RischField` for `K(t)` from one for `K`; this file only states the contract, and
@@ -134,6 +135,7 @@ structure RischOps (α : Type*) where
   integrate : α → IntResult α
   prde : α → List α → List α × List (List α)
   logDerivRel : α → List α → Option (ℤ × List ℚ × α)
+  intRoots : List α → List ℤ
 
 /-- The proofs that `P` is correct for the differential field `K`. -/
 structure RischField {α : Type*} (K : Type u) [Field K] [Differential K] [CharZero K]
@@ -144,6 +146,8 @@ structure RischField {α : Type*} (K : Type u) [Field K] [Differential K] [CharZ
     ((P.prde a bs).2.map fun ρ ↦ ρ.map M.sem)
   logDerivRel_spec : ∀ f ws, LogDerivRelSpec (M.sem f) (ws.map M.sem)
     ((P.logDerivRel f ws).map fun r ↦ (r.1, r.2.1, M.sem r.2.2))
+  intRoots_spec : ∀ p : List α, (∀ a ∈ p, (M.sem a)′ = 0) → GPoly.toPoly M p ≠ 0 →
+    ∀ n : ℤ, n ∈ P.intRoots p ↔ (GPoly.toPoly M p).eval (n : K) = 0
 
 /-- Sanity check of the specification: an answer without a log part is an elementary integral. -/
 theorem hasElementaryIntegral_of_holds_nil {K : Type u} [Field K] [Differential K] {f g : K}

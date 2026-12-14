@@ -65,6 +65,7 @@ main{max-width:1420px;margin:0 auto;padding:12px 12px 60px}
 #chart .ne-r{fill:var(--nbg);stroke:var(--n)} #chart text.ne-t{fill:var(--n);font-size:10px;font-weight:600}
 #chart .el-r{fill:var(--vbg);stroke:var(--v)} #chart text.el-t{fill:var(--v);font-size:11px;font-weight:600}
 #chart .badge{font-size:10.5px;font-weight:600;fill:var(--accent)}
+#chart .opt .shape{stroke-dasharray:5 4} #chart text.optt{font-size:10px;font-style:italic;fill:var(--muted)} #chart .optbox{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4}
 #chart .dotl{font-size:8px;font-weight:700;fill:#fff}
 #details{min-height:80px}
 #details h3{font:600 17px Outfit,Inter,sans-serif;margin:0 0 6px}
@@ -113,7 +114,7 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
     </div>
     <div class="legend" id="legend"></div>
     <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into the rational, primitive, exponential, tangent, algebraic and mixed cases, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
-    <p class="small">Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down, until the rational case at the bottom of the tower. "→ 4" and "→ 5" mark calls to the subroutines at the bottom.</p>
+    <p class="small">Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down, until the rational case at the bottom of the tower. "→ 4" and "→ 5" mark calls to the subroutines at the bottom. Dashed outlines mark optional steps: the tangent case and the arctangent forms only keep answers real, since over ℂ tan is a rational function of exp(ix) and arctan is a log.</p>
   </div>
   <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, and what each implementation does there.</p></div>
   <div class="panel">
@@ -159,7 +160,7 @@ const L = [
  {k:"A1",x:cx.A,y:500,s:"b",lab:["A1. Polynomial part"]},
  {k:"A2",x:cx.A,y:578,s:"b",lab:["A2. Hermite reduction"]},
  {k:"A3",x:cx.A,y:656,s:"b",lab:["A3. Log part:","one log per residue"]},
- {k:"A4",x:cx.A,y:734,s:"b",lab:["A4. Real form (atan)"]},
+ {k:"A4",x:cx.A,y:734,s:"b",lab:["A4. Real form (atan)"],opt:1},
  {k:"B1",x:cx.B,y:500,s:"b",lab:["B1. Split: polynomial","+ normal part"]},
  {k:"B2",x:cx.B,y:578,s:"b",lab:["B2. Hermite over K[t]"]},
  {k:"B3",x:cx.B,y:664,s:"d",lab:["B3. Residues","constant?"],ne:1},
@@ -170,8 +171,8 @@ const L = [
  {k:"C3",x:cx.C,y:684,s:"d",lab:["C3. RDE for each","tⁱ solvable?"],ne:1,calls:"→ 4"},
  {k:"C4",x:cx.C,y:786,s:"b",lab:["C4. Constant term a₀"],rec:1,calls:"→ 5"},
  {k:"C5",x:cx.C,y:936,s:"g",lab:["C5. exp of exp,","exp over log, curve"]},
- {k:"D1",x:cx.D,y:500,s:"b",lab:["D1. Hermite, residues,","log part"]},
- {k:"D2",x:cx.D,y:760,s:"d",lab:["D2. Coupled RDE","(tan) solvable?"],ne:1,calls:"→ 4"},
+ {k:"D1",x:cx.D,y:500,s:"b",lab:["D1. Hermite, residues,","log part"],opt:1},
+ {k:"D2",x:cx.D,y:760,s:"d",lab:["D2. Coupled RDE","(tan) solvable?"],ne:1,calls:"→ 4",opt:1},
  {k:"E1",x:cx.E,y:500,s:"b",lab:["E1. Integral basis"]},
  {k:"E2",x:cx.E,y:578,s:"b",lab:["E2. Algebraic Hermite"]},
  {k:"E3",x:cx.E,y:656,s:"b",lab:["E3. Places at infinity"]},
@@ -207,7 +208,7 @@ const E = [
  ["F1","F2"],["F2","F3"],
  ["4a","4b"],["4b","4c"],["4c","4d"],["4d","4e"],["4e","4f"],["4f","4g"]
 ];
-const FAN = [["A","none: rational"],["B","primitive: log, atan"],["C","exponential"],["D","tangent"],["E","algebraic over C(x)"],["F","mixed"]];
+const FAN = [["A","none: rational"],["B","primitive: log (atan optional)"],["C","exponential"],["D","tangent (optional)"],["E","algebraic over C(x)"],["F","mixed"]];
 const TERM = [["A",812,"always elementary"],["B",852,"elementary"],["C",852,"elementary"],["D",852,"elementary"],["E",1000,"elementary"]];
 
 const state={view:"combined", filter:"all", sel:null};
@@ -274,13 +275,18 @@ function draw(){
     el("rect",{class:"el-r",x:cx[c]-62,y:y-13,width:124,height:26,rx:13},svg);
     el("text",{class:"el-t",x:cx[c],y:y+4,"text-anchor":"middle"},svg,lab);
   }
+  // optional tangent column
+  { el("rect",{class:"optbox",x:cx.D-96,y:466,width:192,height:440,rx:12},svg);
+    el("text",{class:"optt",x:cx.D,y:884,"text-anchor":"middle"},svg,"optional: over ℂ, tan → case C;");
+    el("text",{class:"optt",x:cx.D,y:897,"text-anchor":"middle"},svg,"same yes/no, keeps answers real"); }
+  { const a4=POS.A4; el("text",{class:"optt",x:a4.x+a4.w/2+4,y:a4.y-6,"text-anchor":"start"},svg,"optional"); }
   // F has no terminal: open end
   el("text",{class:"elab",x:cx.F,y:bottom(POS.F3)+22,"text-anchor":"middle"},svg,"decided only in part,");
   el("text",{class:"elab",x:cx.F,y:bottom(POS.F3)+36,"text-anchor":"middle"},svg,"by any implementation");
   // nodes
   for(const n of L){
     const t=BY[n.k]; const st=statusFor(t)||"none";
-    const g=el("g",{class:"node"+(state.sel===n.k?" sel":"")+(matches(t)?"":" dim"),tabindex:"0",role:"button","aria-label":t?t.t:n.lab.join(" ")},svg);
+    const g=el("g",{class:"node"+(n.opt?" opt":"")+(state.sel===n.k?" sel":"")+(matches(t)?"":" dim"),tabindex:"0",role:"button","aria-label":t?t.t:n.lab.join(" ")},svg);
     g.addEventListener("click",()=>select(n.k));
     g.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.k);} });
     if(n.s==="d"){
@@ -310,7 +316,9 @@ function select(k){
   state.sel=k; draw(); const n=BY[k]; const d=document.getElementById("details"); d.textContent="";
   if(!n) return;
   el2("h3",d,n.t);
+  if(n.opt){ const p=el2("p",d,""); el2("span",p,"Optional").className="tag"; p.appendChild(document.createTextNode(n.opt.replace(/^Optional\. /,""))); }
   if(n.d) el2("p",d,n.d);
+  if(n.optnote){ const p=el2("p",d,""); el2("span",p,"Optional").className="tag"; p.appendChild(document.createTextNode(n.optnote)); }
   if(n.b){ const p=el2("p",d,""); el2("span",p,"Branches").className="tag"; const ul=el2("ul",d,""); n.b.forEach(x=>el2("li",ul,x)); }
   if(n.r){ const p=el2("p",d,""); el2("span",p,"Recurses").className="tag"; p.appendChild(document.createTextNode(n.r)); }
   if(n.s){ const g=el2("div",d,""); g.className="notes";
@@ -332,7 +340,9 @@ function renderTree(nodes, parent, depth){
     if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]||["u",""]; pills.appendChild(pill(x[0], name+": "+S[x[0]].short)); }
     sum.appendChild(pills); det.appendChild(sum);
     const body=document.createElement("div"); body.className="body";
+    if(n.opt) el2("p",body,n.opt);
     if(n.d) el2("p",body,n.d);
+    if(n.optnote) el2("p",body,n.optnote);
     if(n.b){ const ul=el2("ul",body,""); n.b.forEach(x=>el2("li",ul,x)); }
     if(n.r) el2("p",body,"Recurses: "+n.r);
     if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]; if(x) el2("p",body,name+": "+S[x[0]].label+(x[1]?". "+x[1]:".")); }

@@ -43,6 +43,12 @@ main{max-width:1420px;margin:0 auto;padding:12px 12px 60px}
 .s-v{color:var(--v);background:var(--vbg)} .s-c{color:var(--c);background:var(--cbg)}
 .s-i{color:var(--i);background:var(--ibg)} .s-p{color:var(--p);background:var(--pbg)}
 .s-n{color:var(--n);background:var(--nbg)} .s-u{color:var(--u);background:var(--ubg)}
+.tests{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.tests th{font:600 11px Inter,sans-serif;text-align:left;color:var(--muted,#666);padding:4px 6px;border-bottom:1px solid var(--line)}
+.tests td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tests code{font-size:12px;word-break:break-word}
+.tw-wrap{overflow-x:auto}
+.r-good{color:var(--v);background:var(--vbg)} .r-bad{color:#fff;background:#c0392b} .r-none{color:var(--u);background:var(--ubg)}
 .chartwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;border-radius:10px}
 #chart{display:block;width:100%;min-width:1040px;height:auto;color:var(--ink)}
 #chart text{font-family:Inter,system-ui,sans-serif;fill:currentColor}
@@ -115,9 +121,9 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
     </div>
     <div class="legend" id="legend"></div>
     <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
-    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. The dashed panel on the right lists extensions kept out of the core for now.</p>
+    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. Clicking a step also lists the hand-picked test integrals aimed at it, with each tool's result. The dashed panel on the right lists extensions kept out of the core for now.</p>
   </div>
-  <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, and what each implementation does there.</p></div>
+  <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, what each implementation does there, and how each tool did on the test integrals for it.</p></div>
   <div class="panel">
     <h2>What the test runs found</h2>
     <p class="small">rtb, FriCAS 1.3.10 and SymPy 1.14 (<code>risch_integrate</code>) were run on RTB's own 3,432 test integrals and on 1,719 problems from Rubi's independent test suites. Every wrong answer below was checked by differentiating an antiderivative. Details: docs/COMPARISON.md.</p>
@@ -151,6 +157,7 @@ const RANK = {v:0,c:1,i:2,p:3,n:4,u:5};
 const IMPL = [["rtb","RTB"],["fricas","FriCAS"],["sympy","SymPy"]];
 
 /*TREE*/
+/*TESTS*/
 
 // index the tree by step key ("0", "2a", "A3", "4g", ...)
 const BY = {};
@@ -358,6 +365,16 @@ function select(k){
   if(n.s){ const g=el2("div",d,""); g.className="notes";
     for(const [k,name] of IMPL){ const x=n.s[k]; if(!x) continue; el2("span",g,name).className="k";
       const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); } }
+  const rows=[]; (function gather(m){ for(const r of (TESTS[m.key]||[])) rows.push([m.key,r]); (m.kids||[]).forEach(gather); })(n);
+  if(rows.length){ const p=el2("p",d,""); el2("span",p,"Tests").className="tag";
+    p.appendChild(document.createTextNode(rows.length+" hand-picked integral"+(rows.length>1?"s":"")+" aimed at this step. Expected: E elementary, N not elementary, ? decided by RTB's certificate. \u201cChecked\u201d means the antiderivative was verified by differentiation outside Lean; \u201ccertified\u201d means RTB's Lean theorem covers it. Hover a result for the tool's output."));
+    const w=el2("div",d,""); w.className="tw-wrap"; const tb=el2("table",w,""); tb.className="tests";
+    const hr=el2("tr",tb,""); ["Test","Integrand","Exp.","RTB","FriCAS","SymPy"].forEach(h=>el2("th",hr,h));
+    for(const [k,r] of rows){ const tr=el2("tr",tb,""); el2("td",tr,r.id+(k!==n.key?" ("+k+")":""));
+      const td=el2("td",tr,""); el2("code",td,r.f); if(r.curve){ td.appendChild(document.createTextNode(" where ")); el2("code",td,r.curve+" = 0"); }
+      if(r.note){ const sm=el2("div",td,r.note); sm.className="small"; }
+      el2("td",tr,r.expect);
+      for(const t of ["rtb","fricas","sympy"]){ const c=r[t]; const td2=el2("td",tr,""); const pl=el2("span",td2,c[1]); pl.className="pill r-"+c[0]; pl.title=c[2]; } } }
   if(n.kids){ const p=el2("p",d,""); p.className="small"; p.textContent="Sub-steps: "+n.kids.map(c=>c.t.split(" ")[0]).join(" ")+" (click them in the chart)."; }
 }
 function el2(tag,parent,text){ const e=document.createElement(tag); if(text) e.textContent=text; parent.appendChild(e); return e; }

@@ -1,0 +1,65 @@
+# Hand-picked integrals keyed to the nodes of docs/coverage (the minimal Risch core).
+# Columns (tab-separated): id, node, expect, integrand, curve, known antiderivative, note
+#   node:   the chart node the test is meant to exercise (by design; not traced inside each tool)
+#   expect: E elementary (known antiderivative given, checked by check_known.py),
+#           N not elementary (source in the note), ? to be labelled by rtb's certified answer
+#   curve:  polynomial F(x, y) with F = 0 defining y; empty when the integrand is explicit
+T01	1	E	sin(x)*cos(x)		sin(x)^2/2	trig read as exp(ix)
+T02	1	E	1/(x^2+1)		atan(x)	log pair over C, real form is atan
+T03	1	E	asin(x)		x*asin(x)+sqrt(1-x^2)	inverse trig read as log
+T04	1	E	tan(x)		-log(cos(x))	tan read through exp(ix)
+T05	2a	E	exp(x)*exp(2*x)		exp(3*x)/3	dependent exponentials
+T06	2a	E	exp(x+log(x))		(x-1)*exp(x)	exp(log) inside the argument
+T07	2a	E	log(x^2)/x		log(x)^2	log of a power
+T08	2a	E	exp(x/2)*exp(x)		2*exp(3*x/2)/3	rational multiple of an exponent
+T09	2a	E	exp(x+1)*exp(x)		exp(2*x+1)/2	dependence with an additive constant
+T10	2a	E	exp(2*log(x)+x)		(x^2-2*x+2)*exp(x)	exp of a log combination
+T11	2a	E	exp(x^2+y^5+y+log(x))	y^5+y+x^2+log(x)-x	exp(x)	user's example: the exponent is x on the curve
+T12	2b	E	exp(x*log(2))		exp(x*log(2))/log(2)	constant log 2
+T13	2b	E	1/(x-sqrt(2))		log(x-sqrt(2))	algebraic constant
+T14	2b	E	(log(2*x)-log(x))*x		log(2)*x^2/2	new constant from logs
+T15	M1	E	x^3+1/(x+1)		x^4/4+log(x+1)	polynomial + normal part
+T16	M1	E	log(x)^2		x*log(x)^2-2*x*log(x)+2*x	polynomial in log x
+T17	M2	E	1/(x^2+1)^2		x/(2*(x^2+1))+atan(x)/2	Hermite, rational case
+T18	M2	E	1/(x*log(x)^2)		-1/log(x)	Hermite over log
+T19	M3	E	1/(x^2-1)		log(x-1)/2-log(x+1)/2	rational residues
+T20	M3	E	1/(x^2-2)		(log(x-sqrt(2))-log(x+sqrt(2)))/(2*sqrt(2))	algebraic residues
+T21	M3	E	1/(x*log(x))		log(log(x))	constant residue over log
+T22	M3	E	1/(x*(log(x)^2-2))		(log(log(x)-sqrt(2))-log(log(x)+sqrt(2)))/(2*sqrt(2))	algebraic residues over log
+T23	M3	E	1/(exp(x)+1)		x-log(exp(x)+1)	constant residue over exp
+T24	M3	N	1/log(x)			li(x); residue 1/x is not constant
+T25	M3	N	x/(exp(x)+1)			dilog; residue -x is not constant
+T26	P1	E	log(x)		x*log(x)-x	limited integration succeeds
+T27	P1	E	log(x)/x^2		-(log(x)+1)/x	limited integration succeeds
+T28	P1	N	log(x)/(x+1)			dilog
+T29	P1	N	log(log(x))			x log log x - li(x)
+T30	X1	E	x*exp(x)		(x-1)*exp(x)	RDE y'+y=x solvable
+T31	X1	E	x*exp(x^2)		exp(x^2)/2	RDE solvable
+T32	X1	N	exp(x)/x			Ei(x)
+T33	X1	N	exp(x^2)			erfi; Liouville
+T34	X2	E	exp(x)+1/(x+1)		exp(x)+log(x+1)	constant term integrable
+T35	X2	N	exp(x)+1/log(x)			constant term 1/log x is li
+T36	4g	E	x^2*exp(x)		(x^2-2*x+2)*exp(x)	no cancellation
+T37	4h	E	exp(x)*(log(x)+1/x)		exp(x)*log(x)	cancellation case over K = Q(x, log x)
+T38	4h	N	exp(x)*log(x)			e^x log x - Ei(x)
+T39	R	E	log(log(x))/x		log(x)*log(log(x))-log(x)	two log levels
+T40	R	E	exp(exp(x))*exp(x)		exp(exp(x))	two exp levels
+T41	R	N	exp(exp(x))			Ei(e^x)
+T42	A2	E	1/sqrt(x^2+1)^3		x/sqrt(x^2+1)	algebraic Hermite
+T43	A3	E	sqrt(x^2+1)		(x*sqrt(x^2+1)+log(x+sqrt(x^2+1)))/2	place at infinity
+T44	A4	E	1/(x*sqrt(x^2+1))		-log((1+sqrt(x^2+1))/x)	residues at finite places
+T45	A5	E	x/sqrt(x^4+10*x^2-96*x-71)		-log((x^6+15*x^4-80*x^3+27*x^2-528*x+781)*sqrt(x^4+10*x^2-96*x-71)-(x^8+20*x^6-128*x^5+54*x^4-1408*x^3+3124*x^2+10001))/8	torsion divisor (Trager/Bronstein example)
+T46	A5	?	1/((x-1)*sqrt(x^3+x+1))			non-torsion candidate; label from rtb
+T47	A6	N	1/sqrt(x^3+1)			elliptic integral of the first kind
+T48	A6	E	3*x^2/(2*sqrt(x^3+1))		sqrt(x^3+1)	exact part only
+T49	A	E	y	y^3-3*y-x	3*y^4/4-3*y^2/2	non-radical curve of genus 0
+T50	A6	E	3*x^2/(2*y+1)	y^2+y-x^3	y	non-radical: integrand is y'
+T51	A6	N	1/(2*y+1)	y^2+y-x^3		first kind on an elliptic curve (rtb README)
+T52	A	E	-2*y^2/(3*y^2+x)	y^3+x*y+1	y^2	non-radical: integrand is (y^2)'
+T53	A	?	y	y^3+x*y+1		non-radical; label from rtb
+T54	A7	E	sqrt(exp(x)+1)		2*sqrt(exp(x)+1)+log((sqrt(exp(x)+1)-1)/(sqrt(exp(x)+1)+1))	radical over exp
+T55	A7	E	(1+1/x)/sqrt(x+log(x))		2*sqrt(x+log(x))	radical over log
+T56	A7	N	sqrt(x+log(x))			rtb README (certified)
+T57	A7	N	sqrt(log(x))			rtb README (certified)
+T58	A7	E	2*y*(log(x)+1)/(3*y^2+1)	y^3+y-x*log(x)	y^2	non-radical over log: integrand is (y^2)'
+T59	A7	N	y	y^3+y-x*log(x)		rtb Lean example (frontNKLog), not reachable from its command line

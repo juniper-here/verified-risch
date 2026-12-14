@@ -39,18 +39,32 @@ Assumptions:
 - Mathlib's `Polynomial` is noncomputable, so this data layer plus its correspondence proofs is
   a real cost. RTB's Computable/ directory (109k lines) is that layer for its own types.
 
-**D2. Algebraic constants by dynamic evaluation (D5), not by factoring.**
-- An algebraic constant is a residue class z mod p(z), with p squarefree but not necessarily
-  irreducible.
-- When a zero test meets a zero divisor a(z), split p into gcd(a, p) and p / gcd(a, p), and
-  continue on both branches.
-- Only gcds are needed. There is no factorization over ℚ or over number fields, and no
-  irreducibility proof.
-- *Correctness:* each branch is right at every root of its p, because evaluating at a root is a
-  ring homomorphism. The output is a finite case split over roots, which is exactly the shape of a
-  log part written as a sum over the roots of a polynomial.
-- *Equivalent but simpler than:* complete factorization (Trager's norm method over number fields,
-  Berlekamp–Zassenhaus or van Hoeij over ℚ). Optimise later.
+**D2. Algebraic constants by factoring (the user's decision, 2026-12-14).**
+- Constants are ℚ or a number field ℚ[z]/(q) with q irreducible, so every constant field is a
+  genuine field with an exact zero test. RTB factors completely over ℚ (Kronecker, with
+  irreducibility certificates); over a number field we add Trager's norm method.
+- *Why:* every reused proof (CompPoly, RTB) assumes a genuine field, so it applies unchanged.
+  Dynamic evaluation would need versions of all of them that cope with zero divisors, and no
+  library has those.
+- *Same capability:* for constants that are ℚ or a number field, including the mixed case, both
+  give the same decisions and answers. Dynamic evaluation is more general only for constant
+  fields that have a zero test but no factoring algorithm, such as the L6 constants (e and π
+  together, whose algebraic independence is unproved). That is where it would come back in. It is
+  also faster, so it is on the "once it works" list as a speed-up. In the mixed case (milestone
+  2) the algebraic numbers are over a function field K, where factoring is much harder than over
+  ℚ; that choice is made again there.
+- *Where algebraic numbers are needed at all:* with log parts in residue form (1.5 in
+  docs/MILESTONES.md), the exp/log part of milestone 1 never adjoins new constants. Factoring is
+  needed for the curve steps (residues and divisors over the algebraic closure) and for
+  Rothstein–Trager's more compact answers.
+- *Own interface:* the algebraic-constants code sits behind its own interface, so that swapping in
+  dynamic evaluation later (L6, or the mixed case) changes only that layer.
+- *Nothing built before it is needed:* factoring over ℚ is already in RTB, and the exp/log part
+  of milestone 1 needs no algebraic numbers. Trager's norm method (factoring over a number field)
+  is first needed by the curve steps; whether to build it, or dynamic evaluation instead, is
+  decided there, so neither is built twice.
+- *Superseded version:* "dynamic evaluation (D5), not factoring": a constant was z mod p(z), p
+  squarefree, split into gcd(a, p) and p / gcd(a, p) when a zero test met a zero divisor.
 
 **D3. One parametric RDE solver for every "find y in K" problem.**
 - The parametric RDE asks: find y ∈ K and constants cᵢ with y′ + a·y = Σ cᵢbᵢ (step 5a).
@@ -123,12 +137,13 @@ already have, and what is missing.
 - *Missing:* the theorem and the test, M to L (5–15k), shared with 5b.
 
 **2b. Constants** (D2)
-- *Method:* the constant field is ℚ or a number field, with algebraic constants by dynamic
-  evaluation.
+- *Method:* the constant field is ℚ or a number field ℚ[z]/(q), q irreducible; algebraic
+  constants by factoring (D2): RTB's Kronecker factorization over ℚ, Trager's norm method over a
+  number field.
 - *Excluded:* transcendental constants (e, π, log 2) stay out until L6, which needs Schanuel.
 - *Have:* Mathlib has number fields but no computable arithmetic. RTB has computable number
   field towers (NFTower) and Kronecker irreducibility.
-- *Missing:* the dynamic-evaluation layer with its proof, M (3–8k).
+- *Missing:* Trager's norm method with its proof, M (3–8k).
 
 **2c. Algebraic generators: one generator per level**
 - *Method:* adjacent algebraic generators merge into one with a primitive element θ = y₁ + c·y₂.
@@ -165,18 +180,26 @@ already have, and what is missing.
 - *Missing:* generic version, S to M (2–5k).
 
 **M3. Residues and the log part**
-- *Method:* Rothstein–Trager. Let R(z) = res_t(D, A − z·D′).
+- *Method (proposed 2026-12-14, docs/MILESTONES.md step 1.5):* the residue form. With r the
+  residue polynomial (r·D′ ≡ A mod D), the log part is Σ over the roots β of D of
+  r(β)·log(t − β). It is elementary exactly when every r(β) is constant, which RTB's
+  resultant-free residue test decides by one division. No resultant, no factorization, no
+  algebraic numbers; the logs are of algebraic functions t − β, so the answer is valid but less
+  compact. Rothstein–Trager below combines the roots with equal residues, and stays as the
+  "nicer answers" step.
+- *Earlier method:* Rothstein–Trager. Let R(z) = res_t(D, A − z·D′).
   - The decision only needs R's coefficients: the log part exists exactly when R is a constant
     multiple of a polynomial over C. No roots are computed for the yes or no.
   - The log terms are Σ over the roots α of R of α·log gcd(D, A − α·D′), with the gcd computed
-    under dynamic evaluation (D2).
+    over the factors of R (D2).
 - *Stands in for:* Lazard–Rioboo–Trager, which uses subresultants to avoid computing with
   algebraic numbers. That is faster, but its proof needs subresultant theory, which Mathlib
   lacks.
 - *Have:* Mathlib has resultants, including the product-of-roots formula
   (`resultant_eq_prod_roots_sub`). RTB has a resultant-free residue test and log parts as sums
   over roots.
-- *Missing:* generic Rothstein–Trager with dynamic evaluation, M (4–12k).
+- *Missing:* the residue-form identity and constancy proofs, S to M; generic Rothstein–Trager
+  with factoring later, M (4–12k).
 
 **P1, X1, X2. Polynomial part, Laurent terms, constant term**
 - *Method:* each coefficient becomes a parametric RDE call one level down (D3).
@@ -228,7 +251,7 @@ already have, and what is missing.
 **A1–A3. Integral basis, algebraic Hermite, infinity** (D5)
 - *Method:* replaced by the ansatz plus Puiseux conditions.
 - *Have:* RTB has this for curves over ℚ and fixed constant fields (Curves/).
-- *Missing:* number-field constants through dynamic evaluation, and a proved-total search for
+- *Missing:* number-field constants through factoring, and a proved-total search for
   the Puiseux certificates, M (5–15k), together with A4–A6.
 
 **A4. Residues to divisors**
@@ -289,7 +312,8 @@ Page numbers below are the journal's or thesis's printed pages.
       read from Puiseux expansions in (t − α)^(1/e), with α algebraic over K. Bronstein uses
       exactly such expansions, with coefficients algebraic over k (Lemma 1.7, pp. 122–123).
     - Newton–Puiseux needs only a computable field of characteristic 0 with a zero test, so it
-      runs over K with dynamic evaluation over K (D2 generalised from C to K).
+      runs over K with algebraic numbers over K: factoring over the function field K, or dynamic
+      evaluation over K, to be decided at milestone 2 (D2).
   - *What does not carry over:* solving for the algebraic part as one linear system.
     - Over the constants, the unknowns in g = Σ aⱼ(x)·yʲ/d are constants, so g′ is linear in
       them and the whole algebraic part is linear algebra over C.
@@ -368,7 +392,7 @@ Page numbers below are the journal's or thesis's printed pages.
 |---|---|
 | tower representation, primitive element (2, 2c) | 9–27 |
 | structure theorem (2a, 5b) | 5–15 |
-| constants by dynamic evaluation (2b) | 3–8 |
+| constants by factoring (2b) | 3–8 |
 | generic Hermite, Rothstein–Trager, glue (M1–M3, P1, X1, X2, R, 6) | 8–22 |
 | generic parametric RDE (4, 5a) | 10–25 |
 | linear algebra (5c) | 1–4 |
@@ -391,7 +415,7 @@ where:
 - C is ℚ or a number field;
 - y is optional, and is one algebraic generator over C(x): all roots sit below every tᵢ, so a
   primitive element always merges them into one (1). A curve that splits over the algebraic
-  numbers, like y² = 2x², is handled by dynamic evaluation (2b);
+  numbers, like y² = 2x², is handled by factoring (2b);
 - each tᵢ is a log or an exp of an element of the field below it;
 - the tower is reduced (2a), and no algebraic generator lies above any tᵢ.
 

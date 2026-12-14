@@ -77,22 +77,22 @@ parallel with 1.5–1.8.
 - *Found 2026-12-14:* earlier notes called RTB's tower-level code "fixed tower shapes". The `G*`
   modules and `TowerLevels` are generic in the computable model, so they apply at every level.
 
-**1.3 Constants: ℚ or a number field.**
-- *Proposed 2026-12-14, waiting for the user's yes:* drop dynamic evaluation (D2) from the
-  monomial part of milestone 1. With log parts in residue form (1.5), the tower never gains new
-  constants, so the constant field stays the one given: ℚ, or a number field ℚ[z]/(q) with `q`
-  irreducible. That is a genuine field with an exact zero test. RTB's `NFC`/`NFK` model it, and
-  RTB's complete Kronecker factorization certifies that `q` is irreducible.
-- *Theorem:* ℚ[z]/(q), for `q` certified irreducible, is a `RischField`'s constant field
-  (a computable field with exact zero test, and the zero derivation).
-- *Where algebraic numbers still come in:* the curve steps (1.9–1.11) need residues and divisors
-  over the algebraic closure. That is where D2 or factoring (with Trager's norm) gets decided.
-- *Earlier version of this step:* "a computation over ℚ[z]/(p), p squarefree, that splits p when
-  a zero test meets a zero divisor". Kept as the fallback if the residue form fails.
+**1.3 Constants: ℚ or a number field, by factoring (D2, decided 2026-12-14).**
+- *Theorem:* ℚ[z]/(q), for q certified irreducible, is a computable field with an exact zero test
+  and the zero derivation; and Trager's norm method factors a polynomial over it.
+- *Reuse:* RTB's `NFC`/`NFK` (number fields as computable fields) and its complete Kronecker
+  factorization over ℚ (`Kronecker`, `KronComplete`). New: Trager's norm method.
+- *When:* with the residue form (1.5) the exp/log part never adjoins new constants, so only
+  number-field arithmetic for constants given in the input is needed before 1.9 (RTB's `NFC`,
+  with q's irreducibility certified by Kronecker). Trager's norm method is first needed by the
+  curve steps (1.9–1.11). It is built then, or dynamic evaluation instead if the mixed case
+  (milestone 2) turns out to need it anyway, so that only one of the two is ever built. The
+  constants sit behind their own interface (D2).
+- *Dropped:* dynamic evaluation, now a later speed-up (DESIGN D2 says where it would be needed).
 
 **1.4 Linear algebra (5c).**
 - *Theorem:* Gaussian elimination returns a basis of the solution space of A·x = b over a
-  computable field, under dynamic evaluation; and the solutions with rational coordinates, for
+  computable field; and the solutions with rational coordinates, for
   the structure theorem.
 - *Reuse:* CompPoly's dense kernel basis (`homogeneousKernelBasis`, sound and complete) and RTB's
   `NullSpace` and `LinSolve` (complete, including "no solution over any extension"). New: glue,

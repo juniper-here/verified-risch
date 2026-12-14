@@ -37,3 +37,8 @@
 ## Next step
 - On hold: the revised plan (2026-12-14) is not yet approved. When approved: spec review of RTB headline statements
   (docs/RTB_SPEC_REVIEW.md), then differential testing of `rtb` vs SymPy/FriCAS on the Rubi suite.
+
+## 2026-12-14
+- Revised plan approved: review the 27 RTB headline statements, then compare rtb, SymPy and FriCAS on Rubi's test integrals.
+- Coverage tree of the full Risch decision process: `docs/coverage/index.html`. RTB marks for RDE sub-steps are inferred from the decision theorems; to be corrected by the statement review.
+- FriCAS 1.3.10 installed locally (apt). rtb executable build running.

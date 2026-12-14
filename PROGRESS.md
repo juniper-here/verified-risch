@@ -57,3 +57,17 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 - **FriCAS:** 2 wrong unevaluated integrals, both in the mixed case.
 - **Not errors:** 17 branch-reading differences between FriCAS and rtb.
 - **Chart:** has a "What the test runs found" panel.
+
+### FriCAS bug traced; node tests in the chart (2026-12-14)
+- **FriCAS:** the two wrong unevaluated integrals come from `hdenom` in `oderf.spad` (a denominator bound that ignores the right-hand side). MWE, patch, regression run and reporting notes: docs/FRICAS_DRAFT.md and compare/fricas/. Nothing posted.
+- **Chart:** each step lists its hand-picked tests and each tool's result (`docs/coverage/build.py`).
+
+### First verified piece: the antiderivative checker (2026-12-14)
+- **What it proves:** `VerifiedRisch.Check.hasDerivAt_of_check`: if `check F f = true`, then `F` has derivative `f` at every real `x` where divisors and `log` arguments are nonzero and root arguments positive. Standard axioms only.
+- **Syntax:** rational constants, `x`, field operations, natural powers, `exp`, `log`, roots `u^(1/q)`. No trig, inverse trig or implicit algebraic `y` yet.
+- **How:** symbolic derivative (`Check/Expr.lean`), `F′ − f` as a quotient of polynomials in the atoms (`Check/RatFn.lean`), root relations `r^q = u` (`Check/Reduce.lean`), cancellation test (`Check/Poly.lean`). `check` runs in the kernel with `decide +kernel`.
+- **Sound, not complete:** it answers `false` when the zero needs `exp(a+b) = exp a·exp b` or `log(ab) = log a + log b`.
+- **Node tests (`compare/lean_check.py`, `compare/results/lean-check.tsv`):** 83 antiderivatives proved (`Check/NodeTests.lean`), including FriCAS's missed `exp(√x)/√(√x+1)`. 7 not confirmed (T07, T09, T14: the exp/log identities above). 13 outside the syntax (trig, atan, RootSum), 8 on implicit curves.
+
+## Next step
+- Checker: add the exp/log identities as a verified rewrite pass (closes the 7), then implicit algebraic `y` (curves), then trig via `exp(ix)` if needed.

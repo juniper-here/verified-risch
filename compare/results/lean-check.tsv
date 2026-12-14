@@ -1,0 +1,125 @@
+id	source	result
+T01	known	outside the syntax (cos)
+T01	fricas	outside the syntax (cos)
+T02	known	outside the syntax (atan)
+T02	fricas	outside the syntax (atan)
+T02	sympy	outside the syntax (atan)
+T03	known	outside the syntax (asin)
+T03	fricas	outside the syntax (asin)
+T04	known	outside the syntax (tan)
+T04	fricas	outside the syntax (tan)
+T05	known	proved
+T05	fricas	proved
+T05	sympy	proved
+T06	known	proved
+T06	fricas	proved
+T06	sympy	proved
+T07	known	not confirmed
+T07	fricas	proved
+T07	sympy	proved
+T08	known	proved
+T08	fricas	proved
+T08	sympy	proved
+T09	known	not confirmed
+T09	fricas	not confirmed
+T09	sympy	not confirmed
+T10	known	proved
+T10	fricas	proved
+T10	sympy	proved
+T11	-	curve (implicit y): outside the syntax
+T12	known	proved
+T12	fricas	proved
+T12	sympy	proved
+T13	known	proved
+T13	fricas	proved
+T13	sympy	proved
+T14	known	not confirmed
+T14	fricas	not confirmed
+T14	sympy	not confirmed
+T15	known	proved
+T15	fricas	proved
+T15	sympy	proved
+T16	known	proved
+T16	fricas	proved
+T16	sympy	proved
+T17	known	outside the syntax (atan)
+T17	fricas	outside the syntax (atan)
+T17	sympy	outside the syntax (atan)
+T18	known	proved
+T18	fricas	proved
+T18	sympy	proved
+T19	known	proved
+T19	fricas	proved
+T19	sympy	proved
+T20	known	proved
+T20	fricas	proved
+T20	sympy	proved
+T21	known	proved
+T21	fricas	proved
+T21	sympy	proved
+T22	known	proved
+T22	fricas	proved
+T22	sympy	outside the syntax (RootSum)
+T23	known	proved
+T23	fricas	proved
+T23	sympy	proved
+T24	-	no antiderivative to check
+T25	-	no antiderivative to check
+T26	known	proved
+T26	fricas	proved
+T26	sympy	proved
+T27	known	proved
+T27	fricas	proved
+T27	sympy	proved
+T28	-	no antiderivative to check
+T29	-	no antiderivative to check
+T30	known	proved
+T30	fricas	proved
+T30	sympy	proved
+T31	known	proved
+T31	fricas	proved
+T31	sympy	proved
+T32	-	no antiderivative to check
+T33	-	no antiderivative to check
+T34	known	proved
+T34	fricas	proved
+T34	sympy	proved
+T35	-	no antiderivative to check
+T36	known	proved
+T36	fricas	proved
+T36	sympy	proved
+T37	known	proved
+T37	fricas	proved
+T37	sympy	proved
+T38	-	no antiderivative to check
+T39	known	proved
+T39	fricas	proved
+T39	sympy	proved
+T40	known	proved
+T40	fricas	proved
+T40	sympy	proved
+T41	-	no antiderivative to check
+T42	known	proved
+T42	fricas	proved
+T43	known	proved
+T43	fricas	proved
+T44	known	proved
+T44	fricas	proved
+T45	known	proved
+T45	fricas	proved
+T46	-	no antiderivative to check
+T47	-	no antiderivative to check
+T48	known	proved
+T48	fricas	proved
+T49	-	curve (implicit y): outside the syntax
+T50	-	curve (implicit y): outside the syntax
+T51	-	curve (implicit y): outside the syntax
+T52	-	curve (implicit y): outside the syntax
+T53	-	curve (implicit y): outside the syntax
+T54	known	proved
+T54	fricas	proved
+T55	known	proved
+T56	-	no antiderivative to check
+T57	-	no antiderivative to check
+T58	-	curve (implicit y): outside the syntax
+T59	-	curve (implicit y): outside the syntax

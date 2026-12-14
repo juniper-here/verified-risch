@@ -37,7 +37,7 @@ theorem expLift_ratFunc (e : K)
   let _ := ratFuncOfDeriv (C e * X)
   have _ := differentialAlgebra_ratFuncOfDeriv (C e * X)
   intro E _ _ _ _ _
-  obtain ⟨F₁, hcl, hF₀, htr, hdesc⟩ := exists_lift hconst RatFunc.X RatFunc.transcendental_X E
+  obtain ⟨F₁, hcl, hF₀, htr, hdesc, -⟩ := exists_lift hconst RatFunc.X RatFunc.transcendental_X E
   refine ⟨F₁, hcl, hF₀, htr, fun m _ f _ ⟨y, hy, h⟩ ↦ ?_⟩
   obtain ⟨y₀, hy₀⟩ := hdesc y hy (m * e) f (by simpa [map_mul, map_intCast] using h)
   exact ⟨y₀, by simpa using hy₀⟩

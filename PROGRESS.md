@@ -119,7 +119,7 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     any base that has a lift, including the Risch-equation conditions. With `exists_lift`,
     they are the main reuse for steps 1.6–1.8.
 
-- **Steps 1.6–1.8, exponential level** (in progress):
+- **Steps 1.6–1.8, exponential and logarithmic levels** (in progress):
   - `VerifiedRisch/Descent.lean`: adjoining constants creates no new solutions of a Risch
     equation `y′ + f y = g`; `exists_lift` now also gives this descent, which RTB's `ExpLift`
     needs.
@@ -134,7 +134,19 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     Risch equations for the Laurent coefficients, one integral in `K`), and
     `expIntegrate_spec` proves every answer it gives, "not elementary" included. Not proved
     yet: that it never gives up.
+  - `VerifiedRisch/LimDescent.lean`: adjoining constants creates no new solutions of a
+    limited-integration problem `y′ + f y = g + κ h` (`κ` an unknown constant either);
+    `exists_lift` now also gives this descent.
+  - `VerifiedRisch/PrimChain.lean`: `primChain` solves the chain `pᵢ′ + (i + 1) η pᵢ₊₁ = Aᵢ`
+    from the top down by limited integration in `K`; a returned chain is one, and "no chain"
+    holds even over the larger field RTB's `poly_of_lift_prim` works in.
+  - `VerifiedRisch/PrimDecide.lean`, `PrimNonElem.lean`: at `t = log u`, after step 1.5 only
+    the polynomial part matters, and with a chain it reduces to one integral `A₀ − η p₁` in `K`.
+  - `VerifiedRisch/PrimIntegrate.lean`, `PrimIntegrateSpec.lean`: `primIntegrate` integrates at
+    `t = log u` over a `RischField` for `K`, and `primIntegrate_spec` proves every answer it
+    gives. Only logarithms, not arbitrary primitives (as in Bronstein's elementary Risch). Not
+    proved yet: that it never gives up.
 
 ## Next step
-- Primitive level (RTB's `PrimGen` with `exists_lift`): decision and computable step.
-- Then the parametric Risch equation and the log-derivative test over `K(t)`, for Theorem A.
+- The parametric Risch equation and the log-derivative test over `K(t)`, for Theorem A (a
+  `RischField` for `K(t)`), and with it the exp/log tower.

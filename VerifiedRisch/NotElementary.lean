@@ -31,7 +31,7 @@ theorem not_hasElementaryIntegral_prim (η : K)
   let _ := ratFuncOfDeriv (C η)
   have _ := differentialAlgebra_ratFuncOfDeriv (C η)
   rintro ⟨E, _, _, _, _, hE, g, hg⟩
-  obtain ⟨F₁, hcl, hF₀, htr, -⟩ := exists_lift hconst RatFunc.X RatFunc.transcendental_X E
+  obtain ⟨F₁, hcl, hF₀, htr, -, -⟩ := exists_lift hconst RatFunc.X RatFunc.transcendental_X E
   have hX : (RatFunc.X : RatFunc K)′ = algebraMap K (RatFunc K) η := by
     rw [ratFuncOfDeriv_X, RatFunc.algebraMap_C, RatFunc.algebraMap_eq_C]
   have haev : ∀ P : K[X], aeval (RatFunc.X : RatFunc K) P = algebraMap K[X] (RatFunc K) P :=
@@ -58,7 +58,7 @@ theorem not_hasElementaryIntegral_exp (e : K)
   let _ := ratFuncOfDeriv (C e * X)
   have _ := differentialAlgebra_ratFuncOfDeriv (C e * X)
   rintro ⟨E, _, _, _, _, hE, g, hg⟩
-  obtain ⟨F₁, hcl, hF₀, htr, -⟩ := exists_lift hconst RatFunc.X RatFunc.transcendental_X E
+  obtain ⟨F₁, hcl, hF₀, htr, -, -⟩ := exists_lift hconst RatFunc.X RatFunc.transcendental_X E
   have hXd : (RatFunc.X : RatFunc K)′ = algebraMap K (RatFunc K) e * RatFunc.X := by
     rw [ratFuncOfDeriv_X, map_mul, RatFunc.algebraMap_C, RatFunc.algebraMap_eq_C,
       RatFunc.algebraMap_X]

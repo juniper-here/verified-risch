@@ -14,3 +14,9 @@ import VerifiedRisch.ExpDecide
 import VerifiedRisch.ExpShape
 import VerifiedRisch.ExpIntegrate
 import VerifiedRisch.ExpIntegrateSpec
+import VerifiedRisch.LimDescent
+import VerifiedRisch.PrimChain
+import VerifiedRisch.PrimDecide
+import VerifiedRisch.PrimNonElem
+import VerifiedRisch.PrimIntegrate
+import VerifiedRisch.PrimIntegrateSpec

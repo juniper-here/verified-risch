@@ -52,6 +52,9 @@ S is days, M is weeks, L is one to three months, XL is longer or needs new mathe
 | G7 | Speed: inputs that time out | A1, A5 | M to L |
 | G8 | Building on RTB in practice | none (engineering) | S to M |
 
+G3 and G7 are not needed for the core theorem in docs/DESIGN.md, which starts from a tower and
+ignores speed. The coverage chart lists them under "Once it works".
+
 **G1. Algebraic functions in general** (nodes 2c, A1, A7; XL). RTB's README calls this its
 largest remaining item. Two parts:
 - *Reading the input as one curve.* An integrand with several algebraic nodes has to become a

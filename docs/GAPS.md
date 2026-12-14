@@ -62,8 +62,8 @@ largest remaining item. Two parts:
   radicands with mixed multiplicities and no rational branch point (∛(x²(x² + 1))).
 - *The mixed case beyond Kummer radicals.* Over a transcendental level RTB handles radicals
   B(t)·a(t)^(j/n) with several pole types (the kr, kx, ky, kv, kz and kqm deciders). Not handled:
-  exp or log on a curve given by its equation (our tests T11, T58 and T59; `algTotal` accepts no
-  exp/log nodes), and pole factors whose roots are algebraic over a transcendental level but not
+  a curve given by its equation over an exp or log level, like y³ + y = x·log x (our tests T11,
+  T58 and T59; `algTotal` accepts no exp/log nodes), and pole factors whose roots are algebraic over a transcendental level but not
   over ℚ(x), such as t₁² − x − t₀. These need the general integral basis, Hermite reduction and
   RDE on a curve over a transcendental field.
 
@@ -125,7 +125,7 @@ but it does block using it.
 | several different radicals | √(x³+1)·∛(x²+1) | 2c | G1 |
 | nested radicals | √(x + √(x²+1)), log(x)·√(x + √x) | 2c | G1 |
 | radical inside exp or log | (Rubi set, rtb's reason) | 2c, A7 | G1 |
-| exp or log on an implicit curve | T11, T58, T59 | A7 | G1 |
+| implicit curve over an exp or log level | T11, T58, T59 | A7 | G1 |
 | inverse trig with a non-conic radical | (Rubi set, rtb's reason) | 1, 2c | G1 |
 | atan of a non-rational argument | atan(eˣ) | 1, 2b | G4 (core reads it as a log with i) |
 | trig of non-linear arguments, under radicals | x·√(1 + sin(x²)) | 1, 2b | G4, G7 |

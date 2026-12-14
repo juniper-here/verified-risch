@@ -144,7 +144,7 @@ const GAPS = {
  "2c": [["G1","No reading of several algebraic nodes as one curve: nested radicals, several radicands, mixed multiplicities get no answer. Largest gap. Size XL."]],
  "A1": [["G1","Over a transcendental field, only Kummer radicals. Size XL."],["G7","Cube and fourth roots often time out. Size M to L."]],
  "A5": [["G2","Mordell–Weil case over an exponential: answers none when two classes are non-torsion. Size L to XL."],["G7","General-curve torsion test is decidable but not practical. Size M to L."]],
- "A7": [["G1","No exp or log on a curve given by its equation (T11, T58, T59); no general RDE on a curve. Size XL."],["G2","Mordell–Weil case, as at A5."]],
+ "A7": [["G1","No curve given by its equation over an exp or log level, like y³ + y = x·log x (T11, T58, T59); no RDE on a curve over a transcendental field. Size XL."],["G2","Mordell–Weil case, as at A5."]],
  "6":  [["G6","Several total theorems on overlapping classes, each returning a Bool; antiderivatives only on separate routes. Size M once the others are done."]]
 };
 
@@ -160,7 +160,7 @@ const SIMPLE = {
  "P1": "A chain of limited integrations one level down, through the single parametric RDE solver (5a).",
  "X1": "The RDE y′ + i·u′·y = aᵢ, through 5a.",
  "X2": "Limited integration of a₀ against u′, through 5a.",
- "4":  "Bronstein's pipeline, but only in its parametric form (5a), so RDE, limited integration and the parametric RDE are proved once.",
+ "4":  "Bronstein's pipeline, but only in its parametric form (5a), so RDE, limited integration and the parametric RDE are proved once. The base field may be a curve over the constants, C(x, y): that RDE is settled (Bronstein 1991) and is in milestone 1.",
  "5a": "The one solver for every 'find y in K' problem (D3).",
  "5b": "Linear algebra from the structure theorem, as in 2a.",
  "5c": "One verified Gaussian elimination over a computable field, reused by 2a, 5b and the curve steps.",

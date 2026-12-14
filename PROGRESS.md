@@ -74,4 +74,4 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 ## Next step
 - Checker: kept as a separate verifier (the user, 2026-12-14). Later: implicit algebraic `y` (curves), trig via `exp(ix)` if needed.
 - Risch part (the user, 2026-12-14): tentatively assume RTB gets a Mathlib-like license; docs/GAPS.md lists what is then left for a minimal full Risch (G1–G8, also marked on the chart). No integrator code yet.
-- Design (2026-12-14): docs/DESIGN.md, a slow-but-total skeleton with the simplest correct method per step (also on the chart). Missing, reusing RTB's general parts: about 40–115k lines without the mixed case, 70–195k with it.
+- Design (2026-12-14): docs/DESIGN.md, a slow-but-total skeleton with the simplest correct method per step (also on the chart). Missing, reusing RTB's general parts: about 40–115k lines for milestone 1 (one algebraic level over C(x), any exp/log tower above it, no root above an exp or log; DESIGN.md section 3), 70–195k with the mixed case.

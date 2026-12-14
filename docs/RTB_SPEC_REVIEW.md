@@ -13,13 +13,16 @@ headline theorem. `hasElementaryIntegral_of_deriv` is only a sanity check of the
 
 ## Findings
 
-1. **RTB verifies the yes/no answer, not an antiderivative.** The log part is decided by a
-   resultant-free residue test, and the antiderivative's log terms are only proved to exist
-   (splitting field). `integrateRational_correct` verifies the Hermite output (rational part plus a
-   remainder `r/s`, `s` squarefree) and that the integral is elementary, but no Rothstein–Trager /
-   Lazard–Rioboo–Trager log terms are produced. Antiderivatives printed by `rtb` for some classes
-   (e.g. `primShow`) are outside the theorems. The README is accurate about this (theorems are
-   "iff" decisions), but "verified integrator" would overstate it.
+1. **The headline theorems are decisions; antiderivatives are verified on separate routes.**
+   The 27 headline theorems state "the procedure returns true iff an elementary integral exists".
+   `integrateRational_correct` verifies the Hermite output (rational part plus a remainder `r/s`,
+   `s` squarefree) and elementarity, but computes no log terms. Verified antiderivatives come from
+   other theorems that `rtb` reports in its output: `integrateTF_some` / `integrateTF_some_sem`
+   (exp/log towers over ℚ(x): the witness `w` is valid in every realization; the log part is
+   printed as a sum over the roots of a polynomial, not in real form) and `antiCheck_spec`
+   (a candidate antiderivative on a radical curve, checked by `antiCheck`). These were not in the
+   axiom audit list and should be added. Answers that `rtb` prints without a "[certified …]"
+   line are not covered.
 
 2. **Two kinds of statement.**
    - *Abstract-model theorems* (`integratePrim/Exp/Hyperexp/HyperexpW_decides`, `integratePrim2`,
@@ -67,7 +70,7 @@ headline theorem. `hasElementaryIntegral_of_deriv` is only a sanity check of the
 
 ## Still to do
 
-- Add `super_decides_pow`, `super_decides_pow_gen`, `elT_decides_cert`, `hypDecideAll_spec`,
+- Add `integrateTF_some`, `integrateTF_none`, `integrateTF_some_sem`, `antiCheck_spec`, `super_decides_pow`, `super_decides_pow_gen`, `elT_decides_cert`, `hypDecideAll_spec`,
   `elM_sound`, `front_sound`, `Problem.decideClass_spec` and the `integratePrimExp`,
   `integrateLiExp`, `integrateHexpPrim` theorems to the axiom audit.
 - Read `Model2`/`ModelW` and the `NestTower`-type structures in full for hidden assumptions.

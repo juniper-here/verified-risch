@@ -25,12 +25,19 @@ Assumptions:
   T is built from x, then logs, exponentials and algebraic generators.
 - *Output:* `integrate T f` is either an explicit elementary g with g′ = f, or a proof that
   f has no elementary integral.
+- *Halting and completeness, both part of the guarantee:*
+  - `integrate` halts in finite time on every input. This comes from Lean: every definition must
+    pass its termination check, and CI (`check.sh`, `scripts/dep_scan.py`) rejects `partial` and
+    `unsafe` in our code and in every dependency we import, the only ways around that check.
+  - It never gives up. The steps may return "gave up" when an internal check fails, for example
+    when a step budget set from the input's size runs out. The theorem's own content is that this
+    branch is unreachable, budgets included, so the answer is always one of the two above.
 - *Scope of the result:* this holds in every differential field that realizes T and has no new
   constants, which is RTB's model semantics. Proving that the user's actual function gives such a
   field is a separate layer (G3 in GAPS.md), as is the parser.
 
 **D1. "Halts" is free in Lean. The real content is that the algorithm is computable.**
-- Every Lean function terminates.
+- Every Lean function terminates, `partial` and `unsafe` aside, which CI rejects.
 - A `noncomputable` definition can decide anything by classical logic, for example
   `if HasElementaryIntegral f then … else …`. A theorem about such a function would be true
   and worthless.

@@ -157,7 +157,9 @@ parallel with 1.5–1.8.
 
 **1.12 Milestone theorem.**
 - *Theorem:* for every f in a tower of the milestone's class, `integrate` returns an elementary
-  g with g′ = f or a proof that ∫f is not elementary. Follows from Theorem A applied over
+  g with g′ = f or a proof that ∫f is not elementary. It halts in finite time on every input
+  (Lean's termination check, with `partial` and `unsafe` rejected by CI) and never returns
+  "gave up" (proved, step budgets included). Follows from Theorem A applied over
   C(x, y). Done-test also includes the DESIGN.md examples: exp(√x)/√x and log(x)·√(x³ + 1)
   inside, √(x + eˣ) rejected by the class check.
 

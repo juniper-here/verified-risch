@@ -123,10 +123,12 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   - `VerifiedRisch/Descent.lean`: adjoining constants creates no new solutions of a Risch
     equation `y′ + f y = g`; `exists_lift` now also gives this descent, which RTB's `ExpLift`
     needs.
-  - `VerifiedRisch/LinSolve.lean`: Gaussian elimination over the constants with checked
-    answers (a solution, or a row that shows there is none); `rdeSolve` gets the Risch
-    equation `y′ + a y = b` in `K` from the field's parametric one. Soundness proved;
-    that elimination never gives up is not proved yet.
+  - `VerifiedRisch/ConstNull.lean`: all constant solutions of linear conditions whose
+    coefficients lie in `K`, as constant combinations of constant vectors (`constNull_spec`,
+    exact; plain recursion on the number of unknowns, no fuel).
+  - `VerifiedRisch/LinSolve.lean`: `linSolve` decides a linear system in constants from
+    `constNull`, and never gives up (`linSolve_ne_none`); `rdeSolve` gets the Risch
+    equation `y′ + a y = b` in `K` from the field's parametric one.
   - `VerifiedRisch/ExpDecide.lean`: `exp_decides`, one exponential level decided by the
     residue test, Risch equations in `K` and integration in `K` (RTB's `expGen_decides`).
   - `VerifiedRisch/ExpShape.lean`, `ExpIntegrate.lean`, `ExpIntegrateSpec.lean`:

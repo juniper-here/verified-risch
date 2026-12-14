@@ -9,6 +9,8 @@ import VerifiedRisch.Lift
 import VerifiedRisch.NotElementary
 import VerifiedRisch.StepNonElem
 import VerifiedRisch.StepComplete
+import VerifiedRisch.Forms
+import VerifiedRisch.ConstNull
 import VerifiedRisch.LinSolve
 import VerifiedRisch.ExpDecide
 import VerifiedRisch.ExpShape

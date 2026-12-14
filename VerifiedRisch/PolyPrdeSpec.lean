@@ -27,12 +27,6 @@ lemma combo_eq_sum (xs ys : List K) :
     | nil => simp
     | cons x xs => rw [combo_cons, ih, List.length_cons, Finset.sum_range_succ']; simp; ring
 
-lemma deriv_getD_eq_zero (vs : List K) (h : ∀ v ∈ vs, v′ = 0) (p : ℕ) : (vs.getD p 0)′ = 0 := by
-  rw [List.getD_eq_getElem?_getD]
-  cases hp : vs[p]? with
-  | none => simp
-  | some v => exact h v (List.mem_of_getElem? hp)
-
 section Ev
 
 variable {O : COps α} (M : CField α K O)

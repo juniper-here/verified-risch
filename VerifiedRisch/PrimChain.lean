@@ -96,10 +96,13 @@ theorem limSolve_none {b w : α} (h : limSolve P b w = some none) (y e : K) (he 
   · simp at h
   · simp at h
   · rename_i hn
-    obtain ⟨ds, hl, -, -, hrows⟩ := (hspec y [1, -e] (by simp) (by simp [he])).1 (by
+    obtain ⟨ds, hl, hdc, -, hrows⟩ := (hspec y [1, -e] (by simp) (by simp [he])).1 (by
       simp only [List.map_cons, List.map_nil, combo_cons, combo_nil_left, R.M.sem_zero]
       rw [← hy]; ring)
-    obtain ⟨ρ, hρ, hne⟩ := linSolve_sound_none R.M hn (-e :: ds) (by simp [hl])
+    obtain ⟨ρ, hρ, hne⟩ := linSolve_sound_none R.M hn (-e :: ds) (by simp [hl]) (fun d hd ↦ by
+      rcases List.mem_cons.mp hd with rfl | h
+      · rw [map_neg, he, neg_zero]
+      · exact hdc d h)
     exact hne (by simpa using hrows (ρ.map R.M.sem) (List.mem_map.2 ⟨ρ, hρ, rfl⟩))
   · simp at h
 

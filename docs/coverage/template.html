@@ -135,14 +135,15 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
       <li><b>One parametric RDE solver</b> for the RDE, limited integration and the cancellation cases.</li>
       <li><b>One structure-theorem module</b> for tower reduction (2a) and the log-derivative problem (5b).</li>
       <li><b>Curves without an integral basis:</b> a discriminant ansatz with Puiseux conditions, then linear algebra.</li>
-      <li><b>Missing, assuming RTB's general parts are reused:</b> about 40–115k lines without the mixed case (A7), 70–195k with it.</li>
+      <li><b>Milestone 1, exactly:</b> C(x) ⊆ C(x, y) ⊆ C(x, y)(t₁) ⊆ … ⊆ C(x, y)(t₁, …, tₙ), with C ℚ or a number field, y one optional algebraic generator over C(x) (several roots merged), each tᵢ an exp or log, and no root above any tᵢ. In: exp(√x)/√x, log(x)·√(x³ + 1). Out: √(x + eˣ), ∛(log x). Exp or log over the curve needs the RDE on a curve over the constants, which is settled and included; the unsettled RDE over a transcendental field only arises for roots above an exp or log (A7).</li>
+      <li><b>Missing, assuming RTB's general parts are reused:</b> about 40–115k lines for milestone 1, 70–195k with the mixed case (A7).</li>
     </ul>
   </div>
   <div class="panel" id="gaps">
     <h2>Left for a minimal full Risch, if RTB's code can be reused</h2>
     <p class="small">RTB's top theorems decide elementarity totally, but only on a checked class of inputs, in several versions, and return a yes/no answer. Ranked by how much each gap blocks the goal; sizes are rough (S days, M weeks, L one to three months, XL longer or new mathematics).</p>
     <ul class="small">
-      <li><b>G1, algebraic functions in general (2c, A1, A7), XL:</b> several radicals read as one curve; exp and log on a curve; the mixed case beyond Kummer radicals.</li>
+      <li><b>G1, algebraic functions in general (2c, A1, A7), XL:</b> several radicals read as one curve; the mixed case (a root above an exp or log) beyond Kummer radicals.</li>
       <li><b>G2, Mordell–Weil case (A5, A7), L to XL:</b> radicals over an exponential where two classes are non-torsion.</li>
       <li><b>G3, link to the actual function (0, 1, 6), L:</b> no theorem that the typed formula gives one of RTB's models; parser and rewrites unverified.</li>
       <li><b>G4, constants (2b, 1), M:</b> several algebraic constants at once.</li>

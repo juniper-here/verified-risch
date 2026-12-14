@@ -189,9 +189,18 @@ already have, and what is missing.
   don't help there, because the bound itself depends on whether a is a log derivative.
 - *Have:* RTB has this for exp/log towers over ℚ(x) (`integrateTF`) and over a curve over the
   constants (`elM`).
-- *Missing:* one version over any K that has the four subproblem procedures, including K an
-  algebraic function field, which exp over a curve needs. L (10–25k), depending on how much of
-  RTB's code generalises.
+- *Missing:* one version over any K that has the four subproblem procedures, including K the
+  function field C(x, y) of a curve over the constants, which exp or log over a curve needs.
+  L (10–25k), depending on how much of RTB's code generalises.
+- *Two RDEs on curves, not to be confused:*
+  - *Over a curve over the constants:* needed for exp or log over a curve. Here the RDE's base
+    field K = C(x, y) has constant coefficients, so the bounds come from Puiseux expansions at
+    finitely many points over C. This is covered by Bronstein (1991). RTB proves the decision
+    for an arbitrary curve over ℚ with any exp/log tower on top (`elM_decides_any`). It is in
+    the first milestone.
+  - *On a curve over a transcendental field:* needed only for the mixed case (A7), where an
+    algebraic generator sits above an exp or log. This is the least settled part, and it is not
+    in the first milestone.
 
 **5b. Parametric log-derivative problem** (D4)
 - *Missing:* glue only, S, shared with 2a.
@@ -278,8 +287,27 @@ These figures assume RTB's general parts are reused: Computable, Liouville, Curv
 Jacobian and the tower RDEs. Without RTB, add roughly the size of those directories, about
 150–200k, for the parts this design uses.
 
-A sensible first milestone is the core without the mixed case. It decides every integrand
-whose algebraic generators sit directly over C(x), with any exp/log tower on top.
+A sensible first milestone is the core without the mixed case. Its input class, stated
+exactly, is every f in a field
+
+    C(x) ⊆ C(x, y) ⊆ C(x, y)(t₁) ⊆ … ⊆ C(x, y)(t₁, …, tₙ)
+
+where:
+- C is ℚ or a number field;
+- y is optional, and is one algebraic generator over C(x): all roots sit below every tᵢ, so a
+  primitive element always merges them into one (1). A curve that splits over the algebraic
+  numbers, like y² = 2x², is handled by dynamic evaluation (2b);
+- each tᵢ is a log or an exp of an element of the field below it;
+- the tower is reduced (2a), and no algebraic generator lies above any tᵢ.
+
+Examples:
+- *Inside:* exp(√x)/√x, log(x)·√(x³ + 1), √(x² + 1)·exp(√(x² + 1)) and √(x + √x) (the two
+  roots merge into one generator over C(x)).
+- *Outside:* √(x + exp(x)), ∛(log x) and √(x + exp(√x)), because each has a root above an exp
+  or a log.
+
+The milestone needs the RDE on the curve over the constants (step 4 above), not the mixed-case
+RDE.
 
 ## 4. Corrections to the first sketch
 
@@ -293,10 +321,13 @@ whose algebraic generators sit directly over C(x), with any exp/log tower on top
 4. **Torsion:** right, and RTB implements it. Full Riemann–Roch is not needed, only finiteness
    of Pic⁰ over a finite field and the linear-algebra principality test.
 5. **"The transcendental part is fine":** it is fine over ℚ(x). Exp or log over a curve needs the
-   RDE on a curve over the constants. RTB has that for its own types, but a generic version is
-   still to write.
+   RDE on a curve over the constants. That RDE is settled (Bronstein 1991), and RTB proves it
+   for its own types, but a generic version is still to write. It is a different problem from
+   the mixed-case RDE in point 6.
 6. **Mixed case:** torsion over a function field reduces to torsion over a number field by
-   specialisation. The less settled part is the RDE on a curve over a transcendental field.
+   specialisation. The less settled part is the RDE on a curve over a transcendental field,
+   which only arises when a root sits above an exp or log, so it is outside the first
+   milestone (section 3).
 
 ## 5. Literature
 

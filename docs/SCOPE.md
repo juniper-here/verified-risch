@@ -28,10 +28,13 @@ The coverage chart (docs/coverage/) shows the core as the steps below.
 
 ## Deferred extensions, to add and verify later
 
-None of these changes whether an integral is elementary.
+L1–L5 do not change whether an integral is elementary. L6 removes an assumption that the core makes about constants.
 
 - **L1:** real forms, i.e. complex log pairs turned into atan (LogToAtan / LogToReal).
 - **L2:** tan and atan as generators, i.e. the hypertangent case. This brings the 1 + t² special denominator and the coupled tan cancellation RDE.
 - **L3:** special-function answers such as erf, Ei, li, Γ and Jₙ.
+- **L4:** definite integrals with parameters, following Raab: parametric integration and creative telescoping on top of step 5.
+- **L5:** symbolic parameters that enter non-linearly, such as exp(a·x) and xⁿeˣ, which need a case split on the parameter. Parameters that enter linearly, ∫(f₀ + Σcᵢfᵢ), are already handled by step 5 in the core.
+- **L6:** an unconditional zero test for exp/log constants, by Richardson's algorithm on top of a Lean proof of Schanuel's conjecture. OpenAI published one on 12 December 2026 (openai/math). It was reported to build independently with only the standard axioms, but its definitions and proof have not been reviewed yet. Waiting on that. Until then the core keeps assuming a constant field with a decidable zero test (step 2b).
 
 When planning work, do not build these into the core. Keep each one a separate layer on top of it.

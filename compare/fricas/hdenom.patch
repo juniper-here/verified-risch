@@ -1,0 +1,13 @@
+--- a/src/algebra/oderf.spad
++++ b/src/algebra/oderf.spad
+@@ -209,8 +209,9 @@
+       max(n, order(e, c)::Z - rec.mu)::N
+ 
+     hdenom(l, d, e) ==
++      lc := (zero? e => coefficients l; cons(e, coefficients l))
+       */[dd.factor ^ NPbound(dd.factor, l, e)
+-                 for dd in factorList balancedFactorisation(d, coefficients l)]
++                 for dd in factorList balancedFactorisation(d, lc)]
+ 
+     denom0(n, l, d, e, h) ==
+       hdenom(l, d, e) * */[hh.factor ^ max(0, order(e, hh.factor) - n)::N

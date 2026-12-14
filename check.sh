@@ -18,6 +18,9 @@ grep -E "error|declaration uses 'sorry'" "$log" | head -60
 [ "$status" = 0 ] || fail "lake build exited with $status"
 grep -q "declaration uses 'sorry'" "$log" && fail "build reports sorry"
 
+echo "== dependency scan (implemented_by, extern, axiom)"
+python3 scripts/dep_scan.py || fail "dependency scan"
+
 echo "== axioms"
 lake env lean scripts/PrintAxioms.lean > "$log" 2>&1; status=$?
 sed -E 's/^[^ ]*:[0-9]+:[0-9]+: (info: )?//' "$log" | tail -n 400

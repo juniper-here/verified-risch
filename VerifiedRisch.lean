@@ -4,6 +4,13 @@ import VerifiedRisch.RatIntRoots
 import VerifiedRisch.ConstRoots
 import VerifiedRisch.IndNormSem
 import VerifiedRisch.IndNorm
+import VerifiedRisch.MonoFacts
+import VerifiedRisch.ExpSpecial
+import VerifiedRisch.DenBound
+import VerifiedRisch.DenSpecial
+import VerifiedRisch.ExpRegular
+import VerifiedRisch.ExpSpecBound
+import VerifiedRisch.DenKt
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

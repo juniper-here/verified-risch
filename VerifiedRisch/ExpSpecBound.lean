@@ -1,0 +1,96 @@
+import VerifiedRisch.Spec
+import VerifiedRisch.MonoFacts
+
+/-!
+# The special pole order at an exponential level, from the log-derivative test
+
+At an exponential level (`t′ = b t`, no new constants), a pole of order `r` at `t` beyond the
+right-hand side needs a nonzero `e ∈ K` with `e′ + (g₀ − r b) e = 0`, i.e.
+`−g₀ = e′/e − r b`. Such an `r` is unique: from any relation `n (−g₀) = v′/v + c b` returned by
+`logDerivRel (−g₀) [b]` it is `−c / n` (else `e^{nq} / v^q` with `q` the denominator of `c` would
+give `z′ = j b z`, `j ≠ 0`). `expSpecBound` reads the bound off the result, and
+`expSpecBound_spec` proves that no `r` above it works.
+-/
+
+open Polynomial Differential
+
+namespace VerifiedRisch
+
+/-- The bound on the special pole order read off `logDerivRel (−g₀) [b]`. -/
+def expSpecBound {β : Type*} : Option (ℤ × List ℚ × β) → ℕ
+  | none => 0
+  | some (n, cs, _) => (⌈-(cs.headD 0) / (n : ℚ)⌉).toNat
+
+lemma expSpecBound_map {β γ : Type*} (f : β → γ) (o : Option (ℤ × List ℚ × β)) :
+    expSpecBound (o.map fun r ↦ (r.1, r.2.1, f r.2.2)) = expSpecBound o := by
+  cases o <;> rfl
+
+variable {K : Type*} [Field K] [Differential K]
+
+lemma logDeriv_zpow' (a : K) (ha : a ≠ 0) (k : ℤ) :
+    logDeriv (a ^ k) = (k : K) * logDeriv a := by
+  obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg k
+  · rw [zpow_natCast, logDeriv_pow]; simp
+  · rw [zpow_neg, zpow_natCast, inv_eq_one_div, logDeriv_div _ _ one_ne_zero (pow_ne_zero _ ha),
+      logDeriv_one, logDeriv_pow]
+    push_cast; ring
+
+variable [CharZero K]
+
+/-- **No special pole order above `expSpecBound`.** -/
+theorem expSpecBound_spec (b : K)
+    (hconst : letI := ratFuncOfDeriv (C 0 + C b * X)
+      ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (g0 : K) (res : Option (ℤ × List ℚ × K)) (hres : LogDerivRelSpec (-g0) [b] res)
+    (r : ℕ) (hr : expSpecBound res < r) (e : K) (he : e ≠ 0) :
+    e′ + (g0 - r * b) * e ≠ 0 := by
+  intro h
+  have hle : logDeriv e = r * b - g0 := by
+    unfold logDeriv; field_simp; linear_combination h
+  cases res with
+  | none =>
+    refine hres 1 [-(r : ℚ)] e ⟨one_ne_zero, rfl, he, ?_⟩
+    simp only [List.map_cons, List.map_nil, combo_cons, combo_nil_left, hle]
+    push_cast; ring
+  | some x =>
+    obtain ⟨n, cs, v⟩ := x
+    obtain ⟨hn, hlen, hv, hrel⟩ := hres
+    obtain ⟨c, rfl⟩ : ∃ c, cs = [c] := by
+      match cs, hlen with
+      | [c], _ => exact ⟨c, rfl⟩
+    simp only [List.map_cons, List.map_nil, combo_cons, combo_nil_left, add_zero] at hrel
+    -- `z = e^{nq} / v^q` has `logDeriv z = (n q r + p) b`
+    set q := c.den
+    set p := c.num
+    have hcq : (c : K) * (q : K) = (p : K) := by
+      have := Rat.mul_den_eq_num c
+      exact_mod_cast congrArg (fun x : ℚ ↦ (x : K)) this
+    set z := e ^ (n * q) / v ^ q
+    have hz : z ≠ 0 := div_ne_zero (zpow_ne_zero _ he) (pow_ne_zero _ hv)
+    have hlz : logDeriv z = ((n * q * r + p : ℤ) : K) * b := by
+      rw [logDeriv_div _ _ (zpow_ne_zero _ he) (pow_ne_zero _ hv), logDeriv_zpow' e he,
+        logDeriv_pow, hle]
+      have hv' : logDeriv v = (n : K) * -g0 - (c : K) * b := by rw [hrel]; ring
+      rw [hv']
+      push_cast
+      linear_combination b * hcq
+    have hj : n * q * r + p = 0 := by
+      by_contra hj
+      apply exp_hom_ne b hconst z hz (-(n * q * r + p)) (by omega)
+      have : z′ = logDeriv z * z := by unfold logDeriv; field_simp
+      rw [this, hlz]; push_cast; ring
+    -- hence `r = −c / n`
+    have hrq : (r : ℚ) = -c / n := by
+      have hq0 : (q : ℚ) ≠ 0 := by exact_mod_cast c.den_nz
+      have hn0 : (n : ℚ) ≠ 0 := by exact_mod_cast hn
+      have hcq' : c * q = p := Rat.mul_den_eq_num c
+      have hj' : (n : ℚ) * q * r + p = 0 := by exact_mod_cast hj
+      field_simp
+      rw [← hcq'] at hj'
+      apply mul_left_cancel₀ hq0
+      linear_combination hj'
+    simp only [expSpecBound, List.headD_cons] at hr
+    rw [← hrq, Int.ceil_natCast, Int.toNat_natCast] at hr
+    exact lt_irrefl _ hr
+
+end VerifiedRisch

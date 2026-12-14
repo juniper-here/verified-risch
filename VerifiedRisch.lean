@@ -1,6 +1,9 @@
 import VerifiedRisch.Spec
 import VerifiedRisch.Base
 import VerifiedRisch.RatIntRoots
+import VerifiedRisch.ConstRoots
+import VerifiedRisch.IndNormSem
+import VerifiedRisch.IndNorm
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

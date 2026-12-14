@@ -157,6 +157,13 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   - `VerifiedRisch/RatIntRoots.lean`: the field interface gains `intRoots`, the integer roots
     of a nonzero polynomial with constant coefficients (needed for the denominator and degree
     bounds). Over `ℚ` it filters RTB's rational-root candidates (`ratIntRoots_spec`, exact).
+  - `VerifiedRisch/ConstRoots.lean`: a bound on the natural roots of any nonzero polynomial over
+    `K` (`natRootBound_spec`), by reducing it to constant coefficients (monic, then
+    coefficient-wise derivative) and calling `intRoots`.
+  - `VerifiedRisch/IndNormSem.lean`, `IndNorm.lean`: the indicial norm `det multMat(Q, A − z D Q)`
+    computed with RTB's `detF`, proved nonzero when `A` is prime to `Q`, so `indBound` bounds
+    the pole orders that can cancel at a simple pole of the coefficient (`le_indBound`), the
+    input RTB's generic denominator bound `sys_den_bound` needs.
 
 ## Next step
 - For the parametric Risch equation over `K(t)`: the bound on `deg q`, the denominator

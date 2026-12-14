@@ -178,7 +178,13 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     `expSpecBound_spec_neg`). Primitive level, `deg B ≤ deg A`: RTB's `sys_deg_primL` for one
     equation (`deg_bound_prim`), the special degree found by `K`'s parametric solver and
     `linSolve` (`primSpecBound_spec`).
+  - `VerifiedRisch/NormFrac.lean`, `KtEq.lean`, `KtCode.lean`, `KtDeg.lean`, `KtFacts.lean`,
+    `KtDen.lean`, `KtRows.lean`, `KtSpec.lean`: **the parametric Risch equation over `K(t)`**,
+    `prdeKt`, proved to meet `PRDESpec` when `K(t)` has no new constants (`prdeKt_spec`).
+    The code: `a` in lowest terms, a common denominator `H` of the `bᵢ`, the denominator
+    `E = H Q^B (tᴺ)` of every solution, the polynomial equation for `W = E y` with its degree
+    bound, then `polyPrde`; the answer's parameters are `polyPrde`'s, and its conditions are
+    `cᵢ = dᵢ` plus `polyPrde`'s.
 
 ## Next step
-- For the parametric Risch equation over `K(t)`: the glue into `PRDESpec`. Then the log-derivative test over `K(t)`, for Theorem A (a
-  `RischField` for `K(t)`), and with it the exp/log tower.
+- The log-derivative test over `K(t)`, then Theorem A (a `RischField` for `K(t)`), and with it the exp/log tower.

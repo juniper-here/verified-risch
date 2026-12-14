@@ -10,3 +10,7 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
   theorem. It needs the Mathlib cache (`lake exe cache get`).
 - `.github/workflows/audit-rtb.yml` rebuilds RischTragerBronstein at a pinned commit and audits
   its headline theorems (manual trigger).
+
+## License
+
+Apache License 2.0, the same license as Mathlib (see `LICENSE`).

@@ -193,7 +193,7 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
     </div>
   <div class="sub">
     <h3>What the test runs found</h3>
-    <p class="small">rtb, FriCAS 1.3.10 and SymPy 1.14 (<code>risch_integrate</code>) were run on RTB's own 3,432 test integrals and on 1,719 problems from Rubi's independent test suites. Every wrong answer below was checked by differentiating an antiderivative. Details: docs/COMPARISON.md.</p>
+    <p class="small">rtb, FriCAS 1.3.10 and SymPy 1.14 (<code>risch_integrate</code>) were run on RTB's own 3,432 test integrals and on 1,719 problems from Rubi's independent test suites. Every wrong answer below was checked by differentiating an antiderivative, but the wrong answers attributed to FriCAS and SymPy are not yet fully confirmed; if and once they are, an issue will be opened with each project's maintainers. Details: docs/COMPARISON.md.</p>
     <ul class="small">
       <li><b>rtb:</b> no wrong answers. It answered 3,421 of RTB's tests and 1,658 of the Rubi problems; on the rest it said it had no answer or ran out of time.</li>
       <li><b>SymPy:</b> wrongly called 12 elementary integrals non-elementary, for example ∫exp(x + exp(x)) dx = exp(exp(x)). It declines most integrals outright.</li>

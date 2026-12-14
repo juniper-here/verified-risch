@@ -85,6 +85,9 @@ Assumptions:
   degree bounds), certified Puiseux branches, `decideRF_spec` and `decideLog_spec`.
 - *Equivalent but simpler than:* an integral basis (Trager's discriminant method, or van Hoeij's
   Puiseux method) followed by Trager's algebraic Hermite reduction. Optimise later.
+- *Only over the constants.* This works because the unknowns are constants, so g′ is linear in
+  them. Over a transcendental field it does not, and the mixed case needs an integral basis
+  (A7, "Does the ansatz extend?").
 
 **The skeleton as two generic constructions.**
 - Write the algorithm for a field K given procedures for K's subproblems: integrate in K, the
@@ -195,7 +198,7 @@ already have, and what is missing.
 - *Two RDEs on curves, not to be confused:*
   - *Over a curve over the constants:* needed for exp or log over a curve. Here the RDE's base
     field K = C(x, y) has constant coefficients, so the bounds come from Puiseux expansions at
-    finitely many points over C. This is covered by Bronstein (1991). RTB proves the decision
+    finitely many points over C. This is covered by Davenport (1984) and Bronstein (1991). RTB proves the decision
     for an arbitrary curve over ℚ with any exp/log tower on top (`elM_decides_any`). It is in
     the first milestone.
   - *On a curve over a transcendental field:* needed only for the mixed case (A7), where an
@@ -252,6 +255,62 @@ already have, and what is missing.
     reduction of an integral basis) in this setting.
 - *Have:* RTB has Kummer radicals over one level only.
 - *Missing:* XL (30–80k).
+- *Does the ansatz (D5) extend to a curve over K(t)?* Here K is the field below, t an exp or
+  log over K, and y algebraic over K(t). Half of it does, and half does not.
+  - *What carries over:* the integrality test.
+    - The denominator bound holds over any principal ideal domain, so over K[t]: integral
+      elements lie in (1/disc)·K[t][y].
+    - Integrality at a place p of K[t] is a K-linear condition modulo a power of p. It can be
+      read from Puiseux expansions in (t − α)^(1/e), with α algebraic over K.
+    - Newton–Puiseux needs only a computable field of characteristic 0 with a zero test, so it
+      runs over K with dynamic evaluation over K (D2 generalised from C to K).
+  - *What does not carry over:* solving for the algebraic part as one linear system.
+    - Over the constants, the unknowns in g = Σ aⱼ(x)·yʲ/d are constants, so g′ is linear in
+      them and the whole algebraic part is linear algebra over C.
+    - Over K(t), the unknowns aⱼ ∈ K[t] have coefficients in K. Then g′ contains their
+      derivatives, so the same ansatz gives a system of differential equations over K, not
+      linear algebra.
+    - Hermite reduction removes those derivatives, but only with free coordinates. Write
+      g = Σ Bᵢwᵢ/V^(m−1) in an integral basis w with Bᵢ ∈ K[t], and V normal and squarefree.
+      Then U·V^m·g′ ≡ U·Σ Bᵢ·V·wᵢ′ − (m − 1)·U·V′·Σ Bᵢwᵢ (mod V), because the Bᵢ′ terms are
+      multiplied by V. So each Hermite step is linear algebra over K[t]/V. Trager proved this
+      system has a unique solution for m > 1, with denominator prime to V (as quoted in
+      Bronstein's 1998 tutorial).
+    - The ansatz does not give free coordinates. Its integral elements satisfy linear
+      conditions, and those conditions are not closed under differentiating coefficients.
+  - *Example:* K = ℚ(x), t = eˣ, y² = (t + 1)(t − x)², with p = t − x normal. Then
+    h = (a₀ + a₁y)/(t − x) is integral at p exactly when a₀ ≡ 0 (mod t − x). Take a₀ = t − x.
+    Then a₀′ = t − 1 ≡ x − 1 (mod p), which is not 0. So the derivative of an allowed coefficient
+    is not allowed, and the Bᵢ′ terms survive modulo V. (The example is reducible by hand, to
+    y = (t − x)·√(t + 1), but the effect is general.)
+  - *Consequence:*
+    - The mixed case needs a K[t]-basis of the integral elements, for Hermite reduction at
+      normal places.
+    - It also needs a basis that behaves well at infinity and at t = 0 for exp. That part, plus
+      the RDE system on the curve over K(t), is the unsettled part.
+    - The basis can still come from the ansatz: take the solution module of the Puiseux
+      conditions and put it in echelon form over K[t]. That is van Hoeij's route, not Trager's.
+    - A lazy alternative exists: Hermite reduction with a basis that is improved only where the
+      system fails (arXiv 2102.06538). That paper takes the base field to be a field of
+      constants, so it does not settle this case.
+  - *Decision:*
+    - Keep the direct ansatz in the milestone. It is correct and simplest over the constants,
+      and the mixed case adds code beside it rather than replacing it.
+    - Write the integrality layer generically from the start: the denominator bound, and
+      Newton–Puiseux with dynamic evaluation over any computable field, not only over C. The
+      mixed case reuses it to build its basis.
+    - Do not use integral bases in the milestone. Over the constants the basis buys nothing,
+      and Hermite with a basis is needed only once A7 starts.
+  - *Not verified:*
+    - The Hermite congruence above and the example are my own derivation. Trager's solvability
+      result I have only from Bronstein's tutorial, which states it, not from Trager's thesis.
+    - Bronstein (1990) says in its abstract that it generalises Trager's Hermite reduction to
+      this setting and uses Puiseux expansions at infinity. I could not read the paper, so its
+      treatment of infinity and of t = 0 is unchecked.
+    - A 2026 preprint (arXiv 2609.13643) treats towers with a simple radical at any level
+      using an explicit basis, and reports that the classical denominator and degree guess can
+      miss an elementary integral (its Example 8.13). I read a summary only, and it is
+      unrefereed.
 - *Correction to the first sketch:* the torsion part is the better-understood half. The less
   settled half is the RDE on a curve over a transcendental field, with its denominator and
   degree bounds. No implementation is complete (FriCAS covers part), and no formal proof
@@ -321,7 +380,7 @@ RDE.
 4. **Torsion:** right, and RTB implements it. Full Riemann–Roch is not needed, only finiteness
    of Pic⁰ over a finite field and the linear-algebra principality test.
 5. **"The transcendental part is fine":** it is fine over ℚ(x). Exp or log over a curve needs the
-   RDE on a curve over the constants. That RDE is settled (Bronstein 1991), and RTB proves it
+   RDE on a curve over the constants. That RDE is settled (Davenport 1984, Bronstein 1991), and RTB proves it
    for its own types, but a generic version is still to write. It is a different problem from
    the mixed-case RDE in point 6.
 6. **Mixed case:** torsion over a function field reduces to torsion over a number field by
@@ -336,7 +395,17 @@ RDE.
   structure theorems (ch. 9).
 - M. Bronstein, "Integration of elementary functions", J. Symbolic Comput. 9 (1990). The mixed
   case.
-- M. Bronstein, "The Risch differential equation on an algebraic curve", ISSAC 1991.
+- M. Bronstein, "The Risch differential equation on an algebraic curve", ISSAC 1991. (Citation
+  not verified; I could not find it online.)
+- J. H. Davenport, "Intégration algorithmique des fonctions élémentairement transcendantes sur
+  une courbe algébrique", Ann. Inst. Fourier 34(2) (1984), 271–276. The RDE on a curve over
+  algebraically closed constants, by places and valuations and Coates's algorithm, with exp/log
+  monomials on top: the settled RDE that milestone 1 needs.
+- M. Bronstein, "Symbolic integration tutorial", ISSAC 1998. States Trager's Hermite result.
+- "Lazy Hermite reduction and creative telescoping for algebraic functions", arXiv 2102.06538
+  (2021).
+- S. Blake, "Parallel integration over simple radical extensions II: mixed towers", arXiv
+  2609.13643 (2026).
 - B. Trager, PhD thesis, MIT, 1984. The algebraic case.
 - J. H. Davenport, *On the Integration of Algebraic Functions*, LNCS 102, 1981. Torsion by
   reduction modulo primes.

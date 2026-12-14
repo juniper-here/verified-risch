@@ -7,3 +7,4 @@ import VerifiedRisch.ConstBridge
 import VerifiedRisch.Lift
 import VerifiedRisch.NotElementary
 import VerifiedRisch.StepNonElem
+import VerifiedRisch.StepComplete

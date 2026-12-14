@@ -160,7 +160,7 @@ const SIMPLE = {
  "P1": "A chain of limited integrations one level down, through the single parametric RDE solver (5a).",
  "X1": "The RDE y′ + i·u′·y = aᵢ, through 5a.",
  "X2": "Limited integration of a₀ against u′, through 5a.",
- "4":  "Bronstein's pipeline, but only in its parametric form (5a), so RDE, limited integration and the parametric RDE are proved once. The base field may be a curve over the constants, C(x, y): that RDE is settled (Bronstein 1991) and is in milestone 1.",
+ "4":  "Bronstein's pipeline, but only in its parametric form (5a), so RDE, limited integration and the parametric RDE are proved once. The base field may be a curve over the constants, C(x, y): that RDE is settled (Davenport 1984, Bronstein 1991) and is in milestone 1.",
  "5a": "The one solver for every 'find y in K' problem (D3).",
  "5b": "Linear algebra from the structure theorem, as in 2a.",
  "5c": "One verified Gaussian elimination over a computable field, reused by 2a, 5b and the curve steps.",
@@ -170,6 +170,6 @@ const SIMPLE = {
  "A4": "Residues from Puiseux expansions, written in a ℚ-basis, one divisor per basis element (Trager).",
  "A5": "Reduce mod two good primes; order of the reduced class by testing m = 1, 2, … (Pic⁰ over a finite field is finite); one principality test at the product. Full Riemann–Roch not needed.",
  "A6": "The same linear algebra as the principality test.",
- "A7": "Bronstein 1990/1991; torsion over a function field by specialising to constants (injective on torsion in characteristic 0). Unlike A1–A3, Hermite reduction here needs an integral basis over K[t], which the Puiseux conditions can still produce. The RDE on a curve over a transcendental field is the least settled part.",
+ "A7": "Bronstein 1990/1991; torsion over a function field by reduction modulo primes (Bronstein 1990, pp. 129–130) or by specialising to constants. Unlike A1–A3, Hermite reduction here needs an integral basis over K[t], which the Puiseux conditions can still produce. The RDE on a curve over a transcendental field has an algorithm with proofs (Bronstein 1990, pp. 161–170) but no complete implementation; it is the largest part to formalise.",
  "6":  "Antiderivative from the same run, log part as a sum over roots."
 };

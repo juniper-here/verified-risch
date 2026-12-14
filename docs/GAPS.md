@@ -63,9 +63,10 @@ largest remaining item. Two parts:
 - *The mixed case beyond Kummer radicals.* Over a transcendental level RTB handles radicals
   B(t)·a(t)^(j/n) with several pole types (the kr, kx, ky, kv, kz and kqm deciders). Not handled:
   a curve given by its equation over an exp or log level, like y³ + y = x·log x (our tests T11,
-  T58 and T59; `algTotal` accepts no exp/log nodes), and pole factors whose roots are algebraic over a transcendental level but not
-  over ℚ(x), such as t₁² − x − t₀. These need the general integral basis, Hermite reduction and
-  RDE on a curve over a transcendental field.
+  T58 and T59; `algTotal` accepts no exp/log nodes), and pole factors whose roots are
+  algebraic over a transcendental level but not over ℚ(x), such as t₁² − x − t₀. These need the general integral basis, Hermite reduction and
+  RDE on a curve over a transcendental field (Bronstein, J. Symbolic Comput. 9 (1990), pp. 128–134
+  and 161–170).
 
 **G2. The Mordell–Weil case** (nodes A5, A7; L to XL). Over an exponential level, RTB's
 radical deciders answer `none` when a residue class and the point P₊ − ∞ are both non-torsion.

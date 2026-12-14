@@ -198,12 +198,21 @@ already have, and what is missing.
 - *Two RDEs on curves, not to be confused:*
   - *Over a curve over the constants:* needed for exp or log over a curve. Here the RDE's base
     field K = C(x, y) has constant coefficients, so the bounds come from Puiseux expansions at
-    finitely many points over C. This is covered by Davenport (1984) and Bronstein (1991). RTB proves the decision
-    for an arbitrary curve over ℚ with any exp/log tower on top (`elM_decides_any`). It is in
-    the first milestone.
+    finitely many points over C. This is covered by Davenport (1984) and Bronstein (1991).
+    RTB proves the decision for an arbitrary curve over ℚ with any exp/log tower on top
+    (`elM_decides_any`). It is in the first milestone.
+    - Davenport works by places and valuations, then Coates's algorithm. That is the D5 route
+      (Ann. Inst. Fourier 34, pp. 271–276).
+    - Bronstein (1991) gives a second route with no expansions. Write z in any basis of
+      C(x, y) over C(x), turn the equation into a system over C(x)[D], uncouple it into
+      scalar linear ODEs, then find their rational solutions. It is complete when the
+      coefficients are algebraic over C(x) (pp. 241, 245). It needs uncoupling and rational
+      solutions of higher-order ODEs, which are not obviously simpler to prove than the
+      Puiseux bounds, so D5 stays the choice.
   - *On a curve over a transcendental field:* needed only for the mixed case (A7), where an
-    algebraic generator sits above an exp or log. This is the least settled part, and it is not
-    in the first milestone.
+    algebraic generator sits above an exp or log. An algorithm with proofs exists (Bronstein
+    1990, pp. 161–170). It is the largest part to formalise and has no complete implementation,
+    and it is not in the first milestone.
 
 **5b. Parametric log-derivative problem** (D4)
 - *Missing:* glue only, S, shared with 2a.
@@ -243,16 +252,32 @@ already have, and what is missing.
 - *Method:* the same linear algebra as the principality test. *Have:* RTB (`decideLog`).
 
 **A7. Algebraic over a transcendental field: the mixed case**
-- *Method from the literature:*
-  - Bronstein (1990) gives the mixed case.
-  - Bronstein (1991) gives the RDE on an algebraic curve.
-  - For torsion over a function field K, specialise K's transcendentals to constants at a place
-    of good reduction. In characteristic 0, specialisation is injective on torsion, so the order of
-    the specialised divisor is the only candidate. Then one principality test over K decides.
-    RTB's `torsion_descendsG` is stated over a Henselian DVR for orders ℓ that are units of the
+Page numbers below are the journal's or thesis's printed pages.
+- *Method from the literature:* Bronstein (1990), a revised version of his 1987 Berkeley thesis
+  (p. 118, footnote). It proves two theorems (p. 120): if integration and the Risch equation are
+  solvable on every finite algebraic extension of k, then both are solvable on every finite
+  algebraic extension of k(θ), for θ an exp or log over k. Its steps:
+  - An integral basis of k(θ, y) over k[θ] that is normal at θ = ∞, from Trager's algorithm,
+    which works in characteristic 0 (p. 128).
+  - Hermite reduction at normal places (pp. 132–134).
+  - Residues and torsion (pp. 135 onward).
+  - The Risch equation on the curve over k(θ) (pp. 161–170): denominators from valuations, a
+    degree bound from the basis, and Puiseux expansions with coefficients algebraic over k at
+    the infinite places. The unknown coefficients are then found by recursion into integration
+    and Risch equations over algebraic extensions of k.
+  - Lemma 3.8 (p. 163) turns a linear system over k into one over the constants by repeatedly
+    differentiating rows. It is short and worth reusing.
+- *Torsion over a function field:*
+  - Bronstein (pp. 129–130) uses good reduction modulo two primes (Trager 1984, ch. 6). For k
+    transcendental over ℚ it points to Davenport's Gauss–Manin method instead (p. 130).
+  - My alternative is to specialise k's transcendentals to constants at a place of good
+    reduction. In characteristic 0, specialisation is injective on torsion, so the order of the
+    specialised divisor is the only candidate, and one principality test over K decides.
+  - RTB's `torsion_descendsG` is stated over a Henselian DVR for orders ℓ that are units of the
     DVR. With residue characteristic 0 every order is a unit, so it may already give that
-    injectivity, after completing the place of K. I have not checked its other hypotheses (good
-    reduction of an integral basis) in this setting.
+    injectivity, after completing the place of K.
+  - I have not checked this route against a source, nor `torsion_descendsG`'s other hypotheses
+    (good reduction of an integral basis) in this setting.
 - *Have:* RTB has Kummer radicals over one level only.
 - *Missing:* XL (30–80k).
 - *Does the ansatz (D5) extend to a curve over K(t)?* Here K is the field below, t an exp or
@@ -261,7 +286,8 @@ already have, and what is missing.
     - The denominator bound holds over any principal ideal domain, so over K[t]: integral
       elements lie in (1/disc)·K[t][y].
     - Integrality at a place p of K[t] is a K-linear condition modulo a power of p. It can be
-      read from Puiseux expansions in (t − α)^(1/e), with α algebraic over K.
+      read from Puiseux expansions in (t − α)^(1/e), with α algebraic over K. Bronstein uses
+      exactly such expansions, with coefficients algebraic over k (Lemma 1.7, pp. 122–123).
     - Newton–Puiseux needs only a computable field of characteristic 0 with a zero test, so it
       runs over K with dynamic evaluation over K (D2 generalised from C to K).
   - *What does not carry over:* solving for the algebraic part as one linear system.
@@ -273,26 +299,30 @@ already have, and what is missing.
     - Hermite reduction removes those derivatives, but only with free coordinates. Write
       g = Σ Bᵢwᵢ/V^(m−1) in an integral basis w with Bᵢ ∈ K[t], and V normal and squarefree.
       Then U·V^m·g′ ≡ U·Σ Bᵢ·V·wᵢ′ − (m − 1)·U·V′·Σ Bᵢwᵢ (mod V), because the Bᵢ′ terms are
-      multiplied by V. So each Hermite step is linear algebra over K[t]/V. Trager proved this
-      system has a unique solution for m > 1, with denominator prime to V (as quoted in
-      Bronstein's 1998 tutorial).
+      multiplied by V. So each Hermite step is linear algebra over K[t]/V.
+    - This is Bronstein's system (S) (p. 133), with E·wᵢ′ = Σ Mᵢⱼwⱼ and E | UV. He notes that
+      it "needed the fact that Bᵢ′ ∈ k[θ]". His Prop. 2.2 (pp. 133–134) proves the system has
+      a solution for V normal and denominator exponent at least 2. That is Trager's argument
+      (thesis pp. 44–47, over constants) with Lemma 1.7 in place of Trager's Lemma 2.
     - The ansatz does not give free coordinates. Its integral elements satisfy linear
       conditions, and those conditions are not closed under differentiating coefficients.
   - *Example:* K = ℚ(x), t = eˣ, y² = (t + 1)(t − x)², with p = t − x normal. Then
     h = (a₀ + a₁y)/(t − x) is integral at p exactly when a₀ ≡ 0 (mod t − x). Take a₀ = t − x.
-    Then a₀′ = t − 1 ≡ x − 1 (mod p), which is not 0. So the derivative of an allowed coefficient
-    is not allowed, and the Bᵢ′ terms survive modulo V. (The example is reducible by hand, to
-    y = (t − x)·√(t + 1), but the effect is general.)
+    Then a₀′ = t − 1 ≡ x − 1 (mod p), which is not 0. So the derivative of an allowed
+    coefficient is not allowed, and the Bᵢ′ terms survive modulo V. (The example is reducible
+    by hand, to y = (t − x)·√(t + 1), but the effect is general.)
   - *Consequence:*
-    - The mixed case needs a K[t]-basis of the integral elements, for Hermite reduction at
-      normal places.
-    - It also needs a basis that behaves well at infinity and at t = 0 for exp. That part, plus
-      the RDE system on the curve over K(t), is the unsettled part.
-    - The basis can still come from the ansatz: take the solution module of the Puiseux
-      conditions and put it in echelon form over K[t]. That is van Hoeij's route, not Trager's.
-    - A lazy alternative exists: Hermite reduction with a basis that is improved only where the
-      system fails (arXiv 2102.06538). That paper takes the base field to be a field of
-      constants, so it does not settle this case.
+    - The mixed case needs a K[t]-basis of the integral elements that is normal at infinity, as
+      Bronstein assumes throughout (p. 130).
+    - The basis can come from Trager's algorithm, which Bronstein reuses unchanged as a
+      "non-differential algebraic sub-algorithm" (p. 171). Or it can come from the ansatz: take
+      the solution module of the Puiseux conditions and put it in echelon form over K[t], which
+      is van Hoeij's route.
+    - A lazy alternative is Hermite reduction with a basis improved only where the system
+      fails (arXiv 2102.06538). That paper takes the base field to be a field of constants, so
+      it does not settle this case.
+    - Blake's mixed-tower preprint (arXiv 2609.13643, §11) reaches the same view: for a general
+      algebraic y, "the honest trade is to compute an integral basis once per tower".
   - *Decision:*
     - Keep the direct ansatz in the milestone. It is correct and simplest over the constants,
       and the mixed case adds code beside it rather than replacing it.
@@ -301,20 +331,26 @@ already have, and what is missing.
       mixed case reuses it to build its basis.
     - Do not use integral bases in the milestone. Over the constants the basis buys nothing,
       and Hermite with a basis is needed only once A7 starts.
-  - *Not verified:*
-    - The Hermite congruence above and the example are my own derivation. Trager's solvability
-      result I have only from Bronstein's tutorial, which states it, not from Trager's thesis.
-    - Bronstein (1990) says in its abstract that it generalises Trager's Hermite reduction to
-      this setting and uses Puiseux expansions at infinity. I could not read the paper, so its
-      treatment of infinity and of t = 0 is unchecked.
-    - A 2026 preprint (arXiv 2609.13643) treats towers with a simple radical at any level
-      using an explicit basis, and reports that the classical denominator and degree guess can
-      miss an elementary integral (its Example 8.13). I read a summary only, and it is
-      unrefereed.
-- *Correction to the first sketch:* the torsion part is the better-understood half. The less
-  settled half is the RDE on a curve over a transcendental field, with its denominator and
-  degree bounds. No implementation is complete (FriCAS covers part), and no formal proof
-  exists. I have not re-derived these bounds, and this is where I'd expect surprises.
+  - *Still my own derivation:* the congruence in the form above and the example. Bronstein's
+    system (S) and the remark on Bᵢ′ match it.
+- *How settled is the mixed-case RDE?* (corrected, 2026-12-14)
+  - My earlier note called it the least settled part, "where I'd expect surprises". That
+    overstated it.
+  - Bronstein (1990) gives a complete algorithm with proofs (Theorem 2, p. 120; pp. 161–170),
+    following Risch.
+  - What stays open is efficiency. Bronstein (1990, pp. 171–172) lists three obstacles to an
+    algorithm using only rational operations, and Bronstein (1991) improves only the
+    denominator: in the mixed case it "finds the denominator of any solution" and leaves
+    Puiseux expansions around infinity as "the last computational bottleneck" (p. 245).
+  - For a slow-but-total design, efficiency doesn't matter. This part is the largest to
+    formalise, because of Puiseux expansions over algebraic extensions of a differential field
+    and the recursion into those extensions. It is not new mathematics.
+  - No complete implementation exists (FriCAS covers part), and no formal proof exists.
+  - The preprint's finding that the "classical guess" can miss an elementary integral is about
+    something else. That guess is the heuristic of the parallel (Risch–Norman) method (Symbolic
+    Integration I, §10.3). Its counterexample, the tower log x, log(x·log x + 1) (Example 8.13
+    and §10.18), is purely transcendental. It is no gap in Bronstein's recursive algorithm,
+    which this design follows.
 
 **6. Output**
 - *Method:* the antiderivative comes from the same run, with log parts as sums over the roots
@@ -380,23 +416,25 @@ RDE.
 4. **Torsion:** right, and RTB implements it. Full Riemann–Roch is not needed, only finiteness
    of Pic⁰ over a finite field and the linear-algebra principality test.
 5. **"The transcendental part is fine":** it is fine over ℚ(x). Exp or log over a curve needs the
-   RDE on a curve over the constants. That RDE is settled (Davenport 1984, Bronstein 1991), and RTB proves it
-   for its own types, but a generic version is still to write. It is a different problem from
+   RDE on a curve over the constants. That RDE is settled (Davenport 1984, Bronstein 1991),
+   and RTB proves it for its own types, but a generic version is still to write. It is a different problem from
    the mixed-case RDE in point 6.
 6. **Mixed case:** torsion over a function field reduces to torsion over a number field by
-   specialisation. The less settled part is the RDE on a curve over a transcendental field,
-   which only arises when a root sits above an exp or log, so it is outside the first
-   milestone (section 3).
+   specialisation (not yet checked against a source; Bronstein uses reduction modulo primes).
+   The hardest part is the RDE on a curve over a transcendental field. Bronstein (1990) solves
+   it with proofs, but slowly and with no complete implementation. It only arises when a root
+   sits above an exp or log, so it is outside the first milestone (section 3).
 
 ## 5. Literature
 
 - M. Bronstein, *Symbolic Integration I*, 2nd ed., 2005. The monomial framework, Hermite,
   Rothstein–Trager, Lazard–Rioboo–Trager, the RDE and parametric problems (ch. 5–7), and
   structure theorems (ch. 9).
-- M. Bronstein, "Integration of elementary functions", J. Symbolic Comput. 9 (1990). The mixed
-  case.
-- M. Bronstein, "The Risch differential equation on an algebraic curve", ISSAC 1991. (Citation
-  not verified; I could not find it online.)
+Read in full or in the cited parts (copies supplied by the user; not in the repo):
+- M. Bronstein, "Integration of elementary functions", J. Symbolic Comput. 9 (1990) 117–173. The
+  mixed case. A revised version of his 1987 Berkeley thesis (p. 118).
+- M. Bronstein, "The Risch differential equation on an algebraic curve", Proc. ISSAC '91, ACM,
+  pp. 241–246.
 - J. H. Davenport, "Intégration algorithmique des fonctions élémentairement transcendantes sur
   une courbe algébrique", Ann. Inst. Fourier 34(2) (1984), 271–276. The RDE on a curve over
   algebraically closed constants, by places and valuations and Coates's algorithm, with exp/log
@@ -405,8 +443,10 @@ RDE.
 - "Lazy Hermite reduction and creative telescoping for algebraic functions", arXiv 2102.06538
   (2021).
 - S. Blake, "Parallel integration over simple radical extensions II: mixed towers", arXiv
-  2609.13643 (2026).
-- B. Trager, PhD thesis, MIT, 1984. The algebraic case.
+  2609.13643v3 (2026), unrefereed. The parallel (Risch–Norman) method, which may answer
+  "failed".
+- B. M. Trager, "Integration of Algebraic Functions", PhD thesis, MIT, 1984. The algebraic
+  case. Hermite reduction for algebraic functions: pp. 43–48.
 - J. H. Davenport, *On the Integration of Algebraic Functions*, LNCS 102, 1981. Torsion by
   reduction modulo primes.
 - R. Risch, Trans. AMS 139 (1969) and Bull. AMS 76 (1970).

@@ -146,7 +146,14 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     `t = log u` over a `RischField` for `K`, and `primIntegrate_spec` proves every answer it
     gives. Only logarithms, not arbitrary primitives (as in Bronstein's elementary Risch). Not
     proved yet: that it never gives up.
+  - `VerifiedRisch/PolyForm.lean`, `PolyPrde.lean`, `PolyPrdeSpec.lean`,
+    `PolyPrdeComplete.lean`: the polynomial parametric Risch equation `A q′ + B q = Σ cᵢ Gᵢ`
+    over `K[t]` (`t′ = w₀ + w₁ t`, so logarithms and exponentials alike) for `deg q ≤ n`,
+    solved coefficient by coefficient with `K`'s own parametric solver, the unknowns kept as
+    linear forms in constant parameters. Proved sound (`polyPrde_sound`) and complete
+    (`polyPrde_complete`) for any given `n`. No fuel: it always returns.
 
 ## Next step
-- The parametric Risch equation and the log-derivative test over `K(t)`, for Theorem A (a
+- For the parametric Risch equation over `K(t)`: the bound on `deg q`, the denominator
+  bounds, and the glue into `PRDESpec`. Then the log-derivative test over `K(t)`, for Theorem A (a
   `RischField` for `K(t)`), and with it the exp/log tower.

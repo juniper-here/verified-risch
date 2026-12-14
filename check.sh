@@ -18,7 +18,7 @@ grep -E "error|declaration uses 'sorry'" "$log" | head -60
 [ "$status" = 0 ] || fail "lake build exited with $status"
 grep -q "declaration uses 'sorry'" "$log" && fail "build reports sorry"
 
-echo "== dependency scan (implemented_by, extern, axiom)"
+echo "== code scan (implemented_by, extern, axiom, partial, unsafe)"
 python3 scripts/dep_scan.py || fail "dependency scan"
 
 echo "== axioms"

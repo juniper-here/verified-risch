@@ -1,8 +1,9 @@
 import VerifiedRisch
+import AntiderivCheck
 import Lean
 
 /-!
-Prints `#print axioms`-style output for every theorem declared in a `VerifiedRisch.*` module,
+Prints `#print axioms`-style output for every theorem declared in a `VerifiedRisch.*` or `AntiderivCheck.*` module,
 and fails if any theorem depends on an axiom outside the allowed list.
 
 Allowed for general theorems: `propext`, `Classical.choice`, `Quot.sound`.
@@ -21,7 +22,7 @@ run_cmd do
   for (n, ci) in env.constants.toList do
     let some idx := env.getModuleIdxFor? n | continue
     let mod := env.header.moduleNames[idx.toNat]!
-    unless (`VerifiedRisch).isPrefixOf mod do continue
+    unless (`VerifiedRisch).isPrefixOf mod || (`AntiderivCheck).isPrefixOf mod do continue
     unless ci matches .thmInfo _ do continue
     if n.isInternal then continue
     count := count + 1

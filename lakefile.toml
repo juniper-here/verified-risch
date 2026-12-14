@@ -1,5 +1,5 @@
 name = "VerifiedRisch"
-defaultTargets = ["VerifiedRisch"]
+defaultTargets = ["VerifiedRisch", "AntiderivCheck"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -12,3 +12,6 @@ rev = "v4.34.0"
 
 [[lean_lib]]
 name = "VerifiedRisch"
+
+[[lean_lib]]
+name = "AntiderivCheck"

@@ -17,7 +17,7 @@ The main result, `Expr.hasDerivAt_D`, says that `D e` is the derivative of `e` a
 where `Good e` holds.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 /-- Real expressions in one variable `x`. `root a q` is `a ^ (1 / q)`. -/
 inductive Expr where
@@ -174,4 +174,4 @@ theorem good_of_mem_atoms {e a : Expr} {x : ℝ} (h : Good e x) (ha : a ∈ atom
 
 end Expr
 
-end VerifiedRisch.Check
+end AntiderivCheck

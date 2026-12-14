@@ -1,4 +1,4 @@
-import VerifiedRisch.Check.Witness
+import AntiderivCheck.Witness
 
 /-!
 # Node-test antiderivatives checked by the kernel
@@ -8,7 +8,7 @@ and `f` is the test integrand. Each theorem says `F′ = f` on a neighbourhood o
 witness point (and, through `hasDerivAt_of_check`, wherever `F` and `f` are good).
 -/
 
-namespace VerifiedRisch.Check.NodeTests
+namespace AntiderivCheck.NodeTests
 open Expr Filter Topology
 
 -- T05_known: F = exp(3*x)/3
@@ -552,4 +552,4 @@ theorem T55_known :
     ∀ᶠ y in 𝓝 (((2 : ℚ)) : ℝ), HasDerivAt (fun z => eval (mul (const (2)) (root (add var (log var)) 2)) z) (eval (div (add (const (1)) (div (const (1)) var)) (root (add var (log var)) 2)) y) y :=
   hasDerivAt_near (fuel := 12) (by decide +kernel) (by decide +kernel)
 
-end VerifiedRisch.Check.NodeTests
+end AntiderivCheck.NodeTests

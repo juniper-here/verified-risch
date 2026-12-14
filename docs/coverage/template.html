@@ -123,6 +123,15 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
     <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
     <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. Clicking a step also lists the hand-picked test integrals aimed at it, with each tool's result. The dashed panel on the right lists extensions kept out of the core for now.</p>
   </div>
+  <div class="panel" id="verifier">
+    <h2>Separate tool: the F′ = f verifier</h2>
+    <p class="small">Not a step of the algorithm and not part of the integrator. It is a stand-alone Lean library (<code>AntiderivCheck</code>) that checks a proposed antiderivative from any source, whichever tool produced it.</p>
+    <ul class="small">
+      <li><b>Proves:</b> if the check passes, F has derivative f at every real x where divisors and log arguments are nonzero and root arguments are positive (log means log|·|). A witness point x₀ then gives F′ = f on a whole neighbourhood of x₀, so the statement is never vacuous.</li>
+      <li><b>Covers:</b> rational constants, x, field operations, powers, exp, log and roots u^(1/q). No trig, inverse trig or implicit algebraic y yet.</li>
+      <li><b>On the test set:</b> all 90 antiderivatives inside this syntax are proved in Lean (standard axioms only). 13 are outside the syntax and 8 lie on implicit curves.</li>
+    </ul>
+  </div>
   <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, what each implementation does there, and how each tool did on the test integrals for it.</p></div>
   <div class="panel">
     <h2>What the test runs found</h2>

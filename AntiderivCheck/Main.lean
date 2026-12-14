@@ -1,5 +1,5 @@
-import VerifiedRisch.Check.Reduce
-import VerifiedRisch.Check.Rewrite
+import AntiderivCheck.Reduce
+import AntiderivCheck.Rewrite
 
 /-!
 # The antiderivative checker
@@ -16,7 +16,7 @@ answers `false` when `F′ − f` is zero only through identities it does not us
 `exp (log a) = a`, `log 4 = 2 log 2`, or `exp (x / 2) = √(exp x)`.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 open Expr
 
@@ -60,4 +60,4 @@ theorem hasDerivAt_of_check {F f : Expr} {fuel : ℕ} (h : check F f fuel = true
     linarith
   · simp at h
 
-end VerifiedRisch.Check
+end AntiderivCheck

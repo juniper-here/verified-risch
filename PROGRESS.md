@@ -88,7 +88,7 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   `liouville_strong`. The procedures run (`#eval ratOps.prde 2 [1, 3]`).
 - **Step 1.2:** already covered by RTB's generic `G*` modules and CompPoly; nothing to port.
 - **Step 1.3 decided:** constants by factoring (DESIGN D2), behind their own interface.
-- **Step 1.5 in progress:**
+- **Step 1.5 done** (primitive and exponential levels with no new constants):
   - `VerifiedRisch/LogPart.lean`: the log part in residue form, `Σ_{s(β)=0} r(β) log(t − β)`,
     proved to satisfy the spec with RTB's `rootSum_explicit`. No resultant, no factoring, and
     the roots stay implicit.
@@ -111,11 +111,13 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     `normalPart_nonElem`/`expNormalPart_nonElem`.
   - Examples at `t = log x`: `∫ dx/log x` gives "a residue is not constant",
     `∫ dx/(x log x)` gives a log part.
-  - Left in 1.5: that the internal checks (Hermite certificate, Bezout, `t ∤ s`) always pass.
+  - `VerifiedRisch/StepComplete.lean`: the internal checks (Hermite certificate, Bezout,
+    `t ∤ s`) always pass, so `normalPart_ne_none` and `expNormalPart_ne_none`: the step never
+    gives up. It uses RTB's normality lemmas (`not_dvd_deriv_of_irreducible_primitive`,
+    `dvd_X_of_irreducible_special`) and `hermiteCheck_hermite`.
   - Found: RTB's `Mixed/ExpGen` and `Mixed/PrimGen` decide one exponential or primitive over
     any base that has a lift, including the Risch-equation conditions. With `exists_lift`,
     they are the main reuse for steps 1.6–1.8.
 
 ## Next step
-- Step 1.5: show the internal checks always pass, then steps 1.6–1.8 on top of RTB's
-  `ExpGen`/`PrimGen` with `exists_lift`.
+- Steps 1.6–1.8 on top of RTB's `ExpGen`/`PrimGen` with `exists_lift`.

@@ -146,8 +146,8 @@ const BY = {};
 (function walk(ns){ for(const n of ns){ n.key=n.t.split(" ")[0].replace(".",""); BY[n.key]=n; if(n.kids) walk(n.kids);} })(TREE);
 
 // ---- layout of the chart (SVG user units) ----
-const W=1340, H=1300;
-const cx={A:120,B:340,C:560,D:780,E:1000,F:1220};
+const W=1380, H=1300;
+const cx={A:120,B:340,C:560,E:780,F:1000,D:1220};
 // shape: b box, d diamond, g dashed side box; lab: lines; ne: has a "not elementary" exit; rec: recurses; calls
 const L = [
  {k:"0",x:670,y:40,w:300,s:"b",lab:["0. Integrand f(x)"]},
@@ -208,7 +208,7 @@ const E = [
  ["F1","F2"],["F2","F3"],
  ["4a","4b"],["4b","4c"],["4c","4d"],["4d","4e"],["4e","4f"],["4f","4g"]
 ];
-const FAN = [["A","none: rational"],["B","primitive: log (atan optional)"],["C","exponential"],["D","tangent (optional)"],["E","algebraic over C(x)"],["F","mixed"]];
+const FAN = [["A","none: rational"],["B","primitive: log (atan optional)"],["C","exponential"],["E","algebraic over C(x)"],["F","mixed"],["D","tangent (optional)"]];
 const TERM = [["A",812,"always elementary"],["B",852,"elementary"],["C",852,"elementary"],["D",852,"elementary"],["E",1000,"elementary"]];
 
 const state={view:"combined", filter:"all", sel:null};
@@ -264,7 +264,7 @@ function draw(){
   // fan from 3
   const fy=440;
   el("path",{class:"edge",d:`M ${d3.x} ${bottom(d3)} L ${d3.x} ${fy}`},svg);
-  el("path",{class:"edge",d:`M ${cx.A} ${fy} L ${cx.F} ${fy}`},svg);
+  el("path",{class:"edge",d:`M ${cx.A} ${fy} L ${cx.D} ${fy}`},svg);
   for(const [c,lab] of FAN){ const first=POS[c+"1"]; el("path",{class:"edge",d:`M ${cx[c]} ${fy} L ${cx[c]} ${top(first)-2}`,"marker-end":"url(#ah)"},svg);
     el("text",{class:"elab",x:cx[c]+6,y:fy+16},svg,lab); }
   // column headers (clickable via the A..F tree nodes)

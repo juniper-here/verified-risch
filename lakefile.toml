@@ -12,6 +12,8 @@ rev = "v4.34.0"
 
 [[lean_lib]]
 name = "VerifiedRisch"
+# Worked examples (may use `native_decide`; see scripts/PrintAxioms.lean) build with the library.
+roots = ["VerifiedRisch", "VerifiedRisch.Examples"]
 
 [[lean_lib]]
 name = "AntiderivCheck"

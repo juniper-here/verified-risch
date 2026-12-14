@@ -164,8 +164,14 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     computed with RTB's `detF`, proved nonzero when `A` is prime to `Q`, so `indBound` bounds
     the pole orders that can cancel at a simple pole of the coefficient (`le_indBound`), the
     input RTB's generic denominator bound `sys_den_bound` needs.
+  - `VerifiedRisch/MonoFacts.lean`, `ExpSpecial.lean`, `DenBound.lean`, `DenSpecial.lean`,
+    `ExpRegular.lean`, `ExpSpecBound.lean`, `DenKt.lean`: the denominator of a solution of
+    `y′ + (A₀/Q) y = G₀/H` in `K(t)` with no new constants. At a primitive level it divides
+    `H Q^B` (`den_prim`); at an exponential level `H Q^B tᴺ` (`den_exp`), where `N` comes from
+    the multiplicity of `t` in `H` and, when `t ∤ Q`, from the log-derivative test on the value
+    of the coefficient at `t = 0` (`expSpecBound_spec`). Built on RTB's `sys_den_bound` and its
+    exponential pole-order lemmas.
 
 ## Next step
-- For the parametric Risch equation over `K(t)`: the bound on `deg q`, the denominator
-  bounds, and the glue into `PRDESpec`. Then the log-derivative test over `K(t)`, for Theorem A (a
+- For the parametric Risch equation over `K(t)`: the bound on `deg q` and the glue into `PRDESpec`. Then the log-derivative test over `K(t)`, for Theorem A (a
   `RischField` for `K(t)`), and with it the exp/log tower.

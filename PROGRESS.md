@@ -86,10 +86,19 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   provide (`RischOps` data, `RischField` proofs). `VerifiedRisch/Base.lean` is the instance for
   `ℚ` with the zero derivation; `not_hasElementaryIntegral_of_deriv_eq_zero` uses RTB's
   `liouville_strong`. The procedures run (`#eval ratOps.prde 2 [1, 3]`).
-- **Open choice for step 1.3:** dynamic evaluation (design D2) or complete factoring with RTB's
-  Kronecker factorization (and Trager's norm for number fields). Factoring would let the borrowed
-  polynomial and linear-algebra code apply unchanged. To be decided when 1.3 starts.
+- **Step 1.2:** already covered by RTB's generic `G*` modules and CompPoly; nothing to port.
+- **Step 1.3 decided:** constants by factoring (DESIGN D2), behind their own interface.
+- **Step 1.5 in progress:**
+  - `VerifiedRisch/LogPart.lean`: the log part in residue form, `Σ_{s(β)=0} r(β) log(t − β)`,
+    proved to satisfy the spec with RTB's `rootSum_explicit`. No resultant, no factoring, and
+    the roots stay implicit.
+  - `VerifiedRisch/NormalPart.lean`: `normalPart` runs Hermite reduction, the residue
+    polynomial and the residue test as one computable step; `normalPart_sound` proves that its
+    output satisfies the spec (`A/D − q = g′ + log part`).
+  - `VerifiedRisch/Examples/NormalPart.lean`: `1/(x² − 2)` and `x³/(x² + 1)` over `ℚ(x)`,
+    checked with `native_decide` (labelled in the axiom audit).
+  - Left in 1.5: the exponential special part, and the "not elementary" direction when a
+    residue is not constant (needs a general bridge for new constants).
 
 ## Next step
-- Step 1.2: polynomials over a model (`GPoly`) and over the constants (CompPoly `CPolynomial`,
-  RTB `CPoly`), plus Yun's squarefree factorization.
+- Step 1.5: the exponential special part, then the "not elementary" direction.

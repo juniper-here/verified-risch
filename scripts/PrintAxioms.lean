@@ -1,4 +1,5 @@
 import VerifiedRisch
+import VerifiedRisch.Examples
 import AntiderivCheck
 import Lean
 
@@ -7,8 +8,9 @@ Prints `#print axioms`-style output for every theorem declared in a `VerifiedRis
 and fails if any theorem depends on an axiom outside the allowed list.
 
 Allowed for general theorems: `propext`, `Classical.choice`, `Quot.sound`.
-`Lean.ofReduceBool` (from `native_decide`) is allowed only in modules under
-`VerifiedRisch.Examples`, and such theorems are labelled `[native_decide]`.
+`native_decide` is allowed only in modules under `VerifiedRisch.Examples`, and such theorems are
+labelled `[native_decide]`. Depending on the Lean version it shows up as `Lean.ofReduceBool` or as an
+auxiliary axiom `<theorem>._native.native_decide.ax_*` that the theorem itself generated.
 -/
 
 open Lean Meta Elab Command
@@ -28,9 +30,11 @@ run_cmd do
     count := count + 1
     let axs ← liftCoreM <| collectAxioms n
     let isExample := (`VerifiedRisch.Examples).isPrefixOf mod
+    let isNative (a : Name) : Bool :=
+      a == ``Lean.ofReduceBool || (n.isPrefixOf a && a.components.contains `native_decide)
     let extra := axs.filter fun a =>
-      !(allowedAxioms.contains a || (isExample && a == ``Lean.ofReduceBool))
-    let tag := if axs.contains ``Lean.ofReduceBool then " [native_decide]" else ""
+      !(allowedAxioms.contains a || (isExample && isNative a))
+    let tag := if axs.any isNative then " [native_decide]" else ""
     logInfo m!"{n}{tag}: {axs.toList}"
     if !extra.isEmpty then
       bad := bad.push s!"{n}: {extra.toList}"

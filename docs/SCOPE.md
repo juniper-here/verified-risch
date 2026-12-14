@@ -14,8 +14,8 @@ The coverage chart (docs/coverage/) shows the core as the steps below.
 
 - **0–2:** input, then rewriting into exp, log and algebraic form over ℂ, then the reduced tower. Trig becomes rational functions of exp(iu) and inverse trig becomes logs.
 - **3:** dispatch on the top generator. There are two kinds:
-  - **T, transcendental t (x, log u or exp u):** one procedure.
-    - T1 is the split, T2 is Hermite reduction over K[t], and T3 is the residue criterion and log part.
+  - **M, monomial t (x, log u or exp u):** one procedure. A monomial in Bronstein's sense: t is transcendental over K and t′ is a polynomial in t.
+    - M1 is the split, M2 is Hermite reduction over K[t], and M3 is the residue criterion and log part.
     - Then P1 (t = x or log u) does the polynomial part by limited integration, and X1/X2 (t = exp u) do the Laurent part by the RDE and the constant term.
     - The rational case is not separate: it is t = x over the constants.
   - **A, algebraic t (Trager):**

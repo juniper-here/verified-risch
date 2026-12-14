@@ -26,14 +26,15 @@ def classify(b):
     body = [l for l in b["lines"] if l]
     cert = [l for l in body if l.startswith("[") and not l.endswith("ms]")]
     txt = " ".join(body)
-    if "not elementary" in txt:
-        v = "N"
-    elif "no answer within the time limit" in txt:
-        v = "T"
-    elif any(l.startswith("elementary") for l in body):
-        v = "E"
-    else:
-        v = "U"
+    plain = [l for l in body if not l.startswith("[")]
+    v = "U"
+    for l in plain:
+        if l.startswith("not elementary"):
+            v = "N"; break
+        if l.startswith("elementary"):
+            v = "E"; break
+        if "no answer within the time limit" in l:
+            v = "T"; break
     anti = [l for l in body if l.startswith("antiderivative") or l.startswith("level ") or l.startswith("base ")]
     return {"verdict": v, "cert": cert[:3], "detail": " ".join(anti)[:300] if anti else txt[:300]}
 
@@ -41,6 +42,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("rtb"); ap.add_argument("input"); ap.add_argument("output")
     ap.add_argument("--chunk", type=int, default=25); ap.add_argument("--timeout", type=float, default=900)
+    ap.add_argument("--shard", default="0/1", help="k/n: only items with index %% n == k")
     a = ap.parse_args()
     items = []
     for line in open(a.input, encoding="utf-8"):
@@ -52,7 +54,8 @@ def main():
     done = set()
     if os.path.exists(a.output):
         done = {json.loads(l)["i"] for l in open(a.output) if l.strip().endswith("}")}
-    items = [it for it in items if it[0] not in done]
+    k_, n_ = (int(v) for v in a.shard.split("/"))
+    items = [it for it in items if it[0] not in done and it[0] % n_ == k_]
     with open(a.output, "a") as out:
         for k in range(0, len(items), a.chunk):
             chunk = items[k:k + a.chunk]

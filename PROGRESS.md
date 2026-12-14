@@ -49,3 +49,11 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 - **Deferred:** tan/atan, real forms and special-function answers are later extensions.
 - **Recorded in:** docs/SCOPE.md.
 - **Chart:** the coverage chart was redrawn to show only that core, with the extensions in a separate panel.
+
+### Comparison finished (2026-12-14)
+- **Write-up:** docs/COMPARISON.md. Per-item Rubi results are in compare/results/. RTB's own test results are not committed, because that repository has no license yet.
+- **rtb:** no wrong answers.
+- **SymPy:** 12 wrong "non-elementary" claims.
+- **FriCAS:** 2 wrong unevaluated integrals, both in the mixed case.
+- **Not errors:** 17 branch-reading differences between FriCAS and rtb.
+- **Chart:** has a "What the test runs found" panel.

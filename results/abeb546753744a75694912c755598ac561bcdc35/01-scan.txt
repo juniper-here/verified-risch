@@ -1,0 +1,7 @@
+files: 2406  lines: 653579
+-- axiom/opaque/extern/implemented_by/native_decide/unsafe:
+RischTragerBronstein/Algebraic/NFRootsZ.lean:273:  -- squarefree part over ℤ: f / gcd(f, f') via rational gcd (monic mod large prime is unsafe);
+-- sorry/admit tokens outside comments:
+RischTragerBronstein/Mixed/KFSpec.lean:10:`F(c₀, Y)` (cleared to `mZ ∈ ℤ[Y]`) is separable, infinitely many primes admit a simple root `s₀`
+RischTragerBronstein/Jacobian/Orders.lean:10:`m_p`, `m_q` at two primes admit no `c, d` with `m_p pᶜ = m_q qᵈ`, then `D` is not torsion — a
+RischTragerBronstein/Algebraic/SupSimpleRoot2.lean:133:infinitely many primes admit simple roots of both. -/

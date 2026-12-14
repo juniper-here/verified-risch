@@ -15,3 +15,17 @@ name = "VerifiedRisch"
 
 [[lean_lib]]
 name = "AntiderivCheck"
+
+# RischTragerBronstein (RTB), used behind our interfaces only (docs/MILESTONES.md). Pinned; no RTB
+# code is copied into this repository. Only the modules we import are built.
+[[require]]
+name = "RischTragerBronstein"
+git = "https://github.com/murbard/RischTragerBronstein"
+rev = "abeb546753744a75694912c755598ac561bcdc35"
+
+# CompPoly (Apache-2.0): computable polynomials and dense linear algebra with proofs against
+# Mathlib. Pinned to its last commit on Lean/Mathlib v4.34.0.
+[[require]]
+name = "CompPoly"
+git = "https://github.com/Verified-zkEVM/CompPoly"
+rev = "572f997"

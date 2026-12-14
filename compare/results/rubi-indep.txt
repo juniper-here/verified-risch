@@ -1,0 +1,1719 @@
+E | sqrt(2*x + 1)
+E | x*sqrt(3*x + 1)
+E | x^2*sqrt(x + 1)
+E | x/sqrt(2 - 3*x)
+E | (x + 1)/(x^2 + 2*x + 2)^3
+E | sin(x)^3
+E | x*(x - 1)^(1/3)
+E | cos(x)/sin(x)^3
+E | sqrt(4 - sin(2*x))*cos(2*x)
+E | sin(x)/(cos(x) + 3)^2
+E | sin(x)/sqrt(cos(x)^3)
+E | sin(sqrt(x + 1))/sqrt(x + 1)
+E | x*sin(x^2)
+E | x^5/sqrt(1 - x^6)
+E | x*(x + 1)^(1/4)
+E | (x^2 + 1)^(-3/2)
+E | x^2*(8*x^3 + 27)^(2/3)
+E | (sin(x) + cos(x))/(sin(x) - cos(x))^(1/3)
+E | x/sqrt(x^2 + (x^2 + 1)^(3/2) + 1)
+E | x/(sqrt(x^2 + 1)*sqrt(sqrt(x^2 + 1) + 1))
+E | (x^2 - 2*x + 1)^(1/5)/(1 - x)
+E | x*sin(x)
+E | x^2*sin(x)
+E | x^3*cos(x)
+E | x^3*sin(x)
+E | sin(x)*cos(x)
+E | x*sin(x)*cos(x)
+E | sin(x)^2
+E | sin(x)^3
+E | sin(x)^4
+E | sin(x)^5
+E | sin(x)^6
+E | x*sin(x)^2
+E | x*sin(x)^3
+E | x^2*sin(x)^2
+E | cos(x)^2
+E | cos(x)^3
+E | cos(x)^4
+E | (4 - x^2)^(5/2)
+E | x^5/sqrt(x^2 + 5)
+N | x^3/sqrt(x^3 + 4)
+E | tan(x)^2
+E | tan(x)^4
+E | (3*x + 2)*sin(5*x)
+E | x*sqrt(x^2 + 1)
+E | x*(x^2 - 1)^9
+E | (2*x + 3)/(6*x + 7)^3
+E | x^4*(x^5 + 1)^5
+E | x^4*(1 - x)^20
+E | sin(1/x)/x^2
+E | sin((x - 1)^(1/4))
+E | x*sin(x^2)*cos(x^2)
+E | sqrt(3*cos(x)^2 + 1)*sin(2*x)
+E | 1/(3*x + 2)
+E | log(x)^2
+E | x*log(x)
+E | x*log(x)^2
+E | 1/(x + 1)
+E | x^3*log(2*x)
+E | x^2*log(x)^2
+E | 1/(x*log(x))
+E | log(1 - x)/(1 - x)
+E | log(x)/(x*sqrt(log(x) + 1))
+E | x^3*log(x)^3
+E | x^2*exp(x^3)
+E | 2^(sqrt(x))/sqrt(x)
+E | exp(2*sin(x))*cos(x)
+E | exp(x)*sin(x)
+E | exp(x)*cos(x)
+E | 1/(exp(x) + 1)
+E | x*exp(x)
+E | x*exp(-x)
+E | x^2*exp(x)
+E | x^2*exp(-2*x)
+E | exp(sqrt(x))
+E | x^3*exp(-x^2)
+E | exp(2*x)*cos(3*x)
+E | exp(2*x)*sin(3*x)
+E | asin(x)^2
+E | asin(x)/x^2
+E | 1/sqrt(4 - x^2)
+E | 1/sqrt(-x^2 - 2*x + 1)
+E | 1/(x^2 + 4)
+E | 1/(3*x^2 + 2)
+E | 1/(x^2 - x + 2)
+E | x*atan(x)
+E | x^2*acos(x)
+E | x*atan(x)^2
+E | atan(sqrt(x))
+E | atan(sqrt(x))/(sqrt(x)*(x + 1))
+E | sqrt(1 - x^2)
+E | x*exp(atan(x))/(x^2 + 1)^(3/2)
+E | exp(atan(x))/(x^2 + 1)^(3/2)
+E | x^2/(x^2 + 1)^2
+E | exp(x)/(exp(2*x) + 1)
+E | sqrt((x + 2)/(2 - x))
+E | sqrt((3 - x)*(x - 2))
+E | 1/sqrt((3 - x)*(x - 2))
+E | (5*x + 3)/(x^2 + 2*x - 3)
+E | (2*x + 5)/(x^2 + 2*x - 3)
+E | (x^3 + 3*x)/(x^2 - 2*x - 3)
+E | (2*x^2 + 5*x - 1)/(x^3 + x^2 - 2*x)
+E | (x^2 + 2*x + 3)/((x - 1)*(x + 1)^2)
+E | (3*x^2 + 2*x - 2)/(x^3 - 1)
+E | (x^4 - x^3 + 2*x^2 - x + 2)/((x - 1)*(x^2 + 2)^2)
+E | 1/(sin(x) + cos(x))
+E | x/(-x^2 + sqrt(4 - x^2) + 4)
+E | (2*x + 3)/((x - 2)*(x + 5))
+E | x/((x + 1)*(x + 2)*(x + 3))
+E | x/(x^3 - 3*x + 2)
+E | (x^4 + 2*x - 6)/(x^3 + x^2 - 2*x)
+E | (8*x^3 + 7)/((x + 1)*(2*x + 1)^3)
+E | (4*x^2 + x + 1)/(x^3 - 1)
+E | x^4/(x^4 + 5*x^2 + 4)
+E | (x + 2)/(x^2 + x)
+E | 1/(x*(x^2 + 1)^2)
+E | 1/((x + 1)*(x + 2)^2*(x + 3)^3)
+E | x/(x + 1)^2
+E | 1/(x^3 - x)
+E | x^2/(x^2 + x - 6)
+E | (x + 2)/(x^2 - 4*x + 4)
+E | 1/((x^2 - 4*x + 4)*(x^2 - 4*x + 5))
+E | (x - 3)/(x^3 + 3*x^2 + 2*x)
+E | (x^2 - 1)^(-2)
+E | (x + 1)/(x^3 - 1)
+E | (x^4 + 1)/(x*(x^2 + 1)^2)
+E | 1/(x^4 - 2*x^3)
+E | (1 - x^3)/(x*(x^2 + 1))
+E | 1/(x^4 - 1)
+E | 1/(x^4 + 1)
+E | x^2/(x^2 + 2*x + 2)^2
+E | (4*x^5 - 1)/(x^5 + x + 1)^2
+E | 1/(2*sin(x) - cos(x) + 5)
+E | 1/(2*cos(x) + 1)
+E | 1/(2*cos(x) + 1)
+E | 1/(cos(x)/2 + 1)
+E | sin(x)^2/(sin(x)^2 + 1)
+E | 1/(4*sin(x)^2 + 9*cos(x)^2)
+E | (2*sin(x) + 3*cos(x))^(-2)
+E | sin(x)/(sin(x) + cos(x) + 1)
+E | sqrt(3 - x^2)
+E | x/sqrt(3 - x^2)
+E | sqrt(3 - x^2)/x
+E | sqrt(x^2 + x)/x
+E | sqrt(x^2 + 5)
+E | x/sqrt(x^2 + x + 1)
+E | 1/sqrt(x^2 + x)
+E | sqrt(-x^2 - x + 2)/x^2
+N | log(x)/(x + 1)
+E | log(exp(cos(x)))
+N | exp(x)/x
+N | exp(2*x)/x
+N | exp(x)/x^2
+N | exp(1/x)
+N | exp(-x)/(x - 3)
+N | x*exp(x^2)/(x^2 + 1)
+N | exp(x)/(x + 1)^2
+N | exp(x)*log(x + 1)
+E | x*exp(-x)
+E | x^2*exp(-x)
+E | x^3*exp(-x)
+E | (3*sin(x) + 7*cos(x))/(2*sin(x) + 5*cos(x))
+N | 1/log(x)
+N | log(x)^(-2)
+N | log(x)^(-3)
+N | exp(2*x)/(x - 1)
+N | exp(2*x)/(x^2 - 3*x + 2)
+N | 1/sqrt(x^3 + 1)
+E | 1/(sin(x) + cos(x) + sqrt(2))
+E | (sqrt(1 - x) + sqrt(x + 1))^(-2)
+E | (cos(x) + 1)^(-2)
+N | sin(x)/sqrt(x + 1)
+E | (sin(x) + cos(x))^(-6)
+E | log(x^4 + x^(-4))
+N | log(x + 1)/(x*sqrt(sqrt(x + 1) + 1))
+N | sqrt(sqrt(x + 1) + 1)*log(x + 1)/x
+E | 1/(sqrt(x + sqrt(x^2 + 1)) + 1)
+E | sqrt(x + 1)/(x + sqrt(sqrt(x + 1) + 1))
+E | 1/(x - sqrt(sqrt(x + 1) + 1))
+E | x/(x + sqrt(1 - sqrt(x + 1)))
+E | sqrt(x + sqrt(x + 1))/(sqrt(x + 1)*(x^2 + 1))
+E | sqrt(x + sqrt(x + 1))/(x^2 + 1)
+E | sqrt(sqrt(x) + sqrt(2*sqrt(x) + 2*x + 1) + 1)
+E | sqrt(sqrt(x) + sqrt(2*sqrt(2)*sqrt(x) + 2*x + 2) + sqrt(2))
+E | sqrt(x + sqrt(x + 1))/x^2
+E | sqrt(sqrt(1 + 1/x) + 1/x)
+E | sqrt(1 + exp(-x))/(exp(x) - exp(-x))
+E | sqrt(1 + exp(-x))/sinh(x)
+E | (cos(x) + cos(3*x))^(-5)
+E | (sin(x) + cos(x) + 1)^(-2)
+E | sqrt(tanh(4*x) + 1)
+E | tanh(x)/sqrt(exp(2*x) + exp(x))
+N | sqrt(sinh(2*x)/cosh(x))
+E | log(x^2 + sqrt(1 - x^2))
+N | log(exp(x) + 1)/(exp(2*x) + 1)
+N | log(cosh(x)^2 + 1)^2*cosh(x)
+N | log(sinh(x) + cosh(x)^2)^2*cosh(x)
+N | log(x + sqrt(x + 1))/(x^2 + 1)
+N | log(x + sqrt(x + 1))^2/(x + 1)^2
+N | log(x + sqrt(x + 1))/x
+N | atan(2*tan(x))
+N | log(x)*atan(x)/x
+N | sqrt(x^2 + 1)*atan(x)^2
+E | sqrt(x^8 + 1)*(2*x^8 + 1)/(x^17 + 2*x^9 + x)
+E | 1/(x^2 + 1)
+E | 1/(x*sqrt(x^8 + 1))
+N | x/sqrt(1 - x^3)
+E | 1/(x*sqrt(1 - x^3))
+E | x/sqrt(x^4 + 10*x^2 - 96*x - 71)
+E | (x - tan(x))/tan(x)^2
+N | x*tan(x) + tan(x)^2 + 1
+N | sin(x)/x
+E | (5*x^2 + 3*(x + exp(x))^(1/3) + (2*x^2 + 3*x)*exp(x))/(x*(x + exp(x))^(1/3))
+E | (1 + 1/x)/(x + log(x))^(3/2) + 1/x
+E | (x^2 + 2*x*log(x) + (x + 1)*sqrt(x + log(x)) + log(x)^2)/(x^3 + 2*x^2*log(x) + x*log(x)^2)
+N | (-x^2 + 2*log(x)^2 - log(x))/(-x^2*log(x) + log(x)^3)
+E | (x^4 - 3*x^2 + 6)/(x^6 - 5*x^4 + 5*x^2 + 4)
+E | log(x)*asin(x)
+E | x*asin(x)/sqrt(1 - x^2)
+E | -asin(sqrt(x) - sqrt(x + 1))
+E | log(x*sqrt(x^2 + 1) + 1)
+E | cos(x)^2/sqrt(cos(x)^4 + cos(x)^2 + 1)
+E | sqrt(tan(x)^4 + 1)*tan(x)
+E | sqrt(tan(x)^2 + 2*tan(x) + 2)
+E | x^3*exp(asin(x))/sqrt(1 - x^2)
+E | x*log(x + sqrt(x^2 + 1))*log(x^2 + 1)/sqrt(x^2 + 1)
+E | atan(x + sqrt(1 - x^2))
+E | x*atan(x + sqrt(1 - x^2))/sqrt(1 - x^2)
+E | asin(x)/(sqrt(1 - x^2) + 1)
+E | log(x + sqrt(x^2 + 1))/(1 - x^2)^(3/2)
+E | asin(x)/(x^2 + 1)^(3/2)
+E | log(x + sqrt(x^2 - 1))/(x^2 + 1)^(3/2)
+E | log(x)/(x^2*sqrt(x^2 - 1))
+E | sqrt(x^3 + 1)/x
+E | x*log(x + sqrt(x^2 - 1))/sqrt(x^2 - 1)
+E | x^3*asin(x)/sqrt(1 - x^4)
+E | x*log(x + sqrt(x^2 + 1))*atan(x)/sqrt(x^2 + 1)
+E | x*log(sqrt(1 - x^2) + 1)/sqrt(1 - x^2)
+E | x*log(x + sqrt(x^2 + 1))/sqrt(x^2 + 1)
+E | x*log(x + sqrt(1 - x^2))/sqrt(1 - x^2)
+E | log(x)/(x^2*sqrt(1 - x^2))
+E | x*atan(x)/sqrt(x^2 + 1)
+E | atan(x)/(x^2*sqrt(1 - x^2))
+E | x*atan(x)/sqrt(1 - x^2)
+E | atan(x)/(x^2*sqrt(x^2 + 1))
+E | asin(x)/(x^2*sqrt(1 - x^2))
+E | x*log(x)/sqrt(x^2 - 1)
+E | log(x)/(x^2*sqrt(x^2 + 1))
+E | x*log(x)/sqrt(x^2 + 1)
+E | sin(x)/(sin(x)^2 + 1)
+E | (x^2 + 1)/((1 - x^2)*sqrt(x^4 + 1))
+E | (1 - x^2)/((x^2 + 1)*sqrt(x^4 + 1))
+E | log(sin(x))/(sin(x) + 1)
+E | sqrt(sin(x) + 1)*log(sin(x))
+E | tan(x)/sqrt(tan(x)^4 + 1)
+E | sin(x)/sqrt(1 - sin(x)^6)
+E | x*log(x^2 + 1)*atan(x)^2
+E | atan(x*sqrt(x^2 + 1))
+E | -atan(sqrt(x) - sqrt(x + 1))
+E | asin(x/sqrt(1 - x^2))
+E | atan(x*sqrt(1 - x^2))
+E | x^2 + x + 1
+E | x^2*(2*x^2 + x)^2
+E | x*(x^2 + 2*x + 1)
+E | 1/x
+E | (x + 1)^3/(x - 1)^4
+E | 1/(x*(x - 1)*(x + 1)^2)
+E | (2*x + 3)/((x - 7)*(x - 5))
+E | 1/(2*x^2 + 3*x + 5)
+E | (2*x + 3)/(x^2 + 1)
+E | 1/(x^2 - 2*x + 3)
+E | 1/((x - 1)^2*(x^2 + 1)^2)
+E | x/((x - 5)*(x - 3)*(x - 2))
+E | x/((x^2 + 4)*(x^2 + 9))
+E | x^2/((x^2 + 4)*(x^2 + 9))
+E | x/((x - 1)*(x^2 + 1))
+E | x/(x^3 + 1)
+E | x^3/((x - 1)^2*(x^3 + 1))
+E | 1/(x^4 + 1)
+E | x^2/(x^4 + 1)
+E | 1/(x^4 + x^2 + 1)
+E | (3*x + 2)^5
+E | x*(3*x + 2)^5
+E | x^2*(3*x + 2)^5
+E | 1/(3*x + 2)
+E | (3*x + 2)^(-2)
+E | x/(3*x + 2)
+E | x^2/(3*x + 2)
+E | 1/(x*(3*x + 2))
+E | 1/(x^2*(3*x + 2))
+E | 1/(x^2*(3*x + 2)^2)
+E | 1/(x^2 + 4)
+E | 1/(4 - x^2)
+E | 1/(2*x^3 - 1)
+E | 1/(x^3 - 2)
+E | 1/(2*x^3 - 3)
+E | 1/(x^4 - 2)
+E | 1/(5*x^4 - 1)
+N | 1/(3*x^4 + 7)
+E | 1/(x^4 + 3*x^2 - 1)
+E | 1/(x^4 - 3*x^2 - 1)
+E | 1/(x^4 - 3*x^2 + 1)
+E | 1/(x^4 - 4*x^2 + 1)
+E | 1/(x^4 + 4*x^2 + 1)
+E | 1/(x^4 + x^2 + 2)
+E | 1/(x^4 - x^2 + 2)
+E | 1/(x^6 - 1)
+E | 1/(x^6 - 2)
+E | 1/(x^6 + 2)
+E | 1/(x^8 + 1)
+E | 1/(x^8 - 1)
+E | 1/(x^8 - x^4 + 1)
+E | x^7/(x^12 + 1)
+E | log(x)
+E | x*log(x)
+E | x^2*log(x)
+E | x^2*log(x)
+E | log(x)^2
+E | x^9*log(x)^11
+E | log(x)^2/x
+N | 1/log(x)
+N | 1/log(x + 1)
+E | 1/(x*log(x))
+N | 1/(x^2*log(x)^2)
+E | log(x)^2/x
+E | (2*x + 3)*log(x)
+E | (2*x + 3)^2*log(x)
+E | log(x)/(2*x + 3)^2
+E | x*log(2*x + 3)
+E | x^2*log(2*x + 3)
+E | log(x^2 + 4)
+E | x*log(x^2 + 4)
+E | x^2*log(x^2 + 4)
+E | x^4*log(x^2 + 4)
+E | log(x^2 - 4)
+N | log(log(log(log(x))))
+E | sin(x)
+E | cos(x)
+E | tan(x)
+E | 1/tan(x)
+E | (tan(x) + 1)^(-2)
+E | 1/cos(x)
+E | 1/sin(x)
+E | sin(x)^2
+E | x^3*sin(x^2)
+E | sin(x)^3
+N | sin(x)^2
+E | (sin(x)^2 + 1)^2*cos(x)
+E | cos(x)^2
+E | cos(x)^3
+E | cos(x)^(-2)
+E | sin(x)*sin(2*x)
+E | x*sin(x)
+E | x^2*sin(x)
+E | x*sin(x)^2
+E | x^2*sin(x)^2
+E | x*sin(x)^3
+E | x*cos(x)
+E | x^2*cos(x)
+E | x*cos(x)^2
+E | x^2*cos(x)^2
+E | x*cos(x)^3
+N | sin(x)/x
+N | cos(x)/x
+N | sin(x)/x^2
+N | sin(x)^2/x
+E | tan(x)^3
+E | sin(3*x + 2)
+E | cos(3*x + 2)
+E | tan(3*x + 2)
+E | 1/tan(3*x + 2)
+E | 1/sin(3*x + 2)
+E | 1/cos(3*x + 2)
+E | sin(3*x + 2)^2
+E | sin(3*x + 2)^3
+E | cos(3*x + 2)^2
+E | cos(3*x + 2)^3
+E | cos(3*x + 2)^(-2)
+E | 1/(cos(x) + 1)
+E | 1/(1 - cos(x))
+E | 1/(sin(x) + 1)
+E | 1/(1 - sin(x))
+E | 1/(3*sin(x) + 2)
+E | 1/(3*sin(x) + cos(x) + 2)
+E | x^2*sin(3*x + 2)^2
+E | cos(x)*cos(2*x)
+E | x^2*cos(3*x + 2)^2
+E | tan(x)^(-3)
+N | x^3*tan(x)^4
+N | x^3*tan(x)^6
+E | x*tan(x)^2
+E | sin(2*x)*cos(3*x)
+E | sin(x)^2*cos(x)^2
+E | 1/(sin(x)^2*cos(x)^2)
+E | 2^x*sin(x)
+E | 2^x*cos(x)
+E | 2^x*x*sin(x)
+E | 2^x*x*cos(x)
+E | 2^x*x^2*sin(x)
+E | 2^x*x^2*cos(x)
+E | 2^x*x^3*sin(x)
+E | 2^x*x^3*cos(x)
+E | sin(x)*sin(2*x)*sin(3*x)
+E | cos(x)*cos(2*x)*cos(3*x)
+E | x^2*sin(2*x)^3
+N | x*cos(x)*cos(2/sin(x))/sin(x)^2
+E | cos(x)/(sin(x)*tan(x/2))
+E | sin(2*x)/(5*sin(2*x) + 3)^2
+E | sin(log(x))
+E | cos(log(x))
+E | exp(x)
+E | 2^x
+E | exp(2*x)
+N | exp(2*x)/x
+E | 1/(3*exp(5*x) + 2)
+E | exp(2*x)/(exp(x) + 1)
+E | exp(4*x)
+E | 1/(2*exp(5*x) + 3*exp(-5*x))
+E | x*exp(2*x)
+E | x^20*exp(x)
+E | 2^x/3^x
+E | 6^x
+N | 2^x/x^2
+N | 2^x*x/(3*x + 1)^2
+E | x*exp(2*x)/(2*x + 1)^2
+E | 2^(x^2)*x
+N | exp(x^2)
+E | x*exp(x^2)
+E | (x + 1)*exp(1/x)/x^4
+E | (2*x^3 + x)*exp(2*x^2)*exp(-x*exp(x^2) + 1)/(-x*exp(x^2) + 1)^2
+N | exp(exp(exp(exp(x))))
+N | exp(x)*log(x)
+N | x*exp(x)*log(x)
+E | exp(2*x)*log(exp(x))
+E | sqrt(2)*x^2 + 2*x
+E | log(x)/sqrt(2*x + 3)
+E | sqrt(3*x + 2)*sqrt(7*x + 5)
+E | sqrt(3*x + 2)
+E | x*sqrt(3*x + 2)
+E | x^2*sqrt(3*x + 2)
+E | sqrt(3*x + 2)/x
+E | sqrt(3*x + 2)/x^2
+E | 1/sqrt(3*x + 2)
+E | x/sqrt(3*x + 2)
+E | x^2/sqrt(3*x + 2)
+E | 1/(x*sqrt(3*x + 2))
+E | 1/(x^2*sqrt(3*x + 2))
+E | (3*x + 2)^(5/2)
+E | x*(3*x + 2)^(5/2)
+E | atan(sqrt(2)*(2*x - sqrt(2))/2)
+E | 1/sqrt(x^2 - 1)
+E | sqrt(x)*sqrt(x + 1)
+E | sin(sqrt(x))
+E | x/(1 - x^2)^(9/8)
+E | x/sqrt(1 - x^4)
+E | 1/(x*sqrt(x^4 + 1))
+E | x/sqrt(x^4 + x^2 + 1)
+E | 1/(x*sqrt(-x^4 + x^2 - 1))
+E | (x + 1)/((1 - x)^2*sqrt(x^2 + 1))
+E | 1/sqrt(x^2 + 1)
+E | (sqrt(x)*sqrt(x + 1) + sqrt(x)*sqrt(x + 2) + sqrt(x + 1)*sqrt(x + 2))/(2*sqrt(x)*sqrt(x + 1)*sqrt(x + 2))
+E | (5*x^4*sqrt(x^3 + 1) - 3*x^2*sqrt(x^5 - 2*x + 1) - 2*sqrt(x^3 + 1))/(2*sqrt(x^3 + 1)*sqrt(x^5 - 2*x + 1))
+E | 1/sqrt(x^2 - 1) + 10/sqrt(x^2 - 4)
+E | sqrt(x + sqrt(x^2 + 4))/x
+E | 3*x^2/(2*x^3 + 2*sqrt(x^3 + 1) + 2)
+E | 1/sqrt(6*x^2 - 4)
+E | 1/(x*sqrt(10*x^2 - 13))
+E | 1/(x*sqrt(6*x^2 - 10*x - 4))
+E | 1/(x*sqrt(10*x^2 - 14*x - 13))
+E | x/sqrt(6*x^2 - 4)
+E | x/sqrt(6*x^2 - 29)
+E | x/sqrt(-10*x^4 + 6*x^2 - 4)
+E | x/sqrt(6*x^2 - 10*x - 4)
+E | 1/(x*sqrt(-10*x^4 + 6*x^2 - 4))
+E | 1/(x*sqrt(-14*x^4 + 10*x^2 - 13))
+E | 2*sin(3*x + 5)^2*cos(3*x + 5)
+E | log(x^2)/x^3
+E | x*sin(x + 2)
+E | ((1 - x)*log(x) - 1)*exp(-x)/log(x)^2
+E | x^3/(2*x^2 + 3)
+E | sqrt(x)/(x + 1)^(7/2)
+E | 1/(x*(x + 1))
+E | 1/(sqrt(x)*(2*x - 1))
+E | sqrt(x)*(x^2 + 1)
+E | (x - 2)^(1/3)/x
+E | x*sinh(x)
+E | x*cosh(x)
+E | sinh(2*x)/cosh(2*x)
+E | sin(2*x + 3)*cos(x)^2
+E | x*atan(x)
+E | x*log(x^2 + 2)
+E | sin(x + 2)*cos(x)
+E | sin(x)*cos(x + 2)
+E | sqrt(sin(x) + 1)
+E | sqrt(1 - sin(x))
+E | sqrt(cos(x) + 1)
+E | sqrt(1 - cos(x))
+E | 1/(sqrt(x) - sqrt(x - 1))
+E | 1/(1 - sqrt(x + 1))
+E | x/sqrt(x^4 + 36)
+E | 1/(x^(1/3) + sqrt(x))
+E | log(3*x^2 + 2)
+E | tanh(x)
+E | 2^x
+E | sqrt(x^4 + 2 + x^(-4))
+E | (2*x + 1)/(3*x + 2)
+E | x*log(x + sqrt(x^2 + 1))
+E | x*(exp(x)*sin(x) + 1)^2
+E | x*exp(x)*cos(x)
+E | (x - 3)^(-4)
+E | x/(x^3 - 1)
+E | x/(x^4 - 1)
+N | (x^3 + 1)*log(x)/(x^4 + 2)
+E | log(x) + log(x + 1) + log(x + 2)
+E | 1/(x^3 + 5)
+E | 1/sqrt(x^2 + 1)
+E | sqrt(x^2 + 3)
+E | x/(x + 1)^2
+E | asin(x)
+E | x^2*asin(x)
+E | (5*x^2 - 3*x - 2)/(x^2*(x - 2))
+E | 1/sqrt(4*x^2 + 9)
+E | 1/sqrt(x^2 + 4)
+E | 1/(9*x^2 - 12*x + 10)
+E | 1/(x^8 - 2*x^7 + 2*x^6 - 2*x^5 + x^4)
+E | (2*x^3 + 3*x^2 + 5*x + 7)/(x*(x - 3)*(x + 1))
+N | (2 - log(x^2 + 1))^(-5)
+E | 2*x*exp(x^2)*log(x) + (1 + 2*log(x)/x + 1/x)/(x + log(x)^2) + (log(x) - 2)/(x + log(x)^2)^2 + exp(x^2)/x
+E | (2*x^6 + 4*x^5 + 7*x^4 - 3*x^3 - x^2 - 8*x - 8)/((2*x^2 - 1)^2*sqrt(x^4 + 4*x^3 + 2*x^2 + 1))
+E | (2*x + 1)*sqrt(-5*x^2 - 5*x + 1)/(x*(x + 1)*(x + 2)*sqrt(-x^2 - x + 1))
+E | x*(x^2*sqrt(x^2 - 4) + x^2*sqrt(x^2 - 1) - sqrt(x^2 - 4) - 4*sqrt(x^2 - 1))/((x^4 - 5*x^2 + 4)*(sqrt(x^2 - 4) + sqrt(x^2 - 1) + 1))
+N | x*sqrt(9 - 4*sqrt(2)) - sqrt(2)*sqrt(x^4 + 2*x^2 + 4*x + 1)
+E | sin(2*x)/cos(x)
+E | (7*x^13 + 10*x^8 + 4*x^7 - 7*x^6 - 4*x^3 - 4*x^2 + 3*x + 3)/(x^14 - 2*x^8 - 2*x^7 - 2*x^4 - 4*x^3 - x^2 + 2*x + 1)
+E | (x^6 - x^5 + x^4 - x^3 + 1)*exp(x)
+N | (2 - x^2)*exp(x/(x^2 + 2))/(x^3 + 2*x)
+N | (2*x^4 - x^3 + 3*x^2 + 2*x + 2)*exp(x/(x^2 + 2))/(x^3 + 2*x)
+N | (exp(x) + 1)*exp(x + exp(x))/(x + exp(x))
+E | (x^3 - x^2 - 3*x + 1)*exp(1/(x^2 - 1))/(x^3 - x^2 - x + 1)
+E | (log(x)^2 - 1)*exp(1 + 1/log(x))/log(x)^2
+E | ((x + 1)*log(x)^2 - 1)*exp(x + 1/log(x))/log(x)^2
+E | 3/(5 - 4*cos(x))
+E | (2*sin(x) + cos(x) + 1)/(-2*sin(x)*cos(x) + 2*sin(x) + cos(x)^2 + 3)
+E | (5*sin(x) + cos(x) + 2)/(-2*sin(x)^2 + sin(x)*cos(x) - 2*sin(x) + 4*cos(x))
+E | (2*sin(x) + 7*cos(x) + 3)/(-sin(x)*cos(x) - 5*sin(x) + 3*cos(x)^2 + 4*cos(x) + 1)
+E | (5*cos(x)^2 + 4*cos(x) - 1)/(4*cos(x)^3 - 3*cos(x)^2 - 4*cos(x) - 1)
+E | (7*cos(x)^2 + 2*cos(x) - 5)/(4*cos(x)^3 - 9*cos(x)^2 + 2*cos(x) - 1)
+E | 3/(4*sin(x) + 5)
+E | 2/(cos(x)^2 + 1)
+E | 1/(5*sin(x) + 3*cos(x) + 2)
+E | 1/(x^4*(x^2 + 1))
+E | (x^2 + x)/sqrt(x)
+E | cos(x)
+E | x*exp(x^2)
+E | x*sqrt(x^2 + 1)
+E | exp(x)*sin(x)
+N | sin(exp(x))
+N | sin(x)/x
+E | exp(x) + sin(x)
+E | 2*x^2*exp(x^2) + exp(x^2)
+E | (x + exp(x))^2
+E | x^2 + exp(2*x) + 2*exp(x)
+E | sin(x)*cos(x)
+E | x*exp(x^2)
+E | x*sqrt(x^2 + 1)
+E | exp(x)/(exp(x) + 1)
+E | x^(3/2)
+E | cos(2*x + 3)
+E | 12*exp(2*x)
+E | exp(x)*sin(exp(x))*cos(exp(x))^2
+E | x*sqrt(x + 1)
+E | 1/(x^4 - 1)
+E | exp(x)/(3*exp(2*x) + 2)
+E | exp(2*x)/(3*exp(4*x) + 2)
+E | exp(x + 1)/(exp(x) + 1)
+E | 10^x*exp(x)
+E | x^3*sin(x^2)
+E | x^7/(x^12 + 1)
+N | x^6*sin(x^4)
+E | cos(sqrt(x))
+E | x*sqrt(x + 1)
+E | 1/(x^(1/3) + sqrt(x))
+E | sqrt((x + 1)/(2*x + 3))
+E | x^4/(1 - x^2)^(5/2)
+E | sqrt(x)*(x + 1)^(5/2)
+E | x^4/(1 - x^2)^(5/2)
+E | sqrt(13 - 9*x^2)/(1 - x^2)
+E | sin(x)^2
+E | sqrt(9*sin(x)^2 + 4)/sin(x)
+E | 1/(cos(x) + 1)
+E | x*exp(x)
+E | x*exp(x)/(x + 1)^2
+E | (2*x^2 + 1)*exp(x^2)
+N | exp(x^2)
+N | exp(x)/x
+E | x/(x^3 + 1)
+E | 1/(x^6 - 1)
+E | 1/(5*x^2 - 20)
+E | x*log(x)
+E | x^2*asin(x)
+E | 1/(x^2 + 2*x + 1)
+E | log(x)/(log(x) + 1)^2
+E | 1/(x*(log(x)^2 + 1))
+N | 1/log(x)
+E | x*(sin(x) + cos(x))
+E | (x + exp(x))*exp(-x)
+E | x*(exp(x) + 1)^2
+E | x*cos(x)
+E | cos(sqrt(x))
+E | x*cos(x)
+E | x*log(x)^2
+E | (sin(x)^3 + 1)*cos(x)
+E | 1/(x*(log(x)^2 + 1))
+E | 1/(sqrt(1 - x^2)*(asin(x)^2 + 1))
+E | sin(x)/(sin(x) + cos(x))
+E | -sqrt(13 - 9*x^2)/(1 - x^2)
+E | -13*cos(x)^2/(3*(1 - 13*sin(x)^2/9))
+E | -13/(3*(x^2 + 1)^2*(-13*x^2/(9*(x^2 + 1)) + 1))
+E | -39/((9 - 4*x^2)*(x^2 + 1))
+E | x^4/(1 - x^2)^(5/2)
+E | sin(x)^4/cos(x)^4
+E | x^4/(x^2 + 1)
+E | (2*x^2 + 1)*exp(x^2)
+E | (2*x^6 + 5*x^4 + x^3 + 4*x^2 + 1)*exp(x^2)/(x^2 + 1)^2
+E | exp(-1)*exp(-x)
+E | (x + 1/x)*log(x)
+E | x/(x^4 + 1)
+E | x^5/(x^4 + 1)
+E | 1/(tan(x)^2 + 1)
+E | x^4/(1 - x^2)^(5/2)
+E | -x^2/(1 - x^2)^(3/2)
+E | exp(x)*sin(x)
+E | 1/x
+E | (x^2 + 1)/sqrt(x)
+E | x/sqrt(x^2 + 2*x + 5)
+E | sin(x)^2*cos(x)
+E | exp(x)/(exp(x) + 1)
+E | exp(2*x)/(exp(x) + 1)
+E | 1/(1 - cos(x))
+E | x*log(x)
+E | sin(x)*cos(x)
+E | (x + 1)/sqrt(-x^2 + 2*x)
+E | 2*exp(x)/(3*exp(2*x) + 2)
+E | x^4/(1 - x^2)^(5/2)
+E | exp(6*x)/(exp(4*x) + 1)
+E | log(3*x^2 + 2)
+E | x^2
+E | exp(x)
+E | 1/x
+E | 2^x
+E | sin(x)
+E | cos(x)
+E | sinh(x)
+E | cosh(x)
+E | tan(x)
+E | x*sin(x)
+E | log(x)
+E | x^2*exp(x)
+E | exp(x)*sin(x)
+E | atan(x)
+E | x*exp(2*x)
+E | x*cos(x)
+E | x*sin(4*x)
+E | x*log(x)
+E | x^2*cos(3*x)
+E | x^2*sin(2*x)
+E | log(x)^2
+E | asin(x)
+E | x*sin(x)*cos(x)
+E | x^2*log(x)
+E | x^3*exp(x)
+E | exp(2*x)*sin(3*x)
+E | exp(-x)*cos(3*x)
+E | x*sinh(x)
+E | x*cosh(2*x)
+E | x*exp(-x)
+E | sqrt(x)*log(x)
+E | x*cos(2*x)
+E | x^2*exp(-x)
+E | acos(x)
+E | sin(3*x)*cos(5*x)
+E | sin(2*x)*sin(4*x)
+E | log(sin(x))*cos(x)
+E | x^3*exp(x^2)
+E | (2*x + 3)*exp(x)
+E | 5^x*x
+E | cos(log(x))
+E | exp(sqrt(x))
+E | log(sqrt(x))
+E | sin(log(x))
+E | sin(sqrt(x))
+E | x^5*cos(x^3)
+E | x^5*exp(x^2)
+E | x*atan(x)
+E | sqrt(x)*log(x)
+E | sin(3*x)^2
+E | cos(x)^2
+E | cos(x)^4
+E | sin(x)^3
+E | sin(x)^3*cos(x)^4
+E | sin(x)^4*cos(x)^3
+E | sin(x)^4*cos(x)^2
+E | sin(x)^2*cos(x)^2
+E | (1 - sin(2*x))^2
+E | sin(x)^5*cos(x)^5
+E | sin(x)^6
+E | cos(x)^6
+E | sin(2*x)^2*cos(2*x)^4
+E | sin(x)^5
+E | sin(x)^4*cos(x)^4
+E | sin(x)^3*sqrt(cos(x))
+E | sqrt(sin(x))*cos(x)^3
+E | cos(sqrt(x))^2/sqrt(x)
+E | x*sin(x^2)^3
+E | cos(x)^2*tan(x)^3
+E | (1 - sin(x))/cos(x)
+E | 1/(1 - sin(x))
+E | tan(x)^2
+E | tan(x)^4
+E | tan(x)^5
+E | tan(x)^6
+E | cos(x)^2/sin(x)
+E | sin(x)^(-4)
+E | sin(2*x)*sin(5*x)
+E | sin(3*x)*cos(x)
+E | cos(3*x)*cos(4*x)
+E | sin(3*x)*sin(6*x)
+E | sin(x)*cos(x)^5
+E | cos(x)*cos(2*x)*cos(3*x)
+E | (sin(x) + cos(x))/sin(2*x)
+E | sin(x)^2*tan(x)
+E | sqrt(9 - x^2)/x^2
+E | 1/(x^2*sqrt(x^2 + 4))
+E | x/sqrt(x^2 + 4)
+E | 1/sqrt(x^2 - 4)
+E | x^3/(4*x^2 + 9)^(3/2)
+E | x/sqrt(-x^2 - 2*x + 3)
+E | 1/(x^2*sqrt(1 - x^2))
+E | x^3*sqrt(4 - x^2)
+E | x/sqrt(1 - x^2)
+E | x*sqrt(4 - x^2)
+E | sqrt(1 - 4*x^2)
+E | x^3/sqrt(x^2 + 4)
+E | 1/sqrt(x^2 + 9)
+E | sqrt(x^2 + 1)
+E | 1/(x^3*sqrt(x^2 - 16))
+E | sqrt(x^2 - 4)/x^4
+E | sqrt(9*x^2 - 4)/x
+E | 1/(x^2*sqrt(16*x^2 - 9))
+E | x^2/(4 - x^2)^(3/2)
+E | x^2/sqrt(5 - x^2)
+E | 1/(x*sqrt(x^2 + 3))
+E | x/(x^2 + 4)^(5/2)
+E | x^3*sqrt(4 - 9*x^2)
+E | x^2*sqrt(9 - x^2)
+E | 5*x*sqrt(x^2 + 1)
+E | (4*x^2 - 25)^(-3/2)
+E | sqrt(-x^2 + 2*x)
+E | 1/sqrt(x^2 + 4*x + 8)
+E | 1/sqrt(9*x^2 + 6*x - 8)
+E | x^2/sqrt(-x^2 + 4*x)
+E | (x^2 + 2*x + 2)^(-2)
+E | (-x^2 - 4*x + 5)^(-5/2)
+E | sqrt(9 - exp(2*x))*exp(x)
+E | sqrt(exp(2*x) - 9)
+E | 1/sqrt(x^2 + 4)
+E | (x + 5)/(x^2 + x - 2)
+E | (x^3 + x)/(x - 1)
+E | (x^2 + 2*x - 1)/(2*x^3 + 3*x^2 - 2*x)
+E | (x^4 - 2*x^2 + 4*x + 1)/(x^3 - x^2 - x + 1)
+E | (2*x^2 - x + 4)/(x^3 + 4*x)
+E | (4*x^2 - 3*x + 2)/(4*x^2 - 4*x + 3)
+E | (x^3 + x^2 + 1)/(x*(x - 1)*(x^2 + 1)^3*(x^2 + x + 1))
+E | (-x^3 + 2*x^2 - 3*x + 1)/(x*(x^2 + 1)^2)
+E | (x^2 + 1)^(-2)
+E | 1/((x - 1)*(x + 2))
+E | 7/(2*x^2 + 5*x - 12)
+E | (x^2 + 3*x - 4)/((2*x - 1)^2*(2*x + 3))
+E | (x^3 - x^2)/((x - 6)*(5*x + 3)^3)
+E | 1/(x^4 - x^3)
+E | (x^4 + x^3 - x^2 - x + 1)/(x^3 - x)
+E | (x^2 - 2)/(x*(x^2 + 2))
+E | (x^3 - 4*x^2 + 2)/((x^2 + 1)*(x^2 + 2))
+E | (x^4 + x^2 + 1)/((x^2 + 1)*(x^2 + 4)^2)
+E | (16*x + 1)/((x + 5)^2*(2*x - 3)*(x^2 + x + 1))
+E | x^4/(x^2 + 9)^3
+E | 19*x/((x - 1)^3*(4*x^2 + 5*x + 3)^2)
+E | (x^3 + x^2 + 1)/(x^4 + x^3 + 2*x^2)
+E | 1/(x^6 - x^3)
+E | x^2/(x + 1)
+E | x/(x - 5)
+E | (4*x - 1)/((x - 1)*(x + 2))
+E | 1/((x + 1)*(x + 2))
+E | (6*x - 5)/(2*x + 3)
+E | 1/((x + 2)*(x + 3))
+E | (x^2 + 1)/(x^2 - x)
+E | (x^3 + x^2 - 12*x + 1)/(x^2 + x - 12)
+E | (2*x + 3)/(x + 1)^2
+E | 1/(x*(x + 1)*(2*x + 3))
+E | (6*x^2 + 5*x - 3)/(x^3 + 2*x^2 - 3*x)
+E | x/(x^2 + 4*x + 4)
+E | 1/((x - 1)^2*(x + 4))
+E | x^2/((x - 3)*(x + 2)^2)
+E | (5*x^2 + 3*x - 2)/(x^3 + 2*x^2)
+E | (-4*x^2 - 2*x + 18)/(x^3 + 4*x^2 + x - 6)
+E | (x^2 + 2*x)/(x^3 + 3*x^2 + 4)
+E | 1/(x^2*(x - 1)^2)
+E | x^2/(x + 1)^3
+E | 1/(x^4 - x^2)
+E | (2*x^3 - x)/(x^4 - x^2 + 1)
+E | x^3/(x^2 + 1)
+E | (x - 1)/(x^2 + 2*x + 2)
+E | x/(x^2 + x + 1)
+E | (4*x^2 + 5*x + 7)/(4*x^2 + 4*x + 5)
+E | (3*x^2 - 4*x + 5)/((x - 1)*(x^2 + 1))
+E | (2*x + 3)/(x^3 + 3*x)
+E | 1/(x^3 - 1)
+E | x^3/(x^3 + 1)
+E | (x^2 - 2*x - 1)/((x - 1)^2*(x^2 + 1))
+E | x^4/(x^4 - 1)
+E | (3*x^3 - x^2 + 6*x - 4)/((x^2 + 1)*(x^2 + 2))
+E | (x^3 - 2*x^2 + x + 1)/(x^4 + 5*x^2 + 4)
+E | (x - 3)/(x^2 + 2*x + 4)^2
+E | (x^4 + 1)/(x*(x^2 + 1)^2)
+E | (2*sin(x) - 3)*cos(x)/(sin(x)^2 - 3*sin(x) + 2)
+E | sin(x)*cos(x)^2/(cos(x)^2 + 5)
+E | 1/(x^2 + 2*x - 3)
+E | 1/(x^2 - 2*x)
+E | (2*x + 1)/(4*x^2 + 12*x - 7)
+E | x/(x^2 + x - 1)
+E | (4*x^3 - 27*x^2 + 5*x - 32)/(30*x^5 - 13*x^4 + 50*x^3 - 286*x^2 - 299*x - 70)
+E | (12*x^5 - 7*x^3 - 13*x^2 + 8)/(100*x^6 - 80*x^5 + 116*x^4 - 80*x^3 + 41*x^2 - 20*x + 4)
+E | sqrt(x + 4)/x
+E | 1/(sqrt(x) - 1/x^(1/3))
+E | 1/(3*sin(x) - 4*cos(x))
+E | 1/(sqrt(x) + 1)
+E | 1/(1 + x^(-1/3))
+E | sqrt(x)/(x + 1)
+E | 1/(x*sqrt(x + 1))
+E | 1/(-x^(1/3) + x)
+E | 1/(x - sqrt(x + 2))
+E | x^2/sqrt(x - 1)
+E | sqrt(x - 1)/(x + 1)
+E | 1/sqrt(sqrt(x) + 1)
+E | sqrt(x)/(x^2 + x)
+E | (sqrt(x) + 1)/(sqrt(x) - 1)
+E | (1 + x^(-1/3))/(-1 + x^(-1/3))
+E | x^3/(x^2 + 1)^(1/3)
+E | sqrt(x)/(sqrt(x) - 1/x^(1/3))
+E | 1/(sqrt(x) + x^(-1/4))
+E | 1/(x^(-1/3) + x^(-1/4))
+E | sqrt((1 - x)/x)
+E | cos(x)/(sin(x)^2 + sin(x))
+E | exp(2*x)/(exp(2*x) + 3*exp(x) + 2)
+E | 1/sqrt(exp(x) + 1)
+E | sqrt(1 - exp(x))
+E | 1/(3 - 5*sin(x))
+E | 1/(sin(x) + cos(x))
+E | 1/(sin(x) - cos(x) + 1)
+E | 1/(3*sin(x) + 4*cos(x))
+E | 1/(sin(x) + tan(x))
+E | 1/(2*sin(x) + sin(2*x))
+E | 1/(2*sin(x) + 3*cos(x))
+E | 1/(4*sin(x)^2 + 9*cos(x)^2)
+E | x/(x^2 - 1)
+E | sqrt(x)*(sqrt(x) + 1)
+E | 1/(1 - cos(x))
+E | exp(sqrt(x))
+E | (x^5 + 1)/(x^3 - 3*x^2 - 10*x)
+E | 1/(x*sqrt(log(x)))
+E | (2*x + 5)/(x - 3)
+E | exp(x + exp(x))
+E | sin(x)^2*cos(x)^2
+E | (sin(x) - cos(x))/(sin(x) + cos(x))
+E | x/sqrt(1 - x^2)
+E | x^3*log(x)
+E | sqrt(x - 2)/(x + 2)
+E | x/(x + 2)^2
+E | log(x^2 + 1)
+E | sqrt(log(x) + 1)/(x*log(x))
+E | (sqrt(x) + 1)^8
+E | x/(x^2 - 2*x + 2)
+E | x*asin(x)
+E | sqrt(9 - x^2)/x
+E | x/(x^2 + 3*x + 2)
+E | x^2*cosh(x)
+E | (x^3 + x + 1)/(x^4 + 2*x^2 + 4*x)
+E | cos(x)/(sin(x)^2 + 1)
+E | cos(sqrt(x))
+E | exp(2*x)/(exp(x) + 1)
+E | exp(3*x)*cos(5*x)
+E | cos(3*x)*cos(5*x)
+E | 1/(x^3 + x^2 + x + 1)
+E | x^2*log(x + 1)
+E | x^5*exp(-x^3)
+E | tan(4*x)^2
+E | 1/sqrt(9*x^2 + 12*x - 5)
+E | x^2*atan(x)
+E | (1 - sqrt(x))/x^(1/3)
+E | 1/(exp(x) - exp(-x))
+E | x/(x^4 + 2*x^2 + 10)
+E | 1/(x + x^(-1/3))
+E | sin(x)^2*cos(x)^4
+E | 1/sqrt(-x^2 - 4*x + 5)
+E | x/(-x^2 + sqrt(1 - x^2) + 1)
+E | exp(x)/(exp(2*x) - 1)
+E | 1/(x^3 - 8)
+E | x^5*cosh(x)
+E | log(tan(x))/(sin(x)*cos(x))
+E | x^3 + x^2 - 2*x
+E | (exp(x) + 1)/(1 - exp(x))
+E | x/((x^2 + 1)*(x^2 + 4))
+E | 1/(4 - 5*sin(x))
+E | x*(x + 2)^(1/3)
+E | exp(x^(1/3))
+E | 1/(x + sqrt(x + 1) + 4)
+E | (x^3 + 1)/(x^3 - x^2)
+E | (x^2 + 4*x - 3)*sin(2*x)
+E | sin(x)*cos(cos(x))
+E | 1/sqrt(16 - x^2)
+E | x^3/(x + 1)^10
+E | (x + sin(x))^2
+E | exp(atan(x))/(x^2 + 1)
+E | 1/(x*(x^4 + 1))
+E | x^3*exp(-2*x)
+E | sqrt(x)/(x^(1/3) + 1)
+E | sin(x)*sin(2*x)*sin(3*x)
+E | log(x/2)
+E | sqrt((x + 1)/(1 - x))
+E | x*log(x)/sqrt(x^2 - 1)
+E | (x + 2)/(x^2 + 4)
+E | sqrt(-x^2 + x + 1)
+E | x^4/(x^10 + 16)
+E | (x + 2)/(x^2 + x + 2)
+E | x/(x^4 - 16)
+E | 1/(sqrt(x) + sqrt(x + 1))
+E | 1/(2*exp(x) + 1 - exp(-x))
+E | atan(sqrt(x))/sqrt(x)
+E | log(x + 1)/x^2
+E | 1/(exp(3*x) - exp(x))
+E | (cos(x)^2 + 1)/(1 - cos(x)^2)
+E | 1/(x*sqrt(2*x - 25))
+E | sin(2*x)/sqrt(9 - cos(x)^4)
+E | x^2/sqrt(5 - 4*x^2)
+E | x^3*sin(x)
+E | x*sqrt(x^2 + 2*x + 4)
+E | x*(x^2 + 5)^8
+E | sin(x)^5*cos(x)^2
+E | exp(-3*x)*cos(4*x)
+E | sqrt(9*x^2 - 1)/x^2
+E | sqrt(4 - 3*x^2)/x
+E | x^2*exp(3*x)
+E | sin(x)*cos(x)/sqrt(sin(x) + 1)
+E | x*asin(x^2)
+E | x^3*asin(x^2)
+E | x^2*cos(3*x)
+E | sqrt(-x^2 - 4*x + 5)
+E | x^5/(x^2 + sqrt(2))
+E | sin(2*x)^6
+E | log(sin(x))*sin(x)^2*cos(x)
+E | exp(-x)/(2*exp(x) + 1)
+E | sqrt(3*cos(x) + 2)*tan(x)
+E | x/sqrt(x^2 - 4*x)
+E | cos(x)^5
+E | x^4*exp(-x)
+E | x^4/sqrt(x^10 - 2)
+E | exp(x)*cos(3*x + 4)
+E | exp(x)*log(exp(x) + 1)
+E | x^2*atan(x)
+E | sqrt(exp(2*x) - 1)
+E | exp(sin(x))*sin(2*x)
+E | x^2*sqrt(5 - x^2)
+E | x^2*(x^3 + 1)^4
+E | sin(x)^3*cos(x)^3
+E | x*sqrt(2*x + 1)
+E | sin(x)^4
+E | tan(x)^3
+E | x^5*sqrt(x^2 + 1)
+E | 1/(4 - 9*x^2)
+E | 1/(9*x^2 + 4)
+E | 1/(4*sin(x/3))
+E | tan(x)/sin(2*x)
+E | 1/(cos(x) + 1)
+E | 1/(1 - cos(x))
+E | sin(x)/(2 - 3*cos(x))
+E | cos(x)/(9*sin(x)^2 + 4)
+E | cos(x)/(4 - 9*sin(x)^2)
+E | sin(2*x)/(9*sin(x)^2 + 4)
+E | sin(2*x)/(4 - 9*sin(x)^2)
+E | sin(2*x)/(9*cos(x)^2 + 4)
+E | sin(2*x)/(4 - 9*cos(x)^2)
+E | 1/(4 - cos(x)^2)
+E | exp(x)/(exp(2*x) - 1)
+E | 1/(x*log(x))
+E | 1/(x*(log(x)^2 + 1))
+E | 1/(x*(1 - log(x)))
+E | 1/(x*(log(x/2) + 1))
+E | (-sqrt(x) + x + 1)^2/x^2
+E | (2 - x^(2/3))*(sqrt(x) + x)/x^(3/2)
+E | (2*x - 1)/(2*x + 3)
+E | (2*x - 5)/(3*x^2 - 2)
+E | (2*x - 5)/(3*x^2 + 2)
+E | sin(x/4)*sin(x)
+E | cos(3*x)*cos(4*x)
+E | tan(x)*tan(x - 2)
+E | sin(x)^2
+E | cos(x)^2
+E | sin(x)*cos(x)^3
+E | cos(x)^3/sin(x)^4
+E | 1/(sin(x)^2*cos(x)^2)
+E | (tan(2*x) + 1)^2
+E | sin(x)/(sin(x) + 1)
+E | cos(x)/(1 - cos(x))
+E | (exp(x/2) - 1)^3*exp(-x/2)
+E | 1/(x^2 - 6*x + 5)
+E | x^2/(x^6 - 6*x^3 + 13)
+E | (x + 2)/(x^2 - 4*x - 1)
+E | 1/((x + 1)^(1/3) + 1)
+E | 1/(sqrt(x)*(2*x + 3))
+E | x^3*sqrt(x^2 + 1)
+E | x/sqrt(16 - x^4)
+E | 1/(x*sqrt(x^2 - 4))
+E | 1/(x*sqrt(4 - x^2))
+E | 1/(x*sqrt(x^2 + 4))
+E | 1/sqrt(-x^2 + x + 2)
+E | 1/sqrt(3*x^2 - 4*x + 5)
+E | 1/sqrt(-x^2 + x)
+E | (2*x + 1)/sqrt(-x^2 + x + 2)
+E | 1/(x*sqrt(-x^2 + x + 2))
+E | 1/((x - 2)*sqrt(-x^2 + x + 2))
+E | (3*sin(x) + 2)/((1 - cos(x))*sin(x))
+E | 1/(3*cos(x)^2 + 2)
+E | (1 - tan(x))/sin(2*x)
+E | (tan(x)^2 + 1)/(1 - tan(x)^2)
+E | (4 - 4*cos(x)^2)^(3/4)*sin(2*x)
+E | sin(2*x)/(4 - 4*sin(x)^2)^(1/3)
+E | 1/sqrt(2^(2*x) - 1)
+E | exp(x/2)/sqrt(exp(x) - 1)
+E | atan(x)^2/(x^2 + 1)
+E | asin(x/2)^(3/2)/sqrt(4 - x^2)
+E | 1/(sqrt(1 - x^2)*acos(x)^3)
+E | x*log(x)^2
+E | log(x)/x^5
+E | x^2*log((x - 1)/x)
+E | cos(x)^5
+E | sin(x)^2*cos(x)^4
+E | sin(x)^(-5)
+E | exp(-x)*sin(x)
+E | exp(2*x)*sin(3*x)
+E | 2^x*cos(x)
+E | cos(log(x))
+E | x*tan(x)^2
+E | asin(x)/x^2
+E | asin(x)^2
+E | x^2*atan(x)/(x^2 + 1)
+E | acos(sqrt(x/(x + 1)))
+E | (3*x^2 + 2*x)^3
+E | (x - 1)*(3*x^2 + 2*x - 1)^2
+E | x^4*(3*x^5 + 2)^7
+E | x^3/(2*x + 1)
+E | x^6/(3*x^2 + 2)
+E | 1/(3*x^2 - 7*x + 2)
+E | (3*x - 1)/(x^2 - x + 1)
+E | x^2/(x^2 + 2*x + 5)
+E | (6*x^4 - 5*x^3 + 4*x^2)/(2*x^2 - x + 1)
+E | (x^2 + x - 1)/(x^3 + x^2 - 6*x)
+E | (5*x^2 - 14*x + 44)/(x^3 - 12*x^2 + 44*x - 48)
+E | (x^2 - x + 2)/(x^4 - 5*x^2 + 4)
+E | (2*x^2 - 5)/(x^4 - 5*x^2 + 6)
+E | 1/((x - 4)*(x - 3)*(x - 2)*(x - 1))
+E | (x^2 + 1)/(x - 1)^3
+E | x^5/(x + 3)^2
+E | (5*x^3 - 2)/(x^4 - 8*x^3 + 18*x^2 - 27)
+E | (x^3 - 6*x^2 + 3*x - 9)/((x + 3)^2*(x + 4)^2)
+E | (x^3 + x^2 + 2)/(x*(x^2 - 1)^2)
+E | 1/(x^6 - x^5 - x^4 + x^3)
+E | (x^4 + 1)/(x^3 - x^2 + x - 1)
+E | 1/(x*(x + 1)*(x^2 + 1))
+E | x^2/(x^4 + x^2 - 2)
+E | (x^3 + 4*x^2 + 6*x)/(x^4 + 2*x^3 + 3*x^2 + 4*x + 2)
+E | x/((x + 1)*(2*x + 1)^2*(x^2 + 1))
+E | (3*x^2 + x - 2)/((x - 1)^3*(x^2 + 1))
+E | 1/(x^4 + x^2 + 1)
+E | (2*x^3 + 3)/(x^5 - 9*x)
+E | (5*x^3 + 8*x - 20)/((x - 4)^3*(x^2 - 4*x + 8))
+E | 1/((x^2 + 1)*(x^2 + 2)*(x^2 + 3)*(x^2 + 4))
+E | x/((x^2 + 1)*(x^2 + 2)*(x^2 + 3)*(x^2 + 4))
+E | 1/(x^3 + 8)
+E | x/(x^3 + 8)
+E | x^2/(x^3 + 8)
+E | 1/(x*(x^3 + 8))
+E | 1/(x^2*(x^3 + 8))
+E | 1/(x^3*(x^3 + 8))
+E | 1/(x^4*(x^3 + 8))
+E | 1/(x^5*(x^3 + 8))
+N | 1/(x^3*(x^3 + 8))
+E | 1/(16 - x^4)
+E | x/(16 - x^4)
+E | 1/(x*(16 - x^4))
+E | 1/(x^2*(16 - x^4))
+E | 1/(x^3*(16 - x^4))
+E | 1/(x^4*(16 - x^4))
+N | 1/(x^3*(16 - x^4))
+E | x/(x^4 + 16)
+E | x^2/(x^4 + 16)
+E | 1/(x^5 + 32)
+E | x/(x^5 + 32)
+E | x^2/(x^5 + 32)
+E | x^3/(x^5 + 32)
+E | x^4/(x^5 + 32)
+E | 1/(x*(x^5 + 32))
+E | 1/(x^2*(x^5 + 32))
+E | 1/(x^3*(x^5 + 32))
+E | 1/(x^4*(x^5 + 32))
+N | 1/(x^3*(x^5 + 32))
+E | (x^4 + 1)/(x^6 + 1)
+E | (x^2 + 3*x + 5)^(-3)
+E | (x^4 + x^2 + 1)/(x^2 + 1)^4
+E | (2*x + 3)/(5*x^2 + 14*x + 11)^2
+E | (5*x^3 - 27*x^2 + 55*x - 41)/(x^2 - 4*x + 5)^2
+E | (x^3 - 1)^(-2)
+E | (3*x^4 + 4)/(x^2*(x^2 + 1)^3)
+E | x/(x^6 + 1)
+E | (x - 1)/(x^2 - 2*x)
+E | x^3/(3*x^4 - 2*x^2 + 1)
+E | x^5/(3*x^4 + x^2 - 4)
+E | x^2/(x^6 - 10*x^3 + 9)
+E | (x^3 - 4*x^2 + 1)/(x - 2)^4
+E | x^3/(x - 1)^12
+E | (x^4 - 3*x)/(2*x + 1)^5
+E | 1/((x - 1)^2*(x + 1)^3)
+E | 1/(x^2*(5 - 6*x)^2)
+E | (x^2 - 2*x - 3)^(-3)
+E | (x^2 - 4*x + 13)^(-3)
+E | 1/((x + 2)^3*(x + 3)^4)
+E | x^6/(x^2 - 2)^2
+E | x^8/(x^2 + 4)^4
+E | (7*x - 4)/(3*x^2 + 2*x + 5)^2
+E | (5 - 4*x)/(3*x^2 - 4*x - 2)^2
+E | x^5/(x^4 + 1)^3
+E | x*(x^2 + 1)^3/(x^4 + 2*x^2 + 2)^2
+E | x^3/(x^4 + 16)^3
+E | 1/(x*(x^4 + 16)^3)
+E | 1/(x^2*(x^4 + 16)^3)
+E | 1/(x^3*(x^4 + 16)^3)
+E | x^14/(2*x^5 + 3)^3
+N | x^6/(2*x^5 + 3)^3
+E | 9/(5*x^2*(3 - 2*x^2)^3)
+E | (3*x^4 + 4)/(x^2*(x^2 + 1)^3)
+E | (-x^4 + 5*x^3 + 6*x^2 - 3*x + 5)/(x^5 - x^4 - 2*x^3 + 2*x^2 + x - 1)
+E | (x^2 + 1)/(x*(x^3 + 1)^2)
+E | (x^2 - 3*x - 2)/((x + 1)^2*(x^2 + x + 1)^2)
+E | 1/((1 - 4*x)^3*(2 - 3*x))
+E | x^3/(2 - 5*x^2)^7
+E | x^7/(2 - 5*x^2)^3
+E | 1/((x - 2)^3*(x + 1)^2)
+E | 1/((x + 2)^3*(x + 3)^4)
+E | x^5/(x + 3)^2
+E | (11*x + 5)*(7*x^2 + 6*x + 2)
+E | (11*x + 5)*(7*x^2 + 6*x + 2)^2
+E | (11*x + 5)*(7*x^2 + 6*x + 2)^3
+E | (11*x + 5)*(7*x^2 + 6*x + 2)^4
+N | (11*x + 5)*(7*x^2 + 6*x + 2)^13
+E | (11*x + 5)/(7*x^2 + 6*x + 2)
+E | (11*x + 5)/(7*x^2 + 6*x + 2)^2
+E | (11*x + 5)/(7*x^2 + 6*x + 2)^3
+E | (11*x + 5)/(7*x^2 + 6*x + 2)^4
+N | (11*x + 5)/(7*x^2 + 6*x + 2)^13
+E | x/(2*x^2 + 6*x + 3)
+E | (2*x - 3)/(2*x^2 + 6*x + 3)^3
+E | (x - 1)/(x^2 + 5*x + 4)^2
+E | (x^2 + 3*x + 2)^(-5)
+E | 1/(x^3*(2*x^2 - 6*x + 7)^2)
+E | x^9/(x^2 + 3*x + 2)^5
+E | (2*x + 1)^2/(2*x^2 + 5*x + 3)^5
+E | (2 - 3*x^2)^3/x^7
+E | x^13/(x^4 + 16)^5
+E | x^(3/2)*(2*sqrt(x) - x)^2*(x^2 + 1)
+E | (-3*x^(3/5) + x^(3/2))^2*(-x^(2/3)/3 + 4*x^(3/2))
+E | 1/(sqrt(x + 1) + 1)
+E | x/(sqrt(x + 1) + 1)
+E | (sqrt(x + 1) + 1)/(sqrt(x + 1) - 1)
+E | 1/((x + 1)^(2/3) - sqrt(x + 1))
+E | (x^(1/4) + 1)^(1/3)/sqrt(x)
+E | 1/(x^3*(x + 1)^(3/2))
+E | 1/(x^5*(1 - x)^(7/2))
+E | 1/(x^5*(x - 1)^(2/3))
+E | sqrt((1 - x)/(x + 1))
+E | x*sqrt((x - 2)/(3 - x))
+E | sqrt(x - 5)*sqrt(x + 3)/((x - 1)*(x^2 - 25))
+E | x^2*(1 - x^2)^(1/4)*sqrt(x + 1)/(sqrt(1 - x)*(sqrt(1 - x) - sqrt(x + 1)))
+E | x*sqrt(1 - x)*(x + 1)^(2/3)/(-(1 - x)^(5/6)*(x + 1)^(1/3) + (1 - x)^(2/3)*sqrt(x + 1))
+E | ((x - 1)^4*(x + 1)^2)^(-1/3)
+E | ((x - 1)^3*(x + 2)^5)^(-1/4)
+E | ((x - 1)^7*(x + 1)^2)^(-1/3)
+E | ((x - 1)^2*(x + 1))^(-1/3)
+E | (x + 1/x)/sqrt((x - 2)*(x + 1)^3)
+E | ((x - 1)^2*(x + 1))^(1/3)/x^2
+E | (x^2 - 2*x - 3)^(-5/2)
+E | 1/sqrt(x^3 - 5*x^2 + 3*x + 9)
+E | (x^3 - 5*x^2 + 3*x + 9)^(-3/2)
+E | (x^3 - 5*x^2 + 3*x + 9)^(-1/3)
+E | (x^3 - 5*x^2 + 3*x + 9)^(-2/3)
+E | (x^3 - 5*x^2 + 3*x + 9)^(-4/3)
+E | 1/sqrt(-2*x^2 + 3*x + 4)
+E | 1/sqrt(-x^2 + 4*x - 3)
+E | 1/sqrt(-3*x^2 - 5*x - 2)
+E | 1/(sqrt(1 - x^2)*(x^2 + 4))
+E | 1/((x^2 + 4)*sqrt(4*x^2 + 1))
+E | x/((3 - x^2)*sqrt(5 - x^2))
+E | x/(sqrt(3 - x^2)*(5 - x^2))
+E | 1/(sqrt(x^2 + 2)*(x^4 - 1))
+E | x/((x^2 - 1)*sqrt(x^2 + 2*x + 4))
+E | 1/((x^3 - 8)*sqrt(x^2 + 2*x + 5))
+E | x/((x^2 + x + 4)*sqrt(4*x^2 + 4*x + 5))
+E | (x + 3)/((x^2 + 1)*sqrt(x^2 + x + 1))
+E | (2*x + 1)/(sqrt(x^2 + 6*x - 1)*(3*x^2 + 4*x + 4))
+E | (2*x + 3)/((5*x^2 - 18*x + 17)*sqrt(10*x^2 - 22*x + 13))
+E | (x - 2)/((5*x^2 - 18*x + 17)*sqrt(10*x^2 - 22*x + 13))
+E | x^4*sqrt(5 - x^2)
+E | 1/(x^6*sqrt(x^2 + 2))
+E | (2*x^2 + 3)^(-7/2)
+E | x/(x^2 + 2*sqrt(x^2 + 1) + 1)
+E | (x^2 - x + 1)/(x^2 + 1)^(3/2)
+E | sqrt(x^2 + 1)/(x^2 + 2)
+E | 1/(sqrt(x^2 + 1)*(x^2 + 2)^2)
+E | x^2/((x^2 - 6)*sqrt(x^2 - 2))
+E | (x^2 + 5)/(sqrt(1 - x^2)*(x^2 + 1)^2)
+E | (4*x - sqrt(1 - x^2))/(sqrt(1 - x^2) + 5)
+E | x^2*(2 - sqrt(x^2 + 1))/(sqrt(x^2 + 1)*(-x^3 + (x^2 + 1)^(3/2) + 1))
+E | x*sqrt(-x^2 + 4*x)
+E | x^2*sqrt(-x^2 + 4*x)
+E | x^3*sqrt(-x^2 + 4*x)
+E | 1/((x^2 - 1)*sqrt(x^2 + 2*x))
+E | (3*x - 2)/((x + 1)^3*sqrt(-x^2 + 2*x))
+E | 1/sqrt(x^2 + x + 1)
+E | x^3/sqrt(x^2 + x + 1)
+E | (x^2 + x + 1)^(-3/2)
+E | x/(x^2 + x + 1)^(3/2)
+E | x^3/(x^2 + x + 1)^(3/2)
+E | x^2*sqrt(x^2 + x + 1)
+E | (x^2 + x + 1)^(3/2)
+E | (x^2 + x + 1)^(5/2)
+E | 1/(x^2*sqrt(x^2 + x + 1))
+E | 1/(x^3*sqrt(x^2 + x + 1))
+E | 1/(x^2*(x^2 + x + 1)^(3/2))
+E | 1/(x^3*(x^2 + x + 1)^(3/2))
+E | 1/((x + 1)*sqrt(x^2 + x + 1))
+E | 1/((x^3 - x)*sqrt(x^2 + 2*x + 4))
+E | sqrt(x^2 + 2*x + 4)/(x - 1)^2
+E | (2*x + 3)/((x^2 + 2*x + 3)^2*sqrt(x^2 + 2*x + 4))
+E | (2*x^3 + 3*x^2)/(sqrt(x^2 + 2*x - 3)*(2*x^2 + x - 3))
+E | (x^4 + 1)/((x^2 + x + 1)*sqrt(x^2 + x + 2))
+E | (x^2 + 2*x + 4)^(-7/2)
+E | (3*x^2 + 8*x + 1)^(-5/2)
+E | (-3*x^2 + 4*x + 5)^(-5/2)
+E | 1/(sqrt(x^2 + 2*x + 2) + 1)
+E | 1/(x + sqrt(x^2 + x + 1))
+E | x^2/(2*x + 2*sqrt(x^2 + x + 1) + 1)
+E | (-3*x + sqrt(x^2 + x + 1))/(sqrt(x^2 + x + 1) - 1)
+E | (x + 1)/(-sqrt(x^2 + x + 1) + sqrt(x^2 + 2*x + 4))
+E | 1/(x^3*sqrt(x - 1))
+E | 1/(x^2*(1 - 3/x)^(4/3))
+E | (3*x - 1)^(4/3)/x^2
+E | x^2*(4 - 3*x)^(4/3)
+E | (1 - 2*x^(1/3))^(3/4)/x
+E | x/(3 - 2*sqrt(x))^(3/4)
+E | (2*sqrt(x) - 1)^(5/4)/x^2
+E | x^6*(x^7 + 1)^(1/3)
+E | x^6/(x^7 + 1)^(5/3)
+E | 1/(x*(2*x^7 - 27)^(2/3))
+E | (x^7 + 1)^(2/3)/x^8
+E | (4*x^4 + 3)^(1/4)/x^2
+E | x^2*(4*x^4 + 3)^(5/4)
+E | x^6*(4*x^4 + 3)^(1/4)
+E | (x*(1 - x^2))^(1/3)
+E | sqrt(x*(x^(1/3) + 1))
+E | x^3/((x^4 - 1)*sqrt(2*x^8 + 1))
+E | x^9*sqrt(x^10 + x^5 + 1)
+E | 1/(x^5*sqrt(x^4 + 2*x^2 + 4))
+E | (x^2 - 1)/(x*sqrt(x^4 + 3*x^2 + 1))
+E | (2*x^3 - 3*x)*(x^4 - 3*x^2)^(3/5)
+E | (3*x^8 - 2*x^5 - x^2*(3*x^3 - 1)^(2/3))/(3*x^3 - 1)^(3/4)
+E | 1/((x^3 - 1)*(x^3 + 2)^(1/3))
+E | 1/((x^4 + 1)*(x^4 + 2)^(1/4))
+E | (x^3 - 1)/(x^3 + 2)^(1/3)
+E | (x^4 + 1)^(3/4)/(x^4 + 2)^2
+E | (x^5 - 2)^2/(x^5 + 3)^(16/5)
+E | 1/((x^3 + 3*x^2 + 3*x)*(x^3 + 3*x^2 + 3*x + 3)^(1/3))
+E | (1 - x^2)/((x^2 + 1)*sqrt(x^4 + 1))
+E | (x^2 + 1)/((1 - x^2)*sqrt(x^4 + 1))
+E | (x^2 + 1)/(x*sqrt(x^4 + 1))
+E | (x^2 - 1)/(x*sqrt(x^4 + 1))
+E | (x^2 + 1)/((1 - x^2)*sqrt(x^4 + x^2 + 1))
+E | (1 - x^2)/((x^2 + 1)*sqrt(x^4 + x^2 + 1))
+E | (x^4 - 1)/(x^2*sqrt(x^4 + x^2 + 1))
+E | (1 - x^2)/((x^2 + 4*x + 1)*sqrt(x^4 + 4*x^3 + 6*x^2 + 4*x + 1))
+E | 1/(sqrt(-x^2 + sqrt(x^4 + 1))*(x^4 + 1))
+E | 1/(sqrt(-x^2 + sqrt(x^4 + 1))*(x^4 + 1))
+E | cos(x)^2
+E | cos(x)^3
+E | sin(x)^4
+E | cos(x)^6
+E | sin(x)^8
+E | sin(x)^(-6)
+E | cos(x)^(-12)
+E | tan(x)^6
+E | tan(x)^(-5)
+E | sin(x)^4*cos(x)^6
+E | sin(x)^7*cos(x)^6
+E | sin(x)^11/cos(x)
+E | 1/(sin(x)^6*cos(x)^6)
+E | sin(x)^2*cos(x)^2
+E | sin(x)^4*cos(x)^4
+E | sin(x)^6*cos(x)^6
+E | sin(x)^8*cos(x)^8
+N | sin(x)^4*cos(x)^4
+E | cos(x)^3/sin(x)^7
+E | (1 - sin(x)/2)^4*(4 - 3*cos(x))
+E | cos(5*x)/cos(x)^5
+E | cos(4*x)/cos(x)
+E | cos(x)*cos(4*x)
+E | cos(4*x)/cos(x)^5
+E | cos(x)^4*cos(4*x)
+E | cos(5*x)/sin(x)^5
+E | sin(4*x)/sin(x)^4
+E | cos(x)/((sin(2*x) + 2)*sin(x))
+E | cos(x)^2/(sin(x)*cos(3*x))
+E | sin(2*x)/(sin(x)^4 + cos(x)^4)
+E | 1/(sin(x) + sqrt(3)*cos(x) + 4)
+E | 1/(4*sin(x) + 4*cos(x) + 3)
+E | 1/(5*sin(x)^2 - 3*cos(x)^2 + 4)
+E | (-6*tan(x)^2 - tan(x) + 5)/(3*tan(x) + 1)^3
+E | cos(x)^2/cos(3*x)
+E | sin(x)/cos(2*x)
+E | sin(x)^2/cos(2*x)
+E | sin(x)^3/cos(3*x)
+E | cos(x)/sin(3*x)
+E | sin(x)/sin(4*x)
+E | sin(x)^3/sin(4*x)
+E | sqrt(sin(2*x) + 1)
+E | sqrt(1 - sin(2*x))
+E | 1/sqrt(cos(2*x) + 1)
+E | 1/sqrt(1 - cos(2*x))
+E | (1 - cos(3*x))^(-3/2)
+E | (1 - sin(2*x/3))^(5/2)
+E | (2*(2*sin(x) + 1)^(1/4) - cos(x)^2)*cos(x)/(2*sin(x) + 1)^(3/2)
+E | sqrt(tan(x))
+E | tan(5*x)^(-1/3)
+E | (3*tan(2*x) + 4)^(-3/2)
+E | (-sqrt(4 - 3*tan(x)) + 3*tan(x))/((4 - 3*tan(x))^(3/2)*cos(x)^2)
+E | tan(x)/(sqrt(tan(x)) - 1)^2
+E | sin(x)/sqrt(sin(2*x))
+E | cos(x)/sqrt(sin(2*x))
+E | sin(x)*sqrt(sin(2*x))
+E | (-sin(x) + cos(x))*sqrt(sin(2*x))
+E | sin(x)^7/sin(2*x)^(7/2)
+E | cos(x)^7/sin(2*x)^(7/2)
+E | sin(2*x)^(3/2)/sin(x)^5
+E | 1/(sqrt(sin(2*x))*cos(x)^3)
+E | 1/(sin(x)*sin(2*x)^(3/2))
+E | (cos(2*x) - 3*tan(x))*cos(x)^3/((sin(x)^2 - sin(2*x))*sin(2*x)^(5/2))
+E | sqrt(sin(x)/cos(x)^5)
+E | sqrt(sin(x)^5/cos(x))
+E | (sin(x)^2/cos(x)^14)^(1/3)
+E | (sin(x)^13*cos(x)^11)^(-1/4)
+E | (-sqrt(sin(2*x)) + cos(2*x))/sqrt(sin(x)*cos(x)^3)
+N | (sqrt(sin(x)^3*cos(x)) - 2*sin(2*x))/(-sqrt(sin(x)*cos(x)^3) + sqrt(tan(x)))
+E | ((sin(x)/cos(x)^7)^(1/3) - 3*tan(x))/(sin(x)*cos(x)^5)^(2/3)
+E | (2*cos(x)^2 + 1)^(5/2)*sin(x)
+E | (sin(x)^2 + 5*cos(x)^2)^(5/2)*cos(x)
+E | (-5*sin(x)^2 - cos(x)^2)^(3/2)*cos(x)
+E | sin(x)/(-2*sin(x)^2 + 5*cos(x)^2)^(7/2)
+E | cos(x)*cos(2*x)/(2 - 5*sin(x)^2)^(3/2)
+E | sin(5*x)/(9*sin(x)^2 + 5*cos(x)^2)^(5/2)
+E | sin(3*x)*cos(x)*cos(2*x)/(4*sin(x)^2 - 5)^(5/2)
+E | (-2*(sin(x) - 1)*cos(x)^3 + sin(x)*cos(2*x))/(sqrt(sin(x)^2 - 5)*sin(x)^2)
+E | cos(3*x)/(sqrt(-sin(x)^2 + 3*cos(x)^2) - sqrt(8*cos(x)^2 - 1))
+E | (2 - 3*sin(x)^2)^(3/5)*sin(4*x)
+E | cos(x)*sqrt(cos(2*x))
+E | sin(x)*cos(2*x)^(3/2)
+E | sin(x)/cos(2*x)^(5/2)
+E | cos(2*x)^(3/2)/cos(x)^3
+E | (5*tan(x)^2 + 1)^(5/2)*tan(x)
+E | tan(x)/(5*tan(x)^2 + 1)^(5/2)
+E | tan(x)/(27*tan(x)^2 + 8)^(1/3)
+E | (1 - 7*tan(x)^2)^(2/3)*tan(x)
+E | (-cos(2*x) + 2*tan(x)^2)/((tan(x)*tan(2*x))^(3/2)*cos(x)^2)
+E | tan(x)/(8 - 27*cos(x)^5)^(4/3)
+E | (2*cos(x)^9 + 1)^(5/6)*tan(x)
+E | ((1 - 8*tan(x)^2)^(1/3) + 1)*tan(x)/((1 - 8*tan(x)^2)^(2/3)*cos(x)^2)
+E | (-sqrt(5*sin(x)^2 - 1) + 5*cos(x)^2)*tan(x)/((sqrt(5*sin(x)^2 - 1) + 2)*(5*sin(x)^2 - 1)^(1/4))
+E | cos(x)^4*cos(2*x)^(2/3)*tan(x)
+E | sin(x)^6*tan(x)/cos(2*x)^(3/4)
+E | sqrt(tan(x)*tan(2*x))
+E | 1/(x^5*(x^2 + 5))
+E | 1/(x^6*(x^2 + 5))
+E | 1/(x*(x^2 - 4)^4)
+E | 1/(x*(x^2 - 2)^(5/2))
+E | (x^2 - 10)^(5/2)/x
+E | x^5
+E | x^7/(x^2 - 5)^3
+E | (3*x^5 - 4*x^3)/(x^2 - 1)^5
+E | x^3*(x^2 + 1)^(9/14)
+E | x^5/(x^2 - 4)^(13/6)
+E | (2*x^2 + 1)^(-5/2)
+E | (x^2 - 2*x - 1)^(-5/2)
+E | 1/(x^4*(x^2 - 8)^(3/2))
+E | (x^2 + 5)^2/x^(13/3)
+E | 1/(x^7*(x^2 + 1)^3)
+E | ((x^2 + 2)/x^2)^(7/9)/(x^2 + 2)^(3/2)
+E | x^4/(-x^2 + sqrt(10))^(9/2)
+E | x^2/(3 - x^2)^(3/2)
+E | (25 - x^2)^(3/2)/x^4
+E | (1 - 2*x^2)^(-7/2)
+E | (-x^2 + 6*x - 7)^(-5/2)
+E | (-2*x^2 - 2*x + 1)^3
+E | (5*x - 1)*(x^2 - x - 1)^2
+E | (3*x + 1)/(2*x^2 - 8*x + 1)^(5/2)
+E | (8*x^3 - 8*x - 1)/(-4*x^2 + 2*x + 1)^(5/2)
+E | x^2*cos(x)^5
+E | x^3*sin(x)^3
+E | x^2*sin(x)^6
+E | x^2*sin(x)^2*cos(x)
+E | x*cos(x)^4/sin(x)^2
+E | x*sin(x)^3/cos(x)^4
+E | x*sin(x)/cos(x)^3
+N | x*sin(x)^3/cos(x)
+N | x*sin(x)^3/cos(x)^3
+E | (2*x + sin(2*x))/(x*sin(x) + cos(x))^2
+E | x^2/(x*cos(x) - sin(x))^2
+E | 2^(5*x)*3^(7*x)
+E | (2^x - 3^x)^2/6^x
+E | exp(x) - exp(-x)
+E | (exp(x) - exp(-x))^2
+E | (exp(x) - exp(-x))^3
+E | (exp(x) - exp(-x))^4
+N | (exp(x) - exp(-x))^2
+E | (-2^(2*x) + 2^(-4*x))^3
+E | 2^(5*x) + 2^(3*x)
+E | (2^(5*x) + 2^(3*x))^2
+E | (2^(5*x) + 2^(3*x))^3
+E | (2^(5*x) + 2^(3*x))^4
+N | (2^(5*x) + 2^(3*x))^7
+E | -2^(5*x) + 2^(3*x)
+E | (-2^(5*x) + 2^(3*x))^2
+E | (-2^(5*x) + 2^(3*x))^3
+E | (-2^(5*x) + 2^(3*x))^4
+N | (-2^(5*x) + 2^(3*x))^7
+E | 2^(3*x) + 1
+E | (2^(3*x) + 1)^2
+E | (2^(3*x) + 1)^3
+E | (2^(3*x) + 1)^4
+N | (2^(3*x) + 1)^5
+E | 1 - 2^(3*x)
+E | (1 - 2^(3*x))^2
+E | (1 - 2^(3*x))^3
+E | (1 - 2^(3*x))^4
+N | (1 - 2^(3*x))^5
+E | 1/(2*exp(5*x) + 3)
+E | exp(x)/(2*exp(3*x) + 3)
+E | (exp(x) - 1)/(exp(x) + 1)
+E | exp(4*x)/(3*exp(4*x) - 2*exp(2*x) + 1)
+E | (exp(5*x) + exp(x))/(exp(3*x) - exp(2*x) + exp(x) - 1)
+E | (3*exp(5*x) + 2)^(7/11)*exp(5*x)
+E | (1 - 2*exp(x/3))^(1/4)
+N | (3*exp(5*x) + 2)^(7/11)
+E | exp(x)/sqrt(exp(2*x) + 4)
+E | exp(x)/sqrt(exp(2*x) - 4)
+E | exp(3*x/4)/((exp(3*x/4) - 2)*sqrt(exp(3*x/4) + exp(3*x/2) - 2))
+N | (exp(7*x) - 3)^(2/3)*exp(-2*x)
+E | exp(2*x)/(3 - exp(x/2))^(3/4)
+E | x^3*exp(-x/2)
+N | exp(-x/2)/x^3
+E | 2^(3*x)*x^2
+E | x*(x^2 + 1)*exp(x^2)
+E | x/(exp(x) + exp(-x))^2
+E | (-x^2 - x + 1)*exp(x)/sqrt(1 - x^2)
+E | exp(-3*x)*cos(2*x)
+E | (sin(x/2) + cos(x/2))/exp(x)^(1/3)
+E | cos(3*x/2)/(3^(3*x))^(1/4)
+E | exp(2*x)*cos(x)^2
+E | exp(2*x)*sin(x)^3
+E | cos(x/3)^3/sqrt(exp(x))
+E | exp(2*x)*sin(x)^2*cos(x)^2
+E | exp(3*x)*sin(3*x/2)^2*cos(3*x/2)^2
+N | exp(2*x)*tan(x)^2
+N | exp(2*x)/sin(x)^2
+N | exp(2*x)/cos(x)^3
+N | exp(x)/(cos(x) + 1)
+N | exp(x)/(1 - cos(x))
+N | exp(x)/(sin(x) + 1)
+N | exp(x)/(1 - sin(x))
+E | (1 - sin(x))*exp(x)/(1 - cos(x))
+N | (sin(x) + 1)*exp(x)/(1 - cos(x))
+E | (sin(x) + 1)*exp(x)/(cos(x) + 1)
+N | (1 - sin(x))*exp(x)/(cos(x) + 1)
+N | (1 - cos(x))*exp(x)/(1 - sin(x))
+E | (cos(x) + 1)*exp(x)/(1 - sin(x))
+N | (cos(x) + 1)*exp(x)/(sin(x) + 1)
+E | (1 - cos(x))*exp(x)/(sin(x) + 1)
+E | x*exp(x)*cos(x)
+E | x^2*exp(x)*sin(x)
+E | x^2*exp(-3*x)*sin(x)
+E | x^2*exp(x/2)*cos(x)^3
+E | x^2*exp(2*x)*sin(4*x)
+E | x^2*exp(x/2)*sin(x)^2*cos(x)
+E | cosh(x)
+E | sinh(x)
+E | tanh(x)
+E | cosh(x)^2
+E | sinh(x)^5
+E | tanh(x)^4
+N | cosh(x)^(-5)
+E | 1/(3*cosh(x) + 2)
+E | (cosh(x) + 1)^(-2)
+E | 1/(3*tanh(x) + 2)
+E | 1/(9*cosh(x)^2 + 4)
+E | 1/(4 - 9*cosh(x)^2)
+E | 1/(1 - sinh(x)^4)
+E | (-sinh(x)^3 + cosh(x)^3)/(sinh(x)^3 + cosh(x)^3)
+E | cosh(x)*cosh(2*x)*cosh(3*x)
+E | sinh(x)*sinh(5*x/2)*cosh(3*x/2)
+N | (-cosh(2*x) + tanh(x))*cosh(x)/((sinh(x)^2 + sinh(2*x))*sqrt(sinh(2*x)))
+E | sinh(x)/(4*cosh(x)^2 - 9)^(5/2)
+E | sinh(x)^2*sinh(2*x)/(1 - sinh(x)^2)^(3/2)
+E | cosh(x)/sqrt(cosh(2*x))
+E | x*tanh(x)^2
+E | (x + sinh(x) + cosh(x))/(-sinh(x) + cosh(x))
+E | (x + sinh(x) + cosh(x))/(cosh(x) + 1)
+E | exp(2*x)/sinh(x)^4
+E | exp(-2*x)/cosh(x)^4
+E | exp(x)/(-sinh(x) + cosh(x))
+E | exp(2*x)/(sinh(x) + cosh(x))
+E | exp(x)/(sinh(x) + cosh(x))
+E | exp(x)/(1 - cosh(x))
+E | (sinh(x) + 1)*exp(x)/(cosh(x) + 1)
+E | (1 - sinh(x))*exp(x)/(1 - cosh(x))
+E | x^2*log(x)
+E | x^2*log(x)^2
+E | log(x)^2/x^(5/2)
+E | (3*x + 2)*log(x)
+E | (3*x + 2)^3*log(x)
+E | 3*log(x)^3 - 8*log(x)^2 - 1
+E | (x^4 + 1)*(log(x)^3 - 2*log(x) + 1)
+N | 1/(x^3*log(x)^4)
+N | log(x)/(3*x + 2)
+E | log(x)/(3*x + 2)^2
+E | log(x)^2/x
+E | (3*log(x) + 2)^5/x
+E | 1/(x*(3*log(x) + 2))
+E | 1/(x*(3*log(x) + 2)^5)
+E | 1/(x*sqrt(log(x)^2 + 4))
+E | 1/(x*sqrt(log(x)^2 - 4))
+E | 1/(x*sqrt(4 - log(x)^2))
+E | 1/(x*sqrt(log(x)^2 + 4)*log(x))
+E | 1/(x*sqrt(4 - log(x)^2)*log(x))
+E | 1/(x*sqrt(log(x)^2 - 4)*log(x))
+E | log(log(x))/x
+E | log(log(x))^2/x
+E | log(log(x))^3/x
+E | log(log(x))^4/x
+N | log(log(x))^2/x
+E | (cos(x) + 1/cos(x))*tan(x)
+E | log(cosh(x))*sinh(x)
+E | log(cosh(x))*tanh(x)
+E | log(x - sqrt(x^2 + 1))
+E | log(x - 1)/x^3
+E | (exp(x) - exp(-x))*log(exp(2*x) + 1)
+E | exp(3*x/2)*log(exp(x) - 1)
+E | log(sin(x))*cos(x)^3
+E | log(tan(x))/cos(x)^4
+E | log(cos(x/2))/(cos(x) + 1)
+E | log(sin(x))*cos(x)/(cos(x) + 1)^2
+E | acos(x)^2/x^5
+E | x^2*asin(x)^2
+E | x^3*atan(x)^2
+E | atan(x)^2/x^5
+E | sqrt(1 - x^2)*asin(x)
+E | sqrt(1 - x^2)*acos(x)
+E | x*sqrt(1 - x^2)*acos(x)
+E | (1 - x^2)^(3/2)*asin(x)
+E | x*(1 - x^2)^(3/2)*asin(x)
+E | x^3*(1 - x^2)^(3/2)*acos(x)
+N | (1 - x^2)^(3/2)*acos(x)/x
+E | (1 - x^2)^(3/2)*asin(x)/x^6
+E | x^2*asin(x)/sqrt(1 - x^2)
+E | x^4*asin(x)/sqrt(1 - x^2)
+E | x*asin(x)/(1 - x^2)^(3/2)
+E | x*acos(x)/(1 - x^2)^(3/2)
+E | asin(x)/(1 - x^2)^(5/2)
+E | x^3*asin(x)/(1 - x^2)^(3/2)
+N | asin(x)/(x*(1 - x^2)^(3/2))
+E | acos(x)/(x^4*sqrt(1 - x^2))
+E | x*sqrt(1 - x^2)*acos(x)^2
+E | x^2*asin(x)^3/sqrt(1 - x^2)
+E | x*atan(x)/(x^2 + 1)^2
+E | x*atan(x)/(x^2 + 1)^3
+E | x^2*atan(x)/(x^2 + 1)
+N | x^3*atan(x)/(x^2 + 1)
+E | x^2*atan(x)/(x^2 + 1)^2
+N | x^3*atan(x)/(x^2 + 1)^2
+N | x^5*atan(x)/(x^2 + 1)^2
+E | (x^2 + 1)*atan(x)/x^2
+E | (x^2 + 1)*atan(x)/x^5
+N | (x^2 + 1)^2*atan(x)/x^5
+E | atan(x)/(x^2*(x^2 + 1))
+E | atan(x)^2/x^3
+E | (x^2 + 1)*atan(x)^2/x^5
+E | x^3*atan(x)^2/(x^2 + 1)^3
+E | asin(sqrt((x - 2)/(x + 2)))
+E | atan(sqrt((x - 2)/(x + 2)))
+E | atan(x)/(x + 1)^3
+N | atan(x - 2)/(x + 2)
+E | asin(sqrt(1 - x^2))/sqrt(1 - x^2)
+E | x*atan(sqrt(x^2 + 1))/sqrt(x^2 + 1)
+E | asin(x)/(1 - x)^(5/2)
+N | exp(x)*asin(tanh(x))
+E | 1/sqrt(1 - 2*x)
+E | sqrt(9*x^2 + 17)/(27*x^6 + 72*x^5 + 51*x^4 + 208*x^3 - 27*x^2 + 136*x - 51)
+E | (2*x + sqrt(x^2 + 1))^(-2)
+E | 1/(sqrt(x^2 - 1)*(3*x^2 - 4)^2)
+E | (2*sqrt(x) + sqrt(x + 1))^(-2)
+E | 1/(sqrt(x^2 - 1)*(x^2 + 1)^2)
+E | 1/((sqrt(x) + sqrt(x - 1))^2*sqrt(x - 1))
+E | 1/((sqrt(x) + sqrt(x^2 - 1))^2*sqrt(x^2 - 1))
+E | (sqrt(x) - sqrt(x^2 - 1))^2/(sqrt(x^2 - 1)*(-x^2 + x + 1)^2)
+E | sqrt(x^2 + sqrt(x^4 + 1))/((x + 1)^2*sqrt(x^4 + 1))
+E | sqrt(x^2 + sqrt(x^4 + 1))/((x + 1)*sqrt(x^4 + 1))
+E | sqrt(x^2 + sqrt(x^4 + 1))/sqrt(x^4 + 1)
+E | sqrt(-x^2 + sqrt(x^4 + 1))/sqrt(x^4 + 1)
+E | ((x - 1)^(3/2) + (x + 1)^(3/2))/((x - 1)^(3/2)*(x + 1)^(3/2))
+E | (x + sqrt(x^2 + 2))^3
+E | (x - sqrt(x^2 + 2))^3
+E | (x + sqrt(x^2 + 2))^3/sqrt(x^2 + 2)
+E | (x - sqrt(x^2 + 2))^3/sqrt(x^2 + 2)
+E | (3*exp(5*x) + 2)^(-2)
+E | (2*exp(5*x) + 3*exp(-5*x))^(-2)
+E | x/(2*exp(5*x) + 3*exp(-5*x))^2
+E | (3*x^2 - x + 1)/(sqrt(x^2 - x + 1)*(x^2 + x + 1)^2)
+E | sqrt(x + sqrt(x^2 + 4))/sqrt(x^2 + 4)
+E | sqrt(3*x + sqrt(9*x^2 + 2))/sqrt(9*x^2 + 2)
+E | 1/(x*sqrt(x + sqrt(x^2 + 4))*sqrt(x^2 + 4))
+E | sqrt(x + sqrt(x^2 + 4))/x
+N | x^3*log(x + 2)^3*log(x + 3)
+E | (x + sqrt(x^2 + 3))^2/sqrt(x^2 + 3)
+E | (x + sqrt(x^2 + 3))^2
+E | sqrt(2*x^4 + 3*x^2 + 6)*(x^6 + x^4 + x^2)
+E | 1/(x*(1 - x^2)^(1/3))
+E | 1/(x*(1 - x^2)^(2/3))
+E | (1 - x^3)^(-1/3)
+E | 1/(x*(1 - x^3)^(1/3))
+E | 1/((1 - x^3)^(1/3)*(x + 1))
+E | x/((1 - x^3)^(1/3)*(x + 1))
+E | 1/(x*(x^2 - 3*x + 2)^(1/3))
+E | (x^3 - 3*x^2 + 7*x - 5)^(-1/3)
+E | (x*(x^2 - 2))^(-1/3)
+E | ((x - 1)*(x^2 - 2*x + 2))^(-1/3)
+E | 1/(x*((x - 1)*(x^2 - 4*x + 2))^(1/3))
+E | (2 - 3*x)/((x*(1 - 2*x)*(1 - x))^(1/3)*(1 - 3*x))
+E | (1 - 2*x)/(x*(1 - 2*x)*(1 - x))^(2/3)
+E | (5*x^2 + 3*x + 2)/((1 - x^3)^(1/3)*(x^2 - x + 1))
+E | 1/((3 - 2*x)^(11/2)*(2*x^2 + x + 1)^5)
+E | 1/((3 - 2*x)^(21/2)*(2*x^2 + x + 1)^10)
+E | 1/((3 - 2*x)^(41/2)*(2*x^2 + x + 1)^20)
+E | 1/((x^2 - 2*x + 3)^(11/2)*(2*x^2 + x + 1)^5)
+E | 1/((x^2 - 2*x + 3)^(21/2)*(2*x^2 + x + 1)^10)
+E | (x - sqrt(5) - 2)/(sqrt((x - 2)*(x^2 + 1))*(x - 2 + sqrt(5)))
+E | (3*x + 2)/((1 - x^2)^(1/3)*(x^2 + 3))
+E | (3*x + 2)/((3 - x^2)*(x^2 + 1)^(1/3))
+E | 1/(x*(3*x^2 - 6*x + 4)^(1/3))
+E | x*(1 - x^3)^(1/3)
+E | (1 - x^3)^(1/3)/x
+E | (1 - x^3)^(1/3)/(x + 1)
+E | (1 - x^3)^(1/3)/(x^2 - x + 1)
+E | 1/(x*(3*x^2 - 6*x + 5)^(1/3))
+E | (1 - x^3)^(1/3)/(x + 2)
+E | (160*x^3 + 30*x^2 - 3*x + 3)/(320*x^4 + 80*x^3 - 12*x^2 + 24*x + 9)
+E | (20*x^2 + 12*x + 3)/(320*x^4 + 80*x^3 - 12*x^2 + 24*x + 9)
+E | -(-2560*x^3 + 400*x^2 + 576*x + 84)/(320*x^4 + 80*x^3 - 12*x^2 + 24*x + 9)
+E | sqrt(1 - x^4)/(x^4 + 1)
+E | sqrt(x^4 + 1)/(1 - x^4)
+E | sqrt(x^4 + 2*x^2 + 1)/(1 - x^4)
+E | sqrt(-x^4 + 2*x^2 + 1)/(x^4 + 1)
+E | (3*x + 2)/((2 - x^2)*(x^2 - 1)^(1/4))
+E | (3*x + 2)/((-x^2 - 1)^(1/4)*(x^2 + 2))
+E | (3*x + 2)/((1 - x^2)^(1/4)*(2 - x^2))
+E | (3*x + 2)/((x^2 + 1)^(1/4)*(x^2 + 2))
+E | x/(sqrt(1 - x^3)*(4 - x^3))
+E | x/((4 - 2*x^3)*sqrt(2*x^3 - 1))
+E | x/(sqrt(x^3 - 1)*(x^3 + 8))
+E | x/((8 - 2*x^3)*sqrt(2*x^3 + 1))
+E | 1/((1 - 3*x^2)^(1/3)*(3 - x^2))
+E | 1/((x^2 + 3)*(3*x^2 + 1)^(1/3))
+E | 1/((1 - x^2)^(1/3)*(x^2 + 3))
+E | 1/((3 - x^2)*(x^2 + 1)^(1/3))
+E | (x + 2)/((x - 2)*sqrt(x^3 - 5*x^2 + 4*x))
+E | x/((x - 2)*sqrt(x^3 - x^2))
+E | (3*x - 2)/((x - 2)*sqrt(3*x^3 - 7*x^2 + 4*x))
+E | (-2^(1/3)*x + 1)/((x + 2^(2/3))*sqrt(x^3 + 1))
+E | (x + 1)/((x - 2)*sqrt(x^3 + 1))
+E | x/(sqrt(x^3 + 1)*(x^3 + 10 + 6*sqrt(3)))
+E | x/(sqrt(x^3 + 1)*(x^3 - 6*sqrt(3) + 10))
+E | x/(sqrt(x^3 - 1)*(x^3 - 6*sqrt(3) - 10))
+E | x/(sqrt(x^3 - 1)*(x^3 - 10 + 6*sqrt(3)))
+E | (x - sqrt(3) + 1)/((x + 1 + sqrt(3))*sqrt(x^4 + 4*sqrt(3)*x^2 - 4))
+E | (x + 1 + sqrt(3))/((x - sqrt(3) + 1)*sqrt(x^4 - 4*sqrt(3)*x^2 - 4))
+E | (x - 1)/((x + 1)*(x^3 + 2)^(1/3))
+E | 1/((x + 1)*(x^3 + 2)^(1/3))
+E | (x + 1)/((1 - x^3)^(1/3)*(x^2 - x + 1))
+E | (x + 1)^2/((1 - x^3)^(1/3)*(x^3 + 1))
+E | (3*x - 5)^2/(2*x - 1)^(7/2)
+E | 1/(2*exp(2*x) - 5*exp(-2*x))
+E | 1/(3*cos(x) + 2)
+E | 1/(4*sin(x) + 3*cos(x) + 3)
+E | 1/(4*sin(x) + 3*cos(x) + 4)
+E | 1/(4*sin(x) + 3*cos(x) + 5)
+E | 1/(4*sin(x) + 3*cos(x) + 6)
+E | log((x^2 - 4)^2)/2

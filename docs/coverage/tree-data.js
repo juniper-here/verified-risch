@@ -75,7 +75,7 @@ const TREE = [
    {t:"A7. Over a transcendental K: polynomial part, RDE on the curve",
     d:"When K has exp or log levels, the part without poles needs Risch differential equations and log-derivative problems in the algebraic function field, and pole factors can be algebraic over K but not over ℂ(x).",
     r:"Calls the RDE solver (4) and the parametric problems (5) over the curve.",
-    s:{rtb:["p","Kummer radicals over one level (kr/kx/ky/kv/kz/kqm deciders, 'eventual answer' theorems); no general RDE on a curve."],fricas:["p","RDE only in the purely algebraic case; log-derivative problem unimplemented in the algebraic case; extended integration only for a single root."],sympy:["n",""]}}
+    s:{rtb:["p","Kummer radicals over one level (kr/kx/ky/kv/kz/kqm deciders, 'eventual answer' theorems); no general RDE on a curve."],fricas:["p","RDE only in the purely algebraic case; log-derivative problem unimplemented in the algebraic case; extended integration only for a single root. In our test runs it returned no antiderivative for 2 elementary integrals of this kind (see docs/COMPARISON.md)."],sympy:["n",""]}}
    ]}
   ]},
  {t:"4. Risch differential equation (RDE) solver: find y ∈ K with y′ + a·y = b",

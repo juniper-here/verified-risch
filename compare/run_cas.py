@@ -67,15 +67,22 @@ def run_fricas(parsed, timeout):
     if parsed is None:
         return {"verdict": "P"}
     cmd = "unparse(integrate(%s, x)::InputForm)\n)quit\n" % to_fricas(parsed)
+    p = subprocess.Popen(["fricas", "-nosman"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, start_new_session=True)
     try:
-        p = subprocess.run(["fricas", "-nosman"], input=cmd, capture_output=True, text=True,
-                           timeout=timeout, start_new_session=True)
+        out, _ = p.communicate(cmd, timeout=timeout)
     except subprocess.TimeoutExpired:
-        subprocess.run(["pkill", "-f", "FRICASsys"], capture_output=True)
+        os.killpg(p.pid, 9)
+        p.communicate()
         return {"verdict": "T"}
-    out = p.stdout
+    finally:
+        try:
+            os.killpg(p.pid, 9)
+        except ProcessLookupError:
+            pass
     SPECIAL = ("erf", "erfi", "Ei(", "Si(", "Ci(", "Shi(", "Chi(", "li(", "fresnel", "dilog",
-               "polylog", "Gamma", "elliptic", "lambertW", "besselJ", "airy")
+               "polylog", "Gamma", "elliptic", "lambertW", "besselJ", "airy", "weierstrass",
+               "meijerG", "hypergeometric", "Gamma(", "digamma")
     if "Error" in out:
         err = out[out.index("Error"):]
         return {"verdict": "U", "detail": " ".join(err.split())[:200]}

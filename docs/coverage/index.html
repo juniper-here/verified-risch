@@ -118,6 +118,16 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
   </div>
   <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, and what each implementation does there.</p></div>
   <div class="panel">
+    <h2>What the test runs found</h2>
+    <p class="small">rtb, FriCAS 1.3.10 and SymPy 1.14 (<code>risch_integrate</code>) were run on RTB's own 3,432 test integrals and on 1,719 problems from Rubi's independent test suites. Every wrong answer below was checked by differentiating an antiderivative. Details: docs/COMPARISON.md.</p>
+    <ul class="small">
+      <li><b>rtb:</b> no wrong answers. It answered 3,421 of RTB's tests and 1,658 of the Rubi problems; on the rest it said it had no answer or ran out of time.</li>
+      <li><b>SymPy:</b> wrongly called 12 elementary integrals non-elementary, for example ∫exp(x + exp(x)) dx = exp(exp(x)). It declines most integrals outright.</li>
+      <li><b>FriCAS:</b> wrongly returned no antiderivative for 2 elementary integrals in the mixed case (A7), e.g. (2x − 1)·exp(√x)/(4√x·(x + √x)^{3/2}), whose antiderivative is exp(√x)/√(x + √x).</li>
+      <li><b>Not errors:</b> FriCAS and rtb read roots like √((x − 5)²(1 − x³)) on different branches, which flips 17 answers.</li>
+    </ul>
+  </div>
+  <div class="panel">
     <h2>How far to trust the colours</h2>
     <p class="small">Statuses are as of 14 December 2026. RTB is RischTragerBronstein at commit <code>abeb546</code>; its headline theorems build with standard axioms only. A first review of the statements (docs/RTB_SPEC_REVIEW.md) found that the headline theorems verify the yes/no answer (antiderivatives are verified on some separate routes), and that the tower and curve theorems hold for any field realizing the tower, while the step from a typed formula to that field is not proved. RTB's marks for the inner steps of the differential-equation solver are inferred from the decision theorems that use them. Maxima, Mathematica and Maple are not assessed. Rubi is a rule-based integrator, not a decision procedure, and serves only as a source of test problems. SymPy is rated on <code>risch_integrate</code>, not on the heuristics its everyday <code>integrate()</code> also tries.</p>
   </div>
@@ -216,7 +226,7 @@ const TREE = [
    {t:"A7. Over a transcendental K: polynomial part, RDE on the curve",
     d:"When K has exp or log levels, the part without poles needs Risch differential equations and log-derivative problems in the algebraic function field, and pole factors can be algebraic over K but not over ℂ(x).",
     r:"Calls the RDE solver (4) and the parametric problems (5) over the curve.",
-    s:{rtb:["p","Kummer radicals over one level (kr/kx/ky/kv/kz/kqm deciders, 'eventual answer' theorems); no general RDE on a curve."],fricas:["p","RDE only in the purely algebraic case; log-derivative problem unimplemented in the algebraic case; extended integration only for a single root."],sympy:["n",""]}}
+    s:{rtb:["p","Kummer radicals over one level (kr/kx/ky/kv/kz/kqm deciders, 'eventual answer' theorems); no general RDE on a curve."],fricas:["p","RDE only in the purely algebraic case; log-derivative problem unimplemented in the algebraic case; extended integration only for a single root. In our test runs it returned no antiderivative for 2 elementary integrals of this kind (see docs/COMPARISON.md)."],sympy:["n",""]}}
    ]}
   ]},
  {t:"4. Risch differential equation (RDE) solver: find y ∈ K with y′ + a·y = b",

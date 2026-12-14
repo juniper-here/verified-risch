@@ -1,0 +1,14 @@
+RischTragerBronstein.Mixed.EllCertExample
+RischTragerBronstein.Algebraic.SupCoverExample
+RischTragerBronstein.Torsion.TriExample
+RischTragerBronstein.Torsion.TriQExample
+RischTragerBronstein.Torsion.EllElemExample
+RischTragerBronstein.Mixed.NKInf2Example
+RischTragerBronstein.Mixed.NKInf2UnitExpExample
+RischTragerBronstein.Mixed.NKInfRExample
+RischTragerBronstein.Mixed.NKInf2NExRes
+RischTragerBronstein.Mixed.NKInfRNExample
+RischTragerBronstein.Mixed.NKInfRVExpExRes
+RischTragerBronstein.Mixed.NKInf2KExChk1
+RischTragerBronstein.Mixed.NKBCMR
+RischTragerBronstein.Mixed.NKInf2KExpExRes

@@ -259,7 +259,9 @@ const LATER = [
    {t:"S5. The parallel (Risch–Norman) method",
     d:"One ansatz for the whole tower instead of recursion. Fast and simple when it works, but its degree guess is a heuristic and it can return 'failed' (Symbolic Integration I, §10.3); Blake's 2026 preprint gives a tower where the guess fails (Example 8.13). Not a decision procedure, so not a candidate for the core."},
    {t:"S6. Inputs that time out in RTB's verified code",
-    d:"Correct but too slow: cube and fourth roots (A1), and the general-curve torsion test (A5), which is decidable but not practical. See G7 in docs/GAPS.md."}
+    d:"Correct but too slow: cube and fourth roots (A1), and the general-curve torsion test (A5), which is decidable but not practical. See G7 in docs/GAPS.md."},
+   {t:"S7. Explicit complexity bounds",
+    d:"Proved bounds on running time or the size of the answer. A bound is meant for the fast version, once S1–S5 replace the simplest methods; for the slow version it would describe code that is about to be replaced. The core only proves that every procedure halts on every input."}
   ]}
 ];
 

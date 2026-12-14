@@ -7,13 +7,19 @@ replace a definition's compiled code without changing what is proved, so `#eval`
 with the theorems. This script follows the imports of VerifiedRisch/ and AntiderivCheck/ into the
 pinned dependencies other than Mathlib and Batteries (RischTragerBronstein, CompPoly) and fails if
 any imported file uses either attribute, or declares an axiom, outside comments.
+
+It also fails on `partial` and `unsafe` definitions, in our own files as well as the imported
+ones. Every other definition must pass Lean's termination check (structural or well-founded
+recursion), so with these excluded every function halts on every input.
 """
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKGS = {"RischTragerBronstein": ".lake/packages/RischTragerBronstein",
         "CompPoly": ".lake/packages/CompPoly"}
-BAD = re.compile(r"@\[\s*(implemented_by|extern)\b|^\s*(private\s+|protected\s+)?axiom\s")
+BAD = re.compile(r"@\[\s*(implemented_by|extern)\b|^\s*(private\s+|protected\s+)?axiom\s"
+                 r"|\bpartial\s+(def|instance|abbrev)\b|\bunsafe\s+(def|instance|abbrev)\b"
+                 r"|^\s*(@\[[^\]]*\]\s*)?(private\s+|protected\s+|noncomputable\s+)*(partial|unsafe)\s")
 IMPORT = re.compile(r"^\s*(?:public\s+|private\s+)?import\s+(?:all\s+)?(\S+)")
 
 
@@ -55,12 +61,13 @@ def main():
                 todo.append(m.group(1))
         if mod.split(".")[0] in PKGS:
             deps += 1
+        if mod.split(".")[0] in PKGS or mod.split(".")[0] in ("VerifiedRisch", "AntiderivCheck"):
             for i, line in enumerate(strip_comments(src).split("\n"), 1):
                 if BAD.search(line):
                     bad.append(f"{os.path.relpath(p, ROOT)}:{i}: {line.strip()}")
     print(f"scanned {deps} imported dependency files")
     if bad:
-        print("FAIL: implemented_by, extern or axiom in an imported dependency:")
+        print("FAIL: implemented_by, extern, axiom, partial or unsafe in our code or a dependency:")
         print("\n".join(bad))
         sys.exit(1)
 

@@ -65,25 +65,30 @@ parallel with 1.5–1.8.
   a nonempty log part is an elementary integral (needs a log extension; with step 1.5).
 
 **1.2 Polynomials over a computable field.**
-- *Theorem:* division with remainder, gcd with Bézout cofactors, Yun's squarefree factorization
-  and the resultant on computable polynomials agree with Mathlib's `Polynomial`.
-- *Reuse:* over the constants (a field with decidable equality): CompPoly's `CPolynomial`
-  (ring isomorphism to `Polynomial`, division, `xgcd` equal to Mathlib's gcd, derivative) and RTB's
-  `CPoly` (resultant equal to Mathlib's `resultant`, squarefree part). Over tower levels, whose
-  codes are not canonical: RTB's `GPoly`, `GEuclid` and `GBezout`. New: Yun's factorization and glue.
+- *Theorem:* division with remainder, gcd with Bézout cofactors and the squarefree part on
+  computable polynomials agree with Mathlib's `Polynomial`.
+- *Reuse:* this step is already done in the dependencies. Over tower levels (codes that are not
+  canonical): RTB's `GPoly`, `GEuclid`, `GEuclidDegree` and `GBezout` (division, gcd, Bézout,
+  exact division, all proved against Mathlib for any computable model), and `CFrac` and
+  `TowerLevels` (computable models of `K(t)` and of towers of any height). Over the constants:
+  CompPoly's `CPolynomial` and RTB's `CPoly`. Yun's factorization is not needed, because RTB's
+  Hermite reduction is Mack's linear version, which needs only the squarefree part. Resultants
+  are not needed if the log part uses the residue form (1.5).
+- *Found 2026-12-14:* earlier notes called RTB's tower-level code "fixed tower shapes". The `G*`
+  modules and `TowerLevels` are generic in the computable model, so they apply at every level.
 
-**1.3 Algebraic constants by dynamic evaluation (D2).**
-- *Theorem:* a computation over ℚ[z]/(p), p squarefree, that splits p when a zero test meets a
-  zero divisor, returns branches whose results are correct at every root of their factor of p.
-  First use: the gcd of two polynomials with algebraic coefficients.
-- *Note:* this fixes how every later procedure handles constants, so it may adjust the interface
-  of 1.1 (zero tests that can split).
-- *Open choice, settled at the start of this step:* nothing reusable implements dynamic evaluation,
-  and every library above assumes a genuine field. RTB has complete Kronecker factorization over ℚ
-  with irreducibility certificates (`Kronecker`, `KronComplete`). Factoring the modulus into
-  irreducibles makes each ℚ[z]/(q) a genuine field, so all the reused code applies unchanged;
-  number fields then need Trager's norm method on top. That may now be less work than D2.
-- *Reuse:* RTB's Kronecker factorization if factoring wins; nothing otherwise.
+**1.3 Constants: ℚ or a number field.**
+- *Proposed 2026-12-14, waiting for the user's yes:* drop dynamic evaluation (D2) from the
+  monomial part of milestone 1. With log parts in residue form (1.5), the tower never gains new
+  constants, so the constant field stays the one given: ℚ, or a number field ℚ[z]/(q) with `q`
+  irreducible. That is a genuine field with an exact zero test. RTB's `NFC`/`NFK` model it, and
+  RTB's complete Kronecker factorization certifies that `q` is irreducible.
+- *Theorem:* ℚ[z]/(q), for `q` certified irreducible, is a `RischField`'s constant field
+  (a computable field with exact zero test, and the zero derivation).
+- *Where algebraic numbers still come in:* the curve steps (1.9–1.11) need residues and divisors
+  over the algebraic closure. That is where D2 or factoring (with Trager's norm) gets decided.
+- *Earlier version of this step:* "a computation over ℚ[z]/(p), p squarefree, that splits p when
+  a zero test meets a zero divisor". Kept as the fallback if the residue form fails.
 
 **1.4 Linear algebra (5c).**
 - *Theorem:* Gaussian elimination returns a basis of the solution space of A·x = b over a
@@ -95,9 +100,25 @@ parallel with 1.5–1.8.
 
 **1.5 Monomial extension, rational part and log part (M1–M3).**
 - *Theorem:* for K(t) with t a monomial over a `RischField` K, the canonical split, Hermite
-  reduction and Rothstein–Trager return g and a log part (a sum over the roots of a polynomial)
-  with f − g′ − (log part)′ a polynomial in t (Laurent for exp), or prove ∫f is not elementary.
-- *RTB:* reference only (its residue test is for fixed tower shapes).
+  reduction and the residue test return g and a log part with f − g′ − (log part)′ a polynomial
+  in t (Laurent for exp), or prove ∫f is not elementary.
+- *Proposed method (2026-12-14):* the residue form instead of Rothstein–Trager. After Hermite
+  reduction the remaining fraction is b/s with s squarefree and normal. Let r be the residue
+  polynomial (r·Ds ≡ b mod s). The log part is Σ_{s(β)=0} r(β)·log(t − β), which is elementary
+  exactly when every r(β) is a constant. RTB's resultant-free residue test decides that by one
+  division: s ∣ r^κ·∂s − ∂r·s^κ. This needs no resultant, no factorization and no arithmetic
+  with algebraic numbers. Its answers are less compact than Rothstein–Trager's (one log per root
+  of s, not one per distinct residue); combining them is the Lazard–Rioboo–Trager item under
+  "Once it works". For t = exp(η) the derivative of the log part also has a term η′·Σ r(β),
+  which is computable from s and r by one division.
+- *Specification:* already general enough. A log term is (R, C, S) with value
+  Σ_{R(γ)=0} C(γ)·S(γ)′/S(γ), so the residue form is R = s, C = r, S = t − z, and
+  Rothstein–Trager is C = z.
+- *Reuse:* RTB's `GHermite`, `GHermiteComplete` (Hermite reduction, totally correct where all
+  irreducibles are normal), `GSplitX` (splitting off the special prime t for exponentials),
+  `GResidueTest` and `Liouville/ResidueTest` (residue polynomial, the test, and its necessity).
+  New: that the test's success makes every r(β) a constant (one line of algebra), the identity
+  in every splitting extension (partial fractions), and the trace term.
 
 **1.6 Parametric RDE over K(t), without cancellation (4a–4g, 5a).**
 - *Theorem:* weak normalization, the normal and special denominators, the degree bound, SPDE

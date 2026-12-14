@@ -1,0 +1,50 @@
+Curves.integrateExpCurve_decides (RischTragerBronstein.Mixed.ExpCurveMain): [propext, Classical.choice, Quot.sound]
+Tower.integrateNestedLog_decides (RischTragerBronstein.Computable.IntegrateNestedLog): [propext,
+ Classical.choice,
+ Quot.sound]
+Curves.LT.elT_decides (RischTragerBronstein.Mixed.LTMain): [propext, Classical.choice, Quot.sound]
+Tower.integrateHyperexp_decides (RischTragerBronstein.Computable.IntegrateHyperexp): [propext,
+ Classical.choice,
+ Quot.sound]
+Tower.integrateExpPrim_decides (RischTragerBronstein.Computable.IntegrateExpPrim): [propext,
+ Classical.choice,
+ Quot.sound]
+Tower.integrateExpExp_decides (RischTragerBronstein.Computable.IntegrateExpExp): [propext, Classical.choice, Quot.sound]
+Tower.NestM.NestMTower.nestM_decides (RischTragerBronstein.Computable.NestMDecide): [propext,
+ Classical.choice,
+ Quot.sound]
+Differential.ratFunc_hasElementaryIntegral (RischTragerBronstein.Rational.Integrable): [propext,
+ Classical.choice,
+ Quot.sound]
+Curves.MT.elM_decides_any (RischTragerBronstein.Mixed.MTFinal): [propext, Classical.choice, Quot.sound]
+Tower.integratePrim_decides (RischTragerBronstein.Computable.IntegrateLog): [propext, Classical.choice, Quot.sound]
+Tower.erf_not_elementary (RischTragerBronstein.Computable.IntegrateExp): [propext, Classical.choice, Quot.sound]
+Tower.NestP.NestTower.nestN_decides (RischTragerBronstein.Computable.NestPDecide): [propext,
+ Classical.choice,
+ Quot.sound]
+Differential.hasElementaryIntegral_of_deriv (RischTragerBronstein.Elementary.Defs): [propext,
+ Classical.choice,
+ Quot.sound]
+Curves.MT.Front.front_decided (RischTragerBronstein.Mixed.FrontExpr): [propext, Classical.choice, Quot.sound]
+Tower.integrateExp_decides (RischTragerBronstein.Computable.IntegrateExp): [propext, Classical.choice, Quot.sound]
+Tower.integrateExpExp_decidesZ (RischTragerBronstein.Computable.IntegrateExpExpZ): [propext,
+ Classical.choice,
+ Quot.sound]
+Tower.integratePrim2_decides (RischTragerBronstein.Computable.IntegratePrim2): [propext, Classical.choice, Quot.sound]
+Differential.super_decides (RischTragerBronstein.Algebraic.SuperDecide): [propext, Classical.choice, Quot.sound]
+Curves.decideTotal_decides (RischTragerBronstein.Torsion.CertExistsFinal): [propext, Classical.choice, Quot.sound]
+CPoly.integrateRational_correct (RischTragerBronstein.Computable.RationalComplete): [propext,
+ Classical.choice,
+ Quot.sound]
+Tower.integrateHyperexpW_decides (RischTragerBronstein.Computable.IntegrateHyperexpW): [propext,
+ Classical.choice,
+ Quot.sound]
+Tower.integrateLi_decides (RischTragerBronstein.Computable.IntegrateLi): [propext, Classical.choice, Quot.sound]
+Jac.hypDecideAll_decides (RischTragerBronstein.Jacobian.HypDecideAll): [propext, Classical.choice, Quot.sound]
+Curves.MT.elM_sound (RischTragerBronstein.Mixed.MTSound): [propext, Classical.choice, Quot.sound]
+Curves.integrateLogCurve_decides (RischTragerBronstein.Mixed.LogCurveMain): [propext, Classical.choice, Quot.sound]
+Tower.NestM.NestMTower.nestX_decides (RischTragerBronstein.Computable.NestXDecide): [propext,
+ Classical.choice,
+ Quot.sound]
+Tower.MixN.MixTower.mixN_decides (RischTragerBronstein.Computable.MixNDecide): [propext, Classical.choice, Quot.sound]
+missing headline names: []

@@ -30,7 +30,10 @@
   Read them with `git fetch origin audit-results && git show origin/audit-results:results/...`.
   The Actions API (logs, re-runs) is blocked from the cloud machine; push to audit/** to re-run.
 
+## RTB audit (2026-12-14)
+- Local rebuild of RTB abeb546: no errors, no sorry; all 27 headline theorems use only the
+  three standard axioms. 14 example modules ran out of memory (retrying). See docs/RTB_AUDIT.md.
+
 ## Next step
-- Read the audit results and record them here.
 - If the user approves the revised plan: spec review of RTB headline statements
   (docs/RTB_SPEC_REVIEW.md), then differential testing of `rtb` vs SymPy/FriCAS on the Rubi suite.

@@ -1,0 +1,37 @@
+# Scope
+
+Decided by the user on 14 December 2026. Later sessions should follow it.
+
+## Goal for now
+
+The simplest complete, verified Risch algorithm, with no redundant branches.
+It decides whether an elementary antiderivative exists and, when it does, produces
+one over ℂ (complex logarithms and algebraic constants allowed).
+
+## The minimal core
+
+The coverage chart (docs/coverage/) shows the core as the steps below.
+
+- **0–2:** input, then rewriting into exp, log and algebraic form over ℂ, then the reduced tower. Trig becomes rational functions of exp(iu) and inverse trig becomes logs.
+- **3:** dispatch on the top generator. There are two kinds:
+  - **T, transcendental t (x, log u or exp u):** one procedure.
+    - T1 is the split, T2 is Hermite reduction over K[t], and T3 is the residue criterion and log part.
+    - Then P1 (t = x or log u) does the polynomial part by limited integration, and X1/X2 (t = exp u) do the Laurent part by the RDE and the constant term.
+    - The rational case is not separate: it is t = x over the constants.
+  - **A, algebraic t (Trager):**
+    - A1–A6 are the integral basis, algebraic Hermite reduction, places at infinity, residues to divisors, the torsion test and Riemann–Roch.
+    - With K = ℂ(x) this is the purely algebraic case.
+    - With K transcendental it is the mixed case, which adds only A7 (the RDE and log-derivative problems on the curve).
+- **4:** the RDE solver, exp and primitive cases only.
+- **5:** parametric RDE / limited integration, and the parametric log-derivative problem.
+- **6:** output.
+
+## Deferred extensions, to add and verify later
+
+None of these changes whether an integral is elementary.
+
+- **L1:** real forms, i.e. complex log pairs turned into atan (LogToAtan / LogToReal).
+- **L2:** tan and atan as generators, i.e. the hypertangent case. This brings the 1 + t² special denominator and the coupled tan cancellation RDE.
+- **L3:** special-function answers such as erf, Ei, li, Γ and Jₙ.
+
+When planning work, do not build these into the core. Keep each one a separate layer on top of it.

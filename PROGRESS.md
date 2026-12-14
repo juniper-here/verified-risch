@@ -42,3 +42,10 @@
 - Revised plan approved by the user: review the 27 RTB headline statements, then compare rtb, SymPy and FriCAS on Rubi's test integrals.
 - Coverage tree of the full Risch decision process: `docs/coverage/index.html` (also published as a private page for the user). RTB marks for RDE sub-steps are inferred from the decision theorems; to be corrected by the statement review.
 - FriCAS 1.3.10 installed locally (apt). rtb executable build running.
+
+### Scope decision (2026-12-14)
+
+The user set the goal as the simplest complete verified Risch algorithm, with no redundant branches.
+- **Deferred:** tan/atan, real forms and special-function answers are later extensions.
+- **Recorded in:** docs/SCOPE.md.
+- **Chart:** the coverage chart was redrawn to show only that core, with the extensions in a separate panel.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Risch coverage tree</title>
-<meta name="claude:search" content="Flowchart of the Risch algorithm decision process with coverage by RischTragerBronstein (Lean-verified), FriCAS and SymPy: rational, primitive, hyperexponential, hypertangent, RDE, parametric problems, Trager algebraic case, mixed towers">
+<meta name="claude:search" content="Flowchart of the Risch algorithm decision process with coverage by RischTragerBronstein (Lean-verified), FriCAS and SymPy: minimal core: transcendental case (rational, log, exp), algebraic case (Trager, mixed), RDE, parametric problems; later extensions">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
@@ -113,8 +113,8 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
       <button data-filter="gap" aria-pressed="false">Gaps everywhere</button>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into the rational, primitive, exponential, tangent, algebraic and mixed cases, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
-    <p class="small">Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down, until the rational case at the bottom of the tower. "→ 4" and "→ 5" mark calls to the subroutines at the bottom. Dashed outlines mark optional steps: the tangent case and the arctangent forms only keep answers real, since over ℂ tan is a rational function of exp(ix) and arctan is a log.</p>
+    <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one transcendental case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
+    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every transcendental generator (the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down. "→ 4" and "→ 5" mark calls to the subroutines at the bottom. The dashed panel on the right lists extensions kept out of the core for now (real forms with atan, tan as a generator, special-function answers).</p>
   </div>
   <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, and what each implementation does there.</p></div>
   <div class="panel">
@@ -144,18 +144,18 @@ const TREE = [
  d:"The question is whether ∫f dx is elementary, and if so to produce it; if not, to prove it is not.",
  s:{rtb:["p","Parsed by the rtb front end into its expression type UE; the parser is unverified code (CLI/Parse.lean)."],fricas:["i","Accepts the full expression language."],sympy:["i","risch_integrate accepts exp/log expressions only; trig raises NotImplementedError."]},
  kids:[
- {t:"1. Rewrite into exp, log and algebraic form",
-  d:"Turn trig and hyperbolic functions into exp(i·u) or tan, inverse trig into log or atan, a^b into exp(b log a), fractional powers into radicals.",
-  b:["sin, cos → exp(i u) over constants with i (tan(u/2) / tan(u) forms are optional: they only keep the answer real)","asin, acos, acot → log, or atan (optional) after rationalising, or a primitive over the conic y² = 1 − x²","a^b with non-constant b → exp(b·log a)"],
-  s:{rtb:["p","Readings for tan(x/2) (clsHalf) and tan x (clsTan) are inside the total class; sin/cos of x, exp or a polynomial go through exp(i b) with deciders that are correct when they answer but have no totality theorem. The front-end reading itself is unverified."],fricas:["i","Rewrites trig to exp/tan forms internally."],sympy:["n","No trig in risch_integrate."]}},
- {t:"2. Build the differential tower K₀ = C(x) ⊂ K₁ ⊂ … ⊂ Kₙ",
-  d:"Each new exp, log, atan or algebraic node becomes a new generator tᵢ with a known derivative. The tower must be reduced: every tᵢ algebraically independent of the earlier ones, and no new constants.",
+ {t:"1. Rewrite into exp, log and algebraic form, over ℂ",
+  d:"Everything becomes exp, log or an algebraic function, with i allowed among the constants. This is what lets the core get by with three kinds of generator (x, log, exp) plus algebraic ones.",
+  b:["sin u, cos u, tan u → rational functions of exp(i u)","asin, acos, atan and the rest → logs of algebraic functions","a^b with non-constant b → exp(b·log a); fractional powers → algebraic generators"],
+  s:{rtb:["p","sin/cos of x, exp or a polynomial go through exp(i b), with deciders that are correct when they answer but have no totality theorem; RTB also has tan(x/2) and tan x readings (clsHalf, clsTan) inside its total class. The front-end reading itself is unverified."],fricas:["i","Rewrites internally (it prefers tan forms, which belong to the later extensions)."],sympy:["n","No trig in risch_integrate."]}},
+ {t:"2. Build the differential tower K₀ = ℂ(x) ⊂ K₁ ⊂ … ⊂ Kₙ",
+  d:"Each new exp, log or algebraic node becomes a new generator tᵢ with a known derivative. The tower must be reduced: every tᵢ algebraically independent of the earlier ones, and no new constants.",
   kids:[
   {t:"2a. Structure theorem test (Risch–Rosenlicht) for each exp/log",
    d:"Before adding log(u) or exp(u), decide whether it is already in the field.",
    b:["log(u): is u′/u = Σ cᵢ (log-derivative of existing terms) + derivative of an element? If yes, log(u) is a combination of existing logs plus an element: no new generator.","exp(u): is u = Σ cᵢ log(...) + Σ dⱼ uⱼ with rational cᵢ, dⱼ? If yes, exp(u) is a product of powers of existing terms: no new generator, possibly a radical.","Otherwise: new transcendental monomial."],
-   r:"Uses the parametric logarithmic-derivative problem (node 5b) in the field built so far.",
-   s:{rtb:["c","Towers of exp/log over ℚ(x) with algebraically independent nodes are in the total class (frontOK, integrateTF); independence is checked by certificates (certX, certC). Dependent exponentials exp(k b) are read as exp(b)^k, which is not yet justified by a theorem (README: 'Partial' table)."],fricas:["i","Implemented, including the hypertangent case."],sympy:["p","Structure theorems lack hypertangent and non-elementary primitives and refuse non-rational coefficients."]}},
+   r:"Uses the parametric logarithmic-derivative problem (5b) in the field built so far.",
+   s:{rtb:["c","Towers of exp/log over ℚ(x) with algebraically independent nodes are in the total class (frontOK, integrateTF); independence is checked by certificates (certX, certC). Dependent exponentials exp(k b) are read as exp(b)^k, which is not yet justified by a theorem (README: 'Partial' table)."],fricas:["i",""],sympy:["p","Structure theorems lack non-elementary primitives and refuse non-rational coefficients."]}},
   {t:"2b. Constants: decide which constants appear and whether an expression in them is zero",
    d:"The constant field must be computable. Exact zero-testing of expressions in e, π, log 2 and the like needs Schanuel's conjecture.",
    b:["Algebraic constants (√2, i, ⁿ√c): work in a number field","Transcendental constants (cˣ, e, π): need transcendence results","A new constant created by a log or exp (e.g. log(2x) − log x): must be detected and removed"],
@@ -165,203 +165,157 @@ const TREE = [
    b:["One radical of a polynomial or rational function","Several radicals: combine through a common power or a primitive element","Nested radicals"],
    s:{rtb:["p","One root, two roots with one linear, two or more square roots: in the class. Nested radicals and several radicals with different radicands: no decider (README 'No decider' table). Curves given by an equation: irreducibility certified (curveCertC)."],fricas:["p","Cannot handle dependencies between algebraic expressions."],sympy:["n","Algebraic extensions raise NotImplementedError."]}}
   ]},
- {t:"3. Dispatch on the top generator t = tₙ of the tower",
-  d:"Integrate f ∈ K(t) by reducing to problems in K, then recurse down the tower until K = C(x), where everything is solvable.",
+ {t:"3. Dispatch on the top generator t of the tower",
+  d:"Integrate f ∈ K(t) by reducing to problems in K, then recurse down the tower. There are two kinds of generator. A transcendental one (x itself at the bottom, a log or an exp) goes to T. An algebraic one goes to A. The bottom of every recursion is ℂ(x), or a curve ℂ(x, y) when the tower starts with an algebraic generator.",
   kids:[
-  {t:"A. No generator: f ∈ C(x) (rational function)",
-   d:"Always elementary. This is the base of every recursion.",
+  {t:"T. Transcendental t: x, log u or exp u",
+   d:"One procedure for all three. The rational case is not separate: it is t = x over the constants (x′ = 1 makes x a primitive monomial over ℂ). K may itself be a curve's function field, which covers exp/log levels over a curve.",
    kids:[
-   {t:"A1. Polynomial part",d:"Divide: f = p + a/d with deg a < deg d; integrate p term by term.",
-    s:{rtb:["v","integrateRational_correct, ratFunc_hasElementaryIntegral."],fricas:["i",""],sympy:["i","ratint."]}},
-   {t:"A2. Hermite reduction",d:"Using a squarefree factorisation of d, split a/d = (rational part)′ + g/h with h squarefree. No algebraic numbers needed.",
-    s:{rtb:["v","Part of integrateRational_correct."],fricas:["i",""],sympy:["i","ratint (ratint_ratpart)."]}},
-   {t:"A3. Logarithmic part: Rothstein–Trager / Lazard–Rioboo–Trager",
-    d:"Residues are the roots of R(z) = res_x(h, g − z h′). For each root c, a term c·log(gcd(h, g − c h′)). LRT gets the gcds from subresultants, so it never factors over an extension it does not need.",
-    b:["Trivial residues (R has no nonzero roots): no log part","Non-trivial residues: one log per distinct residue, over the field generated by the roots of R"],
-    s:{rtb:["v","integrateTF_some: the log part is produced as a sum over the roots of a polynomial and checked. integrateRational_correct alone only proves the remainder has an elementary integral."],fricas:["i",""],sympy:["i","ratint_logpart (LRT)."]}},
-   {t:"A4. Real form: logs with complex residues → atan (optional)",opt:"Optional. Over ℂ the log pairs are already a correct answer; arctan u = (i/2)·log((i + u)/(i − u)) is the log of a rational function, so case B with t = log covers it. Whether the integral is elementary comes out the same; this step only keeps the answer real.",
-    d:"Pair conjugate residues and convert log pairs into arctangents (LogToAtan / LogToReal), so the answer is real and continuous.",
-    s:{rtb:["n","Log terms are left as a sum over complex roots; no real form."],fricas:["i",""],sympy:["i","ratint with real=True."]}}
-   ]},
-  {t:"B. t primitive (t′ ∈ K, e.g. t = log u; atan u optional)",optnote:"t = atan u is optional. Over ℂ, arctan u = (i/2)·log((i + u)/(i − u)) is the log of a rational function, so case B with t = log covers it. Whether the integral is elementary comes out the same; this step only keeps the answer real.",
-   d:"Split f into a polynomial part in t and a part with denominator in t, and handle each.",
-   kids:[
-   {t:"B1. Canonical split",d:"f = p + (normal part); for a primitive monomial there is no special part.",
-    s:{rtb:["v","Inside integratePrim_decides (any primitive t with t′ ∈ ℚ(x))."],fricas:["i",""],sympy:["i",""]}},
-   {t:"B2. Hermite reduction over K[t]",d:"As in A2 but with derivation D = d/dx extended to t. Leaves g/h with h squarefree and normal.",
-    s:{rtb:["v","Inside integratePrim_decides and the tower deciders."],fricas:["i",""],sympy:["i","hermite_reduce."]}},
-   {t:"B3. Residue criterion — the trivial vs non-trivial residue question",
-    d:"Compute R(z) = res_t(h, g − z·D(h)) and look at its roots.",
-    b:["Some root is not a constant → ∫f is NOT elementary (stop with a proof)","All roots constant, none non-zero → no log part","All roots constant, some non-zero → log part Σ c·log(gcd(h, g − c·Dh)); the rest is reduced (has no denominator in t)"],
-    s:{rtb:["v","Inside integratePrim_decides; non-elementarity is part of the iff. The test is resultant-free (residueTest); the log terms are proved to exist, not computed."],fricas:["i",""],sympy:["i","residue_reduce."]}},
-   {t:"B4. Polynomial part: Σ aᵢ tⁱ, top degree down",
-    d:"∫ of a polynomial in t has degree at most one more. Matching the top coefficient gives an integration problem in K with one extra unknown constant (the coefficient of t). This is the limited integration problem.",
-    b:["Limited integration in K has no solution → NOT elementary","Has a solution → peel off the top term and continue with lower degree"],
-    r:"Recurses into K: limited integration (5a), which calls the integrator for K.",
-    s:{rtb:["v","Inside integratePrim_decides; for towers of any height through nestN_decides / mixN_decides / nestX_decides, conditional on the certificate check (node C)."],fricas:["i",""],sympy:["i","integrate_primitive_polynomial, limited_integrate."]}},
-   {t:"B5. Two primitives, nested logs, li(x)",d:"Special cases RTB proves separately.",
-    s:{rtb:["v","integratePrim2_decides, integrateNestedLog_decides, integrateLi_decides."],fricas:["i","Covered by the general primitive case."],sympy:["i","Covered by the general primitive case."]}}
-   ]},
-  {t:"C. t hyperexponential (t′/t = η′ ∈ K, e.g. t = exp u)",
-   d:"t itself is the special polynomial: the denominator splits into a power of t and a normal part. Laurent polynomial part in t, plus a normal part.",
-   kids:[
-   {t:"C1. Canonical split and Hermite reduction on the normal part",
-    s:{rtb:["v","integrateExp_decides, integrateHyperexp_decides, integrateHyperexpW_decides."],fricas:["i",""],sympy:["i",""]}},
-   {t:"C2. Residue criterion",
-    d:"As in B3, but residues may differ by multiples of the special part; the criterion is that residues are constant.",
-    b:["Non-constant residue → NOT elementary","Constant residues → log part, with a correction term because log(t) = η is already in K"],
-    s:{rtb:["v","Same theorems; hyperexponential with simple poles verified."],fricas:["i",""],sympy:["i",""]}},
-   {t:"C3. Laurent part: each aᵢ tⁱ with i ≠ 0",
-    d:"∫aᵢ tⁱ = yᵢ tⁱ requires yᵢ′ + i·η′·yᵢ = aᵢ in K: a Risch differential equation.",
-    b:["Some RDE has no solution in K → NOT elementary","All solvable → their yᵢ tⁱ"],
-    r:"Recurses into the RDE solver (node 4) over K.",
-    s:{rtb:["v","Same theorems; for any height with mixed exp/log, conditional on the certificate check."],fricas:["i",""],sympy:["i","rischDE."]}},
-   {t:"C4. Constant term a₀",
-    d:"∫a₀ must be elementary over K, but an answer may also contain c·η (=c·log t), so this is a limited integration / parametric log-derivative problem.",
+   {t:"T1. Canonical split",d:"f = polynomial part in t + normal part. For t = exp u the polynomial part is a Laurent polynomial, since t is the one special factor of the denominator.",
+    s:{rtb:["v","integrateRational_correct (t = x), integratePrim_decides, integrateExp_decides, integrateHyperexp(W)_decides; over a curve: elM_decides_any, elT_decides, integrateLogCurve_decides, integrateExpCurve_decides."],fricas:["i",""],sympy:["i",""]}},
+   {t:"T2. Hermite reduction over K[t]",d:"Using a squarefree factorisation of the denominator, split off a rational part whose derivative removes all multiple poles. What is left has a squarefree normal denominator. No algebraic numbers are needed.",
+    s:{rtb:["v","Inside the same theorems as T1."],fricas:["i",""],sympy:["i","hermite_reduce; ratint_ratpart for t = x."]}},
+   {t:"T3. Residue criterion and log part",
+    d:"The residues are the roots of R(z) = res_t(h, g − z·Dh). Lazard–Rioboo–Trager gets the log arguments from subresultants, so it never factors over an extension it does not need.",
+    b:["Some root is not a constant → ∫f is NOT elementary (a proof)","All roots constant → one log per residue, Σ c·log(gcd(h, g − c·Dh)); for t = exp u the residues may be shifted by multiples of u, which needs a correction term","For t = x every root is a constant, so this step never says no"],
+    s:{rtb:["v","integrateTF_some produces the log part as a sum over the roots of a polynomial and checks it; for log and exp the test is resultant-free (residueTest) and the log terms are proved to exist."],fricas:["i",""],sympy:["i","residue_reduce; ratint_logpart (LRT) for t = x."]}},
+   {t:"P1. t = x or log u: polynomial part by limited integration",
+    d:"∫ of a polynomial in t has degree at most one more. Match coefficients from the top down; each match is a limited integration problem in K with one extra unknown constant.",
+    b:["Limited integration in K has no solution → NOT elementary","It has one → peel off the top term and continue","t = x: K = ℂ and this is ordinary polynomial integration, always possible"],
+    r:"Recurses into K through limited integration (5a).",
+    s:{rtb:["v","integratePrim_decides, integratePrim2_decides, integrateNestedLog_decides, integrateLi_decides; towers of any height through nestN/mixN/nestX_decides, conditional on the certificate check (2a)."],fricas:["i",""],sympy:["i","integrate_primitive_polynomial, limited_integrate."]}},
+   {t:"X1. t = exp u: each Laurent term aᵢtⁱ, i ≠ 0",
+    d:"∫aᵢtⁱ = yᵢtⁱ needs yᵢ′ + i·u′·yᵢ = aᵢ in K: a Risch differential equation.",
+    b:["Some RDE has no solution in K → NOT elementary","All solvable → the terms yᵢtⁱ"],
+    r:"Calls the RDE solver (4) over K.",
+    s:{rtb:["v","integrateExp_decides, integrateHyperexp(W)_decides, integrateExpPrim_decides, integrateExpExp_decides(Z); deeper mixed towers conditional on the certificate check."],fricas:["i",""],sympy:["i","rischDE."]}},
+   {t:"X2. t = exp u: constant term a₀",
+    d:"∫a₀ must be elementary over K, but the answer may also contain c·u (= c·log t), so this is a limited integration / parametric log-derivative problem.",
     r:"Recurses into K (5a, 5b).",
-    s:{rtb:["c","Inside the tower deciders, under the certificate hypothesis."],fricas:["i",""],sympy:["p","Some parametric cases not implemented (see 5a)."]}},
-   {t:"C5. Exponential towers: exp of exp, exp over primitive, exp on a curve",
-    s:{rtb:["c","integrateExpPrim_decides, integrateExpExp_decides(Z), integrateExpCurve_decides; deeper towers via the tower deciders, conditional on certificates."],fricas:["i",""],sympy:["p",""]}}
+    s:{rtb:["c","Inside the tower deciders, under the certificate hypothesis."],fricas:["i",""],sympy:["p","Some parametric cases not implemented (see 5a)."]}}
    ]},
-  {t:"D. t hypertangent (t′ = η′(1 + t²), t = tan η) (optional)",opt:"Optional. Over ℂ, tan u = −i(e^{2iu} − 1)/(e^{2iu} + 1) is a rational function of exp(iu), so case C covers it. Whether the integral is elementary comes out the same; this branch only keeps the answer real.",
-   d:"Lets trig integrands be handled over a real field without i. The special polynomial is 1 + t².",
+  {t:"A. Algebraic t = y over K (Trager)",
+   d:"f lives on a curve F(y) = 0 over K. Elementary iff, after reduction, the log part comes from divisors of finite order. With K = ℂ(x) this is Trager's purely algebraic case; with K transcendental (e.g. √(eˣ + 1)) it is the mixed case, and A1–A6 run over K, adding A7.",
    kids:[
-   {t:"D1. Hermite, residue criterion, log part",opt:"Part of the optional tangent case D.",s:{rtb:["p","No native hypertangent monomial; trig goes through tan(x/2), tan x or exp(i x) readings instead."],fricas:["i",""],sympy:["n","No hypertangent support."]}},
-   {t:"D2. Polynomial and special parts: coupled RDE system (tan cancellation case)",opt:"Part of the optional tangent case D.",
-    d:"Solving for the part with denominator a power of 1 + t² needs a 2×2 system, equivalent to an RDE over K(i).",
-    s:{rtb:["n",""],fricas:["i",""],sympy:["n","Tan cancellation case not implemented."]}}
-   ]},
-  {t:"E. t algebraic over C(x): purely algebraic case (Trager)",
-   d:"f lives on a curve y with F(x, y) = 0. Elementary iff after reduction the log part comes from a divisor of finite order.",
-   kids:[
-   {t:"E1. Integral basis",d:"A basis of the integral closure of C[x] in the function field, so that poles can be read off.",
-    s:{rtb:["v","Inside the curve deciders (elT/elM, hyperelliptic, superelliptic, general curves)."],fricas:["i",""],sympy:["n",""]}},
-   {t:"E2. Algebraic Hermite reduction (Trager)",d:"Removes multiple poles, leaving a form with only simple finite poles.",
-    s:{rtb:["v","Same theorems (e.g. SuperHerm for superelliptic)."],fricas:["i",""],sympy:["n",""]}},
-   {t:"E3. Behaviour at infinity",d:"Change variables to move poles at infinity to finite places, or handle the polynomial part directly.",
-    s:{rtb:["v","Same theorems."],fricas:["i",""],sympy:["n",""]}},
-   {t:"E4. Residues and divisors",
+   {t:"A1. Integral basis",d:"A basis of the integral closure of K's polynomial ring in the function field, so that poles can be read off.",
+    s:{rtb:["v","For K = ℂ(x): inside the curve deciders (elT/elM, hyperelliptic, superelliptic, general curves). Over a transcendental K: only Kummer radicals over one level."],fricas:["i",""],sympy:["n",""]}},
+   {t:"A2. Algebraic Hermite reduction",d:"Removes multiple poles, leaving a form with only simple finite poles.",
+    s:{rtb:["v","For K = ℂ(x) (e.g. SuperHerm for superelliptic curves)."],fricas:["i",""],sympy:["n",""]}},
+   {t:"A3. Behaviour at infinity",d:"Move poles at infinity to finite places by a change of variable, or handle the polynomial part directly.",
+    s:{rtb:["v","For K = ℂ(x)."],fricas:["i",""],sympy:["n",""]}},
+   {t:"A4. Residues and divisors",
     d:"Compute the residues (algebraic numbers), choose a ℚ-basis of their span, and for each basis element form a divisor D.",
-    b:["No residues → the integral is algebraic, or not elementary if a remainder is left","Residues → go to the torsion test for each D"],
-    s:{rtb:["v","Same theorems."],fricas:["p","Trager resultant restricted to a single nonlinear factor with nonzero second coefficient; trace-0 case excluded."],sympy:["n",""]}},
-   {t:"E5. Torsion test: is some multiple n·D principal?",
-    d:"The deep step. For genus 0 every degree-0 divisor is principal. For genus ≥ 1 the order of D in the Jacobian is bounded by reducing at good primes (Weil bound); then try each n up to the bound.",
+    b:["No residues → the integral is algebraic, or not elementary if a remainder is left","Residues → the torsion test for each D"],
+    s:{rtb:["v","For K = ℂ(x)."],fricas:["p","Trager resultant restricted to a single nonlinear factor with nonzero second coefficient; trace-0 case excluded."],sympy:["n",""]}},
+   {t:"A5. Torsion test: is some multiple n·D principal?",
+    d:"The deep step. In genus 0 every degree-0 divisor is principal. In genus ≥ 1 the order of D in the Jacobian is bounded by reducing at good primes (Weil bound); then each n up to the bound is tried.",
     b:["Some n·D = div(h) → log term (1/n)·log h","D has infinite order → ∫f is NOT elementary"],
-    s:{rtb:["v","hypDecideAll_decides (hyperelliptic, any genus, iff, torsion by reduction at two primes), super_decides (superelliptic), decideTotal_decides (arbitrary curves over ℚ; decidable in principle, not practical)."],fricas:["i","Reduction mod p; restricted as in E4."],sympy:["n",""]}},
-   {t:"E6. Find h with div(h) = n·D (Riemann–Roch)",d:"Compute a basis of L(n·D) and pick h.",
-    s:{rtb:["v","Inside the curve theorems."],fricas:["i",""],sympy:["n",""]}}
-   ]},
-  {t:"F. Mixed: algebraic generator over a transcendental level, or transcendental over a curve",
-   d:"The general case: f in K(t) where K already has both kinds, or y algebraic over C(x, t₁, …).",
-   kids:[
-   {t:"F1. exp/log towers over a curve",
-    s:{rtb:["v","elM_decides_any, elT_decides, integrateLogCurve_decides, integrateExpCurve_decides. Curves given by an equation with exp/log nodes in rtb's input language: no decider yet."],fricas:["p","Gaps in auxiliary routines."],sympy:["n",""]}},
-   {t:"F2. Radical over a transcendental level (e.g. √(eˣ + 1), √(log x + x))",
-    d:"Pole factors can be algebraic over the transcendental level but not over C(x), which needs non-Kummer machinery in general.",
-    s:{rtb:["p","Kummer radicals over one level (kr/kx/ky/kv/kz/kqm deciders, 'eventual answer' theorems); the Mordell–Weil case returns no answer."],fricas:["p","Extended integration only for a single root."],sympy:["n",""]}},
-   {t:"F3. RDE and log-derivative problems in an algebraic function field",
-    s:{rtb:["p","Only inside the classes above."],fricas:["p","RDE only in the purely algebraic case; log-derivative problem unimplemented in the algebraic case."],sympy:["n",""]}}
+    s:{rtb:["v","For K = ℂ(x): hypDecideAll_decides (hyperelliptic, any genus, iff, torsion by reduction at two primes), super_decides (superelliptic), decideTotal_decides (any curve over ℚ; decidable in principle, not practical). Over a transcendental K the Mordell–Weil case returns no answer."],fricas:["i","Reduction mod p; restricted as in A4."],sympy:["n",""]}},
+   {t:"A6. Find h with div(h) = n·D (Riemann–Roch)",d:"Compute a basis of L(n·D) and pick h.",
+    s:{rtb:["v","For K = ℂ(x), inside the curve theorems."],fricas:["i",""],sympy:["n",""]}},
+   {t:"A7. Over a transcendental K: polynomial part, RDE on the curve",
+    d:"When K has exp or log levels, the part without poles needs Risch differential equations and log-derivative problems in the algebraic function field, and pole factors can be algebraic over K but not over ℂ(x).",
+    r:"Calls the RDE solver (4) and the parametric problems (5) over the curve.",
+    s:{rtb:["p","Kummer radicals over one level (kr/kx/ky/kv/kz/kqm deciders, 'eventual answer' theorems); no general RDE on a curve."],fricas:["p","RDE only in the purely algebraic case; log-derivative problem unimplemented in the algebraic case; extended integration only for a single root."],sympy:["n",""]}}
    ]}
   ]},
  {t:"4. Risch differential equation (RDE) solver: find y ∈ K with y′ + a·y = b",
-  d:"Called from C3, from structure theorems and from cancellation cases. Steps reduce it to a polynomial equation with a degree bound. RTB has no separate theorem per step here: its marks are inferred from the decision theorems that use these steps, for their classes only.",
+  d:"Called from X1, A7 and the cancellation cases. Steps reduce it to a polynomial equation with a degree bound. RTB has no separate theorem per step here: its marks are inferred from the decision theorems that use these steps, for their classes only.",
   kids:[
   {t:"4a. Weak normalisation",d:"Change y so that a has no poles that force a non-elementary solution.",s:{rtb:["v","Inside the hyperexponential and tower deciders."],fricas:["i",""],sympy:["i","weak_normalizer."]}},
   {t:"4b. Normal denominator",d:"Bound the normal part of the denominator of y.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","normal_denom."]}},
-  {t:"4c. Special denominator",d:"Bound the power of t (exp case) or 1 + t² (tan case, optional) in the denominator.",s:{rtb:["p","Exp case only."],fricas:["i",""],sympy:["p","Exp case; tan case raises."]}},
-  {t:"4d. Degree bound",d:"Bound deg y in t.",b:["Base case, primitive, hyperexponential, non-linear"],s:{rtb:["v",""],fricas:["i",""],sympy:["i","bound_degree."]}},
+  {t:"4c. Special denominator",d:"Bound the power of t in the denominator of y (exp case).",s:{rtb:["v","Exp case, inside the same deciders."],fricas:["i",""],sympy:["i","Exp case."]}},
+  {t:"4d. Degree bound",d:"Bound deg y in t.",b:["Base case, primitive, exponential, non-linear"],s:{rtb:["v",""],fricas:["i",""],sympy:["i","bound_degree."]}},
   {t:"4e. SPDE reduction",d:"Rothstein's reduction to a smaller polynomial problem.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","spde."]}},
   {t:"4f. No-cancellation cases",d:"When the leading terms cannot cancel, solve coefficient by coefficient.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","no_cancel_b_large, no_cancel_b_small, no_cancel_equal."]}},
   {t:"4g. Cancellation cases",d:"When leading terms can cancel, the solution depends on a recursive problem in K.",
-   b:["Primitive t","Hyperexponential t","Hypertangent t"],
+   b:["Primitive t","Exponential t"],
    r:"Recurses into the integrator / RDE for K.",
-   s:{rtb:["c","Primitive and exponential inside the tower deciders (conditional); no tan."],fricas:["i",""],sympy:["p","cancel_primitive and cancel_exp exist (non-parametric only); tan not implemented."]}}
+   s:{rtb:["c","Primitive and exponential inside the tower deciders (conditional)."],fricas:["i",""],sympy:["p","cancel_primitive and cancel_exp exist (non-parametric only)."]}}
   ]},
  {t:"5. Parametric problems (used by limited integration, structure theorems and cancellation)",
   kids:[
   {t:"5a. Parametric RDE and limited integration",d:"Find y and constants cᵢ with y′ + a y = Σ cᵢ bᵢ.",
    s:{rtb:["c","PRDE inside the tower deciders, any height, under the certificate hypothesis."],fricas:["i",""],sympy:["p","prde_no_cancel_b_equal not implemented; parametric cancellation (exp and primitive) not implemented."]}},
-  {t:"5b. Parametric logarithmic-derivative problem",d:"Is f = n·u′/u + Σ cᵢ vᵢ′/vᵢ for some u in K and integers n? Needed for structure theorems and exp cancellation.",
+  {t:"5b. Parametric logarithmic-derivative problem",d:"Is f = n·u′/u + Σ cᵢ vᵢ′/vᵢ for some u in K and integers n? Needed for structure theorems and the exp constant term.",
    s:{rtb:["c","Inside the tower deciders (certificates)."],fricas:["p","Unimplemented in the algebraic case."],sympy:["p","is_log_deriv_k_t_radical, limited."]}}
   ]},
- {t:"6. Output",d:"An elementary antiderivative (possibly over an algebraic extension of the constants), or a proof that none exists.",
+ {t:"6. Output",d:"An elementary antiderivative (possibly over an algebraic extension of the constants, and possibly with complex logs), or a proof that none exists.",
   b:["RTB: a Bool / Option Bool answer proved to match HasElementaryIntegral; antiderivatives printed for some classes","FriCAS: an antiderivative, or the unevaluated integral, which claims non-elementarity but does not prove it; unimplemented paths raise errors","SymPy: an antiderivative, NonElementaryIntegral, or NotImplementedError"],
-  s:{rtb:["v","The headline theorems cover the yes/no answer. Antiderivatives are verified on some routes (integrateTF for exp/log towers over Q(x), antiCheck on radical curves), and rtb says which theorem backs each answer it prints."],fricas:["i",""],sympy:["i",""]}},
- {t:"7. Beyond elementary: special-function answers (Ei, erf, li, polylog)",
-  d:"Not part of the Risch decision problem. Liouville-style extensions decide integrals in terms of a fixed set of special functions.",
-  s:{rtb:["p","Proves some integrals are not elementary (e.g. erf_not_elementary), does not output special functions."],fricas:["p","Ei/erf/Γ partly, with gaps."],sympy:["p","Through heuristics outside risch_integrate."]}}
+  s:{rtb:["v","The headline theorems cover the yes/no answer. Antiderivatives are verified on some routes (integrateTF for exp/log towers over ℚ(x), antiCheck on radical curves), and rtb says which theorem backs each answer it prints."],fricas:["i",""],sympy:["i",""]}},
+ {t:"L. Later extensions, outside the minimal core",
+  d:"None of these changes whether an integral is elementary. They change the form of the answer, or answer integrals that are not elementary. Scope decision of 14 December 2026: build and verify the core first, these later.",
+  kids:[
+  {t:"L1. Real form: complex log pairs → atan",
+   d:"Pair conjugate residues and turn each log pair into arctangents (LogToAtan / LogToReal), so the answer is real and continuous. Over ℂ the log pairs are already a correct answer.",
+   s:{rtb:["n","Log terms are left as a sum over complex roots."],fricas:["i",""],sympy:["i","ratint with real=True."]}},
+  {t:"L2. tan and atan as generators (hypertangent case)",
+   d:"t = tan u with t′ = u′(1 + t²), and t = atan u as a primitive, keep trig integrands real without i. Over ℂ, tan u is a rational function of exp(iu) and atan u is the log of a rational function, so T already decides these; this branch only keeps everything real. It needs its own Hermite and residue steps, a special denominator for 1 + t², and a coupled 2×2 RDE in the cancellation case.",
+   s:{rtb:["p","No hypertangent monomial; tan(x/2) and tan x readings exist in the front end."],fricas:["i","Implemented, including the hypertangent structure theorems."],sympy:["n","No hypertangent support; the tan special denominator and tan cancellation raise."]}},
+  {t:"L3. Special-function answers: erf, Ei, li, Γ, Jₙ",
+   d:"Not part of the Risch decision problem. Liouvillian extensions decide integrals in terms of a fixed set of special functions, e.g. ∫e^{−x²} = (√π/2)·erf x and ∫eˣ/x = Ei x.",
+   s:{rtb:["p","Proves some integrals are not elementary (e.g. erf_not_elementary); outputs no special functions."],fricas:["p","Ei, erf, li, Si/Ci, Γ partly, with gaps."],sympy:["p","Through heuristics outside risch_integrate."]}}
+  ]}
  ]}
 ];
+
 
 // index the tree by step key ("0", "2a", "A3", "4g", ...)
 const BY = {};
 (function walk(ns){ for(const n of ns){ n.key=n.t.split(" ")[0].replace(".",""); BY[n.key]=n; if(n.kids) walk(n.kids);} })(TREE);
 
 // ---- layout of the chart (SVG user units) ----
-const W=1380, H=1300;
-const cx={A:120,B:340,C:560,E:780,F:1000,D:1220};
+const W=1340, H=1360;
+const cx={P:170,T:300,X:430,A:760};
 // shape: b box, d diamond, g dashed side box; lab: lines; ne: has a "not elementary" exit; rec: recurses; calls
 const L = [
- {k:"0",x:670,y:40,w:300,s:"b",lab:["0. Integrand f(x)"]},
- {k:"1",x:670,y:112,w:300,s:"b",lab:["1. Rewrite into exp, log, radicals"]},
- {k:"2",x:670,y:184,w:300,s:"b",lab:["2. Build the tower K₀ ⊂ K₁ ⊂ … ⊂ Kₙ"]},
- {k:"2a",x:450,y:276,w:190,h:78,s:"d",lab:["2a. New exp/log","independent?"],calls:"→ 5"},
- {k:"2b",x:670,y:276,w:180,s:"b",lab:["2b. Constants:","zero test"]},
- {k:"2c",x:900,y:276,w:200,s:"b",lab:["2c. Algebraic generators:","function field"]},
- {k:"3",x:670,y:384,w:240,h:84,s:"d",lab:["3. What is the top","generator t?"]},
- {k:"A1",x:cx.A,y:500,s:"b",lab:["A1. Polynomial part"]},
- {k:"A2",x:cx.A,y:578,s:"b",lab:["A2. Hermite reduction"]},
- {k:"A3",x:cx.A,y:656,s:"b",lab:["A3. Log part:","one log per residue"]},
- {k:"A4",x:cx.A,y:734,s:"b",lab:["A4. Real form (atan)"],opt:1},
- {k:"B1",x:cx.B,y:500,s:"b",lab:["B1. Split: polynomial","+ normal part"]},
- {k:"B2",x:cx.B,y:578,s:"b",lab:["B2. Hermite over K[t]"]},
- {k:"B3",x:cx.B,y:664,s:"d",lab:["B3. Residues","constant?"],ne:1},
- {k:"B4",x:cx.B,y:764,s:"d",lab:["B4. Limited","integration ok?"],ne:1,rec:1,calls:"→ 5"},
- {k:"B5",x:cx.B,y:936,s:"g",lab:["B5. Proved special","towers (li, log log)"]},
- {k:"C1",x:cx.C,y:500,s:"b",lab:["C1. Split t-powers,","Hermite"]},
- {k:"C2",x:cx.C,y:586,s:"d",lab:["C2. Residues","constant?"],ne:1},
- {k:"C3",x:cx.C,y:684,s:"d",lab:["C3. RDE for each","tⁱ solvable?"],ne:1,calls:"→ 4"},
- {k:"C4",x:cx.C,y:786,s:"b",lab:["C4. Constant term a₀"],rec:1,calls:"→ 5"},
- {k:"C5",x:cx.C,y:936,s:"g",lab:["C5. exp of exp,","exp over log, curve"]},
- {k:"D1",x:cx.D,y:500,s:"b",lab:["D1. Hermite, residues,","log part"],opt:1},
- {k:"D2",x:cx.D,y:760,s:"d",lab:["D2. Coupled RDE","(tan) solvable?"],ne:1,calls:"→ 4",opt:1},
- {k:"E1",x:cx.E,y:500,s:"b",lab:["E1. Integral basis"]},
- {k:"E2",x:cx.E,y:578,s:"b",lab:["E2. Algebraic Hermite"]},
- {k:"E3",x:cx.E,y:656,s:"b",lab:["E3. Places at infinity"]},
- {k:"E4",x:cx.E,y:734,s:"b",lab:["E4. Residues →","divisors D"]},
- {k:"E5",x:cx.E,y:828,s:"d",lab:["E5. Some n·D","principal?"],ne:1},
- {k:"E6",x:cx.E,y:922,s:"b",lab:["E6. h with div h = n·D","(Riemann–Roch)"]},
- {k:"F1",x:cx.F,y:500,s:"b",lab:["F1. exp/log towers","over a curve"]},
- {k:"F2",x:cx.F,y:578,s:"b",lab:["F2. Radical over","an exp/log level"]},
- {k:"F3",x:cx.F,y:656,s:"b",lab:["F3. RDE on a curve","(and log-derivatives)"]},
- {k:"4a",x:100,y:1122,w:112,s:"b",lab:["4a. Weak","normalisation"]},
- {k:"4b",x:222,y:1122,w:112,s:"b",lab:["4b. Normal","denominator"]},
- {k:"4c",x:344,y:1122,w:112,s:"b",lab:["4c. Special","denominator"]},
- {k:"4d",x:466,y:1122,w:112,s:"b",lab:["4d. Degree","bound"]},
- {k:"4e",x:588,y:1122,w:112,s:"b",lab:["4e. SPDE","reduction"]},
- {k:"4f",x:710,y:1122,w:112,s:"b",lab:["4f. No","cancellation"]},
- {k:"4g",x:832,y:1122,w:112,s:"b",lab:["4g. Cancellation","cases"],rec:1},
- {k:"5a",x:1040,y:1122,w:150,s:"b",lab:["5a. Parametric RDE,","limited integration"]},
- {k:"5b",x:1220,y:1122,w:150,s:"b",lab:["5b. Parametric","log-derivative"]},
- {k:"6",x:520,y:1250,w:300,s:"b",lab:["6. Output: antiderivative","or proof of none"]},
- {k:"7",x:900,y:1250,w:280,s:"g",lab:["7. Beyond: Ei, erf, li answers","(not part of Risch)"]}
+ {k:"0",x:560,y:40,w:300,s:"b",lab:["0. Integrand f(x)"]},
+ {k:"1",x:560,y:112,w:300,s:"b",lab:["1. Rewrite into exp, log, radicals (over ℂ)"]},
+ {k:"2",x:560,y:184,w:300,s:"b",lab:["2. Build the tower K₀ ⊂ K₁ ⊂ … ⊂ Kₙ"]},
+ {k:"2a",x:330,y:276,w:190,h:78,s:"d",lab:["2a. New exp/log","independent?"],calls:"→ 5"},
+ {k:"2b",x:560,y:276,w:180,s:"b",lab:["2b. Constants:","zero test"]},
+ {k:"2c",x:790,y:276,w:200,s:"b",lab:["2c. Algebraic generators:","function field"]},
+ {k:"3",x:560,y:384,w:240,h:84,s:"d",lab:["3. What is the top","generator t?"]},
+ {k:"T1",x:cx.T,y:500,w:250,s:"b",lab:["T1. Split: polynomial + normal part"]},
+ {k:"T2",x:cx.T,y:574,w:250,s:"b",lab:["T2. Hermite reduction over K[t]"]},
+ {k:"T3",x:cx.T,y:664,w:190,h:84,s:"d",lab:["T3. Residues","constant?"],ne:1},
+ {k:"P1",x:cx.P,y:810,w:170,h:80,s:"d",lab:["P1. Limited","integration ok?"],ne:1,rec:1,calls:"→ 5"},
+ {k:"X1",x:cx.X,y:800,w:160,h:78,s:"d",lab:["X1. RDE for each","tⁱ solvable?"],ne:1,calls:"→ 4"},
+ {k:"X2",x:cx.X,y:900,s:"b",lab:["X2. Constant term a₀"],rec:1,calls:"→ 5"},
+ {k:"A1",x:cx.A,y:500,s:"b",lab:["A1. Integral basis"]},
+ {k:"A2",x:cx.A,y:574,s:"b",lab:["A2. Algebraic Hermite"]},
+ {k:"A3",x:cx.A,y:648,s:"b",lab:["A3. Places at infinity"]},
+ {k:"A4",x:cx.A,y:722,s:"b",lab:["A4. Residues →","divisors D"]},
+ {k:"A5",x:cx.A,y:812,s:"d",lab:["A5. Some n·D","principal?"],ne:1},
+ {k:"A6",x:cx.A,y:902,s:"b",lab:["A6. h with div h = n·D","(Riemann–Roch)"]},
+ {k:"A7",x:cx.A,y:978,w:240,s:"b",lab:["A7. If K is transcendental:","RDE on the curve"],calls:"→ 4, 5"},
+ {k:"L1",x:1140,y:560,w:300,s:"g",lab:["L1. Real form: complex log pairs → atan"]},
+ {k:"L2",x:1140,y:650,w:300,s:"g",lab:["L2. tan and atan as generators","(hypertangent case)"]},
+ {k:"L3",x:1140,y:740,w:300,s:"g",lab:["L3. Special-function answers:","erf, Ei, li, Γ, Jₙ"]},
+ {k:"4a",x:100,y:1180,w:112,s:"b",lab:["4a. Weak","normalisation"]},
+ {k:"4b",x:222,y:1180,w:112,s:"b",lab:["4b. Normal","denominator"]},
+ {k:"4c",x:344,y:1180,w:112,s:"b",lab:["4c. Special","denominator"]},
+ {k:"4d",x:466,y:1180,w:112,s:"b",lab:["4d. Degree","bound"]},
+ {k:"4e",x:588,y:1180,w:112,s:"b",lab:["4e. SPDE","reduction"]},
+ {k:"4f",x:710,y:1180,w:112,s:"b",lab:["4f. No","cancellation"]},
+ {k:"4g",x:832,y:1180,w:112,s:"b",lab:["4g. Cancellation","cases"],rec:1},
+ {k:"5a",x:1040,y:1180,w:150,s:"b",lab:["5a. Parametric RDE,","limited integration"]},
+ {k:"5b",x:1220,y:1180,w:150,s:"b",lab:["5b. Parametric","log-derivative"]},
+ {k:"6",x:560,y:1310,w:300,s:"b",lab:["6. Output: antiderivative","or proof of none"]}
 ];
 const POS={}; for(const n of L){ n.w=n.w||(n.s==="d"?150:160); n.h=n.h||(n.s==="d"?74:(n.lab.length>1?44:36)); POS[n.k]=n; }
 
-// edges: [from, to, label, kind, side]  kinds: e normal
+// edges: [from, to, label]
 const E = [
  ["0","1"],["1","2"],["2","2a"],["2","2b"],["2","2c"],
  ["2a","3","yes"],["2b","3"],["2c","3"],
- ["A1","A2"],["A2","A3"],["A3","A4"],
- ["B1","B2"],["B2","B3"],["B3","B4","yes"],
- ["C1","C2"],["C2","C3","yes"],["C3","C4","yes"],
- ["D1","D2"],
- ["E1","E2"],["E2","E3"],["E3","E4"],["E4","E5"],["E5","E6","yes"],
- ["F1","F2"],["F2","F3"],
+ ["T1","T2"],["T2","T3"],
+ ["X1","X2","yes"],
+ ["A1","A2"],["A2","A3"],["A3","A4"],["A4","A5"],["A5","A6","yes"],["A6","A7"],
  ["4a","4b"],["4b","4c"],["4c","4d"],["4d","4e"],["4e","4f"],["4f","4g"]
 ];
-const FAN = [["A","none: rational"],["B","primitive: log (atan optional)"],["C","exponential"],["E","algebraic over C(x)"],["F","mixed"],["D","tangent (optional)"]];
-const TERM = [["A",812,"always elementary"],["B",852,"elementary"],["C",852,"elementary"],["D",852,"elementary"],["E",1000,"elementary"]];
+const FAN = [["T","transcendental: x, log u, exp u"],["A","algebraic: y over K"]];
+const TERM = [["P",920,"elementary","P1"],["X",990,"elementary","X2"],["A",1050,"elementary","A7"]];
 
 const state={view:"combined", filter:"all", sel:null};
 const NS="http://www.w3.org/2000/svg";
@@ -388,16 +342,27 @@ function draw(){
     const m=el("marker",{id:id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
     el("path",{d:"M0,0 L10,5 L0,10 z",style:"fill:"+cls},m);
   }
-  // groups for subroutines
-  el("rect",{class:"grp",x:30,y:1050,width:870,height:130,rx:12},svg);
-  el("text",{class:"gtitle",x:46,y:1074},svg,"4. Risch differential equation y′ + a·y = b  (called by C3, D2)");
-  el("rect",{class:"grp",x:930,y:1050,width:380,height:130,rx:12},svg);
-  el("text",{class:"gtitle",x:946,y:1074},svg,"5. Parametric problems  (called by 2a, B4, C4, 4g)");
+  // groups
+  el("rect",{class:"grp",x:60,y:450,width:500,height:580,rx:12},svg);
+  el("text",{class:"gtitle",x:76,y:472},svg,"T. Transcendental t");
+  el("text",{class:"elab",x:316,y:470},svg,"t = x is the rational case");
+  el("rect",{class:"grp",x:640,y:450,width:280,height:640,rx:12},svg);
+  el("text",{class:"gtitle",x:774,y:472},svg,"A. Algebraic t");
+  el("text",{class:"elab",x:656,y:1080},svg,"K = ℂ(x): purely algebraic; else mixed");
+  el("rect",{class:"optbox",x:970,y:450,width:340,height:340,rx:12},svg);
+  el("text",{class:"gtitle",x:986,y:476},svg,"Later extensions");
+  el("text",{class:"optt",x:986,y:496},svg,"outside the core: same yes/no answers,");
+  el("text",{class:"optt",x:986,y:509},svg,"only the form of the answer changes");
+  el("rect",{class:"grp",x:30,y:1108,width:870,height:130,rx:12},svg);
+  el("text",{class:"gtitle",x:46,y:1132},svg,"4. Risch differential equation y′ + a·y = b  (called by X1, A7)");
+  el("rect",{class:"grp",x:930,y:1108,width:380,height:130,rx:12},svg);
+  el("text",{class:"gtitle",x:946,y:1132},svg,"5. Parametric problems");
+  el("text",{class:"elab",x:946,y:1149},svg,"called by 2a, P1, X2, A7, 4g");
   // recursion loop on the left margin back to step 3
   const d3=POS["3"];
-  el("path",{class:"rec",d:`M 34 990 L 14 990 L 14 ${d3.y} L ${d3.x-d3.w/2-4} ${d3.y}`,"marker-end":"url(#ahr)"},svg);
+  el("path",{class:"rec",d:`M 58 1060 L 14 1060 L 14 ${d3.y} L ${d3.x-d3.w/2-4} ${d3.y}`,"marker-end":"url(#ahr)"},svg);
   el("text",{class:"badge",x:24,y:d3.y-8},svg,"↻ recurse: rerun step 3 on K, one level down");
-  el("text",{class:"badge",x:40,y:995},svg,"↻ from B4, C4, 4g");
+  el("text",{class:"badge",x:22,y:1078},svg,"↻ from P1, X2, 4g");
   // loop from 2a "no" back to 2
   const a=POS["2a"], two=POS["2"];
   el("path",{class:"edge",d:`M ${a.x-a.w/2} ${a.y} L ${a.x-a.w/2-40} ${a.y} L ${a.x-a.w/2-40} ${two.y} L ${two.x-two.w/2} ${two.y}`,"marker-end":"url(#ah)"},svg);
@@ -413,32 +378,31 @@ function draw(){
     el("path",{class:"edge",d:d,"marker-end":"url(#ah)"},svg);
     if(lab) el("text",{class:"elab",x:(Math.abs(A.x-B.x)<4?A.x+6:B.x+6),y:(Math.abs(A.x-B.x)<4?bottom(A)+13:top(B)-6)},svg,lab);
   }
-  // fan from 3
-  const fy=440;
+  // fan from 3 into T and A
+  const fy=436;
   el("path",{class:"edge",d:`M ${d3.x} ${bottom(d3)} L ${d3.x} ${fy}`},svg);
-  el("path",{class:"edge",d:`M ${cx.A} ${fy} L ${cx.D} ${fy}`},svg);
+  el("path",{class:"edge",d:`M ${cx.T} ${fy} L ${cx.A} ${fy}`},svg);
   for(const [c,lab] of FAN){ const first=POS[c+"1"]; el("path",{class:"edge",d:`M ${cx[c]} ${fy} L ${cx[c]} ${top(first)-2}`,"marker-end":"url(#ah)"},svg);
-    el("text",{class:"elab",x:cx[c]+6,y:fy+16},svg,lab); }
-  // column headers (clickable via the A..F tree nodes)
+    el("text",{class:"elab",x:cx[c]+(c==="T"?-6:6),y:fy-6,"text-anchor":(c==="T"?"end":"start")},svg,lab); }
+  // split under T3 into P (x, log) and X (exp)
+  const t3=POS.T3, sy=bottom(t3)+24;
+  el("path",{class:"edge",d:`M ${t3.x} ${bottom(t3)} L ${t3.x} ${sy} M ${cx.P} ${sy} L ${cx.X} ${sy}`},svg);
+  el("text",{class:"elab",x:t3.x+6,y:bottom(t3)+14},svg,"yes");
+  for(const [c,lab] of [["P","t = x or log u"],["X","t = exp u"]]){ const first=POS[c+"1"];
+    el("path",{class:"edge",d:`M ${cx[c]} ${sy} L ${cx[c]} ${top(first)-2}`,"marker-end":"url(#ah)"},svg);
+    el("text",{class:"elab",x:cx[c]+6,y:sy+16},svg,lab); }
   // terminals
-  for(const [c,y,lab] of TERM){
-    const last=L.filter(n=>n.k[0]===c && n.s!=="g").sort((p,q)=>q.y-p.y)[0];
+  for(const [c,y,lab,from] of TERM){
+    const last=POS[from];
     el("path",{class:"edge",d:`M ${cx[c]} ${bottom(last)} L ${cx[c]} ${y-14}`,"marker-end":"url(#ah)"},svg);
+    if(c==="P") el("text",{class:"elab",x:cx[c]+6,y:bottom(last)+13},svg,"yes");
     el("rect",{class:"el-r",x:cx[c]-62,y:y-13,width:124,height:26,rx:13},svg);
     el("text",{class:"el-t",x:cx[c],y:y+4,"text-anchor":"middle"},svg,lab);
   }
-  // optional tangent column
-  { el("rect",{class:"optbox",x:cx.D-96,y:466,width:192,height:440,rx:12},svg);
-    el("text",{class:"optt",x:cx.D,y:884,"text-anchor":"middle"},svg,"optional: over ℂ, tan → case C;");
-    el("text",{class:"optt",x:cx.D,y:897,"text-anchor":"middle"},svg,"same yes/no, keeps answers real"); }
-  { const a4=POS.A4; el("text",{class:"optt",x:a4.x+a4.w/2+4,y:a4.y-6,"text-anchor":"start"},svg,"optional"); }
-  // F has no terminal: open end
-  el("text",{class:"elab",x:cx.F,y:bottom(POS.F3)+22,"text-anchor":"middle"},svg,"decided only in part,");
-  el("text",{class:"elab",x:cx.F,y:bottom(POS.F3)+36,"text-anchor":"middle"},svg,"by any implementation");
   // nodes
   for(const n of L){
     const t=BY[n.k]; const st=statusFor(t)||"none";
-    const g=el("g",{class:"node"+(n.opt?" opt":"")+(state.sel===n.k?" sel":"")+(matches(t)?"":" dim"),tabindex:"0",role:"button","aria-label":t?t.t:n.lab.join(" ")},svg);
+    const g=el("g",{class:"node"+(n.s==="g"?" opt":"")+(state.sel===n.k?" sel":"")+(matches(t)?"":" dim"),tabindex:"0",role:"button","aria-label":t?t.t:n.lab.join(" ")},svg);
     g.addEventListener("click",()=>select(n.k));
     g.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.k);} });
     if(n.s==="d"){
@@ -448,7 +412,6 @@ function draw(){
     }
     const lh=14, y0=n.y-(n.lab.length-1)*lh/2+4-(n.s==="d"?6:3);
     n.lab.forEach((s,i)=>el("text",{class:"ttl",x:n.x,y:y0+i*lh,"text-anchor":"middle"},g,s));
-    // three dots: RTB, FriCAS, SymPy
     if(t&&t.s){
       const dy=n.s==="d"? n.y+n.h/2-15 : n.y+n.h/2+0.5; const xs=n.s==="d"?[n.x-13,n.x,n.x+13]:[n.x+n.w/2-40,n.x+n.w/2-27,n.x+n.w/2-14];
       IMPL.forEach(([k,name],i)=>{ const sv=(t.s[k]||["u"])[0];

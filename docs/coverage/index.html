@@ -66,6 +66,7 @@ main{max-width:1420px;margin:0 auto;padding:12px 12px 60px}
 #chart .el-r{fill:var(--vbg);stroke:var(--v)} #chart text.el-t{fill:var(--v);font-size:11px;font-weight:600}
 #chart .badge{font-size:10.5px;font-weight:600;fill:var(--accent)}
 #chart .opt .shape{stroke-dasharray:5 4} #chart text.optt{font-size:10px;font-style:italic;fill:var(--muted)} #chart .optbox{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4}
+#chart .call{stroke:var(--accent);stroke-width:1.4;fill:none;stroke-dasharray:4 3} #chart .recs{stroke:var(--accent);stroke-width:1.8;fill:none} #chart .callbox{fill:var(--paper);stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3} #chart text.callt{font-size:11px;font-weight:600;fill:var(--accent)}
 #chart .dotl{font-size:8px;font-weight:700;fill:#fff}
 #details{min-height:80px}
 #details h3{font:600 17px Outfit,Inter,sans-serif;margin:0 0 6px}
@@ -114,7 +115,7 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
     </div>
     <div class="legend" id="legend"></div>
     <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
-    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions. A red tag is the exit "not elementary", which is a proof when the step is complete. The three dots under each step are RTB, FriCAS and SymPy, left to right. ↻ marks a step that recurses: it reruns step 3 on the field one level down. "→ 4" and "→ 5" mark calls to the subroutines at the bottom. The dashed panel on the right lists extensions kept out of the core for now (real forms with atan, tan as a generator, special-function answers).</p>
+    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. The dashed panel on the right lists extensions kept out of the core for now.</p>
   </div>
   <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, and what each implementation does there.</p></div>
   <div class="panel">
@@ -192,7 +193,7 @@ const TREE = [
    {t:"P1. t = x or log u: polynomial part by limited integration",
     d:"∫ of a polynomial in t has degree at most one more. Match coefficients from the top down; each match is a limited integration problem in K with one extra unknown constant.",
     b:["Limited integration in K has no solution → NOT elementary","It has one → peel off the top term and continue","t = x: K = ℂ and this is ordinary polynomial integration, always possible"],
-    r:"Recurses into K through limited integration (5a).",
+    r:"Uses limited integration (5a), which goes one level down (R).",
     s:{rtb:["v","integratePrim_decides, integratePrim2_decides, integrateNestedLog_decides, integrateLi_decides; towers of any height through nestN/mixN/nestX_decides, conditional on the certificate check (2a)."],fricas:["i",""],sympy:["i","integrate_primitive_polynomial, limited_integrate."]}},
    {t:"X1. t = exp u: each Laurent term aᵢtⁱ, i ≠ 0",
     d:"∫aᵢtⁱ = yᵢtⁱ needs yᵢ′ + i·u′·yᵢ = aᵢ in K: a Risch differential equation.",
@@ -201,7 +202,7 @@ const TREE = [
     s:{rtb:["v","integrateExp_decides, integrateHyperexp(W)_decides, integrateExpPrim_decides, integrateExpExp_decides(Z); deeper mixed towers conditional on the certificate check."],fricas:["i",""],sympy:["i","rischDE."]}},
    {t:"X2. t = exp u: constant term a₀",
     d:"∫a₀ must be elementary over K, but the answer may also contain c·u (= c·log t), so this is a limited integration / parametric log-derivative problem.",
-    r:"Recurses into K (5a, 5b).",
+    r:"Uses 5a and 5b, which go one level down (R).",
     s:{rtb:["c","Inside the tower deciders, under the certificate hypothesis."],fricas:["i",""],sympy:["p","Some parametric cases not implemented (see 5a)."]}}
    ]},
   {t:"A. Algebraic t = y over K (Trager)",
@@ -230,26 +231,34 @@ const TREE = [
    ]}
   ]},
  {t:"4. Risch differential equation (RDE) solver: find y ∈ K with y′ + a·y = b",
-  d:"Called from X1, A7 and the cancellation cases. Steps reduce it to a polynomial equation with a degree bound. RTB has no separate theorem per step here: its marks are inferred from the decision theorems that use these steps, for their classes only.",
+  d:"Called from X1 and A7. It ends in one of two exits: a solution y, returned to the caller, or a proof that none exists, which makes the caller answer NOT elementary. Steps reduce it to a polynomial equation with a degree bound. RTB has no separate theorem per step here: its marks are inferred from the decision theorems that use these steps, for their classes only.",
   kids:[
   {t:"4a. Weak normalisation",d:"Change y so that a has no poles that force a non-elementary solution.",s:{rtb:["v","Inside the hyperexponential and tower deciders."],fricas:["i",""],sympy:["i","weak_normalizer."]}},
   {t:"4b. Normal denominator",d:"Bound the normal part of the denominator of y.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","normal_denom."]}},
   {t:"4c. Special denominator",d:"Bound the power of t in the denominator of y (exp case).",s:{rtb:["v","Exp case, inside the same deciders."],fricas:["i",""],sympy:["i","Exp case."]}},
   {t:"4d. Degree bound",d:"Bound deg y in t.",b:["Base case, primitive, exponential, non-linear"],s:{rtb:["v",""],fricas:["i",""],sympy:["i","bound_degree."]}},
   {t:"4e. SPDE reduction",d:"Rothstein's reduction to a smaller polynomial problem.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","spde."]}},
-  {t:"4f. No-cancellation cases",d:"When the leading terms cannot cancel, solve coefficient by coefficient.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","no_cancel_b_large, no_cancel_b_small, no_cancel_equal."]}},
-  {t:"4g. Cancellation cases",d:"When leading terms can cancel, the solution depends on a recursive problem in K.",
-   b:["Primitive t","Exponential t"],
-   r:"Recurses into the integrator / RDE for K.",
+  {t:"4f. Can the leading terms cancel?",d:"Compare the leading terms of D(y) and a·y. This decides which of the two methods below applies.",s:{rtb:["v","Inside the tower deciders."],fricas:["i",""],sympy:["i",""]}},
+  {t:"4g. No cancellation: solve degree by degree",d:"The leading coefficient of y is determined at each step; peel it off and continue down.",b:["Some step has no solution → no y exists; the caller's answer is NOT elementary","All steps solved → y, returned to the caller"],s:{rtb:["v",""],fricas:["i",""],sympy:["i","no_cancel_b_large, no_cancel_b_small, no_cancel_equal."]}},
+  {t:"4h. Cancellation: reduce to a problem in K",d:"When leading terms can cancel, each coefficient of y is the solution of an RDE or an integration problem in K, one level down.",
+   b:["Primitive t: an integration problem in K","Exponential t: an RDE in K"],
+   r:"Goes to R: the same kind of problem one level down.",
    s:{rtb:["c","Primitive and exponential inside the tower deciders (conditional)."],fricas:["i",""],sympy:["p","cancel_primitive and cancel_exp exist (non-parametric only)."]}}
   ]},
- {t:"5. Parametric problems (used by limited integration, structure theorems and cancellation)",
+ {t:"5. Parametric problems (used by limited integration, structure theorems and the exp constant term)",
+  d:"The same reductions as the RDE solver, but with unknown constants cᵢ, which end in a linear system. The same machinery also answers a question with linear parameters for free: for which constants cᵢ is ∫(f₀ + Σ cᵢfᵢ) elementary?",
   kids:[
-  {t:"5a. Parametric RDE and limited integration",d:"Find y and constants cᵢ with y′ + a y = Σ cᵢ bᵢ.",
+  {t:"5a. Parametric RDE and limited integration",d:"Find y and constants cᵢ with y′ + a y = Σ cᵢ bᵢ. Limited integration (P1) is the case a = 0 with one extra log-derivative term.",
+   r:"In the cancellation case, goes to R: the same problem one level down.",
    s:{rtb:["c","PRDE inside the tower deciders, any height, under the certificate hypothesis."],fricas:["i",""],sympy:["p","prde_no_cancel_b_equal not implemented; parametric cancellation (exp and primitive) not implemented."]}},
-  {t:"5b. Parametric logarithmic-derivative problem",d:"Is f = n·u′/u + Σ cᵢ vᵢ′/vᵢ for some u in K and integers n? Needed for structure theorems and the exp constant term.",
-   s:{rtb:["c","Inside the tower deciders (certificates)."],fricas:["p","Unimplemented in the algebraic case."],sympy:["p","is_log_deriv_k_t_radical, limited."]}}
+  {t:"5b. Parametric logarithmic-derivative problem",d:"Is f = n·u′/u + Σ cᵢ vᵢ′/vᵢ for some u in K and integers n? Needed for the structure theorems (2a) and the exp constant term (X2).",
+   s:{rtb:["c","Inside the tower deciders (certificates)."],fricas:["p","Unimplemented in the algebraic case."],sympy:["p","is_log_deriv_k_t_radical, limited."]}},
+  {t:"5c. Linear system for the constants: solvable?",d:"The constants cᵢ satisfy a linear system over the constant field.",b:["No solution → the caller's answer is NOT elementary (or, in 2a, a new generator is needed)","Solutions → y and the cᵢ, returned to the caller"],
+   s:{rtb:["c","Inside the tower deciders."],fricas:["i",""],sympy:["i",""]}}
   ]},
+ {t:"R. Recurse: the same problem one level down",
+  d:"P1, X2, 4h and 5a reduce their problem to the same kind of problem in K, the field below the top generator. That problem goes back to step 3 with K in place of the whole tower. It stops at the bottom: ℂ(x), where t = x and every step is a finite computation, or a curve ℂ(x, y).",
+  s:{rtb:["c","Towers of any height through the nest/mix deciders, under the certificate hypothesis; fixed small heights unconditionally."],fricas:["i",""],sympy:["i",""]}},
  {t:"6. Output",d:"An elementary antiderivative (possibly over an algebraic extension of the constants, and possibly with complex logs), or a proof that none exists.",
   b:["RTB: a Bool / Option Bool answer proved to match HasElementaryIntegral; antiderivatives printed for some classes","FriCAS: an antiderivative, or the unevaluated integral, which claims non-elementarity but does not prove it; unimplemented paths raise errors","SymPy: an antiderivative, NonElementaryIntegral, or NotImplementedError"],
   s:{rtb:["v","The headline theorems cover the yes/no answer. Antiderivatives are verified on some routes (integrateTF for exp/log towers over ℚ(x), antiCheck on radical curves), and rtb says which theorem backs each answer it prints."],fricas:["i",""],sympy:["i",""]}},
@@ -264,7 +273,13 @@ const TREE = [
    s:{rtb:["p","No hypertangent monomial; tan(x/2) and tan x readings exist in the front end."],fricas:["i","Implemented, including the hypertangent structure theorems."],sympy:["n","No hypertangent support; the tan special denominator and tan cancellation raise."]}},
   {t:"L3. Special-function answers: erf, Ei, li, Γ, Jₙ",
    d:"Not part of the Risch decision problem. Liouvillian extensions decide integrals in terms of a fixed set of special functions, e.g. ∫e^{−x²} = (√π/2)·erf x and ∫eˣ/x = Ei x.",
-   s:{rtb:["p","Proves some integrals are not elementary (e.g. erf_not_elementary); outputs no special functions."],fricas:["p","Ei, erf, li, Si/Ci, Γ partly, with gaps."],sympy:["p","Through heuristics outside risch_integrate."]}}
+   s:{rtb:["p","Proves some integrals are not elementary (e.g. erf_not_elementary); outputs no special functions."],fricas:["p","Ei, erf, li, Si/Ci, Γ partly, with gaps."],sympy:["p","Through heuristics outside risch_integrate."]}},
+  {t:"L4. Definite integrals: Raab's parametric integration and creative telescoping",
+   d:"Raab extended the parametric Risch machinery (5) so that definite integrals with parameters, in Raab's classes of integrands, can be computed or shown to satisfy a differential equation in the parameter (creative telescoping), even when the indefinite integral is not elementary.",
+   s:{rtb:["n",""],fricas:["u","Not assessed; FriCAS's definite integration evaluates elementary antiderivatives at the limits."],sympy:["u","Not assessed; its definite integration uses other methods (Meijer G)."]}},
+  {t:"L5. Symbolic parameters entering non-linearly (exp(a·x), xⁿ·eˣ)",
+   d:"When a parameter enters non-linearly, the answer can depend on its value: ∫exp(a·x) is exp(a·x)/a unless a = 0, and ∫xⁿeˣ is elementary exactly when n is a non-negative integer. This needs a case split on the parameter, beyond the core. Parameters entering linearly are already handled by 5.",
+   s:{rtb:["n","Constants are fixed numbers."],fricas:["p","Treats parameters as generic constants: exp(a*x)/a with no a = 0 case; xⁿeˣ is answered with an incomplete Γ."],sympy:["p","risch_integrate returns a Piecewise for exp(a*x); xⁿeˣ raises NotImplementedError."]}}
   ]}
  ]}
 ];
@@ -275,57 +290,66 @@ const BY = {};
 (function walk(ns){ for(const n of ns){ n.key=n.t.split(" ")[0].replace(".",""); BY[n.key]=n; if(n.kids) walk(n.kids);} })(TREE);
 
 // ---- layout of the chart (SVG user units) ----
-const W=1340, H=1360;
-const cx={P:170,M:300,X:430,A:760};
-// shape: b box, d diamond, g dashed side box; lab: lines; ne: has a "not elementary" exit; rec: recurses; calls
+const W=1340, H=1530;
+const cx={P:140,M:270,X:400,A:760};
+// shape: b box, d diamond, g dashed side box, c call (a link to a subroutine); lab: lines; ne: has a "not elementary" exit
 const L = [
  {k:"0",x:560,y:40,w:300,s:"b",lab:["0. Integrand f(x)"]},
  {k:"1",x:560,y:112,w:300,s:"b",lab:["1. Rewrite into exp, log, radicals (over ℂ)"]},
  {k:"2",x:560,y:184,w:300,s:"b",lab:["2. Build the tower K₀ ⊂ K₁ ⊂ … ⊂ Kₙ"]},
- {k:"2a",x:330,y:276,w:190,h:78,s:"d",lab:["2a. New exp/log","independent?"],calls:"→ 5"},
+ {k:"2a",x:330,y:276,w:190,h:78,s:"d",lab:["2a. New exp/log","independent?"]},
  {k:"2b",x:560,y:276,w:180,s:"b",lab:["2b. Constants:","zero test"]},
  {k:"2c",x:790,y:276,w:200,s:"b",lab:["2c. Algebraic generators:","function field"]},
  {k:"3",x:560,y:384,w:240,h:84,s:"d",lab:["3. What is the top","generator t?"]},
  {k:"M1",x:cx.M,y:500,w:250,s:"b",lab:["M1. Split: polynomial + normal part"]},
  {k:"M2",x:cx.M,y:574,w:250,s:"b",lab:["M2. Hermite reduction over K[t]"]},
  {k:"M3",x:cx.M,y:664,w:190,h:84,s:"d",lab:["M3. Residues","constant?"],ne:1},
- {k:"P1",x:cx.P,y:810,w:170,h:80,s:"d",lab:["P1. Limited","integration ok?"],ne:1,rec:1,calls:"→ 5"},
- {k:"X1",x:cx.X,y:800,w:160,h:78,s:"d",lab:["X1. RDE for each","tⁱ solvable?"],ne:1,calls:"→ 4"},
- {k:"X2",x:cx.X,y:900,s:"b",lab:["X2. Constant term a₀"],rec:1,calls:"→ 5"},
+ {k:"P1",x:cx.P,y:810,w:170,h:80,s:"d",lab:["P1. Limited","integration ok?"],ne:1},
+ {k:"X1",x:cx.X,y:800,w:160,h:78,s:"d",lab:["X1. RDE for each","tⁱ solvable?"],ne:1},
+ {k:"X2",x:cx.X,y:910,w:160,h:78,s:"d",lab:["X2. Constant","term ok?"],ne:1},
+ {k:"cP1",to:"5a",x:250,y:878,w:96,h:24,s:"c",lab:["uses 5a"]},
+ {k:"cX1",to:"4",x:540,y:850,w:96,h:24,s:"c",lab:["uses 4"]},
+ {k:"cX2",to:"5",x:540,y:960,w:96,h:24,s:"c",lab:["uses 5a, 5b"]},
  {k:"A1",x:cx.A,y:500,s:"b",lab:["A1. Integral basis"]},
  {k:"A2",x:cx.A,y:574,s:"b",lab:["A2. Algebraic Hermite"]},
  {k:"A3",x:cx.A,y:648,s:"b",lab:["A3. Places at infinity"]},
  {k:"A4",x:cx.A,y:722,s:"b",lab:["A4. Residues →","divisors D"]},
  {k:"A5",x:cx.A,y:812,s:"d",lab:["A5. Some n·D","principal?"],ne:1},
  {k:"A6",x:cx.A,y:902,s:"b",lab:["A6. h with div h = n·D","(Riemann–Roch)"]},
- {k:"A7",x:cx.A,y:978,w:240,s:"b",lab:["A7. If K is transcendental:","RDE on the curve"],calls:"→ 4, 5"},
- {k:"L1",x:1140,y:560,w:300,s:"g",lab:["L1. Real form: complex log pairs → atan"]},
- {k:"L2",x:1140,y:650,w:300,s:"g",lab:["L2. tan and atan as generators","(hypertangent case)"]},
- {k:"L3",x:1140,y:740,w:300,s:"g",lab:["L3. Special-function answers:","erf, Ei, li, Γ, Jₙ"]},
- {k:"4a",x:100,y:1180,w:112,s:"b",lab:["4a. Weak","normalisation"]},
- {k:"4b",x:222,y:1180,w:112,s:"b",lab:["4b. Normal","denominator"]},
- {k:"4c",x:344,y:1180,w:112,s:"b",lab:["4c. Special","denominator"]},
- {k:"4d",x:466,y:1180,w:112,s:"b",lab:["4d. Degree","bound"]},
- {k:"4e",x:588,y:1180,w:112,s:"b",lab:["4e. SPDE","reduction"]},
- {k:"4f",x:710,y:1180,w:112,s:"b",lab:["4f. No","cancellation"]},
- {k:"4g",x:832,y:1180,w:112,s:"b",lab:["4g. Cancellation","cases"],rec:1},
- {k:"5a",x:1040,y:1180,w:150,s:"b",lab:["5a. Parametric RDE,","limited integration"]},
- {k:"5b",x:1220,y:1180,w:150,s:"b",lab:["5b. Parametric","log-derivative"]},
- {k:"6",x:560,y:1310,w:300,s:"b",lab:["6. Output: antiderivative","or proof of none"]}
+ {k:"A7",x:cx.A,y:978,w:240,s:"b",lab:["A7. If K is transcendental:","RDE on the curve"]},
+ {k:"cA7",to:"4",x:935,y:978,w:96,h:24,s:"c",lab:["uses 4, 5"]},
+ {k:"L1",x:1140,y:552,w:300,s:"g",lab:["L1. Real form: complex log pairs → atan"]},
+ {k:"L2",x:1140,y:624,w:300,s:"g",lab:["L2. tan and atan as generators","(hypertangent case)"]},
+ {k:"L3",x:1140,y:700,w:300,s:"g",lab:["L3. Special-function answers:","erf, Ei, li, Γ, Jₙ"]},
+ {k:"L4",x:1140,y:776,w:300,s:"g",lab:["L4. Definite integrals (Raab):","parametric + creative telescoping"]},
+ {k:"L5",x:1140,y:852,w:300,s:"g",lab:["L5. Non-linear parameters:","exp(a·x), xⁿeˣ, with case splits"]},
+ {k:"4a",x:90,y:1190,w:112,s:"b",lab:["4a. Weak","normalisation"]},
+ {k:"4b",x:212,y:1190,w:112,s:"b",lab:["4b. Normal","denominator"]},
+ {k:"4c",x:334,y:1190,w:112,s:"b",lab:["4c. Special","denominator"]},
+ {k:"4d",x:456,y:1190,w:112,s:"b",lab:["4d. Degree","bound"]},
+ {k:"4e",x:596,y:1190,w:128,h:70,s:"d",lab:["4e. SPDE:","solvable?"],no:"no y"},
+ {k:"4f",x:716,y:1300,w:140,h:76,s:"d",lab:["4f. Can leading","terms cancel?"]},
+ {k:"4g",x:544,y:1300,w:152,s:"b",lab:["4g. No cancellation:","degree by degree"]},
+ {k:"4h",x:876,y:1300,w:128,s:"b",lab:["4h. Cancellation:","problem in K"]},
+ {k:"5a",x:1055,y:1190,w:150,s:"b",lab:["5a. Parametric RDE,","limited integration"]},
+ {k:"5b",x:1230,y:1190,w:140,s:"b",lab:["5b. Parametric","log-derivative"]},
+ {k:"5c",x:1140,y:1290,w:170,h:76,s:"d",lab:["5c. Linear system","for cᵢ solvable?"],no:"no"},
+ {k:"R",x:560,y:1452,w:380,h:48,s:"b",lab:["R. Same problem one level down, in K:","back to step 3 (stops at ℂ(x) or a curve)"]},
+ {k:"6",x:1080,y:1496,w:300,s:"b",lab:["6. Output: antiderivative","or proof of none"]}
 ];
 const POS={}; for(const n of L){ n.w=n.w||(n.s==="d"?150:160); n.h=n.h||(n.s==="d"?74:(n.lab.length>1?44:36)); POS[n.k]=n; }
 
-// edges: [from, to, label]
+// edges: [from, to, label]  (straight or one elbow)
 const E = [
  ["0","1"],["1","2"],["2","2a"],["2","2b"],["2","2c"],
  ["2a","3","yes"],["2b","3"],["2c","3"],
  ["M1","M2"],["M2","M3"],
  ["X1","X2","yes"],
  ["A1","A2"],["A2","A3"],["A3","A4"],["A4","A5"],["A5","A6","yes"],["A6","A7"],
- ["4a","4b"],["4b","4c"],["4c","4d"],["4d","4e"],["4e","4f"],["4f","4g"]
+ ["4a","4b"],["4b","4c"],["4c","4d"],["4d","4e"]
 ];
 const FAN = [["M","monomial: x, log u, exp u"],["A","algebraic: y over K"]];
-const TERM = [["P",920,"elementary","P1"],["X",990,"elementary","X2"],["A",1050,"elementary","A7"]];
+const TERM = [["P",930,"elementary","P1"],["X",1010,"elementary","X2"],["A",1050,"elementary","A7"]];
 
 const state={view:"combined", filter:"all", sel:null};
 const NS="http://www.w3.org/2000/svg";
@@ -343,6 +367,7 @@ function matches(n){
   return true;
 }
 function bottom(n){ return n.y + n.h/2; } function top(n){ return n.y - n.h/2; }
+function left(n){ return n.x - n.w/2; } function right(n){ return n.x + n.w/2; }
 
 function draw(){
   const svg=document.getElementById("chart"); svg.textContent="";
@@ -352,71 +377,90 @@ function draw(){
     const m=el("marker",{id:id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
     el("path",{d:"M0,0 L10,5 L0,10 z",style:"fill:"+cls},m);
   }
+  const P=(d,cls,mk)=>{ const a={class:cls||"edge",d:d}; if(mk!=="none") a["marker-end"]="url(#"+(mk||"ah")+")"; return el("path",a,svg); };
+  const T=(x,y,s,cls,anchor)=>el("text",{class:cls||"elab",x:x,y:y,"text-anchor":anchor||"start"},svg,s);
+  const okT=(x,y,s)=>{ el("rect",{class:"el-r",x:x-62,y:y-13,width:124,height:26,rx:13},svg); T(x,y+4,s,"el-t","middle"); };
+  const noT=(x,y,s)=>{ el("rect",{class:"ne-r",x:x,y:y-10,width:62,height:20,rx:5},svg); T(x+31,y+4,s,"ne-t","middle"); };
   // groups
-  el("rect",{class:"grp",x:60,y:450,width:500,height:580,rx:12},svg);
-  el("text",{class:"gtitle",x:76,y:472},svg,"M. Monomial t");
-  el("text",{class:"elab",x:316,y:470},svg,"t = x is the rational case");
+  el("rect",{class:"grp",x:40,y:450,width:450,height:600,rx:12},svg);
+  T(56,472,"M. Monomial t","gtitle"); T(296,470,"t = x is the rational case");
   el("rect",{class:"grp",x:640,y:450,width:280,height:640,rx:12},svg);
-  el("text",{class:"gtitle",x:774,y:472},svg,"A. Algebraic t");
-  el("text",{class:"elab",x:656,y:1080},svg,"K = ℂ(x): purely algebraic; else mixed");
-  el("rect",{class:"optbox",x:970,y:450,width:340,height:340,rx:12},svg);
-  el("text",{class:"gtitle",x:986,y:476},svg,"Later extensions");
-  el("text",{class:"optt",x:986,y:496},svg,"outside the core: same yes/no answers,");
-  el("text",{class:"optt",x:986,y:509},svg,"only the form of the answer changes");
-  el("rect",{class:"grp",x:30,y:1108,width:870,height:130,rx:12},svg);
-  el("text",{class:"gtitle",x:46,y:1132},svg,"4. Risch differential equation y′ + a·y = b  (called by X1, A7)");
-  el("rect",{class:"grp",x:930,y:1108,width:380,height:130,rx:12},svg);
-  el("text",{class:"gtitle",x:946,y:1132},svg,"5. Parametric problems");
-  el("text",{class:"elab",x:946,y:1149},svg,"called by 2a, P1, X2, A7, 4g");
-  // recursion loop on the left margin back to step 3
-  const d3=POS["3"];
-  el("path",{class:"rec",d:`M 58 1060 L 14 1060 L 14 ${d3.y} L ${d3.x-d3.w/2-4} ${d3.y}`,"marker-end":"url(#ahr)"},svg);
-  el("text",{class:"badge",x:24,y:d3.y-8},svg,"↻ recurse: rerun step 3 on K, one level down");
-  el("text",{class:"badge",x:22,y:1078},svg,"↻ from P1, X2, 4g");
+  T(774,472,"A. Algebraic t","gtitle"); T(656,1080,"K = ℂ(x): purely algebraic; else mixed");
+  el("rect",{class:"optbox",x:970,y:450,width:340,height:440,rx:12},svg);
+  T(986,476,"Later extensions","gtitle");
+  T(986,496,"outside the core: the yes/no answer for","optt"); T(986,509,"elementary integrals does not change","optt");
+  el("rect",{class:"grp",x:24,y:1120,width:920,height:280,rx:12},svg);
+  T(40,1144,"4. Risch differential equation y′ + a·y = b","gtitle"); T(380,1143,"used by X1 and A7; returns y, or proves there is none");
+  el("rect",{class:"grp",x:966,y:1120,width:350,height:280,rx:12},svg);
+  T(982,1144,"5. Parametric problems","gtitle"); T(982,1160,"used by 2a, P1, X2, A7");
+  T(982,1374,"Also free: which constants cᵢ make"); T(982,1388,"∫(f₀ + Σcᵢfᵢ) elementary (linear parameters).");
+  // recursion: R back to step 3 along the left margin
+  const d3=POS["3"], R=POS.R;
+  P(`M ${left(R)} ${R.y} L 12 ${R.y} L 12 ${d3.y} L ${left(d3)-4} ${d3.y}`,"recs","ahr");
+  T(22,d3.y-8,"back to step 3 with K in place of the tower","badge");
   // loop from 2a "no" back to 2
   const a=POS["2a"], two=POS["2"];
-  el("path",{class:"edge",d:`M ${a.x-a.w/2} ${a.y} L ${a.x-a.w/2-40} ${a.y} L ${a.x-a.w/2-40} ${two.y} L ${two.x-two.w/2} ${two.y}`,"marker-end":"url(#ah)"},svg);
-  el("text",{class:"elab",x:a.x-a.w/2-46,y:a.y+16,"text-anchor":"end"},svg,"no: rewrite with");
-  el("text",{class:"elab",x:a.x-a.w/2-46,y:a.y+30,"text-anchor":"end"},svg,"earlier generators");
-  // edges
+  P(`M ${left(a)} ${a.y} L ${left(a)-40} ${a.y} L ${left(a)-40} ${two.y} L ${left(two)} ${two.y}`);
+  T(left(a)-46,a.y+16,"no: rewrite with","elab","end"); T(left(a)-46,a.y+30,"earlier generators","elab","end");
+  // plain edges
   for(const [f,t,lab] of E){
-    const A=POS[f], B=POS[t];
-    let d;
-    if(Math.abs(A.y-B.y)<4){ d=`M ${A.x+A.w/2} ${A.y} L ${B.x-B.w/2-2} ${B.y}`; }
+    const A=POS[f], B=POS[t]; let d;
+    if(Math.abs(A.y-B.y)<4){ d=`M ${right(A)} ${A.y} L ${left(B)-2} ${B.y}`; }
     else if(Math.abs(A.x-B.x)<4){ d=`M ${A.x} ${bottom(A)} L ${B.x} ${top(B)-2}`; }
     else { const my=(bottom(A)+top(B))/2; d=`M ${A.x} ${bottom(A)} L ${A.x} ${my} L ${B.x} ${my} L ${B.x} ${top(B)-2}`; }
-    el("path",{class:"edge",d:d,"marker-end":"url(#ah)"},svg);
-    if(lab) el("text",{class:"elab",x:(Math.abs(A.x-B.x)<4?A.x+6:B.x+6),y:(Math.abs(A.x-B.x)<4?bottom(A)+13:top(B)-6)},svg,lab);
+    P(d);
+    if(lab) T((Math.abs(A.x-B.x)<4?A.x+6:B.x+6),(Math.abs(A.x-B.x)<4?bottom(A)+13:top(B)-6),lab);
   }
-  // fan from 3 into T and A
+  // fan from 3 into M and A
   const fy=436;
-  el("path",{class:"edge",d:`M ${d3.x} ${bottom(d3)} L ${d3.x} ${fy}`},svg);
-  el("path",{class:"edge",d:`M ${cx.M} ${fy} L ${cx.A} ${fy}`},svg);
-  for(const [c,lab] of FAN){ const first=POS[c+"1"]; el("path",{class:"edge",d:`M ${cx[c]} ${fy} L ${cx[c]} ${top(first)-2}`,"marker-end":"url(#ah)"},svg);
-    el("text",{class:"elab",x:cx[c]+(c==="M"?-6:6),y:fy-6,"text-anchor":(c==="M"?"end":"start")},svg,lab); }
-  // split under T3 into P (x, log) and X (exp)
-  const t3=POS.M3, sy=bottom(t3)+24;
-  el("path",{class:"edge",d:`M ${t3.x} ${bottom(t3)} L ${t3.x} ${sy} M ${cx.P} ${sy} L ${cx.X} ${sy}`},svg);
-  el("text",{class:"elab",x:t3.x+6,y:bottom(t3)+14},svg,"yes");
+  P(`M ${d3.x} ${bottom(d3)} L ${d3.x} ${fy}`,"edge","none"); P(`M ${cx.M} ${fy} L ${cx.A} ${fy}`,"edge","none");
+  for(const [c,lab] of FAN){ const first=POS[c+"1"]; P(`M ${cx[c]} ${fy} L ${cx[c]} ${top(first)-2}`);
+    T(cx[c]+(c==="M"?-6:6),fy-6,lab,"elab",(c==="M"?"end":"start")); }
+  // split under M3 into P (x, log) and X (exp)
+  const m3=POS.M3, sy=bottom(m3)+24;
+  P(`M ${m3.x} ${bottom(m3)} L ${m3.x} ${sy} M ${cx.P} ${sy} L ${cx.X} ${sy}`,"edge","none");
+  T(m3.x+6,bottom(m3)+14,"yes");
   for(const [c,lab] of [["P","t = x or log u"],["X","t = exp u"]]){ const first=POS[c+"1"];
-    el("path",{class:"edge",d:`M ${cx[c]} ${sy} L ${cx[c]} ${top(first)-2}`,"marker-end":"url(#ah)"},svg);
-    el("text",{class:"elab",x:cx[c]+6,y:sy+16},svg,lab); }
-  // terminals
-  for(const [c,y,lab,from] of TERM){
-    const last=POS[from];
-    el("path",{class:"edge",d:`M ${cx[c]} ${bottom(last)} L ${cx[c]} ${y-14}`,"marker-end":"url(#ah)"},svg);
-    if(c==="P") el("text",{class:"elab",x:cx[c]+6,y:bottom(last)+13},svg,"yes");
-    el("rect",{class:"el-r",x:cx[c]-62,y:y-13,width:124,height:26,rx:13},svg);
-    el("text",{class:"el-t",x:cx[c],y:y+4,"text-anchor":"middle"},svg,lab);
+    P(`M ${cx[c]} ${sy} L ${cx[c]} ${top(first)-2}`); T(cx[c]+6,sy+16,lab); }
+  // terminals of the main columns
+  for(const [c,y,lab,from] of TERM){ const last=POS[from];
+    P(`M ${cx[c]} ${bottom(last)} L ${cx[c]} ${y-14}`); if(last.s==="d") T(cx[c]+6,bottom(last)+13,"yes");
+    okT(cx[c],y,lab); }
+  // calls: dashed connectors from callers to their call nodes
+  for(const [f,c] of [["P1","cP1"],["X1","cX1"],["X2","cX2"],["A7","cA7"]]){
+    const A=POS[f], C=POS[c];
+    if(Math.abs(A.y-C.y)<4) P(`M ${right(A)} ${A.y} L ${left(C)-2} ${C.y}`,"call");
+    else P(`M ${A.x+A.w/4} ${A.y+A.h/4} L ${A.x+A.w/4} ${C.y} L ${left(C)-2} ${C.y}`,"call");
   }
+  // RDE flow: 4e yes -> 4f; 4f no -> 4g, yes -> 4h; 4g -> y or no y; 4h -> R
+  const e4=POS["4e"], f4=POS["4f"], g4=POS["4g"], h4=POS["4h"];
+  P(`M ${right(e4)} ${e4.y} L ${f4.x} ${e4.y} L ${f4.x} ${top(f4)-2}`); T(right(e4)+6,e4.y-6,"yes");
+  P(`M ${e4.x} ${bottom(e4)} L ${e4.x} ${bottom(e4)+12}`,"ne","ahn"); noT(e4.x-31,bottom(e4)+24,"no y"); T(e4.x+6,bottom(e4)+10,"no");
+  P(`M ${left(f4)} ${f4.y} L ${right(g4)+2} ${g4.y}`); T(left(f4)-4,f4.y-6,"no","elab","end");
+  P(`M ${right(f4)} ${f4.y} L ${left(h4)-2} ${h4.y}`); T(right(f4)+4,f4.y-6,"yes");
+  P(`M ${left(g4)} ${g4.y} L ${left(g4)-14} ${g4.y}`); okT(left(g4)-78,g4.y-14,"y → caller");
+  P(`M ${g4.x} ${bottom(g4)} L ${g4.x} ${bottom(g4)+10}`,"ne","ahn"); noT(g4.x-31,bottom(g4)+21,"no y");
+  P(`M ${h4.x} ${bottom(h4)} L ${h4.x} ${R.y} L ${right(R)+2} ${R.y}`,"recs","ahr");
+  T(h4.x+6,bottom(h4)+40,"one level","badge"); T(h4.x+6,bottom(h4)+53,"down","badge");
+  // parametric flow: 5a, 5b -> 5c; 5c yes -> return; no -> tag; 5a cancellation -> R
+  const a5=POS["5a"], b5=POS["5b"], c5=POS["5c"];
+  P(`M ${a5.x} ${bottom(a5)} L ${a5.x} ${c5.y-c5.h/2+14} L ${c5.x-c5.w/4-2} ${c5.y-c5.h/2+14}`);
+  P(`M ${b5.x} ${bottom(b5)} L ${b5.x} ${c5.y-c5.h/2+14} L ${c5.x+c5.w/4+2} ${c5.y-c5.h/2+14}`);
+  P(`M ${left(c5)} ${c5.y} L ${left(c5)-10} ${c5.y}`,"ne","ahn"); noT(left(c5)-73,c5.y,"no");
+  P(`M ${c5.x} ${bottom(c5)} L ${c5.x} ${bottom(c5)+8}`); T(c5.x+6,bottom(c5)+10,"yes"); okT(c5.x,bottom(c5)+22,"y, cᵢ → caller");
+  P(`M ${left(a5)} ${a5.y} L ${left(a5)-14} ${a5.y} L ${left(a5)-14} ${R.y} L ${right(R)+2} ${R.y}`,"recs","ahr");
+  T(left(a5)-18,1250,"cancellation","badge","end");
   // nodes
   for(const n of L){
-    const t=BY[n.k]; const st=statusFor(t)||"none";
-    const g=el("g",{class:"node"+(n.s==="g"?" opt":"")+(state.sel===n.k?" sel":"")+(matches(t)?"":" dim"),tabindex:"0",role:"button","aria-label":t?t.t:n.lab.join(" ")},svg);
-    g.addEventListener("click",()=>select(n.k));
-    g.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(n.k);} });
+    const tk=n.to||n.k, t=BY[tk]; const st=n.s==="c"?"call":(statusFor(t)||"none");
+    const g=el("g",{class:"node"+(n.s==="g"?" opt":"")+(state.sel===tk?" sel":"")+(n.s==="c"||matches(t)?"":" dim"),tabindex:"0",role:"button","aria-label":n.s==="c"?("Calls "+(t?t.t:tk)):(t?t.t:n.lab.join(" "))},svg);
+    g.addEventListener("click",()=>select(tk));
+    g.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(tk);} });
     if(n.s==="d"){
       el("polygon",{class:"shape f-"+st,points:`${n.x},${n.y-n.h/2} ${n.x+n.w/2},${n.y} ${n.x},${n.y+n.h/2} ${n.x-n.w/2},${n.y}`},g);
+    } else if(n.s==="c"){
+      el("rect",{class:"shape callbox",x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:12},g);
+      el("text",{class:"callt",x:n.x,y:n.y+4,"text-anchor":"middle"},g,n.lab[0]); continue;
     } else {
       el("rect",{class:"shape f-"+st,x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:8,style:n.s==="g"?"stroke-dasharray:5 4":""},g);
     }
@@ -429,12 +473,9 @@ function draw(){
         el("text",{class:"dotl",x:xs[i],y:dy+3,"text-anchor":"middle"},g,name[0]); });
     }
     if(n.ne){
-      el("path",{class:"ne",d:`M ${n.x+n.w/2} ${n.y} L ${n.x+n.w/2+11} ${n.y}`,"marker-end":"url(#ahn)"},svg);
-      el("rect",{class:"ne-r",x:n.x+n.w/2+12,y:n.y-10,width:56,height:20,rx:5},svg);
-      el("text",{class:"ne-t",x:n.x+n.w/2+40,y:n.y+4,"text-anchor":"middle"},svg,"not elem.");
-      el("text",{class:"elab",x:n.x+n.w/2+2,y:n.y-7},svg,"no"); }
-    if(n.rec) el("text",{class:"badge",style:"font-size:15px",x:(n.s==="d"?n.x+12:n.x+n.w/2+3),y:(n.s==="d"?n.y-n.h/2+8:n.y-n.h/2+4)},svg,"↻");
-    if(n.calls) el("text",{class:"badge",x:(n.s==="d"?n.x+n.w/4+6:n.x-n.w/2),y:(n.s==="d"?n.y+n.h/4+12:n.y+n.h/2+13),"text-anchor":"start"},svg,n.calls);
+      P(`M ${right(n)} ${n.y} L ${right(n)+11} ${n.y}`,"ne","ahn");
+      el("rect",{class:"ne-r",x:right(n)+12,y:n.y-10,width:56,height:20,rx:5},svg);
+      T(right(n)+40,n.y+4,"not elem.","ne-t","middle"); T(right(n)+2,n.y-7,"no"); }
   }
 }
 function select(k){

@@ -41,7 +41,7 @@ const TREE = [
    {t:"P1. t = x or log u: polynomial part by limited integration",
     d:"∫ of a polynomial in t has degree at most one more. Match coefficients from the top down; each match is a limited integration problem in K with one extra unknown constant.",
     b:["Limited integration in K has no solution → NOT elementary","It has one → peel off the top term and continue","t = x: K = ℂ and this is ordinary polynomial integration, always possible"],
-    r:"Recurses into K through limited integration (5a).",
+    r:"Uses limited integration (5a), which goes one level down (R).",
     s:{rtb:["v","integratePrim_decides, integratePrim2_decides, integrateNestedLog_decides, integrateLi_decides; towers of any height through nestN/mixN/nestX_decides, conditional on the certificate check (2a)."],fricas:["i",""],sympy:["i","integrate_primitive_polynomial, limited_integrate."]}},
    {t:"X1. t = exp u: each Laurent term aᵢtⁱ, i ≠ 0",
     d:"∫aᵢtⁱ = yᵢtⁱ needs yᵢ′ + i·u′·yᵢ = aᵢ in K: a Risch differential equation.",
@@ -50,7 +50,7 @@ const TREE = [
     s:{rtb:["v","integrateExp_decides, integrateHyperexp(W)_decides, integrateExpPrim_decides, integrateExpExp_decides(Z); deeper mixed towers conditional on the certificate check."],fricas:["i",""],sympy:["i","rischDE."]}},
    {t:"X2. t = exp u: constant term a₀",
     d:"∫a₀ must be elementary over K, but the answer may also contain c·u (= c·log t), so this is a limited integration / parametric log-derivative problem.",
-    r:"Recurses into K (5a, 5b).",
+    r:"Uses 5a and 5b, which go one level down (R).",
     s:{rtb:["c","Inside the tower deciders, under the certificate hypothesis."],fricas:["i",""],sympy:["p","Some parametric cases not implemented (see 5a)."]}}
    ]},
   {t:"A. Algebraic t = y over K (Trager)",
@@ -79,26 +79,34 @@ const TREE = [
    ]}
   ]},
  {t:"4. Risch differential equation (RDE) solver: find y ∈ K with y′ + a·y = b",
-  d:"Called from X1, A7 and the cancellation cases. Steps reduce it to a polynomial equation with a degree bound. RTB has no separate theorem per step here: its marks are inferred from the decision theorems that use these steps, for their classes only.",
+  d:"Called from X1 and A7. It ends in one of two exits: a solution y, returned to the caller, or a proof that none exists, which makes the caller answer NOT elementary. Steps reduce it to a polynomial equation with a degree bound. RTB has no separate theorem per step here: its marks are inferred from the decision theorems that use these steps, for their classes only.",
   kids:[
   {t:"4a. Weak normalisation",d:"Change y so that a has no poles that force a non-elementary solution.",s:{rtb:["v","Inside the hyperexponential and tower deciders."],fricas:["i",""],sympy:["i","weak_normalizer."]}},
   {t:"4b. Normal denominator",d:"Bound the normal part of the denominator of y.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","normal_denom."]}},
   {t:"4c. Special denominator",d:"Bound the power of t in the denominator of y (exp case).",s:{rtb:["v","Exp case, inside the same deciders."],fricas:["i",""],sympy:["i","Exp case."]}},
   {t:"4d. Degree bound",d:"Bound deg y in t.",b:["Base case, primitive, exponential, non-linear"],s:{rtb:["v",""],fricas:["i",""],sympy:["i","bound_degree."]}},
   {t:"4e. SPDE reduction",d:"Rothstein's reduction to a smaller polynomial problem.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","spde."]}},
-  {t:"4f. No-cancellation cases",d:"When the leading terms cannot cancel, solve coefficient by coefficient.",s:{rtb:["v",""],fricas:["i",""],sympy:["i","no_cancel_b_large, no_cancel_b_small, no_cancel_equal."]}},
-  {t:"4g. Cancellation cases",d:"When leading terms can cancel, the solution depends on a recursive problem in K.",
-   b:["Primitive t","Exponential t"],
-   r:"Recurses into the integrator / RDE for K.",
+  {t:"4f. Can the leading terms cancel?",d:"Compare the leading terms of D(y) and a·y. This decides which of the two methods below applies.",s:{rtb:["v","Inside the tower deciders."],fricas:["i",""],sympy:["i",""]}},
+  {t:"4g. No cancellation: solve degree by degree",d:"The leading coefficient of y is determined at each step; peel it off and continue down.",b:["Some step has no solution → no y exists; the caller's answer is NOT elementary","All steps solved → y, returned to the caller"],s:{rtb:["v",""],fricas:["i",""],sympy:["i","no_cancel_b_large, no_cancel_b_small, no_cancel_equal."]}},
+  {t:"4h. Cancellation: reduce to a problem in K",d:"When leading terms can cancel, each coefficient of y is the solution of an RDE or an integration problem in K, one level down.",
+   b:["Primitive t: an integration problem in K","Exponential t: an RDE in K"],
+   r:"Goes to R: the same kind of problem one level down.",
    s:{rtb:["c","Primitive and exponential inside the tower deciders (conditional)."],fricas:["i",""],sympy:["p","cancel_primitive and cancel_exp exist (non-parametric only)."]}}
   ]},
- {t:"5. Parametric problems (used by limited integration, structure theorems and cancellation)",
+ {t:"5. Parametric problems (used by limited integration, structure theorems and the exp constant term)",
+  d:"The same reductions as the RDE solver, but with unknown constants cᵢ, which end in a linear system. The same machinery also answers a question with linear parameters for free: for which constants cᵢ is ∫(f₀ + Σ cᵢfᵢ) elementary?",
   kids:[
-  {t:"5a. Parametric RDE and limited integration",d:"Find y and constants cᵢ with y′ + a y = Σ cᵢ bᵢ.",
+  {t:"5a. Parametric RDE and limited integration",d:"Find y and constants cᵢ with y′ + a y = Σ cᵢ bᵢ. Limited integration (P1) is the case a = 0 with one extra log-derivative term.",
+   r:"In the cancellation case, goes to R: the same problem one level down.",
    s:{rtb:["c","PRDE inside the tower deciders, any height, under the certificate hypothesis."],fricas:["i",""],sympy:["p","prde_no_cancel_b_equal not implemented; parametric cancellation (exp and primitive) not implemented."]}},
-  {t:"5b. Parametric logarithmic-derivative problem",d:"Is f = n·u′/u + Σ cᵢ vᵢ′/vᵢ for some u in K and integers n? Needed for structure theorems and the exp constant term.",
-   s:{rtb:["c","Inside the tower deciders (certificates)."],fricas:["p","Unimplemented in the algebraic case."],sympy:["p","is_log_deriv_k_t_radical, limited."]}}
+  {t:"5b. Parametric logarithmic-derivative problem",d:"Is f = n·u′/u + Σ cᵢ vᵢ′/vᵢ for some u in K and integers n? Needed for the structure theorems (2a) and the exp constant term (X2).",
+   s:{rtb:["c","Inside the tower deciders (certificates)."],fricas:["p","Unimplemented in the algebraic case."],sympy:["p","is_log_deriv_k_t_radical, limited."]}},
+  {t:"5c. Linear system for the constants: solvable?",d:"The constants cᵢ satisfy a linear system over the constant field.",b:["No solution → the caller's answer is NOT elementary (or, in 2a, a new generator is needed)","Solutions → y and the cᵢ, returned to the caller"],
+   s:{rtb:["c","Inside the tower deciders."],fricas:["i",""],sympy:["i",""]}}
   ]},
+ {t:"R. Recurse: the same problem one level down",
+  d:"P1, X2, 4h and 5a reduce their problem to the same kind of problem in K, the field below the top generator. That problem goes back to step 3 with K in place of the whole tower. It stops at the bottom: ℂ(x), where t = x and every step is a finite computation, or a curve ℂ(x, y).",
+  s:{rtb:["c","Towers of any height through the nest/mix deciders, under the certificate hypothesis; fixed small heights unconditionally."],fricas:["i",""],sympy:["i",""]}},
  {t:"6. Output",d:"An elementary antiderivative (possibly over an algebraic extension of the constants, and possibly with complex logs), or a proof that none exists.",
   b:["RTB: a Bool / Option Bool answer proved to match HasElementaryIntegral; antiderivatives printed for some classes","FriCAS: an antiderivative, or the unevaluated integral, which claims non-elementarity but does not prove it; unimplemented paths raise errors","SymPy: an antiderivative, NonElementaryIntegral, or NotImplementedError"],
   s:{rtb:["v","The headline theorems cover the yes/no answer. Antiderivatives are verified on some routes (integrateTF for exp/log towers over ℚ(x), antiCheck on radical curves), and rtb says which theorem backs each answer it prints."],fricas:["i",""],sympy:["i",""]}},
@@ -113,7 +121,13 @@ const TREE = [
    s:{rtb:["p","No hypertangent monomial; tan(x/2) and tan x readings exist in the front end."],fricas:["i","Implemented, including the hypertangent structure theorems."],sympy:["n","No hypertangent support; the tan special denominator and tan cancellation raise."]}},
   {t:"L3. Special-function answers: erf, Ei, li, Γ, Jₙ",
    d:"Not part of the Risch decision problem. Liouvillian extensions decide integrals in terms of a fixed set of special functions, e.g. ∫e^{−x²} = (√π/2)·erf x and ∫eˣ/x = Ei x.",
-   s:{rtb:["p","Proves some integrals are not elementary (e.g. erf_not_elementary); outputs no special functions."],fricas:["p","Ei, erf, li, Si/Ci, Γ partly, with gaps."],sympy:["p","Through heuristics outside risch_integrate."]}}
+   s:{rtb:["p","Proves some integrals are not elementary (e.g. erf_not_elementary); outputs no special functions."],fricas:["p","Ei, erf, li, Si/Ci, Γ partly, with gaps."],sympy:["p","Through heuristics outside risch_integrate."]}},
+  {t:"L4. Definite integrals: Raab's parametric integration and creative telescoping",
+   d:"Raab extended the parametric Risch machinery (5) so that definite integrals with parameters, in Raab's classes of integrands, can be computed or shown to satisfy a differential equation in the parameter (creative telescoping), even when the indefinite integral is not elementary.",
+   s:{rtb:["n",""],fricas:["u","Not assessed; FriCAS's definite integration evaluates elementary antiderivatives at the limits."],sympy:["u","Not assessed; its definite integration uses other methods (Meijer G)."]}},
+  {t:"L5. Symbolic parameters entering non-linearly (exp(a·x), xⁿ·eˣ)",
+   d:"When a parameter enters non-linearly, the answer can depend on its value: ∫exp(a·x) is exp(a·x)/a unless a = 0, and ∫xⁿeˣ is elementary exactly when n is a non-negative integer. This needs a case split on the parameter, beyond the core. Parameters entering linearly are already handled by 5.",
+   s:{rtb:["n","Constants are fixed numbers."],fricas:["p","Treats parameters as generic constants: exp(a*x)/a with no a = 0 case; xⁿeˣ is answered with an incomplete Γ."],sympy:["p","risch_integrate returns a Piecewise for exp(a*x); xⁿeˣ raises NotImplementedError."]}}
   ]}
  ]}
 ];

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Risch coverage tree</title>
-<meta name="claude:search" content="Flowchart of the Risch algorithm decision process with coverage by RischTragerBronstein (Lean-verified), FriCAS and SymPy: minimal core: monomial case (rational, log, exp), algebraic case (Trager, mixed), RDE, parametric problems; later extensions">
+<meta name="claude:search" content="Flowchart of the minimal Risch algorithm for exp, log and algebraic functions: monomial case (rational, log, exp), algebraic case (Trager, mixed), RDE, parametric problems, with milestone 1 marked and RTB (Lean-verified) coverage; a separate section for later work: front end, real and special-function answers, faster methods, and a comparison with FriCAS and SymPy">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
@@ -70,6 +70,7 @@ main{max-width:1420px;margin:0 auto;padding:12px 12px 60px}
 #chart .grp{fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:4 4}
 #chart .ne-r{fill:var(--nbg);stroke:var(--n)} #chart text.ne-t{fill:var(--n);font-size:10px;font-weight:600}
 #chart .el-r{fill:var(--vbg);stroke:var(--v)} #chart text.el-t{fill:var(--v);font-size:11px;font-weight:600}
+#chart text.key{font-size:12px;font-weight:600}
 #chart .badge{font-size:10.5px;font-weight:600;fill:var(--accent)}
 #chart .opt .shape{stroke-dasharray:5 4} #chart text.optt{font-size:10px;font-style:italic;fill:var(--muted)} #chart .optbox{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4}
 #chart .call{stroke:var(--accent);stroke-width:1.4;fill:none;stroke-dasharray:4 3} #chart .recs{stroke:var(--accent);stroke-width:1.8;fill:none} #chart .callbox{fill:var(--paper);stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 3} #chart text.callt{font-size:11px;font-weight:600;fill:var(--accent)}
@@ -77,6 +78,21 @@ main{max-width:1420px;margin:0 auto;padding:12px 12px 60px}
 .tag.gaptag{color:var(--n)}
 #chart .dotl{font-size:8px;font-weight:700;fill:#fff}
 #details{min-height:80px}
+.f-m1{fill:var(--cbg);stroke:var(--c)} .f-m2{fill:var(--pbg);stroke:var(--p)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.6px solid}
+.sw.m1{background:var(--cbg);border-color:var(--c)} .sw.m2{background:var(--pbg);border-color:var(--p)}
+.later{border-style:dashed}
+.later h3,.sub h3{font:600 15px Outfit,Inter,sans-serif;margin:12px 0 4px}
+.sub{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:6px 0 4px}
+.card{font:500 13px/1.35 Inter,sans-serif;text-align:left;border:1px dashed var(--muted);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer}
+.card:hover{background:var(--code)} .card[aria-pressed="true"]{border:2px solid var(--accent)}
+.card .gt{color:var(--n);font-weight:700;font-size:11px;margin-left:4px}
+.dpane:not(:empty){border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.dpane h3,#details h3{font:600 17px Outfit,Inter,sans-serif;margin:0 0 6px}
+.dpane p{margin:4px 0} .dpane ul{margin:4px 0;padding-left:18px}
+details.tools{margin-top:8px} details.tools>summary{cursor:pointer;font:600 13px Inter,sans-serif;color:var(--muted)}
+table.cmp tr{cursor:pointer} table.cmp tr:hover td{background:var(--code)}
 #details h3{font:600 17px Outfit,Inter,sans-serif;margin:0 0 6px}
 #details p{margin:4px 0}
 #details ul{margin:4px 0;padding-left:18px}
@@ -104,28 +120,27 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
 <body>
 <header>
   <h1>Risch coverage tree</h1>
-  <p>The Risch–Bronstein–Trager decision process drawn as a flowchart, coloured by what each implementation covers and what is checked in Lean. Click any step to read what it does.</p>
+  <p>The minimal slow-but-total Risch algorithm for exp, log and algebraic functions, drawn as a flowchart: what milestone 1 covers, what comes after it, and what RTB already proves in Lean. Click any step to read what it does. Everything not needed for correctness is in its own section below.</p>
 </header>
 <main>
   <div class="panel">
     <div class="controls" id="controls">
       <span class="lab">Colour by</span>
-      <button data-view="combined" aria-pressed="true">Best of all</button>
-      <button data-view="rtb" aria-pressed="false">RTB (Lean)</button>
-      <button data-view="fricas" aria-pressed="false">FriCAS</button>
-      <button data-view="sympy" aria-pressed="false">SymPy</button>
+      <button data-view="plan" aria-pressed="true">Plan</button>
+      <button data-view="rtb" aria-pressed="false">RTB in Lean</button>
       <span class="sep"></span>
       <span class="lab">Highlight</span>
       <button data-filter="all" aria-pressed="true">Everything</button>
-      <button data-filter="verified" aria-pressed="false">Verified in Lean</button>
-      <button data-filter="unverified" aria-pressed="false">Implemented, not verified</button>
-      <button data-filter="gap" aria-pressed="false">Gaps everywhere</button>
-      <button data-filter="minimal" aria-pressed="false">Left for a minimal full Risch</button>
+      <button data-filter="m1" aria-pressed="false">Milestone 1</button>
+      <button data-filter="later" aria-pressed="false">After milestone 1</button>
+      <button data-filter="verified" aria-pressed="false">Verified in RTB</button>
+      <button data-filter="minimal" aria-pressed="false">Left if RTB is reused</button>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
-    <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. Clicking a step also lists the hand-picked test integrals aimed at it, with each tool's result. The dashed panel on the right lists extensions kept out of the core for now. Red tags G1 to G8 mark what is left for a minimal full Risch algorithm if RTB's code can be reused (listed below the chart, details in docs/GAPS.md).</p>
+    <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the minimal Risch algorithm: from a tower of exp, log and algebraic generators over ℚ or a number field, dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems. The mixed case, A7, comes after milestone 1."></svg></div>
+    <p class="small">Only the minimal core is drawn here: what the slow-but-total algorithm needs to be correct on every f in a tower of exp, log and algebraic generators over ℚ or a number field. One procedure handles every monomial generator (x, log u, exp u; the rational case is t = x), and one handles algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Blue steps are milestone 1; A7, in amber, comes after it. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The dot R under each step is RTB's status there, which matters because the plan reuses RTB's code. Red tags mark what is left if RTB's code can be reused (listed below the chart, details in docs/GAPS.md). Everything else, from reading a typed formula to faster methods and how FriCAS and SymPy compare, is under "Once it works" further down.</p>
   </div>
+  <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, the simplest method for it, and what RTB already has.</p></div>
   <div class="panel" id="design">
     <h2>Slow but total: the simplest correct method at each step</h2>
     <p class="small">The target is one theorem: for every integrand in a reduced exp/log/algebraic tower over a computable constant field, the algorithm returns an antiderivative or proves there is none. Speed is ignored; faster methods replace steps later. Click a step to see its method (details in docs/DESIGN.md).</p>
@@ -140,16 +155,14 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
     </ul>
   </div>
   <div class="panel" id="gaps">
-    <h2>Left for a minimal full Risch, if RTB's code can be reused</h2>
-    <p class="small">RTB's top theorems decide elementarity totally, but only on a checked class of inputs, in several versions, and return a yes/no answer. Ranked by how much each gap blocks the goal; sizes are rough (S days, M weeks, L one to three months, XL longer or new mathematics).</p>
+    <h2>Left for the minimal core, if RTB's code can be reused</h2>
+    <p class="small">RTB's top theorems decide elementarity totally, but only on a checked class of inputs, in several versions, and return a yes/no answer. Ranked by how much each gap blocks the goal; G3 (the front end) and G7 (speed) are not needed for the core and are listed under "Once it works"; sizes are rough (S days, M weeks, L one to three months, XL longer or new mathematics).</p>
     <ul class="small">
       <li><b>G1, algebraic functions in general (2c, A1, A7), XL:</b> several radicals read as one curve; the mixed case (a root above an exp or log) beyond Kummer radicals.</li>
       <li><b>G2, Mordell–Weil case (A5, A7), L to XL:</b> radicals over an exponential where two classes are non-torsion.</li>
-      <li><b>G3, link to the actual function (0, 1, 6), L:</b> no theorem that the typed formula gives one of RTB's models; parser and rewrites unverified.</li>
-      <li><b>G4, constants (2b, 1), M:</b> several algebraic constants at once.</li>
+      <li><b>G4, constants (2b), M:</b> several algebraic constants at once.</li>
       <li><b>G5, tower reduction (2a), M:</b> a structure-theorem step proved for every input.</li>
       <li><b>G6, one theorem with the antiderivative (6), M:</b> merge the class versions and return F, not just yes/no.</li>
-      <li><b>G7, speed (A1, A5), M to L:</b> cube and fourth roots and general-curve torsion time out.</li>
       <li><b>G8, building on RTB, S to M:</b> the theorems needed import 333k lines, about half of RTB, and there is no published build cache.</li>
     </ul>
   </div>
@@ -162,9 +175,24 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
       <li><b>On the test set:</b> all 90 antiderivatives inside this syntax are proved in Lean (standard axioms only). 13 are outside the syntax and 8 lie on implicit curves.</li>
     </ul>
   </div>
-  <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, what each implementation does there, and how each tool did on the test integrals for it.</p></div>
-  <div class="panel">
-    <h2>What the test runs found</h2>
+  <div class="panel later" id="later">
+    <h2>Once it works: making it usable</h2>
+    <p class="small">None of this is needed for the minimal algorithm to be correct and total. It is kept here for after the core is proved: what turns it into a tool people can use, what makes it fast, and how existing tools compare. Click an item to read it.</p>
+    <div id="laterlist"></div>
+    <ul class="small">
+      <li><b>G3, link to the actual function (0, 1), L:</b> no theorem that the typed formula gives one of RTB's models; parser and rewrites unverified.</li>
+      <li><b>G7, speed (A1, A5; S6), M to L:</b> cube and fourth roots and general-curve torsion time out.</li>
+    </ul>
+    <div class="dpane" id="details-later" aria-live="polite"></div>
+    <div class="sub" id="tools">
+      <h3>Existing tools, step by step</h3>
+      <p class="small">RTB, FriCAS and SymPy at each step of the core and of the later items, with the best of the three. Only RTB bears on the minimal algorithm, because the plan reuses its code. Click a row for the notes and the test integrals aimed at that step.</p>
+      <div class="tw-wrap"><table class="tests cmp" id="cmp"></table></div>
+      <div class="legend" id="legend-tools"></div>
+      <div class="dpane" id="details-tools" aria-live="polite"></div>
+    </div>
+  <div class="sub">
+    <h3>What the test runs found</h3>
     <p class="small">rtb, FriCAS 1.3.10 and SymPy 1.14 (<code>risch_integrate</code>) were run on RTB's own 3,432 test integrals and on 1,719 problems from Rubi's independent test suites. Every wrong answer below was checked by differentiating an antiderivative. Details: docs/COMPARISON.md.</p>
     <ul class="small">
       <li><b>rtb:</b> no wrong answers. It answered 3,421 of RTB's tests and 1,658 of the Rubi problems; on the rest it said it had no answer or ran out of time.</li>
@@ -173,12 +201,13 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
       <li><b>Not errors:</b> FriCAS and rtb read roots like √((x − 5)²(1 − x³)) on different branches, which flips 17 answers.</li>
     </ul>
   </div>
-  <div class="panel">
-    <h2>How far to trust the colours</h2>
+  <div class="sub">
+    <h3>How far to trust the tool statuses</h3>
     <p class="small">Statuses are as of 14 December 2026. RTB is RischTragerBronstein at commit <code>abeb546</code>; its headline theorems build with standard axioms only. A first review of the statements (docs/RTB_SPEC_REVIEW.md) found that the headline theorems verify the yes/no answer (antiderivatives are verified on some separate routes), and that the tower and curve theorems hold for any field realizing the tower, while the step from a typed formula to that field is not proved. RTB's marks for the inner steps of the differential-equation solver are inferred from the decision theorems that use them. Maxima, Mathematica and Maple are not assessed. Rubi is a rule-based integrator, not a decision procedure, and serves only as a source of test problems. SymPy is rated on <code>risch_integrate</code>, not on the heuristics its everyday <code>integrate()</code> also tries.</p>
   </div>
+  </div>
   <div class="panel">
-    <details class="outline"><summary>The same steps as a text outline</summary><div class="tree" id="tree"></div></details>
+    <details class="outline"><summary>The core steps as a text outline</summary><div class="tree" id="tree"></div></details>
   </div>
   <footer>Sources: RTB README and Lean sources at <code>abeb546</code> plus the local axiom audit; FriCAS wiki page RischImplementationStatus and FriCAS 1.3.10; SymPy <code>risch.py</code>, <code>rde.py</code>, <code>prde.py</code> (1.14). Source of this page: <code>docs/coverage/</code> in the verified-risch repository.</footer>
 </main>
@@ -200,16 +229,15 @@ const IMPL = [["rtb","RTB"],["fricas","FriCAS"],["sympy","SymPy"]];
 
 // index the tree by step key ("0", "2a", "A3", "4g", ...)
 const BY = {};
-(function walk(ns){ for(const n of ns){ n.key=n.t.split(" ")[0].replace(".",""); BY[n.key]=n; if(n.kids) walk(n.kids);} })(TREE);
+function walk(ns){ for(const n of ns){ n.key=n.t.split(" ")[0].replace(".",""); BY[n.key]=n; if(n.kids) walk(n.kids);} }
+walk(TREE); const LATERKEYS=new Set(); for(const g of LATER){ walk(g.items); g.items.forEach(n=>LATERKEYS.add(n.key)); }
 
 // ---- layout of the chart (SVG user units) ----
-const W=1340, H=1530;
+const W=1340, H=1530, Y0=150; // the chart starts at step 2; y < Y0 is unused
 const cx={P:140,M:270,X:400,A:760};
 // shape: b box, d diamond, g dashed side box, c call (a link to a subroutine); lab: lines; ne: has a "not elementary" exit
 const L = [
- {k:"0",x:560,y:40,w:300,s:"b",lab:["0. Integrand f(x)"]},
- {k:"1",x:560,y:112,w:300,s:"b",lab:["1. Rewrite into exp, log, radicals (over ℂ)"]},
- {k:"2",x:560,y:184,w:300,s:"b",lab:["2. Build the tower K₀ ⊂ K₁ ⊂ … ⊂ Kₙ"]},
+ {k:"2",x:560,y:184,w:380,h:44,s:"b",lab:["2. Input: f in a tower C(x) ⊂ K₁ ⊂ … ⊂ Kₙ","of exp, log, algebraic; C = ℚ or a number field"]},
  {k:"2a",x:330,y:276,w:190,h:78,s:"d",lab:["2a. New exp/log","independent?"]},
  {k:"2b",x:560,y:276,w:180,s:"b",lab:["2b. Constants:","zero test"]},
  {k:"2c",x:790,y:276,w:200,s:"b",lab:["2c. Algebraic generators:","function field"]},
@@ -223,20 +251,14 @@ const L = [
  {k:"cP1",to:"5a",x:250,y:878,w:96,h:24,s:"c",lab:["uses 5a"]},
  {k:"cX1",to:"4",x:540,y:850,w:96,h:24,s:"c",lab:["uses 4"]},
  {k:"cX2",to:"5",x:540,y:960,w:96,h:24,s:"c",lab:["uses 5a, 5b"]},
- {k:"A1",x:cx.A,y:500,s:"b",lab:["A1. Integral basis"]},
- {k:"A2",x:cx.A,y:574,s:"b",lab:["A2. Algebraic Hermite"]},
+ {k:"A1",x:cx.A,y:500,s:"b",lab:["A1. Integral functions"]},
+ {k:"A2",x:cx.A,y:574,s:"b",lab:["A2. Algebraic part"]},
  {k:"A3",x:cx.A,y:648,s:"b",lab:["A3. Places at infinity"]},
  {k:"A4",x:cx.A,y:722,s:"b",lab:["A4. Residues →","divisors D"]},
  {k:"A5",x:cx.A,y:812,s:"d",lab:["A5. Some n·D","principal?"],ne:1},
  {k:"A6",x:cx.A,y:902,s:"b",lab:["A6. h with div h = n·D","(Riemann–Roch)"]},
  {k:"A7",x:cx.A,y:978,w:240,s:"b",lab:["A7. If K is transcendental:","RDE on the curve"]},
  {k:"cA7",to:"4",x:935,y:978,w:96,h:24,s:"c",lab:["uses 4, 5"]},
- {k:"L1",x:1140,y:548,w:300,s:"g",lab:["L1. Real form: complex log pairs → atan"]},
- {k:"L2",x:1140,y:616,w:300,s:"g",lab:["L2. tan and atan as generators","(hypertangent case)"]},
- {k:"L3",x:1140,y:688,w:300,s:"g",lab:["L3. Special-function answers:","erf, Ei, li, Γ, Jₙ"]},
- {k:"L4",x:1140,y:760,w:300,s:"g",lab:["L4. Definite integrals (Raab):","parametric + creative telescoping"]},
- {k:"L5",x:1140,y:832,w:300,s:"g",lab:["L5. Non-linear parameters:","exp(a·x), xⁿeˣ, with case splits"]},
- {k:"L6",x:1140,y:904,w:300,s:"g",lab:["L6. Zero test for exp/log constants:","Richardson + Schanuel (awaits review)"]},
  {k:"4a",x:90,y:1190,w:112,s:"b",lab:["4a. Weak","normalisation"]},
  {k:"4b",x:212,y:1190,w:112,s:"b",lab:["4b. Normal","denominator"]},
  {k:"4c",x:334,y:1190,w:112,s:"b",lab:["4c. Special","denominator"]},
@@ -248,14 +270,14 @@ const L = [
  {k:"5a",x:1055,y:1190,w:150,s:"b",lab:["5a. Parametric RDE,","limited integration"]},
  {k:"5b",x:1230,y:1190,w:140,s:"b",lab:["5b. Parametric","log-derivative"]},
  {k:"5c",x:1140,y:1290,w:170,h:76,s:"d",lab:["5c. Linear system","for cᵢ solvable?"],no:"no"},
- {k:"R",x:560,y:1452,w:380,h:48,s:"b",lab:["R. Same problem one level down, in K:","back to step 3 (stops at ℂ(x) or a curve)"]},
+ {k:"R",x:560,y:1452,w:380,h:48,s:"b",lab:["R. Same problem one level down, in K:","back to step 3 (stops at C(x) or a curve)"]},
  {k:"6",x:1080,y:1496,w:300,s:"b",lab:["6. Output: antiderivative","or proof of none"]}
 ];
 const POS={}; for(const n of L){ n.w=n.w||(n.s==="d"?150:160); n.h=n.h||(n.s==="d"?74:(n.lab.length>1?44:36)); POS[n.k]=n; }
 
 // edges: [from, to, label]  (straight or one elbow)
 const E = [
- ["0","1"],["1","2"],["2","2a"],["2","2b"],["2","2c"],
+ ["2","2a"],["2","2b"],["2","2c"],
  ["2a","3","yes"],["2b","3"],["2c","3"],
  ["M1","M2"],["M2","M3"],
  ["X1","X2","yes"],
@@ -265,20 +287,18 @@ const E = [
 const FAN = [["M","monomial: x, log u, exp u"],["A","algebraic: y over K"]];
 const TERM = [["P",930,"elementary","P1"],["X",1010,"elementary","X2"],["A",1050,"elementary","A7"]];
 
-const state={view:"combined", filter:"all", sel:null};
+const state={view:"plan", filter:"all", sel:null};
 const NS="http://www.w3.org/2000/svg";
 function el(tag, attrs, parent, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; if(parent) parent.appendChild(e); return e; }
 function combined(s){ let best=null, who=[]; for(const [k,name] of IMPL){ const x=s[k]; if(!x) continue; if(best===null||RANK[x[0]]<RANK[best]){best=x[0];who=[name];} else if(x[0]===best) who.push(name);} return [best||"u", who.join(", ")]; }
-function statusFor(n){ const s=n&&n.s; if(!s) return null; if(state.view==="combined") return combined(s)[0]; return (s[state.view]||["u"])[0]; }
+function statusFor(n){ if(!n) return null; if(state.view==="plan") return n.key==="A7"?"m2":"m1"; const s=n.s; if(!s) return null; return (s.rtb||["u"])[0]; }
 function matches(n){
   if(state.filter==="all") return true;
   if(state.filter==="minimal") return !!(n&&GAPS[n.key]);
+  if(state.filter==="m1") return !!n&&n.key!=="A7";
+  if(state.filter==="later") return !!n&&n.key==="A7";
   const s=n&&n.s; if(!s) return false;
-  const vals=IMPL.map(([k])=>s[k]?s[k][0]:"u");
-  const ver = s.rtb && (s.rtb[0]==="v"||s.rtb[0]==="c");
-  if(state.filter==="verified") return ver;
-  if(state.filter==="unverified") return !ver && vals.some(v=>v==="i");
-  if(state.filter==="gap") return vals.every(v=>v==="n"||v==="p"||v==="u");
+  if(state.filter==="verified") return !!s.rtb && (s.rtb[0]==="v"||s.rtb[0]==="c");
   return true;
 }
 function bottom(n){ return n.y + n.h/2; } function top(n){ return n.y - n.h/2; }
@@ -286,7 +306,7 @@ function left(n){ return n.x - n.w/2; } function right(n){ return n.x + n.w/2; }
 
 function draw(){
   const svg=document.getElementById("chart"); svg.textContent="";
-  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("viewBox","0 "+Y0+" "+W+" "+(H-Y0));
   const defs=el("defs",{},svg);
   for(const [id,cls] of [["ah","var(--edge)"],["ahr","var(--accent)"],["ahn","var(--n)"]]){
     const m=el("marker",{id:id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
@@ -300,10 +320,19 @@ function draw(){
   el("rect",{class:"grp",x:40,y:450,width:450,height:600,rx:12},svg);
   T(56,472,"M. Monomial t","gtitle"); T(296,470,"t = x is the rational case");
   el("rect",{class:"grp",x:640,y:450,width:280,height:640,rx:12},svg);
-  T(774,472,"A. Algebraic t","gtitle"); T(656,1080,"K = ℂ(x): purely algebraic; else mixed");
-  el("rect",{class:"optbox",x:970,y:450,width:340,height:494,rx:12},svg);
-  T(986,476,"Later extensions","gtitle");
-  T(986,496,"outside the core; L1–L5 do not change the","optt"); T(986,509,"yes/no answer, L6 removes an assumption","optt");
+  T(774,472,"A. Algebraic t","gtitle"); T(656,1080,"K = C(x): purely algebraic; else mixed");
+  // plan key in the right-hand column
+  el("rect",{class:"grp",x:990,y:450,width:320,height:330,rx:12},svg);
+  T(1006,476,"Milestone 1 and after","gtitle");
+  const sw=state.view==="plan";
+  if(sw) el("rect",{class:"f-m1",x:1006,y:494,width:16,height:16,rx:4,"stroke-width":1.6},svg); T(1030,507,"Milestone 1: every step but A7.","key");
+  T(1030,523,"C(x), at most one algebraic y over it,"); T(1030,537,"then exp and log levels on top.");
+  if(sw) el("rect",{class:"f-m2",x:1006,y:556,width:16,height:16,rx:4,"stroke-width":1.6},svg); T(1030,569,"After milestone 1: A7, the mixed case,");
+  T(1030,585,"a root above an exp or log. It reuses"); T(1030,599,"4 and 5 over the curve.");
+  T(1006,628,"In: exp(√x)/√x, log(x)·√(x³ + 1)"); T(1006,646,"Out (until A7): √(x + eˣ), ∛(log x)");
+  T(1006,676,"Not in the core: reading a typed formula,"); T(1006,690,"trig, real and special-function answers,");
+  T(1006,704,"other constants, faster methods. They"); T(1006,718,"are under \u201cOnce it works\u201d below.");
+  T(1006,748,"Dot R: RTB's status at the step (Lean).");
   el("rect",{class:"grp",x:24,y:1120,width:920,height:280,rx:12},svg);
   T(40,1144,"4. Risch differential equation y′ + a·y = b","gtitle"); T(380,1143,"used by X1 and A7; returns y, or proves there is none");
   el("rect",{class:"grp",x:966,y:1120,width:350,height:280,rx:12},svg);
@@ -382,10 +411,10 @@ function draw(){
     const lh=14, y0=n.y-(n.lab.length-1)*lh/2+4-(n.s==="d"?6:3);
     n.lab.forEach((s,i)=>el("text",{class:"ttl",x:n.x,y:y0+i*lh,"text-anchor":"middle"},g,s));
     if(t&&t.s){
-      const dy=n.s==="d"? n.y+n.h/2-15 : n.y+n.h/2+0.5; const xs=n.s==="d"?[n.x-13,n.x,n.x+13]:[n.x+n.w/2-40,n.x+n.w/2-27,n.x+n.w/2-14];
-      IMPL.forEach(([k,name],i)=>{ const sv=(t.s[k]||["u"])[0];
-        const c=el("circle",{class:"d-"+sv,cx:xs[i],cy:dy,r:6},g); el("title",{},c,name+": "+S[sv].label);
-        el("text",{class:"dotl",x:xs[i],y:dy+3,"text-anchor":"middle"},g,name[0]); });
+      const dy=n.s==="d"? n.y+n.h/2-15 : n.y+n.h/2+0.5; const xd=n.s==="d"?n.x:n.x+n.w/2-14;
+      const sv=(t.s.rtb||["u"])[0];
+      const c=el("circle",{class:"d-"+sv,cx:xd,cy:dy,r:6},g); el("title",{},c,"RTB: "+S[sv].label);
+      el("text",{class:"dotl",x:xd,y:dy+3,"text-anchor":"middle"},g,"R");
     }
     if(t&&GAPS[t.key]){ const gs=GAPS[t.key].map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i);
       const w=8+gs.length*22; const gx=n.x-n.w/2+2, gy=n.y-n.h/2-9;
@@ -396,31 +425,42 @@ function draw(){
       T(right(n)+40,n.y+4,"not elem.","ne-t","middle"); T(right(n)+2,n.y-7,"no"); }
   }
 }
-function select(k){
-  state.sel=k; draw(); const n=BY[k]; const d=document.getElementById("details"); d.textContent="";
-  if(!n) return;
-  el2("h3",d,n.t);
-  if(n.opt){ const p=el2("p",d,""); el2("span",p,"Optional").className="tag"; p.appendChild(document.createTextNode(n.opt.replace(/^Optional\. /,""))); }
-  if(n.d) el2("p",d,n.d);
-  if(n.optnote){ const p=el2("p",d,""); el2("span",p,"Optional").className="tag"; p.appendChild(document.createTextNode(n.optnote)); }
-  if(n.b){ const p=el2("p",d,""); el2("span",p,"Branches").className="tag"; const ul=el2("ul",d,""); n.b.forEach(x=>el2("li",ul,x)); }
-  if(n.r){ const p=el2("p",d,""); el2("span",p,"Recurses").className="tag"; p.appendChild(document.createTextNode(n.r)); }
-  if(SIMPLE[n.key]){ const p=el2("p",d,""); el2("span",p,"Simplest method").className="tag"; p.appendChild(document.createTextNode(SIMPLE[n.key])); }
-  if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]){ const p=el2("p",d,""); el2("span",p,"Gap "+gid).className="tag gaptag"; p.appendChild(document.createTextNode(txt)); }
-  if(n.s){ const g=el2("div",d,""); g.className="notes";
-    for(const [k,name] of IMPL){ const x=n.s[k]; if(!x) continue; el2("span",g,name).className="k";
-      const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); } }
+function paneFor(k){ return LATERKEYS.has(k)?"details-later":"details"; }
+function toolBlock(n,d,open){
   const rows=[]; (function gather(m){ for(const r of (TESTS[m.key]||[])) rows.push([m.key,r]); (m.kids||[]).forEach(gather); })(n);
-  if(rows.length){ const p=el2("p",d,""); el2("span",p,"Tests").className="tag";
+  const others=n.s?IMPL.filter(([k])=>k!=="rtb"&&n.s[k]):[];
+  if(!others.length&&!rows.length) return;
+  const det=el2("details",d,""); det.className="tools"; if(open) det.open=true;
+  el2("summary",det,"FriCAS, SymPy"+(rows.length?" and the test integrals":"")+" on this step");
+  if(others.length){ const g=el2("div",det,""); g.className="notes";
+    for(const [k,name] of others){ const x=n.s[k]; el2("span",g,name).className="k";
+      const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); } }
+  if(rows.length){ const p=el2("p",det,""); el2("span",p,"Tests").className="tag";
     p.appendChild(document.createTextNode(rows.length+" hand-picked integral"+(rows.length>1?"s":"")+" aimed at this step. Expected: E elementary, N not elementary, ? decided by RTB's certificate. \u201cChecked\u201d means the antiderivative was verified by differentiation outside Lean; \u201ccertified\u201d means RTB's Lean theorem covers it. Hover a result for the tool's output."));
-    const w=el2("div",d,""); w.className="tw-wrap"; const tb=el2("table",w,""); tb.className="tests";
+    const w=el2("div",det,""); w.className="tw-wrap"; const tb=el2("table",w,""); tb.className="tests";
     const hr=el2("tr",tb,""); ["Test","Integrand","Exp.","RTB","FriCAS","SymPy"].forEach(h=>el2("th",hr,h));
     for(const [k,r] of rows){ const tr=el2("tr",tb,""); el2("td",tr,r.id+(k!==n.key?" ("+k+")":""));
       const td=el2("td",tr,""); el2("code",td,r.f); if(r.curve){ td.appendChild(document.createTextNode(" where ")); el2("code",td,r.curve+" = 0"); }
       if(r.note){ const sm=el2("div",td,r.note); sm.className="small"; }
       el2("td",tr,r.expect);
       for(const t of ["rtb","fricas","sympy"]){ const c=r[t]; const td2=el2("td",tr,""); const pl=el2("span",td2,c[1]); pl.className="pill r-"+c[0]; pl.title=c[2]; } } }
-  if(n.kids){ const p=el2("p",d,""); p.className="small"; p.textContent="Sub-steps: "+n.kids.map(c=>c.t.split(" ")[0]).join(" ")+" (click them in the chart)."; }
+}
+function select(k, paneId){
+  const pane=paneId||paneFor(k);
+  if(pane==="details"){ state.sel=k; draw(); }
+  if(pane==="details-later") document.querySelectorAll(".card").forEach(c=>c.setAttribute("aria-pressed", c.dataset.k===k));
+  const n=BY[k]; const d=document.getElementById(pane); d.textContent="";
+  if(!n) return;
+  el2("h3",d,n.t);
+  if(n.d) el2("p",d,n.d);
+  if(SIMPLE[n.key]){ const p=el2("p",d,""); el2("span",p,"Simplest method").className="tag"; p.appendChild(document.createTextNode(SIMPLE[n.key])); }
+  if(n.b){ const p=el2("p",d,""); el2("span",p,"Branches").className="tag"; const ul=el2("ul",d,""); n.b.forEach(x=>el2("li",ul,x)); }
+  if(n.r){ const p=el2("p",d,""); el2("span",p,"Recurses").className="tag"; p.appendChild(document.createTextNode(n.r)); }
+  if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]){ const p=el2("p",d,""); el2("span",p,"Gap "+gid).className="tag gaptag"; p.appendChild(document.createTextNode(txt)); }
+  if(n.s&&n.s.rtb){ const x=n.s.rtb; const g=el2("div",d,""); g.className="notes"; el2("span",g,"RTB").className="k";
+    const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); }
+  toolBlock(n,d,pane!=="details");
+  if(n.kids){ const p=el2("p",d,""); p.className="small"; p.textContent="Sub-steps: "+n.kids.map(c=>c.t.split(" ")[0]).join(" ")+(pane==="details"?" (click them in the chart).":"."); }
 }
 function el2(tag,parent,text){ const e=document.createElement(tag); if(text) e.textContent=text; parent.appendChild(e); return e; }
 
@@ -433,30 +473,50 @@ function renderTree(nodes, parent, depth){
     const tw=document.createElement("span"); tw.className="tw"; tw.textContent="›"; sum.appendChild(tw);
     const ttl=document.createElement("span"); ttl.className="ttl"; ttl.textContent=n.t; sum.appendChild(ttl);
     const pills=document.createElement("span"); pills.className="pills";
-    if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]||["u",""]; pills.appendChild(pill(x[0], name+": "+S[x[0]].short)); }
+    if(n.s&&n.s.rtb){ const x=n.s.rtb; pills.appendChild(pill(x[0], "RTB: "+S[x[0]].short)); }
     sum.appendChild(pills); det.appendChild(sum);
     const body=document.createElement("div"); body.className="body";
-    if(n.opt) el2("p",body,n.opt);
     if(n.d) el2("p",body,n.d);
-    if(n.optnote) el2("p",body,n.optnote);
     if(n.b){ const ul=el2("ul",body,""); n.b.forEach(x=>el2("li",ul,x)); }
     if(n.r) el2("p",body,"Recurses: "+n.r);
     if(SIMPLE[n.key]) el2("p",body,"Simplest method: "+SIMPLE[n.key]);
     if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]) el2("p",body,"Gap "+gid+": "+txt);
-    if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]; if(x) el2("p",body,name+": "+S[x[0]].label+(x[1]?". "+x[1]:".")); }
+    if(n.s&&n.s.rtb){ const x=n.s.rtb; el2("p",body,"RTB: "+S[x[0]].label+(x[1]?". "+x[1]:".")); }
     det.appendChild(body);
     if(n.kids) renderTree(n.kids, det, depth+1);
     parent.appendChild(det);
   }
 }
-const lg=document.getElementById("legend");
-for(const k of ["v","c","i","p","n","u"]){ const sp=document.createElement("span"); sp.appendChild(pill(k,S[k].short)); sp.appendChild(document.createTextNode(S[k].label)); lg.appendChild(sp); }
+function legend(){
+  const lg=document.getElementById("legend"); lg.textContent="";
+  const add=(node,txt)=>{ const sp=document.createElement("span"); sp.appendChild(node); sp.appendChild(document.createTextNode(txt)); lg.appendChild(sp); };
+  if(state.view==="plan"){ for(const [c,txt] of [["m1","Milestone 1"],["m2","After milestone 1 (mixed case)"]]){ const sw=document.createElement("span"); sw.className="sw "+c; add(sw,txt); }
+    const b=document.createElement("b"); b.textContent="Dot R, RTB:"; lg.appendChild(b); }
+  for(const k of ["v","c","i","p","n","u"]) add(pill(k,S[k].short),S[k].label);
+}
+const tl=document.getElementById("legend-tools");
+for(const k of ["v","c","i","p","n","u"]){ const sp=document.createElement("span"); sp.appendChild(pill(k,S[k].short)); sp.appendChild(document.createTextNode(S[k].label)); tl.appendChild(sp); }
+// later section: one group of cards per heading
+const LL=document.getElementById("laterlist");
+for(const grp of LATER){ el2("h3",LL,grp.g); const p=el2("p",LL,grp.d); p.className="small";
+  const cards=el2("div",LL,""); cards.className="cards";
+  for(const n of grp.items){ const b=el2("button",cards,n.t); b.className="card"; b.dataset.k=n.key; b.setAttribute("aria-pressed","false");
+    if(GAPS[n.key]) el2("span",b,GAPS[n.key].map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)===i).join(" ")).className="gt";
+    b.addEventListener("click",()=>select(n.key)); } }
+// comparison table: every step with tool statuses, core first
+const CT=document.getElementById("cmp"); const hr=el2("tr",CT,""); ["Step","Best of all","RTB","FriCAS","SymPy"].forEach(h=>el2("th",hr,h));
+const cmpRows=[]; (function g(ns){ for(const n of ns){ if(n.s) cmpRows.push(n); if(n.kids) g(n.kids);} })(TREE); for(const grp of LATER) grp.items.forEach(n=>{ if(n.s) cmpRows.push(n); });
+for(const n of cmpRows){ const tr=el2("tr",CT,""); el2("td",tr,n.t.length>70?n.t.slice(0,68)+"…":n.t).title=n.t;
+  const [best,who]=combined(n.s); const tdb=el2("td",tr,""); const pb=pill(best,S[best].short); pb.title=who; tdb.appendChild(pb);
+  for(const [k,name] of IMPL){ const x=n.s[k]||["u",""]; const td=el2("td",tr,""); const pl=pill(x[0],S[x[0]].short); pl.title=x[1]||S[x[0]].label; td.appendChild(pl); }
+  tr.addEventListener("click",()=>select(n.key,"details-tools")); }
 document.getElementById("controls").addEventListener("click", e=>{
   const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.view){ state.view=b.dataset.view; document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed", x===b)); }
   if(b.dataset.filter){ state.filter=b.dataset.filter; document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed", x===b)); }
-  draw();
+  legend(); draw();
 });
+legend();
 renderTree(TREE, document.getElementById("tree"), 0);
 draw();
 }

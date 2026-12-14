@@ -147,3 +147,29 @@ const GAPS = {
  "A7": [["G1","No exp or log on a curve given by its equation (T11, T58, T59); no general RDE on a curve. Size XL."],["G2","Mordell–Weil case, as at A5."]],
  "6":  [["G6","Several total theorems on overlapping classes, each returning a Bool; antiderivatives only on separate routes. Size M once the others are done."]]
 };
+
+// Simplest correct method per step, for a slow-but-total skeleton (docs/DESIGN.md).
+const SIMPLE = {
+ "2":  "Nested computable types, one generator per level; the algorithm is written once for a field K given K's subproblem procedures, with instances for C(x), monomial extensions and algebraic extensions.",
+ "2a": "Risch's structure theorem plus a linear system with rational unknowns. The same module answers 5b.",
+ "2b": "ℚ or a number field; algebraic constants by dynamic evaluation (D5: split on zero divisors, gcds only). Simpler than factoring over number fields.",
+ "2c": "Merge adjacent algebraic generators with a primitive element (resultant, try c = 0, 1, 2, … until squarefree). Does not remove the mixed case.",
+ "M1": "Division with remainder; for exp, also split off powers of t.",
+ "M2": "Hermite's original version with Yun's squarefree factorization. Mack's linear version is the faster one. Partial fractions over a splitting field would leave the tower.",
+ "M3": "Rothstein–Trager: decide from the coefficients of R(z) alone; log terms by gcds under dynamic evaluation. Simpler to prove than Lazard–Rioboo–Trager, which avoids algebraic numbers via subresultants.",
+ "P1": "A chain of limited integrations one level down, through the single parametric RDE solver (5a).",
+ "X1": "The RDE y′ + i·u′·y = aᵢ, through 5a.",
+ "X2": "Limited integration of a₀ against u′, through 5a.",
+ "4":  "Bronstein's pipeline, but only in its parametric form (5a), so RDE, limited integration and the parametric RDE are proved once.",
+ "5a": "The one solver for every 'find y in K' problem (D3).",
+ "5b": "Linear algebra from the structure theorem, as in 2a.",
+ "5c": "One verified Gaussian elimination over a computable field, reused by 2a, 5b and the curve steps.",
+ "A1": "No integral basis: functions are W(x, y)/disc with bounded degrees, local conditions read from Puiseux expansions, solved by linear algebra. Simpler than Trager's or van Hoeij's integral bases.",
+ "A2": "The same ansatz finds the algebraic part directly. Replaces Trager's algebraic Hermite reduction.",
+ "A3": "Infinity is one more point for the Puiseux conditions.",
+ "A4": "Residues from Puiseux expansions, written in a ℚ-basis, one divisor per basis element (Trager).",
+ "A5": "Reduce mod two good primes; order of the reduced class by testing m = 1, 2, … (Pic⁰ over a finite field is finite); one principality test at the product. Full Riemann–Roch not needed.",
+ "A6": "The same linear algebra as the principality test.",
+ "A7": "Bronstein 1990/1991; torsion over a function field by specialising to constants (injective on torsion in characteristic 0). The RDE on a curve over a transcendental field is the least settled part.",
+ "6":  "Antiderivative from the same run, log part as a sum over roots."
+};

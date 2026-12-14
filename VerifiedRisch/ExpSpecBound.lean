@@ -37,10 +37,10 @@ lemma logDeriv_zpow' (a : K) (ha : a ≠ 0) (k : ℤ) :
 
 variable [CharZero K]
 
-/-- **No special pole order above `expSpecBound`.** -/
-theorem expSpecBound_spec (b : K)
-    (hconst : letI := ratFuncOfDeriv (C 0 + C b * X)
-      ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+/-- **No special order above `expSpecBound`**, given that `z′ + j b z = 0` has no nonzero solution
+for an integer `j ≠ 0`. -/
+theorem expSpecBound_spec_hom (b : K)
+    (hom : ∀ z : K, z ≠ 0 → ∀ j : ℤ, j ≠ 0 → z′ + (j : K) * b * z ≠ 0)
     (g0 : K) (res : Option (ℤ × List ℚ × K)) (hres : LogDerivRelSpec (-g0) [b] res)
     (r : ℕ) (hr : expSpecBound res < r) (e : K) (he : e ≠ 0) :
     e′ + (g0 - r * b) * e ≠ 0 := by
@@ -76,7 +76,7 @@ theorem expSpecBound_spec (b : K)
       linear_combination b * hcq
     have hj : n * q * r + p = 0 := by
       by_contra hj
-      apply exp_hom_ne b hconst z hz (-(n * q * r + p)) (by omega)
+      apply hom z hz (-(n * q * r + p)) (by omega)
       have : z′ = logDeriv z * z := by unfold logDeriv; field_simp
       rw [this, hlz]; push_cast; ring
     -- hence `r = −c / n`
@@ -92,5 +92,28 @@ theorem expSpecBound_spec (b : K)
     simp only [expSpecBound, List.headD_cons] at hr
     rw [← hrq, Int.ceil_natCast, Int.toNat_natCast] at hr
     exact lt_irrefl _ hr
+
+/-- **No special pole order above `expSpecBound`**, at an exponential level. -/
+theorem expSpecBound_spec (b : K)
+    (hconst : letI := ratFuncOfDeriv (C 0 + C b * X)
+      ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (g0 : K) (res : Option (ℤ × List ℚ × K)) (hres : LogDerivRelSpec (-g0) [b] res)
+    (r : ℕ) (hr : expSpecBound res < r) (e : K) (he : e ≠ 0) :
+    e′ + (g0 - r * b) * e ≠ 0 :=
+  expSpecBound_spec_hom b (exp_hom_ne b hconst) g0 res hres r hr e he
+
+/-- **No special degree above `expSpecBound`**: the same with `−b` in place of `b`, read off
+`logDerivRel (−g₀) [−b]`. -/
+theorem expSpecBound_spec_neg (b : K)
+    (hconst : letI := ratFuncOfDeriv (C 0 + C b * X)
+      ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (g0 : K) (res : Option (ℤ × List ℚ × K)) (hres : LogDerivRelSpec (-g0) [-b] res)
+    (r : ℕ) (hr : expSpecBound res < r) (e : K) (he : e ≠ 0) :
+    e′ + (g0 + r * b) * e ≠ 0 := by
+  have hom : ∀ z : K, z ≠ 0 → ∀ j : ℤ, j ≠ 0 → z′ + (j : K) * -b * z ≠ 0 := fun z hz j hj ↦ by
+    have := exp_hom_ne b hconst z hz (-j) (neg_ne_zero.mpr hj)
+    push_cast at this; convert this using 2; ring
+  have := expSpecBound_spec_hom (-b) hom g0 res hres r hr e he
+  rwa [show g0 - r * -b = g0 + r * b by ring] at this
 
 end VerifiedRisch

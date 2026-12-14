@@ -1,4 +1,4 @@
-import VerifiedRisch.Check.Expr
+import AntiderivCheck.Expr
 
 /-!
 # A value-preserving rewrite for `exp` and `log`
@@ -10,7 +10,7 @@ atoms: `log (x ^ 2)` becomes `2 * log x`, `exp (2 * x + 1)` becomes `exp x ^ 2 *
 Each rule is an identity of `Real.log` (which is `log |·|`) or `Real.exp` on that domain.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 namespace Expr
 
@@ -182,4 +182,4 @@ theorem rw_sound (e : Expr) (x : ℝ) (h : Good e x) : Good (rw e) x ∧ eval (r
 
 end Expr
 
-end VerifiedRisch.Check
+end AntiderivCheck

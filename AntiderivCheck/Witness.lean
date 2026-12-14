@@ -1,5 +1,5 @@
-import VerifiedRisch.Check.IntervalFun
-import VerifiedRisch.Check.Main
+import AntiderivCheck.IntervalFun
+import AntiderivCheck.Main
 
 /-!
 # A witness point: the domain is not empty
@@ -11,7 +11,7 @@ neighbourhood of good points. Together with `hasDerivAt_of_check` this gives
 `hasDerivAt_near`: `F′ = f` on a whole neighbourhood of `x₀`, so the theorem is never vacuous.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 open Expr Filter Topology
 
@@ -155,4 +155,4 @@ theorem hasDerivAt_near {F f : Expr} {fuel : ℕ} (h : check F f fuel = true) {x
   exact ((eventually_good F gF).and (eventually_good f gf)).mono
     fun y hy => hasDerivAt_of_check h hy.1 hy.2
 
-end VerifiedRisch.Check
+end AntiderivCheck

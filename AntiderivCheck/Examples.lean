@@ -1,4 +1,4 @@
-import VerifiedRisch.Check.Main
+import AntiderivCheck.Main
 
 /-!
 # Examples of the checker
@@ -7,7 +7,7 @@ Each `check` is evaluated by the Lean kernel (`decide +kernel`), so the resultin
 the kernel and the standard axioms only, not on compiled code.
 -/
 
-namespace VerifiedRisch.Check.Examples
+namespace AntiderivCheck.Examples
 
 open Expr
 
@@ -53,4 +53,4 @@ example : check (div (exp (mul (const 2) var)) (const 2)) (mul (exp var) (exp (a
 example : check (div (pow (log var) 2) (const 2)) (div (log (pow var 2)) var) = false := by
   decide +kernel
 
-end VerifiedRisch.Check.Examples
+end AntiderivCheck.Examples

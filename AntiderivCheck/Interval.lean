@@ -9,7 +9,7 @@ Results are rounded outward to multiples of `2 ^ -prec` to keep the numbers smal
 Every operation has a membership lemma.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 abbrev Iv := ℚ × ℚ
 
@@ -124,4 +124,4 @@ theorem mem_pow {I : Iv} {v : ℝ} (h : Mem I v) (n : ℕ) : Mem (pow I n) (v ^ 
 
 end Iv
 
-end VerifiedRisch.Check
+end AntiderivCheck

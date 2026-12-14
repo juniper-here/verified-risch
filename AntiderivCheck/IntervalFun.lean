@@ -1,4 +1,4 @@
-import VerifiedRisch.Check.Interval
+import AntiderivCheck.Interval
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 * roots: a candidate found by bisection, accepted only if `m ^ q` confirms it.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 namespace Iv
 
@@ -203,4 +203,4 @@ theorem le_rootHi {b U : ℚ} {q : ℕ} (hb : 0 < b) (hq : 0 < q) (h : rootHi b 
 
 end Iv
 
-end VerifiedRisch.Check
+end AntiderivCheck

@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 fail() { echo "FAIL: $*"; exit 1; }
 
 echo "== sorry/admit scan"
-if grep -rnwE 'sorry|admit' --include='*.lean' VerifiedRisch VerifiedRisch.lean \
+if grep -rnwE 'sorry|admit' --include='*.lean' VerifiedRisch VerifiedRisch.lean AntiderivCheck AntiderivCheck.lean \
      | grep -vE ':[0-9]+:\s*(--|/-|\*)'; then
   fail "sorry or admit in source"
 fi

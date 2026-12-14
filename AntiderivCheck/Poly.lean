@@ -12,7 +12,7 @@ implies `Poly.eval v p = 0` for every `v`. Completeness is not claimed: `isZero`
 cancellation between equal monomials.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 abbrev Mono := List ℕ
 
@@ -192,4 +192,4 @@ theorem eval_eq_zero_of_isZero {p : Poly} (h : isZero p = true) (v : ℕ → ℝ
 
 end Poly
 
-end VerifiedRisch.Check
+end AntiderivCheck

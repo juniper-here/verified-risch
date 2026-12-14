@@ -1,5 +1,5 @@
-import VerifiedRisch.Check.Expr
-import VerifiedRisch.Check.Poly
+import AntiderivCheck.Expr
+import AntiderivCheck.Poly
 
 /-!
 # Expressions as quotients of polynomials in their atoms
@@ -9,7 +9,7 @@ as `n / d` with `n d : Poly` over the atom numbers. `val A x` evaluates atom `i`
 `eval_toRF` says that, wherever `e` is good, `d` does not vanish and `e = n / d`.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 open Expr
 
@@ -117,4 +117,4 @@ theorem eval_toRF {A : List Expr} (e : Expr) {r : Poly × Poly} (x : ℝ) (he : 
     refine ⟨by simp [hp1], ?_⟩
     simp [eval, hp2, div_pow]
 
-end VerifiedRisch.Check
+end AntiderivCheck

@@ -1,4 +1,4 @@
-import VerifiedRisch.Check.RatFn
+import AntiderivCheck.RatFn
 
 /-!
 # Using the relations `r ^ q = u` of root atoms
@@ -9,7 +9,7 @@ wherever `r ^ q` divides a term, so its value is `du` times the old value. Since
 a zero after rewriting means a zero before.
 -/
 
-namespace VerifiedRisch.Check
+namespace AntiderivCheck
 
 open Expr
 
@@ -104,4 +104,4 @@ theorem relOK_of_mem_rels {A : List Expr} {x : ℝ} (hA : ∀ a ∈ A, Good a x)
   rw [hval, eval, Real.rpow_inv_natCast_pow hpos.le hq.ne', he]
   field_simp
 
-end VerifiedRisch.Check
+end AntiderivCheck

@@ -111,7 +111,7 @@ const TREE = [
   b:["RTB: a Bool / Option Bool answer proved to match HasElementaryIntegral; antiderivatives printed for some classes","FriCAS: an antiderivative, or the unevaluated integral, which claims non-elementarity but does not prove it; unimplemented paths raise errors","SymPy: an antiderivative, NonElementaryIntegral, or NotImplementedError"],
   s:{rtb:["v","The headline theorems cover the yes/no answer. Antiderivatives are verified on some routes (integrateTF for exp/log towers over ℚ(x), antiCheck on radical curves), and rtb says which theorem backs each answer it prints."],fricas:["i",""],sympy:["i",""]}},
  {t:"L. Later extensions, outside the minimal core",
-  d:"None of these changes whether an integral is elementary. They change the form of the answer, or answer integrals that are not elementary. Scope decision of 14 December 2026: build and verify the core first, these later.",
+  d:"L1–L5 do not change whether an integral is elementary; L6 removes an assumption the core makes about constants. L1–L5 change the form of the answer, or answer integrals that are not elementary. Scope decision of 14 December 2026: build and verify the core first, these later.",
   kids:[
   {t:"L1. Real form: complex log pairs → atan",
    d:"Pair conjugate residues and turn each log pair into arctangents (LogToAtan / LogToReal), so the answer is real and continuous. Over ℂ the log pairs are already a correct answer.",
@@ -127,7 +127,10 @@ const TREE = [
    s:{rtb:["n",""],fricas:["u","Not assessed; FriCAS's definite integration evaluates elementary antiderivatives at the limits."],sympy:["u","Not assessed; its definite integration uses other methods (Meijer G)."]}},
   {t:"L5. Symbolic parameters entering non-linearly (exp(a·x), xⁿ·eˣ)",
    d:"When a parameter enters non-linearly, the answer can depend on its value: ∫exp(a·x) is exp(a·x)/a unless a = 0, and ∫xⁿeˣ is elementary exactly when n is a non-negative integer. This needs a case split on the parameter, beyond the core. Parameters entering linearly are already handled by 5.",
-   s:{rtb:["n","Constants are fixed numbers."],fricas:["p","Treats parameters as generic constants: exp(a*x)/a with no a = 0 case; xⁿeˣ is answered with an incomplete Γ."],sympy:["p","risch_integrate returns a Piecewise for exp(a*x); xⁿeˣ raises NotImplementedError."]}}
+   s:{rtb:["n","Constants are fixed numbers."],fricas:["p","Treats parameters as generic constants: exp(a*x)/a with no a = 0 case; xⁿeˣ is answered with an incomplete Γ."],sympy:["p","risch_integrate returns a Piecewise for exp(a*x); xⁿeˣ raises NotImplementedError."]}},
+  {t:"L6. Unconditional zero test for exp/log constants (Richardson + Schanuel)",
+   d:"The core assumes its constant field has a decidable zero test (2b). For constants built from exp and log, Richardson's algorithm decides zero assuming Schanuel's conjecture. OpenAI published a Lean proof of Schanuel's conjecture on 12 December 2026 (openai/math); it was reported to build independently with only the standard axioms, but its definitions and proof have not yet been reviewed. Once that proof is better verified, a verified Richardson algorithm on top of it would remove the assumption for these constants. Waiting on that review.",
+   s:{rtb:["p","Transcendental constants handled only under the hypotheses LogRel / LogRelGS, not by a general zero test."],fricas:["n","No Richardson-style zero test; relies on heuristics."],sympy:["n","Heuristic simplification only."]}}
   ]}
  ]}
 ];

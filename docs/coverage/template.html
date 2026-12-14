@@ -185,11 +185,12 @@ const L = [
  {k:"A6",x:cx.A,y:902,s:"b",lab:["A6. h with div h = n·D","(Riemann–Roch)"]},
  {k:"A7",x:cx.A,y:978,w:240,s:"b",lab:["A7. If K is transcendental:","RDE on the curve"]},
  {k:"cA7",to:"4",x:935,y:978,w:96,h:24,s:"c",lab:["uses 4, 5"]},
- {k:"L1",x:1140,y:552,w:300,s:"g",lab:["L1. Real form: complex log pairs → atan"]},
- {k:"L2",x:1140,y:624,w:300,s:"g",lab:["L2. tan and atan as generators","(hypertangent case)"]},
- {k:"L3",x:1140,y:700,w:300,s:"g",lab:["L3. Special-function answers:","erf, Ei, li, Γ, Jₙ"]},
- {k:"L4",x:1140,y:776,w:300,s:"g",lab:["L4. Definite integrals (Raab):","parametric + creative telescoping"]},
- {k:"L5",x:1140,y:852,w:300,s:"g",lab:["L5. Non-linear parameters:","exp(a·x), xⁿeˣ, with case splits"]},
+ {k:"L1",x:1140,y:548,w:300,s:"g",lab:["L1. Real form: complex log pairs → atan"]},
+ {k:"L2",x:1140,y:616,w:300,s:"g",lab:["L2. tan and atan as generators","(hypertangent case)"]},
+ {k:"L3",x:1140,y:688,w:300,s:"g",lab:["L3. Special-function answers:","erf, Ei, li, Γ, Jₙ"]},
+ {k:"L4",x:1140,y:760,w:300,s:"g",lab:["L4. Definite integrals (Raab):","parametric + creative telescoping"]},
+ {k:"L5",x:1140,y:832,w:300,s:"g",lab:["L5. Non-linear parameters:","exp(a·x), xⁿeˣ, with case splits"]},
+ {k:"L6",x:1140,y:904,w:300,s:"g",lab:["L6. Zero test for exp/log constants:","Richardson + Schanuel (awaits review)"]},
  {k:"4a",x:90,y:1190,w:112,s:"b",lab:["4a. Weak","normalisation"]},
  {k:"4b",x:212,y:1190,w:112,s:"b",lab:["4b. Normal","denominator"]},
  {k:"4c",x:334,y:1190,w:112,s:"b",lab:["4c. Special","denominator"]},
@@ -253,9 +254,9 @@ function draw(){
   T(56,472,"M. Monomial t","gtitle"); T(296,470,"t = x is the rational case");
   el("rect",{class:"grp",x:640,y:450,width:280,height:640,rx:12},svg);
   T(774,472,"A. Algebraic t","gtitle"); T(656,1080,"K = ℂ(x): purely algebraic; else mixed");
-  el("rect",{class:"optbox",x:970,y:450,width:340,height:440,rx:12},svg);
+  el("rect",{class:"optbox",x:970,y:450,width:340,height:494,rx:12},svg);
   T(986,476,"Later extensions","gtitle");
-  T(986,496,"outside the core: the yes/no answer for","optt"); T(986,509,"elementary integrals does not change","optt");
+  T(986,496,"outside the core; L1–L5 do not change the","optt"); T(986,509,"yes/no answer, L6 removes an assumption","optt");
   el("rect",{class:"grp",x:24,y:1120,width:920,height:280,rx:12},svg);
   T(40,1144,"4. Risch differential equation y′ + a·y = b","gtitle"); T(380,1143,"used by X1 and A7; returns y, or proves there is none");
   el("rect",{class:"grp",x:966,y:1120,width:350,height:280,rx:12},svg);

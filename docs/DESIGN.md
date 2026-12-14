@@ -17,11 +17,12 @@ Assumptions:
   Curves/ 13k, Torsion/ 38k, Jacobian/ 15k, and Computable/ 109k. Most of RTB is the
   394k-line Mixed/ directory of special cases.
 
-## 1. The theorem, and five decisions that cut across steps
+## 1. The theorem, and six decisions that cut across steps
 
 **Theorem.**
 - *Input:* a reduced elementary tower T over a constant field C, and an element f of its field.
-  C must have computable arithmetic and a zero test, which ℚ and number fields do.
+  C must have computable arithmetic, a zero test, and a way to find the integer roots of a
+  polynomial over C (`intRoots`, D6). ℚ and number fields have all three.
   T is built from x, then logs, exponentials and algebraic generators.
 - *Output:* `integrate T f` is either an explicit elementary g with g′ = f, or a proof that
   f has no elementary integral.
@@ -110,9 +111,32 @@ Assumptions:
   them. Over a transcendental field it does not, and the mixed case needs an integral basis
   (A7, "Does the ansatz extend?").
 
+**D6. The field interface finds integer roots (added 2026-12-14).**
+- *What:* `RischOps` has one more operation, `intRoots p`, and `RischField` its specification:
+  for a nonzero polynomial p whose coefficients are constants, n ∈ `intRoots p` exactly when
+  p(n) = 0, for every integer n.
+- *Why it is needed:* the parametric RDE over K(t) has to bound the pole order of a solution at
+  each factor of the denominator, and its degree. Both bounds are "the largest natural root of a
+  polynomial with constant coefficients": the indicial polynomial for poles, and t − κ for the
+  special degree at a log level. Arithmetic and a zero test alone cannot find that root in
+  general: testing n = 0, 1, 2, … never knows when to stop, and a zero test gives no bound on
+  where the roots lie. Bronstein's algorithms ask for the same
+  thing. Before D6 the interface had no way to supply it, so the generic K(t) step could not be
+  written.
+- *What it changes:* only which constant fields the generic code accepts: a field must now also
+  supply `intRoots`. It does not change the milestone theorem, which is for ℚ and number fields:
+  over ℚ, `ratIntRoots` filters RTB's rational-root candidates and is proved exact
+  (`ratIntRoots_spec`); over a number field it is planned in MILESTONES 1.3. Tower levels need no
+  new hypothesis: the constants of K(t) are those of K (no new constants), so K(t)'s `intRoots`
+  reads each coefficient's value in K and calls K's.
+- *In practice:* a field that can supply the other three procedures (integrate, parametric RDE,
+  log-derivative test) already has to solve this problem inside them, so no field of interest is
+  lost.
+
 **The skeleton as two generic constructions.**
 - Write the algorithm for a field K given procedures for K's subproblems: integrate in K, the
-  parametric RDE in K, the log-derivative test in K, and arithmetic with a zero test.
+  parametric RDE in K, the log-derivative test in K, arithmetic with a zero test, and the integer
+  roots of a polynomial with constant coefficients (D6).
 - Then build these instances:
   - C(x), which is just the monomial x over C, so no separate base case is needed.
   - Monomial extensions: K(t) from K, with t = log u or exp u.

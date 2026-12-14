@@ -1,0 +1,38 @@
+name: pages
+
+# Publishes the coverage chart (docs/coverage/index.html, built by docs/coverage/build.py and
+# committed) to GitHub Pages on every push to main.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/coverage/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage the chart
+        run: |
+          mkdir -p site
+          cp docs/coverage/index.html site/index.html
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -20,6 +20,9 @@ already has a verified integrator. Every answer it gives is proved correct, and 
 input. Not proved yet: that it never gives up, and the parametric Risch equation and
 log-derivative test that let levels stack into a tower. Details: [PROGRESS.md](PROGRESS.md).
 
+Coverage chart (the steps of the algorithm, what is proved, and how other tools compare):
+<https://juniper-here.github.io/verified-risch/>, rebuilt from `docs/coverage` on every push.
+
 Status and plan: [PROGRESS.md](PROGRESS.md). Prior work and why the plan builds on
 RischTragerBronstein: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).

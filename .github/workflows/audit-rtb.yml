@@ -94,5 +94,5 @@ jobs:
           fi
           mkdir -p "results/$REV"
           cp out/*.txt "results/$REV/"
-          echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "results/$REV/run.txt"
+          echo "run: GitHub Actions run $GITHUB_RUN_ID" > "results/$REV/run.txt"
           git add results && git commit -qm "audit results for RTB $REV" && git push origin audit-results

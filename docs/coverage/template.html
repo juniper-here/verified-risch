@@ -126,6 +126,18 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
     <div class="chartwrap"><svg id="chart" role="img" aria-label="Flowchart of the Risch algorithm: rewrite the integrand, build a tower of exp, log and algebraic generators, then dispatch on the top generator into one monomial case (x, log, exp) and one algebraic case, with later extensions set apart, each ending in elementary or not elementary, with recursion one level down and calls to the differential-equation solver and parametric problems."></svg></div>
     <p class="small">This is the minimal core of the Risch algorithm, with nothing that duplicates another step: one procedure for every monomial generator, in Bronstein's sense of t transcendental over K with t′ a polynomial in t (x, log u, exp u; the rational case is t = x), and one for algebraic generators, where Trager's purely algebraic case is the base and the mixed case adds only A7. Boxes are steps, diamonds are decisions, and a red tag is the exit "not elementary", which is a proof when the step is complete. Dashed orange pills mark where a step uses a subroutine (4 or 5); click one to see that subroutine. Solid orange arrows are the recursion: the cancellation cases (4h, 5a) hand the same kind of problem to the field one level down through R, which goes back to step 3 until the bottom of the tower. The three dots under each step are RTB, FriCAS and SymPy, left to right. Clicking a step also lists the hand-picked test integrals aimed at it, with each tool's result. The dashed panel on the right lists extensions kept out of the core for now. Red tags G1 to G8 mark what is left for a minimal full Risch algorithm if RTB's code can be reused (listed below the chart, details in docs/GAPS.md).</p>
   </div>
+  <div class="panel" id="design">
+    <h2>Slow but total: the simplest correct method at each step</h2>
+    <p class="small">The target is one theorem: for every integrand in a reduced exp/log/algebraic tower over a computable constant field, the algorithm returns an antiderivative or proves there is none. Speed is ignored; faster methods replace steps later. Click a step to see its method (details in docs/DESIGN.md).</p>
+    <ul class="small">
+      <li><b>Computable, not just total:</b> every Lean function halts, and a noncomputable one could decide by classical logic, so the algorithm must run on explicit data.</li>
+      <li><b>Constants:</b> dynamic evaluation (gcds only) instead of factoring over number fields.</li>
+      <li><b>One parametric RDE solver</b> for the RDE, limited integration and the cancellation cases.</li>
+      <li><b>One structure-theorem module</b> for tower reduction (2a) and the log-derivative problem (5b).</li>
+      <li><b>Curves without an integral basis:</b> a discriminant ansatz with Puiseux conditions, then linear algebra.</li>
+      <li><b>Missing, assuming RTB's general parts are reused:</b> about 40–115k lines without the mixed case (A7), 70–195k with it.</li>
+    </ul>
+  </div>
   <div class="panel" id="gaps">
     <h2>Left for a minimal full Risch, if RTB's code can be reused</h2>
     <p class="small">RTB's top theorems decide elementarity totally, but only on a checked class of inputs, in several versions, and return a yes/no answer. Ranked by how much each gap blocks the goal; sizes are rough (S days, M weeks, L one to three months, XL longer or new mathematics).</p>
@@ -392,6 +404,7 @@ function select(k){
   if(n.optnote){ const p=el2("p",d,""); el2("span",p,"Optional").className="tag"; p.appendChild(document.createTextNode(n.optnote)); }
   if(n.b){ const p=el2("p",d,""); el2("span",p,"Branches").className="tag"; const ul=el2("ul",d,""); n.b.forEach(x=>el2("li",ul,x)); }
   if(n.r){ const p=el2("p",d,""); el2("span",p,"Recurses").className="tag"; p.appendChild(document.createTextNode(n.r)); }
+  if(SIMPLE[n.key]){ const p=el2("p",d,""); el2("span",p,"Simplest method").className="tag"; p.appendChild(document.createTextNode(SIMPLE[n.key])); }
   if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]){ const p=el2("p",d,""); el2("span",p,"Gap "+gid).className="tag gaptag"; p.appendChild(document.createTextNode(txt)); }
   if(n.s){ const g=el2("div",d,""); g.className="notes";
     for(const [k,name] of IMPL){ const x=n.s[k]; if(!x) continue; el2("span",g,name).className="k";
@@ -427,6 +440,7 @@ function renderTree(nodes, parent, depth){
     if(n.optnote) el2("p",body,n.optnote);
     if(n.b){ const ul=el2("ul",body,""); n.b.forEach(x=>el2("li",ul,x)); }
     if(n.r) el2("p",body,"Recurses: "+n.r);
+    if(SIMPLE[n.key]) el2("p",body,"Simplest method: "+SIMPLE[n.key]);
     if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]) el2("p",body,"Gap "+gid+": "+txt);
     if(n.s) for(const [k,name] of IMPL){ const x=n.s[k]; if(x) el2("p",body,name+": "+S[x[0]].label+(x[1]?". "+x[1]:".")); }
     det.appendChild(body);

@@ -1,0 +1,319 @@
+# Design: the simplest slow-but-total Risch algorithm
+
+2026-12-14. The user's target: a proof that the Risch algorithm halts and returns a correct answer
+on every integrand, with each step done by the simplest correct method, however slow. That
+proof is the skeleton; faster methods can be swapped in later, step by step.
+
+Section 1 gives the theorem and the decisions that cut across steps. Section 2 goes step by step
+through the coverage chart (docs/coverage). Section 3 sums the missing work. Section 4 lists where
+this note corrects the first sketch, and section 5 lists the literature used.
+
+Assumptions:
+- RTB (RischTragerBronstein, `abeb546`) eventually gets an Apache-2.0 license, so its code can be
+  reused (docs/GAPS.md).
+- "Mathlib" means the Mathlib v4.34.0 pinned here, checked by grep, not from memory.
+- Sizes are rough guesses in thousands of Lean lines (k), and could be off by a factor of two.
+  For scale, RTB is 654k lines, but its general machinery is much smaller: Liouville/ is 5k,
+  Curves/ 13k, Torsion/ 38k, Jacobian/ 15k, and Computable/ 109k. Most of RTB is the
+  394k-line Mixed/ directory of special cases.
+
+## 1. The theorem, and five decisions that cut across steps
+
+**Theorem.**
+- *Input:* a reduced elementary tower T over a constant field C, and an element f of its field.
+  C must have computable arithmetic and a zero test, which ℚ and number fields do.
+  T is built from x, then logs, exponentials and algebraic generators.
+- *Output:* `integrate T f` is either an explicit elementary g with g′ = f, or a proof that
+  f has no elementary integral.
+- *Scope of the result:* this holds in every differential field that realizes T and has no new
+  constants, which is RTB's model semantics. Proving that the user's actual function gives such a
+  field is a separate layer (G3 in GAPS.md), as is the parser.
+
+**D1. "Halts" is free in Lean. The real content is that the algorithm is computable.**
+- Every Lean function terminates.
+- A `noncomputable` definition can decide anything by classical logic, for example
+  `if HasElementaryIntegral f then … else …`. A theorem about such a function would be true
+  and worthless.
+- So the algorithm must be a computable function on explicit data (polynomials as lists,
+  numbers in ℚ or a number field), with a proof that it agrees with Mathlib's mathematics.
+- Mathlib's `Polynomial` is noncomputable, so this data layer plus its correspondence proofs is
+  a real cost. RTB's Computable/ directory (109k lines) is that layer for its own types.
+
+**D2. Algebraic constants by dynamic evaluation (D5), not by factoring.**
+- An algebraic constant is a residue class z mod p(z), with p squarefree but not necessarily
+  irreducible.
+- When a zero test meets a zero divisor a(z), split p into gcd(a, p) and p / gcd(a, p), and
+  continue on both branches.
+- Only gcds are needed. There is no factorization over ℚ or over number fields, and no
+  irreducibility proof.
+- *Correctness:* each branch is right at every root of its p, because evaluating at a root is a
+  ring homomorphism. The output is a finite case split over roots, which is exactly the shape of a
+  log part written as a sum over the roots of a polynomial.
+- *Equivalent but simpler than:* complete factorization (Trager's norm method over number fields,
+  Berlekamp–Zassenhaus or van Hoeij over ℚ). Optimise later.
+
+**D3. One parametric RDE solver for every "find y in K" problem.**
+- The parametric RDE asks: find y ∈ K and constants cᵢ with y′ + a·y = Σ cᵢbᵢ (step 5a).
+- It covers the plain RDE (one bᵢ), limited integration (a = 0), the polynomial part for
+  t = x or log u (P1), the constant term for exp (X2), and the cancellation cases of the RDE.
+- Proving one procedure, parametric from the start, replaces proving the RDE, limited
+  integration and the parametric RDE separately.
+- *Simpler than:* Bronstein's separate chapter 6 (RDE) and chapter 7 (parametric) algorithms,
+  which mirror each other.
+
+**D4. One structure-theorem module for tower reduction (2a) and the log-derivative problem (5b).**
+- Risch's structure theorem says when a new log or exp is algebraic over the tower.
+- For a new exp(u), it is algebraic over K exactly when u = c + Σ rᵢ·(log arguments) + Σ sⱼ·(exp
+  arguments) with rᵢ, sⱼ rational and c constant. There is a similar statement for log.
+- Deciding this is a finite linear system: clear denominators and compare coefficients to get
+  equations over C, then take the solutions with rational coordinates. In a number field, use
+  coordinates in a ℚ-basis.
+- The same test answers "is n·f = v′/v + Σ cᵢwᵢ" (5b), which the RDE needs in its cancellation
+  cases. SymPy's `risch.py` does this the same way (`is_log_deriv_k_t_radical`).
+- Mathlib has neither the theorem nor the test.
+- RTB checks independence by certificates and normalises some dependent nodes (`normDep_spec`),
+  but has no general theorem.
+
+**D5. On curves, no integral basis.**
+- Integral functions on F(x, y) = 0 have denominators dividing the discriminant. So they lie in
+  the finite-dimensional space W(x, y)/disc with bounded degrees.
+- Conditions at the special points become linear conditions on the coefficients of W, read
+  from Puiseux expansions there, with infinity treated as one more point.
+- The algebraic part of the integral, Riemann–Roch spaces, the principality test and finding h
+  with div(h) = n·D are then all linear algebra over C.
+- RTB's Curves/ directory already works this way: `Ansatz.lean` (the W/(disc·D) ansatz with
+  degree bounds), certified Puiseux branches, `decideRF_spec` and `decideLog_spec`.
+- *Equivalent but simpler than:* an integral basis (Trager's discriminant method, or van Hoeij's
+  Puiseux method) followed by Trager's algebraic Hermite reduction. Optimise later.
+
+**The skeleton as two generic constructions.**
+- Write the algorithm for a field K given procedures for K's subproblems: integrate in K, the
+  parametric RDE in K, the log-derivative test in K, and arithmetic with a zero test.
+- Then build these instances:
+  - C(x), which is just the monomial x over C, so no separate base case is needed.
+  - Monomial extensions: K(t) from K, with t = log u or exp u.
+  - Algebraic extensions: K(y) from K.
+- The recursion is on the height of the tower. This is the design of Bronstein's book. It keeps
+  each step's proof local to one level.
+
+## 2. Step by step
+
+Each entry gives the method chosen, the faster method it stands in for, what Mathlib and RTB
+already have, and what is missing.
+
+**0–1. Input and rewriting** (outside the core theorem; G3)
+- *Method:* add one generator per exp, log or root node, then reduce (2a). Rewrite trig as
+  exp(i·u) and inverse trig as logs, with i an algebraic constant (D2).
+- *Have:* RTB's parser is unverified.
+- *Missing:* a verified front end and the link to actual functions, L (10–30k). This is not
+  part of the core.
+
+**2. The tower and its arithmetic** (D1)
+- *Method:* nested computable types, with rational functions over the level below at each
+  level, or polynomials modulo the minimal polynomial for an algebraic level.
+- *Have:* RTB has fixed tower shapes (NestTower, MTower, Tower3).
+- *Missing:* one generic recursive representation with its correspondence proofs, M (5–15k).
+
+**2a. Is the new exp or log independent?** (D4)
+- *Method:* the structure theorem plus a rational linear system.
+- *Stands in for:* nothing faster in practice. This is the standard method.
+- *Missing:* the theorem and the test, M to L (5–15k), shared with 5b.
+
+**2b. Constants** (D2)
+- *Method:* the constant field is ℚ or a number field, with algebraic constants by dynamic
+  evaluation.
+- *Excluded:* transcendental constants (e, π, log 2) stay out until L6, which needs Schanuel.
+- *Have:* Mathlib has number fields but no computable arithmetic. RTB has computable number
+  field towers (NFTower) and Kronecker irreducibility.
+- *Missing:* the dynamic-evaluation layer with its proof, M (3–8k).
+
+**2c. Algebraic generators: one generator per level**
+- *Method:* adjacent algebraic generators merge into one with a primitive element θ = y₁ + c·y₂.
+  - Get its minimal polynomial by a resultant.
+  - Try c = 0, 1, 2, … until the result is squarefree; only finitely many c fail.
+  - Express y₁ and y₂ as polynomials in θ by linear algebra.
+- *Also needed:* the curve's constant field, that is, whether F is irreducible over ℚ̄ and not
+  just over ℚ, for example y² = 2x². Dynamic evaluation over the constants handles a split when
+  it shows up. RTB has a checked certificate for geometric irreducibility (`geomIrr_of_subsets`),
+  but finding the certificate is not proved total there, as far as I can see.
+- *Have:* Mathlib has the primitive element theorem (`Field.exists_primitive_element`),
+  noncomputably.
+- *Missing:* computable merging, M (4–12k).
+- *Correction to the first sketch:* merging only works for generators that are next to each
+  other in the tower. In √(x + exp(√x)) a transcendental generator sits between the two roots.
+  That is the mixed case (A7), and it stays.
+
+**3, M1. Split off the polynomial part and the special part**
+- *Method:* division with remainder. For exp, also split off the powers of t.
+- *Have:* RTB has this for its tower types. *Missing:* generic version, S (under 2k).
+
+**M2. Hermite reduction over K[t]**
+- *Method:* Hermite's original quadratic version, with squarefree factorization (Yun) and the
+  extended Euclidean algorithm.
+- *Stands in for:* Mack's linear version.
+- *Not chosen:* Horowitz–Ostrogradsky (one linear system) is not simpler to prove, because its
+  existence proof goes through Hermite anyway.
+- *Not chosen:* partial fractions over a splitting field. For t = x it needs a complete
+  factorization of the denominator over ℚ̄. For t = log u or exp u it is wrong: splitting over K̄
+  adds algebraic functions and leaves the tower. So the answer to the question "plain partial
+  fractions instead of Hermite?" is no.
+- *Have:* Mathlib has partial fractions (noncomputable) and squarefree theory. RTB has Hermite
+  inside its deciders.
+- *Missing:* generic version, S to M (2–5k).
+
+**M3. Residues and the log part**
+- *Method:* Rothstein–Trager. Let R(z) = res_t(D, A − z·D′).
+  - The decision only needs R's coefficients: the log part exists exactly when R is a constant
+    multiple of a polynomial over C. No roots are computed for the yes or no.
+  - The log terms are Σ over the roots α of R of α·log gcd(D, A − α·D′), with the gcd computed
+    under dynamic evaluation (D2).
+- *Stands in for:* Lazard–Rioboo–Trager, which uses subresultants to avoid computing with
+  algebraic numbers. That is faster, but its proof needs subresultant theory, which Mathlib
+  lacks.
+- *Have:* Mathlib has resultants, including the product-of-roots formula
+  (`resultant_eq_prod_roots_sub`). RTB has a resultant-free residue test and log parts as sums
+  over roots.
+- *Missing:* generic Rothstein–Trager with dynamic evaluation, M (4–12k).
+
+**P1, X1, X2. Polynomial part, Laurent terms, constant term**
+- *Method:* each coefficient becomes a parametric RDE call one level down (D3).
+  - P1: a chain of limited integrations, from the top degree down.
+  - X1: the RDE y′ + i·u′·y = aᵢ.
+  - X2: limited integration of a₀ against u′.
+- *Missing:* glue only, S (1–3k), once D3 exists.
+
+**4 and 5a. The parametric RDE** (D3)
+- *Method:* Bronstein's pipeline, in its parametric form, since nothing simpler is total:
+  weak normalisation, normal and special denominators, degree bounds, SPDE, no-cancellation and
+  cancellation. The cancellation cases call 5b and a recursive solve one level down. Cruder bounds
+  don't help there, because the bound itself depends on whether a is a log derivative.
+- *Have:* RTB has this for exp/log towers over ℚ(x) (`integrateTF`) and over a curve over the
+  constants (`elM`).
+- *Missing:* one version over any K that has the four subproblem procedures, including K an
+  algebraic function field, which exp over a curve needs. L (10–25k), depending on how much of
+  RTB's code generalises.
+
+**5b. Parametric log-derivative problem** (D4)
+- *Missing:* glue only, S, shared with 2a.
+
+**5c. Linear systems for the constants**
+- *Method:* Gaussian elimination over a computable field. It also serves D4, D5 and A4–A6.
+- *Have:* Mathlib's matrix rank is noncomputable. RTB has computable linear algebra in places.
+- *Missing:* one verified solver, S to M (1–4k).
+
+**R. Recursion**
+- *Method:* induction on the height of the tower. *Missing:* S.
+
+**A1–A3. Integral basis, algebraic Hermite, infinity** (D5)
+- *Method:* replaced by the ansatz plus Puiseux conditions.
+- *Have:* RTB has this for curves over ℚ and fixed constant fields (Curves/).
+- *Missing:* number-field constants through dynamic evaluation, and a proved-total search for
+  the Puiseux certificates, M (5–15k), together with A4–A6.
+
+**A4. Residues to divisors**
+- *Method:* compute the residues from the Puiseux expansions. Write them in a ℚ-basis to get
+  one divisor per basis element (Trager).
+- *Have:* RTB has this (`decideLog`, ℚ-coordinates).
+
+**A5. Torsion**
+- *Method:* reduce the curve modulo two good primes p ≠ q. The order of the reduced divisor
+  modulo each prime is found by testing m = 1, 2, … for principality; this ends because Pic⁰
+  over a finite field is finite. Then do one principality test over the number field at the
+  product of the two orders.
+- *Why two primes:* the easy injectivity statement only covers torsion prime to p.
+- *Full Riemann–Roch is not needed:* finiteness of Pic⁰ and the linear-algebra principality
+  test are enough.
+- *Have:* RTB does exactly this for hyperelliptic curves (`torsionDecide_iff`, `PicFinite`) and
+  for general curves over ℚ (`decideTotal_decides`, "decidable in principle, not practical").
+- *Missing:* number-field constants, inside the M above.
+
+**A6. Find h with div(h) = n·D**
+- *Method:* the same linear algebra as the principality test. *Have:* RTB (`decideLog`).
+
+**A7. Algebraic over a transcendental field: the mixed case**
+- *Method from the literature:*
+  - Bronstein (1990) gives the mixed case.
+  - Bronstein (1991) gives the RDE on an algebraic curve.
+  - For torsion over a function field K, specialise K's transcendentals to constants at a place
+    of good reduction. In characteristic 0, specialisation is injective on torsion, so the order of
+    the specialised divisor is the only candidate. Then one principality test over K decides.
+    RTB's `torsion_descendsG` is stated over a Henselian DVR for orders ℓ that are units of the
+    DVR. With residue characteristic 0 every order is a unit, so it may already give that
+    injectivity, after completing the place of K. I have not checked its other hypotheses (good
+    reduction of an integral basis) in this setting.
+- *Have:* RTB has Kummer radicals over one level only.
+- *Missing:* XL (30–80k).
+- *Correction to the first sketch:* the torsion part is the better-understood half. The less
+  settled half is the RDE on a curve over a transcendental field, with its denominator and
+  degree bounds. No implementation is complete (FriCAS covers part), and no formal proof
+  exists. I have not re-derived these bounds, and this is where I'd expect surprises.
+
+**6. Output**
+- *Method:* the antiderivative comes from the same run, with log parts as sums over the roots
+  of a polynomial. Real forms (L1) come later.
+- *Missing:* S.
+
+**Already available and needed throughout**
+- Liouville's theorem in the strong form, to prove "not elementary" answers.
+- Mathlib proves only the algebraic-extension case (`isLiouville_of_finiteDimensional`).
+- RTB has the full statement (`liouville_strong`, Liouville/, 5k lines).
+
+## 3. Total missing size
+
+| part | k lines |
+|---|---|
+| tower representation, primitive element (2, 2c) | 9–27 |
+| structure theorem (2a, 5b) | 5–15 |
+| constants by dynamic evaluation (2b) | 3–8 |
+| generic Hermite, Rothstein–Trager, glue (M1–M3, P1, X1, X2, R, 6) | 8–22 |
+| generic parametric RDE (4, 5a) | 10–25 |
+| linear algebra (5c) | 1–4 |
+| curves over number fields (A1–A6) | 5–15 |
+| **core without the mixed case** | **about 40–115** |
+| mixed case (A7) | 30–80 |
+| **whole core** | **about 70–195** |
+| front end and link to functions (0–1, G3), not in the core | 10–30 |
+
+These figures assume RTB's general parts are reused: Computable, Liouville, Curves, Torsion,
+Jacobian and the tower RDEs. Without RTB, add roughly the size of those directories, about
+150–200k, for the parts this design uses.
+
+A sensible first milestone is the core without the mixed case. It decides every integrand
+whose algebraic generators sit directly over C(x), with any exp/log tower on top.
+
+## 4. Corrections to the first sketch
+
+1. **Primitive element:** it merges only adjacent algebraic generators, and needs the curve's
+   constant field. It removes the "reading" half of gap G1, not the mixed half.
+2. **Residues:** Rothstein–Trager is right, but it needs dynamic evaluation (or factoring) for
+   the gcd over algebraic constants. Lazard–Rioboo–Trager avoids that, at the cost of
+   subresultant theory.
+3. **Integral basis:** neither Trager's method nor Puiseux bases are needed. The discriminant
+   ansatz with Puiseux conditions is simpler, and RTB already uses it.
+4. **Torsion:** right, and RTB implements it. Full Riemann–Roch is not needed, only finiteness
+   of Pic⁰ over a finite field and the linear-algebra principality test.
+5. **"The transcendental part is fine":** it is fine over ℚ(x). Exp or log over a curve needs the
+   RDE on a curve over the constants. RTB has that for its own types, but a generic version is
+   still to write.
+6. **Mixed case:** torsion over a function field reduces to torsion over a number field by
+   specialisation. The less settled part is the RDE on a curve over a transcendental field.
+
+## 5. Literature
+
+- M. Bronstein, *Symbolic Integration I*, 2nd ed., 2005. The monomial framework, Hermite,
+  Rothstein–Trager, Lazard–Rioboo–Trager, the RDE and parametric problems (ch. 5–7), and
+  structure theorems (ch. 9).
+- M. Bronstein, "Integration of elementary functions", J. Symbolic Comput. 9 (1990). The mixed
+  case.
+- M. Bronstein, "The Risch differential equation on an algebraic curve", ISSAC 1991.
+- B. Trager, PhD thesis, MIT, 1984. The algebraic case.
+- J. H. Davenport, *On the Integration of Algebraic Functions*, LNCS 102, 1981. Torsion by
+  reduction modulo primes.
+- R. Risch, Trans. AMS 139 (1969) and Bull. AMS 76 (1970).
+- M. Rosenlicht, "Integration in finite terms", Amer. Math. Monthly 79 (1972), and his structure
+  theorems.
+- J. Della Dora, C. Dicrescenzo, D. Duval, "About a new method for computing in algebraic number
+  fields" (D5), EUROCAL 1985.
+- M. van Hoeij, "An algorithm for computing an integral basis in an algebraic function field",
+  1994.
+- D. Lazard, R. Rioboo, J. Symbolic Comput. 9 (1990).

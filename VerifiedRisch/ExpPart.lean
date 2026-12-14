@@ -26,10 +26,14 @@ log part on the rest. Returns `(g, logs, q, v, k)`; the Laurent remainder is `q 
 def expNormalPart (w A D : GPoly α) (θ : GFrac α) :
     Option (Option (GFrac α × List (LogTerm (GFrac α)) × GPoly α × GPoly α × ℕ)) :=
   let sp := GPoly.expSplit O A D
-  match normalPart O w sp.1 sp.2.2.2 θ with
+  match normalCore O w sp.1 sp.2.2.2 with
   | none => none
-  | some none => some none
-  | some (some (g, logs, q)) => some (some (g, logs, q, sp.2.1, sp.2.2.1))
+  | some (g, q, b₀, s, r) =>
+    -- `t ∤ s` (always true; checked so that the "not elementary" answer needs no proof of it)
+    if (GPoly.splitX O s).1 != 0 then none else
+    if GPoly.residueCheck O w b₀ s then
+      some (some (g, residueLogCodes O s r θ, q, sp.2.1, sp.2.2.1))
+    else some none
 
 section Semantics
 
@@ -53,10 +57,15 @@ theorem expNormalPart_sound [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η 
   simp only [expNormalPart, ← hsp] at h
   split at h
   · simp at h
-  · simp at h
-  · rename_i g' logs' q' hn
-    simp only [Option.some.injEq, Prod.mk.injEq] at h
+  · rename_i g' q' b₀ s r hcore
+    by_cases hX : ((GPoly.splitX O s).1 != 0) = true
+    · simp [hX] at h
+    by_cases ht : GPoly.residueCheck O w b₀ s = true
+    swap; · simp [hX, ht] at h
+    simp only [hX, ht, Bool.false_eq_true, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := h
+    have hn : normalPart O w sp.1 sp.2.2.2 θ = some (some (g', residueLogCodes O s r θ, q')) := by
+      simp [normalPart, hcore, ht]
     have hs := normalPart_sound M w sp.1 sp.2.2.2 θ η e hw hθ hn
     obtain ⟨hA, hDk, -⟩ := GPoly.expSplit_spec M A D hD
     rw [← hsp] at hA hDk

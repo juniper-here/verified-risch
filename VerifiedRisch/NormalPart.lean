@@ -44,18 +44,25 @@ def residueLogCodes (s r : GPoly α) (θ : GFrac α) : List (LogTerm (GFrac α))
   [⟨s.map (liftC O), r.map (liftC O), [tC O, liftC O (O.neg O.one)]⟩,
    ⟨s.map (liftC O), (GPoly.neg O r).map (liftC O), [θ]⟩]
 
-/-- One step of the integrator at a tower level: Hermite reduction and the residue-form log
-part. -/
-def normalPart (w A D : GPoly α) (θ : GFrac α) :
-    Option (Option (GFrac α × List (LogTerm (GFrac α)) × GPoly α)) :=
+/-- Hermite reduction, division and the residue polynomial, with their checks: returns
+`(g, q, b₀, s, r)` with `A / D = g′ + q + b₀ / s`, `s` squarefree, `r · Ds ≡ b₀ mod s`. -/
+def normalCore (w A D : GPoly α) : Option (GFrac α × GPoly α × GPoly α × GPoly α × GPoly α) :=
   let h := GPoly.hermite O w A D
   if !GPoly.hermiteCheck O w A D h then none else
   let qb := GPoly.divMod O h.b h.s
   let r := GPoly.residuePoly O w qb.2 h.s
   if !GPoly.isZero O (GPoly.divMod O
       (GPoly.sub O (GPoly.mul O r (GPoly.derivT O w h.s)) qb.2) h.s).2 then none else
-  if GPoly.residueCheck O w qb.2 h.s then some (some ((h.gn, h.gd), residueLogCodes O h.s r θ, qb.1))
-  else some none
+  some ((h.gn, h.gd), qb.1, qb.2, h.s, r)
+
+/-- One step of the integrator at a tower level: Hermite reduction and the residue-form log
+part. -/
+def normalPart (w A D : GPoly α) (θ : GFrac α) :
+    Option (Option (GFrac α × List (LogTerm (GFrac α)) × GPoly α)) :=
+  match normalCore O w A D with
+  | none => none
+  | some (g, q, b₀, s, r) =>
+    if GPoly.residueCheck O w b₀ s then some (some (g, residueLogCodes O s r θ, q)) else some none
 
 section Semantics
 
@@ -85,6 +92,44 @@ lemma holds_add_deriv {F : Type u} [Field F] [Differential F] {f : F} {logs : Li
   simp only [deriv_algebraMap, map_zero, zero_add]
   ring
 
+/-- **What `normalCore` guarantees.** -/
+theorem normalCore_spec (w A D : GPoly α) {g : GFrac α} {q b₀ s r : GPoly α}
+    (h : normalCore O w A D = some (g, q, b₀, s, r)) :
+    letI := ratFuncOfDeriv (GPoly.toPoly M w)
+    Squarefree (GPoly.toPoly M s) ∧ (GPoly.toPoly M b₀).degree < (GPoly.toPoly M s).degree ∧
+      GPoly.toPoly M s ∣ GPoly.toPoly M r * implicitDeriv (GPoly.toPoly M w) (GPoly.toPoly M s) -
+        GPoly.toPoly M b₀ ∧
+      r = GPoly.residuePoly O w b₀ s ∧
+      GFrac.sem M (A, D) = (GFrac.sem M g)′ + algebraMap K[X] (RatFunc K) (GPoly.toPoly M q) +
+        algebraMap K[X] (RatFunc K) (GPoly.toPoly M b₀) /
+          algebraMap K[X] (RatFunc K) (GPoly.toPoly M s) := by
+  let _ := ratFuncOfDeriv (GPoly.toPoly M w)
+  set H := GPoly.hermite O w A D with hH
+  set qb := GPoly.divMod O H.b H.s with hqb
+  simp only [normalCore, ← hH, ← hqb] at h
+  by_cases hc : GPoly.hermiteCheck O w A D H = true
+  swap; · simp [hc] at h
+  by_cases hb : GPoly.isZero O (GPoly.divMod O (GPoly.sub O (GPoly.mul O
+      (GPoly.residuePoly O w qb.2 H.s) (GPoly.derivT O w H.s)) qb.2) H.s).2 = true
+  swap; · simp [hc, hb] at h
+  simp only [hc, hb, Bool.not_true, Bool.false_eq_true, ↓reduceIte, Option.some.injEq,
+    Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := h
+  obtain ⟨hherm, hsq⟩ := GPoly.hermiteCheck_sound M w A D H hc
+  have hs0 : GPoly.toPoly M H.s ≠ 0 := hsq.ne_zero
+  have hdiv := GPoly.divMod_spec M H.b H.s
+  refine ⟨hsq, GPoly.divMod_degree_lt M H.b H.s hs0, ?_, rfl, ?_⟩
+  · have h0 := (GPoly.isZero_iff M _).1 hb
+    have hd := GPoly.divMod_spec M (GPoly.sub O (GPoly.mul O (GPoly.residuePoly O w qb.2 H.s)
+      (GPoly.derivT O w H.s)) qb.2) H.s
+    rw [h0, add_zero, GPoly.toPoly_sub, GPoly.toPoly_mul, GPoly.toPoly_derivT] at hd
+    exact ⟨_, hd.trans (mul_comm _ _)⟩
+  · have hs' : algebraMap K[X] (RatFunc K) (GPoly.toPoly M H.s) ≠ 0 :=
+      RatFunc.algebraMap_ne_zero hs0
+    simp only [GFrac.sem] at hherm ⊢
+    rw [hherm, hdiv, map_add, map_mul, add_div, mul_div_cancel_right₀ _ hs']
+    ring
+
 /-- **Soundness of `normalPart`.** -/
 theorem normalPart_sound [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η e : K)
     (hw : GPoly.toPoly M w = C η + C e * X)
@@ -97,38 +142,23 @@ theorem normalPart_sound [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η e :
       (logs.map fun l ↦ ⟨GPoly.toPoly (CField.monomial M w) l.R,
         GPoly.toPoly (CField.monomial M w) l.C, GPoly.toPoly (CField.monomial M w) l.S⟩) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly M w)
-  set H := GPoly.hermite O w A D with hH
-  set qb := GPoly.divMod O H.b H.s with hqb
-  set r := GPoly.residuePoly O w qb.2 H.s with hr
-  simp only [normalPart, ← hH, ← hqb, ← hr] at h
-  by_cases hc : GPoly.hermiteCheck O w A D H = true
-  swap; · simp [hc] at h
-  by_cases hb : GPoly.isZero O (GPoly.divMod O
-      (GPoly.sub O (GPoly.mul O r (GPoly.derivT O w H.s)) qb.2) H.s).2 = true
-  swap; · simp [hc, hb] at h
-  by_cases ht : GPoly.residueCheck O w qb.2 H.s = true
-  swap; · simp [hc, hb, ht] at h
-  simp only [hc, hb, ht, Bool.not_true, Bool.false_eq_true, ↓reduceIte, Option.some.injEq,
-    Prod.mk.injEq] at h
+  simp only [normalPart] at h
+  split at h
+  · simp at h
+  rename_i g' q' b₀ s r hcore
+  by_cases ht : GPoly.residueCheck O w b₀ s = true
+  swap; · simp [ht] at h
+  simp only [ht, ↓reduceIte, Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  -- the facts, in `RatFunc K`
-  obtain ⟨hherm, hsq⟩ := GPoly.hermiteCheck_sound M w A D H hc
-  have hs0 : GPoly.toPoly M H.s ≠ 0 := hsq.ne_zero
-  have hdiv := GPoly.divMod_spec M H.b H.s
-  have hdeg := GPoly.divMod_degree_lt M H.b H.s hs0
-  have hbez : GPoly.toPoly M H.s ∣ GPoly.toPoly M r *
-      implicitDeriv (GPoly.toPoly M w) (GPoly.toPoly M H.s) - GPoly.toPoly M qb.2 := by
-    have h0 := (GPoly.isZero_iff M _).1 hb
-    have hd := GPoly.divMod_spec M
-      (GPoly.sub O (GPoly.mul O r (GPoly.derivT O w H.s)) qb.2) H.s
-    rw [h0, add_zero, GPoly.toPoly_sub, GPoly.toPoly_mul, GPoly.toPoly_derivT] at hd
-    exact ⟨_, hd.trans (mul_comm _ _)⟩
-  have hT := (GPoly.residueCheck_iff M w qb.2 H.s hs0).1 ht
-  have hsep : (GPoly.toPoly M H.s).Separable := PerfectField.separable_iff_squarefree.2 hsq
-  have hlogs : (residueLogCodes O H.s r θ).map (fun l ↦ (⟨GPoly.toPoly (CField.monomial M w) l.R,
+  obtain ⟨hsq, hdeg, hbez, hr, hf⟩ := normalCore_spec M w A D hcore
+  have hs0 : GPoly.toPoly M s ≠ 0 := hsq.ne_zero
+  have hT := (GPoly.residueCheck_iff M w b₀ s hs0).1 ht
+  rw [← hr] at hT
+  have hsep : (GPoly.toPoly M s).Separable := PerfectField.separable_iff_squarefree.2 hsq
+  have hlogs : (residueLogCodes O s r θ).map (fun l ↦ (⟨GPoly.toPoly (CField.monomial M w) l.R,
       GPoly.toPoly (CField.monomial M w) l.C, GPoly.toPoly (CField.monomial M w) l.S⟩ :
         LogPoly (RatFunc K))) =
-      residueLogs (GPoly.toPoly M H.s) (GPoly.toPoly M r) (GFrac.sem M θ) := by
+      residueLogs (GPoly.toPoly M s) (GPoly.toPoly M r) (GFrac.sem M θ) := by
     have hm := toPoly_map_liftC M (CField.monomial M w) (fun _ ↦ rfl)
     simp only [residueLogCodes, residueLogs, List.map_cons, List.map_nil, hm, GPoly.toPoly_neg,
       Polynomial.map_neg, List.cons.injEq, LogPoly.mk.injEq, and_true, true_and]
@@ -139,25 +169,19 @@ theorem normalPart_sound [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η e :
     · change C (GFrac.sem M θ) + X * 0 = _
       simp
   rw [hlogs]
-  -- `A / D - q = g′ + b₀ / s`
-  have hf : GFrac.sem M (A, D) - algebraMap K[X] (RatFunc K) (GPoly.toPoly M qb.1) =
-      letI := ratFuncOfDeriv (GPoly.toPoly M w)
-      algebraMap K[X] (RatFunc K) (GPoly.toPoly M qb.2) /
-        algebraMap K[X] (RatFunc K) (GPoly.toPoly M H.s) + (GFrac.sem M (H.gn, H.gd))′ := by
-    have hs' : algebraMap K[X] (RatFunc K) (GPoly.toPoly M H.s) ≠ 0 :=
-      RatFunc.algebraMap_ne_zero hs0
-    simp only [GFrac.sem]
-    rw [hherm, hdiv, map_add, map_mul, add_div, mul_div_cancel_right₀ _ hs']
-    ring
-  rw [hf]
+  have hf' : GFrac.sem M (A, D) - algebraMap K[X] (RatFunc K) (GPoly.toPoly M q') =
+      algebraMap K[X] (RatFunc K) (GPoly.toPoly M b₀) /
+        algebraMap K[X] (RatFunc K) (GPoly.toPoly M s) + (GFrac.sem M g')′ := by
+    rw [hf]; ring
+  rw [hf']
   refine holds_add_deriv ?_ _
-  clear hf hlogs hherm hc hb ht
+  clear hf hf' hlogs ht
   revert hθ hbez
   generalize GPoly.toPoly M w = W at *
   subst hw
   intro hθ hbez
-  have hbez' : GPoly.toPoly M H.s ∣ GPoly.toPoly M r * (mapCoeffs (GPoly.toPoly M H.s) +
-      (C η + C e * X) * derivative (GPoly.toPoly M H.s)) - GPoly.toPoly M qb.2 := by
+  have hbez' : GPoly.toPoly M s ∣ GPoly.toPoly M r * (mapCoeffs (GPoly.toPoly M s) +
+      (C η + C e * X) * derivative (GPoly.toPoly M s)) - GPoly.toPoly M b₀ := by
     simpa [implicitDeriv] using hbez
   exact holds_residueLogs η e _ hθ _ _ _ hsep hdeg hbez' hT
 

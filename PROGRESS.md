@@ -100,8 +100,22 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   - `VerifiedRisch/ExpPart.lean`: at an exponential level, `expNormalPart` first splits off
     `t ^ k` (RTB's `expSplit`), then runs `normalPart`; `expNormalPart_sound` leaves a Laurent
     polynomial `q + v / t ^ k` for steps 1.6–1.8. Example: `(t + 1)/(t (t − 1))` at `t = eˣ`.
-  - Left in 1.5: the "not elementary" direction when a residue is not constant (needs a
-    general bridge for new constants), and that the internal checks always pass.
+  - `VerifiedRisch/ConstBridge.lean`: a monomial `t` over `K` with no new constants stays
+    transcendental over `K(C)` for the constants `C` of any extension (linear disjointness,
+    from RTB's `linearIndependent_constants`). `VerifiedRisch/Lift.lean`: so RTB's "lift"
+    exists at every such level, which RTB had only for particular towers.
+  - `VerifiedRisch/NotElementary.lean`, `VerifiedRisch/StepNonElem.lean`: when the residue
+    test fails, the integrand has no elementary integral (primitive and exponential levels,
+    via RTB's `residue_of_lift_prim` and `residue_of_lift`). So every answer of the step is
+    now proved: `normalPart_sound`/`expNormalPart_sound` and
+    `normalPart_nonElem`/`expNormalPart_nonElem`.
+  - Examples at `t = log x`: `∫ dx/log x` gives "a residue is not constant",
+    `∫ dx/(x log x)` gives a log part.
+  - Left in 1.5: that the internal checks (Hermite certificate, Bezout, `t ∤ s`) always pass.
+  - Found: RTB's `Mixed/ExpGen` and `Mixed/PrimGen` decide one exponential or primitive over
+    any base that has a lift, including the Risch-equation conditions. With `exists_lift`,
+    they are the main reuse for steps 1.6–1.8.
 
 ## Next step
-- Step 1.5: the "not elementary" direction (constants bridge) and completeness of the checks.
+- Step 1.5: show the internal checks always pass, then steps 1.6–1.8 on top of RTB's
+  `ExpGen`/`PrimGen` with `exists_lift`.

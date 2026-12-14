@@ -16,7 +16,7 @@
   dependency, not a Reservoir one. Full builds run in GitHub Actions.
 
 ## Proven
-- `VerifiedRisch.derivative_X_sq` (skeleton only).
+- Milestone 1 step 1.1 (below). The old skeleton theorem was removed.
 
 ## Open decisions for the user
 - License for RTB: requested by the user on 2026-12-13 in murbard/RischTragerBronstein issue #1
@@ -75,3 +75,21 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 - Checker: kept as a separate verifier (the user, 2026-12-14). Later: implicit algebraic `y` (curves), trig via `exp(ix)` if needed.
 - Risch part (the user, 2026-12-14): tentatively assume RTB gets a Mathlib-like license; docs/GAPS.md lists what is then left for a minimal full Risch (G1–G8, also marked on the chart). No integrator code yet.
 - Design (2026-12-14): docs/DESIGN.md, a slow-but-total skeleton with the simplest correct method per step (also on the chart). Missing, reusing RTB's general parts: about 40–115k lines for milestone 1 (one algebraic level over C(x), any exp/log tower above it, no root above an exp or log; DESIGN.md section 3), 70–195k with the mixed case.
+
+## Milestone 1 (started 2026-12-14; plan in docs/MILESTONES.md)
+- **Dependencies:** RTB (abeb546) and CompPoly (572f997, last commit on Lean/Mathlib v4.34.0),
+  both pinned lake dependencies, used behind our interfaces. The user's rule: reuse anything
+  external as long as it does not change our architecture. Guards: version fit checked first;
+  `check.sh` audits axioms transitively and `scripts/dep_scan.py` rejects `implemented_by`,
+  `extern` and `axiom` in imported dependency files.
+- **Step 1.1 done:** `VerifiedRisch/Spec.lean` states what a field the integrator works over must
+  provide (`RischOps` data, `RischField` proofs). `VerifiedRisch/Base.lean` is the instance for
+  `ℚ` with the zero derivation; `not_hasElementaryIntegral_of_deriv_eq_zero` uses RTB's
+  `liouville_strong`. The procedures run (`#eval ratOps.prde 2 [1, 3]`).
+- **Open choice for step 1.3:** dynamic evaluation (design D2) or complete factoring with RTB's
+  Kronecker factorization (and Trager's norm for number fields). Factoring would let the borrowed
+  polynomial and linear-algebra code apply unchanged. To be decided when 1.3 starts.
+
+## Next step
+- Step 1.2: polynomials over a model (`GPoly`) and over the constants (CompPoly `CPolynomial`,
+  RTB `CPoly`), plus Yun's squarefree factorization.

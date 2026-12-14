@@ -57,6 +57,12 @@ parallel with 1.5–1.8.
 - *RTB:* `Elementary/Defs` (what "elementary integral" means), `Liouville/Strong` (the strong
   Liouville theorem) and `Computable/CField` (computable models of differential fields), about
   3k lines in all.
+- *Done (2026-12-14):* `VerifiedRisch/Spec.lean` (`RischOps`, `RischField`, `IntSpec`,
+  `PRDESpec`, `LogDerivRelSpec`) and `VerifiedRisch/Base.lean` (`ratRischField`). The log part's
+  specification quantifies over every differential extension in which its polynomials split.
+  For a field whose derivation is zero, `not_hasElementaryIntegral_of_deriv_eq_zero` proves the
+  "not elementary" answer from the strong Liouville theorem. Not yet proved: that an answer with
+  a nonempty log part is an elementary integral (needs a log extension; with step 1.5).
 
 **1.2 Polynomials over a computable field.**
 - *Theorem:* division with remainder, gcd with Bézout cofactors, Yun's squarefree factorization

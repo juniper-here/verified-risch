@@ -105,3 +105,6 @@ import VerifiedRisch.CurveMob
 import VerifiedRisch.CurveDecide
 import VerifiedRisch.CurveMobWit
 import VerifiedRisch.CurveWitK
+import VerifiedRisch.AlgLevel
+import VerifiedRisch.AlgRat
+import VerifiedRisch.AlgConst

@@ -40,7 +40,9 @@ proved Puiseux layer that the mixed case needs anyway.
    discriminant twice, take the radical of `O/pO` (the kernel of the trace form mod `p`), then
    its ring of multipliers; when that ring is `O`, `O` is maximal at `p`. `K[t]/(p)` is a product
    of fields when `p` is only squarefree; a pivot that is a zero divisor splits `p` by a gcd, and
-   the work goes on with both factors (dynamic evaluation, as planned in DESIGN.md D2). Pieces:
+   the work goes on with both factors. This is dynamic evaluation in K[t] only; D2 left the choice
+   for the mixed case to this milestone, and algebraic numbers over K (residues, step 6) are
+   decided there. Pieces:
    4a. Hermite normal form over K[t] (the rows span the same K[t]-module; triangular output).
    4b. Orders in K(t)[y]/(F): a basis over K[t] with a common denominator, multiplication
        tables, the trace form and the discriminant.

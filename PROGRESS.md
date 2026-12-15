@@ -205,6 +205,7 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     the log part built from the rational residues is removed, the element lies in `K`
     (`res_step_const`); the inputs split as `xᵢ = Bᵢ / D + Lᵢ / t^K` (`ldrDecomp_spec`).
   - `VerifiedRisch/LdrRows.lean`, `LdrResCode.lean`, `LdrResComplete.lean`: the conditions
+- `LdrKtCode`, `LdrKtAssemble`, `LdrKtSound`: the whole log-derivative test over K(t) (`ldrKt`): split the inputs, solve the linear conditions, run the residue step on one particular solution and on each direction, ask K's test, assemble the answer. Proved sound (`ldrKt_sound`): every answer is a relation, assuming the wᵢ are of the form G′ + q·v′/v, t's own η is in K's class, no new constants, and (primitive level) K's constants are rational. Completeness (never failing) is next.
     "only simple poles" and "no polynomial part" as linear rows (`ldrRows_iff`); the residue
     step's code (`ldrResStep`: residue polynomial, Krylov system, rational roots, the log part
     `V`), sound (`ldrResStep_sound`) and never failing on an element of the allowed form

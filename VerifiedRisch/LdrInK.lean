@@ -108,14 +108,18 @@ theorem eq_const_of_regular
 noncomputable def zprodPhi (l : List (K[X] × ℤ)) : RatFunc K :=
   (l.map fun x ↦ φ x.1 ^ x.2).prod
 
+omit [Differential K[X]] [Differential (RatFunc K)]
+  [DifferentialAlgebra K[X] (RatFunc K)] in
 lemma zprodPhi_ne_zero (l : List (K[X] × ℤ)) (h : ∀ x ∈ l, x.1 ≠ 0) : zprodPhi l ≠ 0 := by
   induction l with
   | nil => simp [zprodPhi]
   | cons x l ih =>
     simp only [zprodPhi, List.map_cons, List.prod_cons] at ih ⊢
-    exact mul_ne_zero (zpow_ne_zero _ (phi_ne_zero (h x List.mem_cons_self)))
+    exact mul_ne_zero (zpow_ne_zero _ ((map_ne_zero_iff _ (IsFractionRing.injective K[X] (RatFunc K))).mpr
+      (h x List.mem_cons_self)))
       (ih fun y hy ↦ h y (List.mem_cons_of_mem _ hy))
 
+omit [Differential K[X]] [DifferentialAlgebra K[X] (RatFunc K)] in
 lemma logDeriv_zprodPhi (l : List (K[X] × ℤ)) (h : ∀ x ∈ l, x.1 ≠ 0) :
     logDeriv (zprodPhi l) = (l.map fun x ↦ (x.2 : RatFunc K) * logDeriv (φ x.1)).sum := by
   induction l with
@@ -123,7 +127,8 @@ lemma logDeriv_zprodPhi (l : List (K[X] × ℤ)) (h : ∀ x ∈ l, x.1 ≠ 0) :
   | cons x l ih =>
     have hl : ∀ y ∈ l, y.1 ≠ 0 := fun y hy ↦ h y (List.mem_cons_of_mem _ hy)
     have h1 := zprodPhi_ne_zero l hl
-    have h0 : φ x.1 ^ x.2 ≠ 0 := zpow_ne_zero _ (phi_ne_zero (h x List.mem_cons_self))
+    have h0 : φ x.1 ^ x.2 ≠ 0 := zpow_ne_zero _ ((map_ne_zero_iff _ (IsFractionRing.injective K[X] (RatFunc K))).mpr
+      (h x List.mem_cons_self))
     have : zprodPhi (x :: l) = φ x.1 ^ x.2 * zprodPhi l := by simp [zprodPhi]
     rw [this, Differential.logDeriv_mul _ _ h0 h1, logDeriv_zpowZ, ih hl, List.map_cons,
       List.sum_cons]

@@ -33,6 +33,9 @@ import VerifiedRisch.LdrDecomp
 import VerifiedRisch.LdrRows
 import VerifiedRisch.LdrResCode
 import VerifiedRisch.LdrResComplete
+import VerifiedRisch.LdrKtCode
+import VerifiedRisch.LdrKtAssemble
+import VerifiedRisch.LdrKtSound
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

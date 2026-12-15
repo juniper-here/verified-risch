@@ -36,21 +36,20 @@ proved Puiseux layer that the mixed case needs anyway.
    Design (2026-12-15). K is a tower level, so the only tools over K are field operations and
    gcd in K[t]: no factoring and no roots in K̄. That rules out a Puiseux-based basis (RTB's
    `autoIntBasis`, and our step 2) at a place `p(t)` whose roots are not in K. Trager's
-   algorithm (Round 2) needs only gcd: for the product `p` of the factors that divide the
-   discriminant twice, take the radical of `O/pO` (the kernel of the trace form mod `p`), then
-   its ring of multipliers; when that ring is `O`, `O` is maximal at `p`. `K[t]/(p)` is a product
-   of fields when `p` is only squarefree; a pivot that is a zero divisor splits `p` by a gcd, and
-   the work goes on with both factors. This is dynamic evaluation in K[t] only; D2 left the choice
-   for the mixed case to this milestone, and algebraic numbers over K (residues, step 6) are
-   decided there. Pieces:
-   4a. Hermite normal form over K[t] (the rows span the same K[t]-module; triangular output).
-   4b. Orders in K(t)[y]/(F): a basis over K[t] with a common denominator, multiplication
-       tables, the trace form and the discriminant.
-   4c. The radical and the ring of multipliers mod a squarefree `p`, splitting `p` on zero
-       divisors; the Round 2 loop. It stops because each enlargement divides the discriminant
-       by a non-unit square, and the discriminant is a non-zero polynomial.
-   4d. Correctness: the result is the integral closure of K[t] (the Pohst–Zassenhaus criterion,
-       proved with Mathlib's integral closure and trace form).
+   algorithm (Round 2) needs only gcd: for the squarefree part `p` of the discriminant,
+   take the radical of `O/pO` (the kernel of the trace form mod `p`), then
+   its ring of multipliers; when that ring is `O`, `O` is maximal at `p`. Algebraic numbers over K (residues,
+   step 6) are decided there.
+   Done 2026-12-15 (4a–4d), without splitting `p`: the radical and the multipliers are kernels
+   modulo `p` and `p²` computed over K[t] by an echelon form, so no zero divisor is ever met.
+   `R2Code.lean` has the code (`step`, `loop`, `intBasisT`); `R2Bound.intBasisT_spec` proves that
+   `intBasisT` always returns a good order whose K[t]-span is exactly the integral closure of K[t]
+   in L = F(θ) (F the fraction field of K[t], θ a root of a monic polynomial over K[t] whose
+   powers span L, L/F separable). The fuel is the length of the discriminant D: along a strict
+   inclusion of orders the discriminant is multiplied by a non-unit square (`mu_lt`), so the
+   loop stops within deg D steps. `p = D / gcd(D, D′)` is squarefree and D divides a power of it
+   (`sqf_spec`); Mathlib's `discr_mul_isIntegral_mem_adjoin` puts D·x into K[t][θ] for every
+   integral x, and the Pohst–Zassenhaus criterion (`round2_crit`) gives maximality at p.
    4e. Normal at infinity: the same at `1/t`, then a reduced (Popov) form over K[t] that makes
        the two bases agree up to powers of `t` (Trager's normalization).
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).

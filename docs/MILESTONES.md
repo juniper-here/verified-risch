@@ -95,6 +95,11 @@ parallel with 1.5–1.8.
   roots of one nonzero pⱼ (`ratIntRoots`, already exact over ℚ) and keep those where p(n) = 0.
   Needs only that coordinates in the basis are unique, which RTB's reduced number-field codes
   give. Small (well under 1k lines). Over ℚ it is done (`RatIntRoots.lean`).
+- *Rational roots, rational null spaces and the log-derivative test over a number field (D7):*
+  `ratRoots` and `ratNull` work coordinate by coordinate in the same way. The log-derivative
+  test also needs its residue step generalised: with constants beyond ℚ, a residue can be
+  irrational, and "this residue is rational" becomes linear conditions on the coordinates in the
+  basis. Moderate; planned with the rest of this step.
 
 **1.4 Linear algebra (5c).**
 - *Theorem:* Gaussian elimination returns a basis of the solution space of A·x = b over a
@@ -135,6 +140,9 @@ parallel with 1.5–1.8.
 **1.7 Structure theorem and log-derivative problem (2a, 5b; D4).**
 - *Theorem:* the parametric log-derivative test in K(t) is correct, and so is deciding whether a
   new exp or log is algebraic over the tower (with the rewrite when it is).
+- *Method (D7):* a recursion on the tower: linear conditions on the cᵢ, residues by a linear
+  dependency and rational roots, then K's test on the t⁰ parts. New interface operations
+  `ratRoots` and `ratNull`.
 - *RTB:* reference only.
 
 **1.8 Cancellation cases and the monomial instance (4h, P1, X1, X2, R).**

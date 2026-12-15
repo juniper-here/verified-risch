@@ -133,6 +133,39 @@ Assumptions:
   log-derivative test) already has to solve this problem inside them, so no field of interest is
   lost.
 
+**D7. The log-derivative test over K(t) is a recursion, not the structure theorem (added 2026-12-15).**
+- *The problem:* given f and w₁ … w_m in K(t), find n ≠ 0, rational cᵢ and v with
+  n·f = v′/v + Σ cᵢ wᵢ, or show there are none. Equivalently: is f − Σ cᵢ wᵢ the log-derivative
+  of a K(t)-radical for some rational cᵢ? Bronstein (Sect. 7.3) gives only a heuristic and points
+  to the structure theorem, which needs f to have an elementary integral. Our callers pass an
+  arbitrary f (it comes from the RDE coefficient), so D4's plan for 5b is replaced by this one.
+- *The recursion.* Write g = f − Σ cᵢ wᵢ. A log-derivative of a K(t)-radical has (i) only simple
+  normal poles, with rational residues, and (ii) no powers of t other than t⁰ in its polynomial
+  part (exp: no negative powers either). (i)'s "simple" and (ii) are K-linear conditions on the cᵢ,
+  so their rational solutions form an affine space c₀ + Σ sₖ bₖ. For f̃ = f − Σ c₀ᵢ wᵢ and each
+  direction Wₖ = Σ bₖᵢ wᵢ: find the residues (a linear dependency among powers of the residue
+  polynomial mod the denominator, then its rational roots, then gcds; no factoring and no
+  resultants), subtract the matching log-derivative, and check that what is left lies in K. Then
+  ask K's test the same question about the t⁰ parts, adding t's own η at an exp level (for t^e in
+  v). The answer from K gives n, the cᵢ and v.
+- *Precondition on the wᵢ, not on f:* every wᵢ must be of the form g′ + (1/n)·v′/v in K(t).
+  Then each wᵢ has rational residues, so with f arbitrary the residue condition does not depend on
+  the cᵢ. The callers meet it: the RDE's special degree asks with w = η = u′ (t = exp u), and the
+  tower check for a new exp(u) asks with no wᵢ at all. Over ℚ the test needs no precondition.
+- *Interface changes:* `RischOps` gets `ratRoots` (all rational roots of a nonzero polynomial over
+  K) and `ratNull` (a basis of the rational solutions of a linear system over K). Over ℚ they are
+  the rational root theorem (RTB's candidates, filtered) and Gaussian elimination. At a tower
+  level they expand each coefficient in powers of t and call K's: a rational number is a root of
+  Σ pⱼ tʲ exactly when it is a root of every pⱼ. No new hypothesis. `RischField` gets the class of
+  allowed wᵢ (closed under ℚ-combinations, containing every g′ + (1/n)·v′/v), and
+  `logDerivRel_spec` assumes the wᵢ are in it.
+- *Theorem A's hypotheses:* t's own η must be in K's class (true for log u: η = u′/u; for exp u:
+  η = u′; for x over ℚ: no condition), and the constants of K must be rational numbers.
+- *Effect on the final theorem:* none over ℚ: towers over ℚ(x) have only rational constants
+  (no new constants). Over a number field it moves work, not scope: residues like √2 can appear,
+  and the condition "residue rational" becomes a linear condition in a ℚ-basis of the constants.
+  That is added to MILESTONES 1.3 (number fields), next to the number-field `intRoots`.
+
 **The skeleton as two generic constructions.**
 - Write the algorithm for a field K given procedures for K's subproblems: integrate in K, the
   parametric RDE in K, the log-derivative test in K, arithmetic with a zero test, and the integer

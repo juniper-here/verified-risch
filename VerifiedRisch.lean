@@ -175,3 +175,5 @@ import VerifiedRisch.RootsMult
 import VerifiedRisch.PuiseuxCert
 import VerifiedRisch.PuiseuxAt
 import VerifiedRisch.PuiseuxBuild
+import VerifiedRisch.RootsGood
+import VerifiedRisch.RemKnown

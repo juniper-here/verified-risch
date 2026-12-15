@@ -33,6 +33,24 @@ proved Puiseux layer that the mixed case needs anyway.
    (a proved integral basis, which the mixed case needs anyway) first, then the witnesses on top
    of it; the exhaustive search stays until then.
 4. Integral basis over K[t], normal at infinity.
+   Design (2026-12-15). K is a tower level, so the only tools over K are field operations and
+   gcd in K[t]: no factoring and no roots in K̄. That rules out a Puiseux-based basis (RTB's
+   `autoIntBasis`, and our step 2) at a place `p(t)` whose roots are not in K. Trager's
+   algorithm (Round 2) needs only gcd: for the product `p` of the factors that divide the
+   discriminant twice, take the radical of `O/pO` (the kernel of the trace form mod `p`), then
+   its ring of multipliers; when that ring is `O`, `O` is maximal at `p`. `K[t]/(p)` is a product
+   of fields when `p` is only squarefree; a pivot that is a zero divisor splits `p` by a gcd, and
+   the work goes on with both factors (dynamic evaluation, as planned in DESIGN.md D2). Pieces:
+   4a. Hermite normal form over K[t] (the rows span the same K[t]-module; triangular output).
+   4b. Orders in K(t)[y]/(F): a basis over K[t] with a common denominator, multiplication
+       tables, the trace form and the discriminant.
+   4c. The radical and the ring of multipliers mod a squarefree `p`, splitting `p` on zero
+       divisors; the Round 2 loop. It stops because each enlargement divides the discriminant
+       by a non-unit square, and the discriminant is a non-zero polynomial.
+   4d. Correctness: the result is the integral closure of K[t] (the Pohst–Zassenhaus criterion,
+       proved with Mathlib's integral closure and trace form).
+   4e. Normal at infinity: the same at `1/t`, then a reduced (Popov) form over K[t] that makes
+       the two bases agree up to powers of `t` (Trager's normalization).
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).
 6. Residues and torsion over a function field.
 7. The Risch equation on a curve over K(t) (Bronstein 1990, pp. 161–170).

@@ -103,3 +103,5 @@ import VerifiedRisch.CurveTors
 import VerifiedRisch.CurveNonTors
 import VerifiedRisch.CurveMob
 import VerifiedRisch.CurveDecide
+import VerifiedRisch.CurveMobWit
+import VerifiedRisch.CurveWitK

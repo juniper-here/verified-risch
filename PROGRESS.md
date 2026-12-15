@@ -294,8 +294,14 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   (`certExistsK_of_curve`, files `CurveValid` to `CurveMob`), written on RTB's generic lemmas
   where RTB only proves this for curves over ℚ: valid branch data in a number field containing
   `ι θ`, the torsion case, the non-torsion case, and the Möbius step that removes residues above
-  infinity. Every embedding of `K` is `θ ↦ z` then `ℚ̄ → Kc` (`exists_root_comp`). Still to do:
-  the antiderivative itself (RTB's witness mirror), and the curve steps as a level of the tower.
+  infinity. Every embedding of `K` is `θ ↦ z` then `ℚ̄ → Kc` (`exists_root_comp`).
+- **Curves over ℚ(θ): the antiderivative, proved (2026-12-15).** `decideEnumKW` is the same
+  search returning RTB's witness and the root `r` (`CurveWK`). `decideEnumKW_decides`: for every
+  large bound it answers, returns a witness exactly when the integrand has an elementary
+  antiderivative, and every witness gives `f = v′ + ∑ⱼ cⱼ uⱼ′/uⱼ` explicitly for every embedding
+  of `K` (`CurveWK.valid`, `VerifiedRisch/CurveWitK.lean`); for a Möbius witness on the
+  transformed curve (`mobW_valid`, our own proof on RTB's `mob_curve`). Still to do: curves as a
+  level of the tower (1.11).
 - `scripts/DepCode.lean` (new, in `check.sh`): RTB's fast factoring front end `NFRootsZ` has
   `partial` definitions, and the curve files' imports reach that file, though nothing of ours
   uses it. The dependency check is now per declaration: everything our declarations use from
@@ -317,6 +323,5 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   needed here, not only on curves. `nfRoots`, the log-derivative test with residues in the
   constants, ℚ(θ) and towers over ℚ(θ)(x) are done (above).
 - Curve steps (1.9–1.11), plan in docs/CURVES_PLAN.md: the decision over ℚ(θ) is proved
-  (above); next the antiderivative from RTB's witness mirror (`decideLogTPW`), then curves as a
-  level of the tower. Reducing fractions at each level (RTB's `normalizeBy`) would fix the speed
+  with the antiderivative (above); next, curves as a level of the tower. Reducing fractions at each level (RTB's `normalizeBy`) would fix the speed
   problem without touching the proofs' structure (deferred: speed is not a current goal).

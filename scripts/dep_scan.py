@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Scan the dependency modules our library imports for code that the axiom audit cannot see.
+"""Scan our own source files for code that the axiom audit cannot see.
 
 `#print axioms` (scripts/PrintAxioms.lean) catches `sorry`, `native_decide` and extra axioms in
 everything our theorems use, transitively. It cannot see `@[implemented_by]` or `@[extern]`, which
 replace a definition's compiled code without changing what is proved, so `#eval` could disagree
-with the theorems. This script follows the imports of VerifiedRisch/ and AntiderivCheck/ into the
-pinned dependencies other than Mathlib and Batteries (RischTragerBronstein, CompPoly) and fails if
-any imported file uses either attribute, or declares an axiom, outside comments.
+with the theorems. This script fails if any file under VerifiedRisch/ or AntiderivCheck/ uses either
+attribute, declares an axiom, or declares a `partial` or `unsafe` definition, outside comments.
+Every other definition must pass Lean's termination check (structural or well-founded recursion),
+so with these excluded every function halts on every input.
 
-It also fails on `partial` and `unsafe` definitions, in our own files as well as the imported
-ones. Every other definition must pass Lean's termination check (structural or well-founded
-recursion), so with these excluded every function halts on every input.
+The pinned dependencies (RischTragerBronstein, CompPoly) are checked declaration by declaration
+by scripts/DepCode.lean: everything our declarations use from them, transitively, must be free of
+the same things. A dependency file may contain such code as long as we never use it; this script
+only counts the dependency files that our imports reach.
 """
 import os, re, sys
 
@@ -61,13 +63,13 @@ def main():
                 todo.append(m.group(1))
         if mod.split(".")[0] in PKGS:
             deps += 1
-        if mod.split(".")[0] in PKGS or mod.split(".")[0] in ("VerifiedRisch", "AntiderivCheck"):
+        if mod.split(".")[0] in ("VerifiedRisch", "AntiderivCheck"):
             for i, line in enumerate(strip_comments(src).split("\n"), 1):
                 if BAD.search(line):
                     bad.append(f"{os.path.relpath(p, ROOT)}:{i}: {line.strip()}")
     print(f"scanned {deps} imported dependency files")
     if bad:
-        print("FAIL: implemented_by, extern, axiom, partial or unsafe in our code or a dependency:")
+        print("FAIL: implemented_by, extern, axiom, partial or unsafe in our code:")
         print("\n".join(bad))
         sys.exit(1)
 

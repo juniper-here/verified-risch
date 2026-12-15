@@ -39,8 +39,9 @@ Two guards apply to every dependency:
    anything beyond `propext`, `Classical.choice` and `Quot.sound` (`native_decide` only in labelled
    example modules). This is transitive, so a `sorry`, an extra axiom or `native_decide` inside a
    dependency fails it. `@[implemented_by]` and `@[extern]` change compiled code without changing
-   what is proved, so `scripts/dep_scan.py` fails if any dependency file we import uses them or
-   declares an axiom.
+   what is proved, so `scripts/dep_scan.py` fails if any file of ours uses them, and
+   `scripts/DepCode.lean` fails if anything our declarations use from a dependency, transitively,
+   uses them, is `partial`, `unsafe` or `opaque`, or is an axiom.
 
 ## Milestone 1
 

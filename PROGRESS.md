@@ -80,8 +80,10 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 - **Dependencies:** RTB (abeb546) and CompPoly (572f997, last commit on Lean/Mathlib v4.34.0),
   both pinned lake dependencies, used behind our interfaces. The user's rule: reuse anything
   external as long as it does not change our architecture. Guards: version fit checked first;
-  `check.sh` audits axioms transitively and `scripts/dep_scan.py` rejects `implemented_by`,
-  `extern` and `axiom` in imported dependency files.
+  `check.sh` audits axioms transitively; `scripts/dep_scan.py` rejects `implemented_by`,
+  `extern`, `axiom`, `partial` and `unsafe` in our files, and `scripts/DepCode.lean` rejects them
+  (and `opaque`) in every dependency declaration our code uses, transitively. A dependency file
+  may contain such code we never use (RTB's `NFRootsZ`, a fast factoring front end, does).
 - **Step 1.1 done:** `VerifiedRisch/Spec.lean` states what a field the integrator works over must
   provide (`RischOps` data, `RischField` proofs). `VerifiedRisch/Base.lean` is the instance for
   `ℚ` with the zero derivation; `not_hasElementaryIntegral_of_deriv_eq_zero` uses RTB's
@@ -282,6 +284,24 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     (`Examples/NfTower.lean`, seconds): over ℚ(√2)(x)(log x), `x^√2 = exp(√2 log x)` is a new
     level and `x² = exp(2 log x)` is not. Integrating over ℚ(√2)(x)(log x)(x^√2) is decided but
     did not finish in 5 minutes (the speed problem noted under `TowerCheck`).
+- **Curves over ℚ(θ): the decision, proved (2026-12-15).** For a curve problem `P0` over
+  `K = ℚ[θ]/(f)` with valid shape, the curve `F(x, y) = 0` given over algebraically closed
+  constants `Kc` and **any** embedding `ιc : K → Kc`, the search `decideEnumK` answers for every
+  large bound, and its answer says whether `A(x, y)/D(x)` has an elementary antiderivative
+  (`CurveNF.decideEnumK_decides`, `VerifiedRisch/CurveDecide.lean`). It runs RTB's generic
+  certificate checker after `θ ↦ r` for a root `r` of `f` in a number field (`embC`,
+  `CertK.run`). Halting comes from our own proof that certificates exist
+  (`certExistsK_of_curve`, files `CurveValid` to `CurveMob`), written on RTB's generic lemmas
+  where RTB only proves this for curves over ℚ: valid branch data in a number field containing
+  `ι θ`, the torsion case, the non-torsion case, and the Möbius step that removes residues above
+  infinity. Every embedding of `K` is `θ ↦ z` then `ℚ̄ → Kc` (`exists_root_comp`). Still to do:
+  the antiderivative itself (RTB's witness mirror), and the curve steps as a level of the tower.
+- `scripts/DepCode.lean` (new, in `check.sh`): RTB's fast factoring front end `NFRootsZ` has
+  `partial` definitions, and the curve files' imports reach that file, though nothing of ours
+  uses it. The dependency check is now per declaration: everything our declarations use from
+  RTB or CompPoly, transitively, must not be `partial`, `unsafe`, `opaque`, an axiom, or replaced
+  by `implemented_by`/`extern`. Tested: with `NFRootsZ` added as a root it fails on its
+  `partial` functions.
 
 ## Next step
 - Checked 2026-12-15 (DESIGN D2, D8): the curve steps need factoring over ℚ and over number
@@ -296,5 +316,7 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   over ℚ, `factorQ_spec`, and resultants, `resC_eq`). So factoring over a number field is first
   needed here, not only on curves. `nfRoots`, the log-derivative test with residues in the
   constants, ℚ(θ) and towers over ℚ(θ)(x) are done (above).
-- Then the curve steps (1.9–1.11); plan and what RTB already proves: docs/CURVES_PLAN.md. Reducing fractions at each level (RTB's `normalizeBy`)
-  would fix the speed problem without touching the proofs' structure.
+- Curve steps (1.9–1.11), plan in docs/CURVES_PLAN.md: the decision over ℚ(θ) is proved
+  (above); next the antiderivative from RTB's witness mirror (`decideLogTPW`), then curves as a
+  level of the tower. Reducing fractions at each level (RTB's `normalizeBy`) would fix the speed
+  problem without touching the proofs' structure (deferred: speed is not a current goal).

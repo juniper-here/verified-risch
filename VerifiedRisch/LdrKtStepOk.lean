@@ -8,9 +8,11 @@ import RischTragerBronstein.Rational.SquarefreePart
 # The residue step answers on every solution of the conditions (DESIGN D7)
 
 `decomp_sum`: a rational combination of the inputs, in the split form `B / D + L / tᴷ`.
-`ldrKt_step_complete`: for `y` solving `ldrRows` with `Σ yⱼ xⱼ` of the form `G′ + q v′ / v`, the
-residue step on `Σ yⱼ xⱼ` returns an answer: `R = D / gcd(D, D′)` is squarefree with normal
-factors, and the combination is `B'' / R + c` with `deg B'' < deg R`.
+`combo_facts`: for `y` solving `ldrRows`, `R = D / gcd(D, D′)` is squarefree with normal factors,
+and `Σ yⱼ xⱼ = B'' / R + c` with `deg B'' < deg R`.
+`ldrKt_step_complete`: when `Σ yⱼ xⱼ` also has rational residues, the residue step answers.
+`cst_of_isEC_combo`: when `Σ yⱼ xⱼ` is `G′ + Σ cⱼ vⱼ′ / vⱼ`, its residues are constants, roots of its
+residue polynomial.
 -/
 
 open Polynomial Differential
@@ -233,8 +235,9 @@ theorem ldrKt_step_complete (RF : RischField K P) (exp : Bool) (η : α)
       exact hres)
   exact ⟨_, h⟩
 
-/-- An `IsE` combination has rational residues. -/
-theorem ratRes_of_isE_combo (RF : RischField K P) (exp : Bool) (η : α)
+/-- **A combination `G′ + Σ cⱼ vⱼ′ / vⱼ` has constant residues**, roots of its residue
+polynomial at every factor of `R`. -/
+theorem cst_of_isEC_combo (RF : RischField K P) (exp : Bool) (η : α)
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (xs : List (GFrac α)) (y : List ℚ) (hy : y.length = xs.length)
@@ -243,18 +246,44 @@ theorem ratRes_of_isE_combo (RF : RischField K P) (exp : Bool) (η : α)
         (ldrDecomp P.O exp xs).2.2.2).map (List.map RF.M.sem),
       ratApp xs.length ρ (fun j ↦ y.getD j 0) = 0)
     (hE : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
-      IsE (RatFunc K) (∑ j ∈ Finset.range xs.length,
+      IsEC (RatFunc K) (∑ j ∈ Finset.range xs.length,
         (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0)) :
-    RatRes (GPoly.toPoly RF.M (ktW P.O exp η))
-      (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1))
-      (∑ j ∈ Finset.range xs.length,
-        (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0) := by
-  obtain ⟨hR0, hsq, hnorm, hdeg, c, hfy⟩ := combo_facts RF exp η hconst xs y hy hrows
+    ∀ p : K[X], Irreducible p → p ∣ GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1) →
+      ∃ c : K, c′ = 0 ∧ p ∣ GPoly.toPoly RF.M (GPoly.residuePoly P.O (ktW P.O exp η)
+        (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
+          (ldrQ P.O (ldrDecomp P.O exp xs).1)).1 (ldrR P.O (ldrDecomp P.O exp xs).1)) - C c := by
+  obtain ⟨hR0, hsq, hnorm, -, c₀, hfy⟩ := combo_facts RF exp η hconst xs y hy hrows
   let _ : Differential K[X] := polynomialOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
   let _ := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
   have _ : DifferentialAlgebra K[X] (RatFunc K) := differentialAlgebra_ofFractionRing _ _
-  rw [sum_eq_fcombo RF exp η xs y hy, hfy] at hE ⊢
-  rw [ratRes_add_const]
-  exact hrat_of_isE hsq (fun p hp h ↦ hnorm p hp h) c hE
+  have _ := differentialAlgebra_ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+  have hD : ∀ Q : K[X], Q′ = implicitDeriv (GPoly.toPoly RF.M (ktW P.O exp η)) Q := fun Q ↦ rfl
+  set R := GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1) with hRdef
+  set B := GPoly.toPoly RF.M (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
+    (ldrQ P.O (ldrDecomp P.O exp xs).1)).1 with hBdef
+  have hnorm' : ∀ p : K[X], Irreducible p → p ∣ R → ¬p ∣ p′ := fun p hp h ↦ hnorm p hp h
+  have hcop : IsCoprime (implicitDeriv (GPoly.toPoly RF.M (ktW P.O exp η)) R) R := by
+    rw [← hD]; exact isCoprime_deriv_of_squarefree hsq hnorm'
+  have hr := GPoly.residuePoly_spec RF.M (ktW P.O exp η)
+    (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
+      (ldrQ P.O (ldrDecomp P.O exp xs).1)).1 (ldrR P.O (ldrDecomp P.O exp xs).1) hR0 hcop
+  rw [← hD, ← hRdef, ← hBdef] at hr
+  rw [sum_eq_fcombo RF exp η xs y hy, hfy] at hE
+  intro p hp hpR
+  obtain ⟨R₁, hR⟩ := hpR
+  have hR₁ := not_dvd_cofactor hp (hR ▸ hsq)
+  have hs : φ p * (φ B / φ R + φ (C c₀)) ∈ regularAt (RatFunc K) p hp.prime := by
+    have hp0 : φ p ≠ 0 := phi_ne_zero hp.ne_zero
+    rw [hR, mul_add, map_mul, show φ p * (φ B / (φ p * φ R₁)) = φ B / φ R₁ by field_simp,
+      ← map_mul]
+    exact add_mem (phi_div_mem hp.prime hR₁) (algebraMap_mem_regularAt _ _)
+  obtain ⟨c, hc, e⟩ := res_isEC hp.prime (hnorm' p hp ⟨R₁, hR⟩) hconst hE hs
+  have e2 := res_sub hp.prime e (res_of_mem hp.prime (algebraMap_mem_regularAt hp.prime (C c₀)))
+  rw [add_sub_cancel_right, sub_zero] at e2
+  refine ⟨c, ?_, ?_⟩
+  · rw [DifferentialAlgebra.deriv_algebraMap] at hc
+    exact (algebraMap K (RatFunc K)).injective (by rw [hc, map_zero])
+  · rw [hR] at hr e2
+    exact res_dvd_sub hp.prime (hnorm' p hp ⟨R₁, hR⟩) hR₁ hr e2
 
 end VerifiedRisch

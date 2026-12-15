@@ -1,6 +1,7 @@
 import RischTragerBronstein.Elementary.Defs
 import RischTragerBronstein.Computable.CField
 import Mathlib.FieldTheory.Differential.Basic
+import VerifiedRisch.LdrBasic
 
 /-!
 # What the integrator promises (milestone 1, step 1.1)
@@ -19,10 +20,12 @@ procedures, collected in `RischOps`:
   verdict that none exists;
 * `intRoots p`: the integer roots of a nonzero polynomial whose coefficients are constants;
 * `ratRoots p`: the rational roots of a nonzero polynomial;
-* `ratNull N rows`: a basis of the rational solutions of a linear system.
+* `ratNull N rows`: a basis of the rational solutions of a linear system;
+* `cRoots p`: the constant roots of a nonzero polynomial whose coefficients are constants.
 
 `logDerivRel` is only promised to be complete when every `wᵢ` lies in a class `ldrOk` that the
-field chooses (closed under rational combinations, containing all `g′` and `v′ / v`; DESIGN D7).
+field chooses (closed under sums and constant multiples, containing all `g′` and `v′ / v`;
+DESIGN D7).
 
 `RischField` holds the proofs that these do what they say. The tower construction (later steps)
 builds a `RischField` for `K(t)` from one for `K`; this file only states the contract, and
@@ -154,6 +157,7 @@ structure RischOps (α : Type*) where
   intRoots : List α → List ℤ
   ratRoots : List α → List ℚ
   ratNull : ℕ → List (List α) → List (List ℚ)
+  cRoots : List α → List α
 
 /-- The proofs that `P` is correct for the differential field `K`. -/
 structure RischField {α : Type*} (K : Type u) [Field K] [Differential K] [CharZero K]
@@ -165,7 +169,7 @@ structure RischField {α : Type*} (K : Type u) [Field K] [Differential K] [CharZ
   /-- The `wᵢ` for which `logDerivRel` is complete (D7). -/
   ldrOk : K → Prop
   ldrOk_add : ∀ a b, ldrOk a → ldrOk b → ldrOk (a + b)
-  ldrOk_qsmul : ∀ (q : ℚ) a, ldrOk a → ldrOk ((q : K) * a)
+  ldrOk_csmul : ∀ c a, c′ = 0 → ldrOk a → ldrOk (c * a)
   ldrOk_deriv : ∀ g : K, ldrOk g′
   ldrOk_logDeriv : ∀ v : K, ldrOk (logDeriv v)
   logDerivRel_spec : ∀ f ws, (∀ w ∈ ws, ldrOk (M.sem w)) → LogDerivRelSpec (M.sem f) (ws.map M.sem)
@@ -175,6 +179,15 @@ structure RischField {α : Type*} (K : Type u) [Field K] [Differential K] [CharZ
   ratRoots_spec : ∀ p : List α, GPoly.toPoly M p ≠ 0 →
     ∀ r : ℚ, r ∈ P.ratRoots p ↔ (GPoly.toPoly M p).eval (r : K) = 0
   ratNull_spec : ∀ N rows, RatNullSpec N (rows.map fun ρ ↦ ρ.map M.sem) (P.ratNull N rows)
+  cRoots_spec : ∀ p : List α, (∀ a ∈ p, (M.sem a)′ = 0) → GPoly.toPoly M p ≠ 0 →
+    (∀ u ∈ P.cRoots p, (M.sem u)′ = 0 ∧ (GPoly.toPoly M p).eval (M.sem u) = 0) ∧
+    ∀ c : K, c′ = 0 → (GPoly.toPoly M p).eval c = 0 → ∃ u ∈ P.cRoots p, M.sem u = c
+
+/-- `ldrOk` is closed under rational multiples. -/
+theorem RischField.ldrOk_qsmul {α : Type*} {K : Type u} [Field K] [Differential K] [CharZero K]
+    {P : RischOps α} (R : RischField K P) (q : ℚ) (a : K) (h : R.ldrOk a) :
+    R.ldrOk ((q : K) * a) :=
+  R.ldrOk_csmul _ _ (deriv_ratCast q) h
 
 /-- Sanity check of the specification: an answer without a log part is an elementary integral. -/
 theorem hasElementaryIntegral_of_holds_nil {K : Type u} [Field K] [Differential K] {f g : K}

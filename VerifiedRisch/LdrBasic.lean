@@ -73,44 +73,7 @@ lemma qlog_add [CharZero L] (q₁ q₂ : ℚ) (v₁ v₂ : L) (h₁ : v₁ ≠ 0
   push_cast
   field_simp
 
-variable (L) in
-/-- `h = G′ + q · v′ / v` with `q` rational and `v ≠ 0`. -/
-def IsE [CharZero L] (h : L) : Prop :=
-  ∃ (G v : L) (q : ℚ), v ≠ 0 ∧ h = G′ + (q : L) * logDeriv v
-
 variable [CharZero L]
-
-lemma isE_add {h₁ h₂ : L} (e₁ : IsE L h₁) (e₂ : IsE L h₂) : IsE L (h₁ + h₂) := by
-  obtain ⟨G₁, v₁, q₁, hv₁, rfl⟩ := e₁
-  obtain ⟨G₂, v₂, q₂, hv₂, rfl⟩ := e₂
-  obtain ⟨q, v, hv, hq⟩ := qlog_add q₁ q₂ v₁ v₂ hv₁ hv₂
-  refine ⟨G₁ + G₂, v, q, hv, ?_⟩
-  rw [map_add]; linear_combination hq
-
-lemma isE_qsmul (r : ℚ) {h : L} (e : IsE L h) : IsE L ((r : L) * h) := by
-  obtain ⟨G, v, q, hv, rfl⟩ := e
-  refine ⟨(r : L) * G, v, r * q, hv, ?_⟩
-  rw [Derivation.leibniz, deriv_ratCast, smul_eq_mul, smul_eq_mul, mul_zero, add_zero]
-  push_cast; ring
-
-lemma isE_deriv (g : L) : IsE L g′ :=
-  ⟨g, 1, 0, one_ne_zero, by simp⟩
-
-lemma isE_logDeriv (v : L) : IsE L (logDeriv v) := by
-  obtain ⟨v', hv', he⟩ := exists_ne_zero_logDeriv v
-  exact ⟨0, v', 1, hv', by rw [he]; simp⟩
-
-lemma isE_zero : IsE L (0 : L) := by simpa using isE_deriv (0 : L)
-
-lemma isE_sum {ι : Type*} (s : Finset ι) (f : ι → L) (hf : ∀ i ∈ s, IsE L (f i)) :
-    IsE L (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using isE_zero
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    exact isE_add (hf a (Finset.mem_insert_self a s))
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
 /-! ### Constant coefficients
 
@@ -163,9 +126,5 @@ lemma isEC_sum {ι : Type*} (s : Finset ι) (f : ι → L) (hf : ∀ i ∈ s, Is
     rw [Finset.sum_insert ha]
     exact isEC_add (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-lemma isEC_of_isE {h : L} (e : IsE L h) : IsEC L h := by
-  obtain ⟨G, v, q, hv, rfl⟩ := e
-  exact isEC_add (isEC_deriv G) (isEC_qsmul q (isEC_logDeriv v))
 
 end VerifiedRisch

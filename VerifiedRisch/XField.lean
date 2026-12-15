@@ -7,8 +7,8 @@ import VerifiedRisch.XIntegrate
 `xOps P` runs every procedure of the interface over `K(x)`, `x′ = 1`, for a field of constants
 `K` with procedures `P`. Integration is `xIntegrate`; the other procedures are the ones of
 `ktOps` with `t′ = η = 1` (they never use that `t` is a logarithm). `xField` proves them correct
-when every element of `K` is a constant and a rational number (as for `K = ℚ`: DESIGN D7, "for x
-over ℚ: no condition"), and `1` is in `K`'s class `ldrOk`.
+when every element of `K` is a constant (as for `K = ℚ`: DESIGN D7, "for x over ℚ: no
+condition"), and `1` is in `K`'s class `ldrOk`.
 -/
 
 open Polynomial Differential
@@ -27,6 +27,7 @@ def xOps (P : RischOps α) : RischOps (GFrac α) where
   logDerivRel f ws := ldrKt P false P.O.one f ws
   intRoots := ktIntRoots P
   ratRoots := ktRatRoots P
+  cRoots := ktCRoots P
   ratNull := ktRatNull P
 
 variable {P : RischOps α} {K : Type u} [Field K] [Differential K] [CharZero K]
@@ -43,9 +44,9 @@ theorem xOps_integrate_spec (hK : ∀ a : K, a′ = 0) (f : GFrac α) :
   rw [show (xOps P).integrate f = (xIntegrate P.O f).getD .nonElem from rfl, hr]
   exact xIntegrate_spec R.M hK f hr
 
-/-- **The base level.** If `K` is a `RischField` whose elements are all constants and rational
-numbers, and `1` is in its class `ldrOk`, then `K(x)` with `x′ = 1` is a `RischField`. -/
-noncomputable def xField (hK : ∀ a : K, a′ = 0) (hratc : ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q)
+/-- **The base level.** If `K` is a `RischField` whose elements are all constants, and `1` is in
+its class `ldrOk`, then `K(x)` with `x′ = 1` is a `RischField`. -/
+noncomputable def xField (hK : ∀ a : K, a′ = 0)
     (h1 : R.ldrOk 1) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (xW P.O))
     RischField (RatFunc K) (xOps P) :=
@@ -54,16 +55,17 @@ noncomputable def xField (hK : ∀ a : K, a′ = 0) (hratc : ∀ c : K, c′ = 0
   { M := CField.monomial R.M (xW P.O)
     integrate_spec := xOps_integrate_spec R hK
     prde_spec := prdeKt_spec R false P.O.one (xConst R.M hK) hη
-    ldrOk := IsE (RatFunc K)
-    ldrOk_add := fun _ _ ↦ isE_add
-    ldrOk_qsmul := fun q _ ↦ isE_qsmul q
-    ldrOk_deriv := isE_deriv
-    ldrOk_logDeriv := isE_logDeriv
+    ldrOk := IsEC (RatFunc K)
+    ldrOk_add := fun _ _ ↦ isEC_add
+    ldrOk_csmul := fun c _ hc ↦ isEC_csmul c hc
+    ldrOk_deriv := isEC_deriv
+    ldrOk_logDeriv := isEC_logDeriv
     logDerivRel_spec := fun f ws hws ↦ by
       rw [monomial_sem] at hws ⊢
-      exact ldrKt_spec R false P.O.one f ws (xConst R.M hK) (fun _ ↦ hratc) hη hws
+      exact ldrKt_spec R false P.O.one f ws (xConst R.M hK) hη hws
     intRoots_spec := ktIntRoots_spec R _ (xConst R.M hK)
     ratRoots_spec := ktRatRoots_spec R _
+    cRoots_spec := ktCRoots_spec R _ (xConst R.M hK)
     ratNull_spec := ktRatNull_spec R _ }
 
 end VerifiedRisch

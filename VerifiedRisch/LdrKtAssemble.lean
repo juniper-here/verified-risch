@@ -5,8 +5,8 @@ import VerifiedRisch.LdrLift
 # The log-derivative test over `K(t)`: the pieces of soundness (DESIGN D7)
 
 * `ldrQR_spec`: `D = R Q` with `Q = gcd(D, D′)`, both nonzero;
-* `ldrOk_of_isE`: an element of `K` of the form `G′ + q v′ / v` over `K(t)` is in `K`'s class,
-  when `t`'s own `η` is and the constants of `K` are rational (Liouville, `ek_prim`, `ek_exp`);
+* `ldrOk_of_isEC`: an element of `K` of the form `G′ + Σ cᵢ vᵢ′ / vᵢ` (constant `cᵢ`) over `K(t)`
+  is in `K`'s class, when `t`'s own `η` is (Liouville, `ekc_prim`, `ekc_exp`);
 * `ldrAssemble_sem`: the answer assembled from the residue steps and `K`'s answer is a relation.
 -/
 
@@ -58,25 +58,38 @@ lemma ldSum_eq [Differential (RatFunc K)] (l : List (K[X] × ℤ)) (h : ∀ x �
     ldSum l = logDeriv (zprodPhi l) := (logDeriv_zprodPhi l h).symm
 
 
+/-- `ldrOk` is closed under finite sums. -/
+lemma ldrOk_sum {P : RischOps α} (RF : RischField K P) {γ : Type*} (s : Finset γ) (f : γ → K)
+    (h : ∀ i ∈ s, RF.ldrOk (f i)) : RF.ldrOk (∑ i ∈ s, f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using RF.ldrOk_deriv 0
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha]
+    exact RF.ldrOk_add _ _ (h a (Finset.mem_insert_self a s))
+      (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
 /-- **Down to `K`'s class.** -/
-lemma ldrOk_of_isE {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : α)
+lemma ldrOk_of_isEC {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : α)
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
-    (hratc : exp = false → ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q)
     (hη : RF.ldrOk (RF.M.sem η)) (a : K)
     (h : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
-      IsE (RatFunc K) (algebraMap K (RatFunc K) a)) : RF.ldrOk a := by
+      IsEC (RatFunc K) (algebraMap K (RatFunc K) a)) : RF.ldrOk a := by
+  have hsum : ∀ (n : ℕ) (κ e : Fin n → K), (∀ i, (κ i)′ = 0) →
+      RF.ldrOk (∑ i, κ i * logDeriv (e i)) := fun n κ e hκ ↦
+    ldrOk_sum RF _ _ fun i _ ↦ RF.ldrOk_csmul _ _ (hκ i) (RF.ldrOk_logDeriv _)
   cases exp with
   | false =>
-    obtain ⟨e, c₀, d, q, -, hc₀, rfl⟩ :=
-      ek_prim (RF.M.sem η) _ (toPoly_ktW_prim RF.M η) hconst a h
-    obtain ⟨r, rfl⟩ := hratc rfl c₀ hc₀
-    exact RF.ldrOk_add _ _ (RF.ldrOk_add _ _ (RF.ldrOk_qsmul _ _ (RF.ldrOk_logDeriv e))
-      (RF.ldrOk_qsmul _ _ hη)) (RF.ldrOk_deriv d)
+    obtain ⟨n, κ, e, c₀, d, hκ, -, hc₀, rfl⟩ :=
+      ekc_prim (RF.M.sem η) _ (toPoly_ktW_prim RF.M η) hconst a h
+    exact RF.ldrOk_add _ _ (RF.ldrOk_add _ _ (hsum n κ e hκ) (RF.ldrOk_csmul _ _ hc₀ hη))
+      (RF.ldrOk_deriv d)
   | true =>
-    obtain ⟨e, d, q, r, -, rfl⟩ := ek_exp (RF.M.sem η) _ (toPoly_ktW_exp RF.M η) hconst a h
-    exact RF.ldrOk_add _ _ (RF.ldrOk_add _ _ (RF.ldrOk_qsmul _ _ (RF.ldrOk_logDeriv e))
-      (RF.ldrOk_qsmul _ _ hη)) (RF.ldrOk_deriv d)
+    obtain ⟨n, κ, e, c₀, d, hκ, -, hc₀, rfl⟩ :=
+      ekc_exp (RF.M.sem η) _ (toPoly_ktW_exp RF.M η) hconst a h
+    exact RF.ldrOk_add _ _ (RF.ldrOk_add _ _ (hsum n κ e hκ) (RF.ldrOk_csmul _ _ hc₀ hη))
+      (RF.ldrOk_deriv d)
 
 section Assemble
 

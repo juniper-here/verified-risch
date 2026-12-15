@@ -45,10 +45,12 @@ import VerifiedRisch.LdrKtSound
 import VerifiedRisch.LdrKtStar
 import VerifiedRisch.LdrKtExists
 import VerifiedRisch.LdrKtStepOk
+import VerifiedRisch.LdrKtPre
 import VerifiedRisch.LdrKtComplete1
 import VerifiedRisch.LdrKtComplete
 import VerifiedRisch.IntTotal
 import VerifiedRisch.KtIntRoots
+import VerifiedRisch.KtCRoots
 import VerifiedRisch.TheoremA
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart

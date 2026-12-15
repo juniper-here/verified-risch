@@ -5,8 +5,8 @@ import VerifiedRisch.PolyPrdeSpec
 # The log-derivative test over `K(t)`: soundness (DESIGN D7)
 
 `ldrKt_sound`: every answer of `ldrKt` is a relation `n f = v′ / v + Σ cᵢ wᵢ`, when the `wᵢ` are
-of the form `G′ + q v′ / v`, `t`'s own `η` is in `K`'s class, `K(t)` has no new constants and the
-constants of `K` are rational (at a primitive level).
+of the form `G′ + Σ cⱼ vⱼ′ / vⱼ` (constant `cⱼ`), `t`'s own `η` is in `K`'s class and `K(t)` has
+no new constants.
 -/
 
 open Polynomial Differential
@@ -40,10 +40,9 @@ theorem ldrKt_sound {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : �
     (ws : List (GFrac α))
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
-    (hratc : exp = false → ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q)
     (hη : RF.ldrOk (RF.M.sem η))
     (hws : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
-      ∀ x ∈ ws, IsE (RatFunc K) (GFrac.sem RF.M x))
+      ∀ x ∈ ws, IsEC (RatFunc K) (GFrac.sem RF.M x))
     {n : ℤ} {cs : List ℚ} {U : GFrac α} (h : ldrKt P exp η f ws = some (n, cs, U)) :
     letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
     IsLogDerivRel (GFrac.sem RF.M f) (ws.map (GFrac.sem RF.M)) n cs (GFrac.sem RF.M U) := by
@@ -51,6 +50,9 @@ theorem ldrKt_sound {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : �
   have _ := differentialAlgebra_ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
   unfold ldrKt at h
   dsimp only at h
+  split at h
+  · exact absurd h (by simp)
+  rename_i vs hpre
   split at h
   · exact absurd h (by simp)
   rename_i vstar hfind
@@ -70,7 +72,6 @@ theorem ldrKt_sound {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : �
   set d := ldrDecomp P.O exp xs with hd
   set Q := ldrQ P.O d.1 with hQ
   set R := ldrR P.O d.1 with hR
-  set vs := P.ratNull N (ldrRows P.O N Q d.2.1 d.2.2.1 d.2.2.2) with hvs
   set y0 := (List.range N).map fun j ↦ vstar.getD j 0 / vstar.getD 0 0 with hy0
   set bls := vs.map fun v ↦ (List.range N).map fun j ↦
     v.getD j 0 - v.getD 0 0 / vstar.getD 0 0 * vstar.getD j 0 with hbls
@@ -130,7 +131,7 @@ theorem ldrKt_sound {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : �
       rw [he]; exact toPoly_ktW_exp RF.M η
     rw [logDeriv, RatFunc.algebraMap_X, ratFuncOfDeriv_X, hwp, map_mul, phi_C,
       RatFunc.algebraMap_X, mul_div_assoc, div_self RatFunc.X_ne_zero, mul_one]
-  have hws' : ∀ i < nws, IsE (RatFunc K) (w' i) := fun i hi ↦ by
+  have hws' : ∀ i < nws, IsEC (RatFunc K) (w' i) := fun i hi ↦ by
     simp only [hw']
     rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map]
     exact hws _ (List.getElem_mem _)
@@ -139,14 +140,14 @@ theorem ldrKt_sound {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : �
     rcases List.mem_append.mp hx with hx | hx
     · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
       obtain ⟨l, hl', rfl⟩ := List.mem_iff_getElem.mp hr
-      apply ldrOk_of_isE RF exp η hconst hratc hη
+      apply ldrOk_of_isEC RF exp η hconst hη
       rw [show rs[l] = rs.getD l (P.O.zero, 1, []) from (List.getD_eq_getElem _ _ hl').symm,
         (hstepl l hl').2.2, sub_eq_add_neg]
-      refine isE_add ?_ ?_
-      · have := isE_qsmul ((rs.getD l (P.O.zero, 1, [])).2.1 : ℚ) (isE_sum _ _ fun i hi ↦
-          isE_qsmul ((bls.getD l []).getD (i + 1) 0) (hws' i (Finset.mem_range.mp hi)))
+      refine isEC_add ?_ ?_
+      · have := isEC_qsmul ((rs.getD l (P.O.zero, 1, [])).2.1 : ℚ) (isEC_sum _ _ fun i hi ↦
+          isEC_qsmul ((bls.getD l []).getD (i + 1) 0) (hws' i (Finset.mem_range.mp hi)))
         simpa using this
-      · simpa using isE_qsmul (-1) (isE_logDeriv (L := RatFunc K) _)
+      · simpa using isEC_qsmul (-1) (isEC_logDeriv (L := RatFunc K) _)
     · cases exp <;> simp at hx; rw [hx]; exact hη
   have hs := RF.logDerivRel_spec r0.1 _ hok
   rw [hK] at hs

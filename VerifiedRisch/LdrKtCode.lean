@@ -8,9 +8,10 @@ import VerifiedRisch.LdrPreCode
 
 1. write `xs = f :: ws` as `xᵢ = Bᵢ / D + Lᵢ / t^K` (`ldrDecomp`), `D = Q R` with
    `Q = gcd(D, D′)`;
-2. the rational `y` with `Q ∣ Σ yᵢ Bᵢ` and `Σ yᵢ Lᵢ ∈ K t^K` (`ldrRows`, `ratNull`): a relation's
-   `(1, -c/n)` is one of them. Pick a basis vector with `y₀ ≠ 0`, scaled to `y⁰₀ = 1`, and the
-   directions `bₗ` (`bₗ₀ = 0`);
+2. the rational `y` with `Q ∣ Σ yᵢ Bᵢ` and `Σ yᵢ Lᵢ ∈ K t^K` (`ldrRows`, `ratNull`), cut down to
+   those whose combination has rational residues (`ldrPre`, with the constant field's root
+   finder `cRoots`): a relation's `(1, -c/n)` is one of them. Pick a basis vector with `y₀ ≠ 0`,
+   scaled to `y⁰₀ = 1`, and the directions `bₗ` (`bₗ₀ = 0`);
 3. the residue step (`ldrResStep`) on `Σ y⁰ᵢ xᵢ` and on each `Σ bₗᵢ xᵢ`: `Xᵧ = mᵧ Σ yᵢ xᵢ - Vᵧ′ / Vᵧ`
    in `K`;
 4. the test over `K` on `X⁰` with `[Xₗ] ++ [η]` (`η` at an exponential level, `= t′ / t`);
@@ -53,7 +54,9 @@ def ldrKt (P : RischOps α) (exp : Bool) (η : α) (f : GFrac α) (ws : List (GF
   let d := ldrDecomp P.O exp xs
   let Q := ldrQ P.O d.1
   let R := ldrR P.O d.1
-  let vs := P.ratNull N (ldrRows P.O N Q d.2.1 d.2.2.1 d.2.2.2)
+  match ldrPre P P.cRoots w N d.2.1 Q R (P.ratNull N (ldrRows P.O N Q d.2.1 d.2.2.1 d.2.2.2)) with
+  | none => none
+  | some vs =>
   match vs.find? (fun v ↦ decide (v.getD 0 0 ≠ 0)) with
   | none => none
   | some vstar =>

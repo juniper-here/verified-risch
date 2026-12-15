@@ -82,7 +82,9 @@ Write our own existence proof for inputs over `K = NFC.NF f`, on RTB's generic l
 
 Status (2026-12-15): steps 1–3 are done for the decision (`CurveNF.decideEnumK_decides`,
 `VerifiedRisch/CurveDecide.lean`), with no narrowing: the theorem holds for every embedding of
-`K` into the constants. The antiderivative (step 3's last sentence) is next.
+`K` into the constants. The antiderivative (step 3's last sentence) is done too
+(`CurveNF.decideEnumKW_decides`, `VerifiedRisch/CurveWitK.lean`). Next: curves as a level of the
+tower (1.11).
 
 This is written fresh (RTB has no license, so nothing is copied). It is far smaller than
 building curve integration ourselves, and it keeps number-field constants on curves.

@@ -18,9 +18,10 @@ what has to be proved.
 What is proved so far, with constants in ℚ: for every tower of exponentials and logarithms over
 ℚ(x) in which each new level adds no new constants, the integrator halts in finite time, never
 gives up, and either returns an antiderivative or proves there is none
-(`VerifiedRisch/Tower.lean`, `Level.decide_iff`). Not done yet: checking that a new exp or log
-adds no new constants (today the caller supplies that proof), algebraic functions (roots), and
-number-field constants. Details: [PROGRESS.md](PROGRESS.md).
+(`VerifiedRisch/Tower.lean`, `Level.decide_iff`). Whether a new exp or log is a genuine new level
+is decided too (`newLevelOk_iff`, `Level.ext?`). Not done yet: rewriting an exp or log that is not
+a new level (like log(2x) next to log x, or exp(log(x)/2) = √x), algebraic functions (roots),
+number-field constants, and speed. Details: [PROGRESS.md](PROGRESS.md).
 
 Coverage chart (the steps of the algorithm, what is proved here and in RTB, and how other tools
 compare):

@@ -240,7 +240,18 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     η holds automatically (`ktEta_ok`), and the constants stay rational from level to level.
     Examples: `VerifiedRisch/Examples/Tower.lean`.
 
+  - `NewConst`, `TowerCheck`: **step 1.7's second half**, is a new exp or log a genuine level?
+    K(log u) adds no new constants iff u′/u is not a derivative in K (`noNewConst_prim_iff`);
+    K(exp u) iff no n·u′ (n ≠ 0) is a logarithmic derivative in K (`noNewConst_exp_iff`). The
+    check `newLevelOk` asks K's own Risch-equation solver or log-derivative test, and is exact
+    (`newLevelOk_iff`). `Level.ext?` builds a level from codes alone when the check passes;
+    `Level.ext?_eq_none_log` / `_exp` say exactly when it refuses. Not done: rewriting a
+    refused exp or log (a power of exp u that is an element times a constant gives a radical;
+    log u = element + constant). Speed: a new log over ℚ(x)(log x) ran over 9 minutes, because
+    coefficients at the ℚ(x) level are never reduced; checks at ℚ(x) and exp checks one level up
+    take seconds.
+
 ## Next step
-- Step 1.7's second half: decide whether a new exp or log adds new constants or is algebraic
-  over the tower (the structure theorem, DESIGN D4), so that `Level.ext`'s hypothesis is
-  checked instead of supplied. Then number-field constants (1.3) and the curve steps (1.9–1.11).
+- Rewriting refused levels (needs algebraic levels for exp; a constant for log), then
+  number-field constants (1.3) and the curve steps (1.9–1.11). Reducing fractions at each level
+  (RTB's `normalizeBy`) would fix the speed problem without touching the proofs' structure.

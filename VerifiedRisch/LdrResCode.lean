@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LdrRows
 import VerifiedRisch.LdrInK
 import VerifiedRisch.ConstNull
@@ -56,7 +57,7 @@ def ldrResStep (P : RischOps α) (w B R : GPoly α) (fy : GFrac α) :
     let ge := roots.map fun q ↦
       (GPoly.gcd P.O (GPoly.sub P.O r [ratCode P.O q]) R, ((m : ℚ) * q).num)
     let V := zcode P.O ge
-    let O' := P.O.monomial w
+    let O' := P.O.nmonomial w
     let nf := normFrac P.O (O'.add (O'.mul (O'.natCast m) fy)
       (O'.neg (O'.mul (O'.deriv V) (O'.inv V))))
     if (GPoly.trim P.O nf.1).length ≤ 1 ∧ (GPoly.trim P.O nf.2).length ≤ 1 then
@@ -150,11 +151,11 @@ theorem ldrResStep_sound (w B R : GPoly α) (fy : GFrac α) {X : α} {m : ℕ}
     have := (GPoly.egcd_dvd MP (GPoly.sub P.O (GPoly.residuePoly P.O w B R) [ratCode P.O q]) R).2
     rw [← GPoly.toPoly_gcd, h0, zero_dvd_iff] at this
     exact hR this
-  · set M' := CField.monomial MP w
+  · set M' := CField.nmonomial MP w
     set V := zcode P.O _
-    set Xc := (P.O.monomial w).add ((P.O.monomial w).mul ((P.O.monomial w).natCast _) fy)
-      ((P.O.monomial w).neg ((P.O.monomial w).mul ((P.O.monomial w).deriv V)
-        ((P.O.monomial w).inv V)))
+    set Xc := (P.O.nmonomial w).add ((P.O.nmonomial w).mul ((P.O.nmonomial w).natCast _) fy)
+      ((P.O.nmonomial w).neg ((P.O.nmonomial w).mul ((P.O.nmonomial w).deriv V)
+        ((P.O.nmonomial w).inv V)))
     have hX : M'.sem Xc = ((denLcm (P.ratRoots (v.take R.length)).dedup : ℕ) : RatFunc K) * GFrac.sem MP fy -
         logDeriv (GFrac.sem MP V) := by
       simp only [Xc, M'.sem_add, M'.sem_mul, M'.sem_natCast, M'.sem_neg, M'.sem_deriv,

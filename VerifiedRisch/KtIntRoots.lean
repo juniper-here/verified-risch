@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.KtRat
 
 /-!
@@ -56,10 +57,10 @@ theorem ktIntRoots_spec (w : GPoly α)
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (p : List (GFrac α)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M w)
-    (∀ a ∈ p, ((CField.monomial R.M w).sem a)′ = 0) →
-      GPoly.toPoly (CField.monomial R.M w) p ≠ 0 →
+    (∀ a ∈ p, ((CField.nmonomial R.M w).sem a)′ = 0) →
+      GPoly.toPoly (CField.nmonomial R.M w) p ≠ 0 →
       ∀ n : ℤ, n ∈ ktIntRoots P p ↔
-        (GPoly.toPoly (CField.monomial R.M w) p).eval (n : RatFunc K) = 0 := by
+        (GPoly.toPoly (CField.nmonomial R.M w) p).eval (n : RatFunc K) = 0 := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M w)
   have _ := differentialAlgebra_ratFuncOfDeriv (GPoly.toPoly R.M w)
   intro hc hp n
@@ -67,7 +68,7 @@ theorem ktIntRoots_spec (w : GPoly α)
     fun a ha ↦ by
       obtain ⟨c, hc'⟩ := hconst _ (hc a ha)
       rw [sem_constOf R.M a c hc'.symm]; exact hc'.symm
-  have hmap : GPoly.toPoly (CField.monomial R.M w) p =
+  have hmap : GPoly.toPoly (CField.nmonomial R.M w) p =
       (GPoly.toPoly R.M (p.map (constOf P.O))).map (algebraMap K (RatFunc K)) := by
     ext i
     rw [coeff_map, GPoly.coeff_toPoly, GPoly.coeff_toPoly]

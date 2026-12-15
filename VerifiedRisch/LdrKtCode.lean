@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LdrDecomp
 import VerifiedRisch.LdrPreCode
 
@@ -64,7 +65,7 @@ def ldrKt (P : RischOps α) (exp : Bool) (η : α) (f : GFrac α) (ws : List (GF
     let bls := vs.map fun v ↦ (List.range N).map fun j ↦
       v.getD j 0 - v.getD 0 0 / vstar.getD 0 0 * vstar.getD j 0
     let step := fun y : List ℚ ↦ ldrResStep P w (GPoly.divMod P.O (gcombo P.O y d.2.1) Q).1 R
-      (fcombo (P.O.monomial w) y xs)
+      (fcombo (P.O.nmonomial w) y xs)
     match step y0, seqOpt (bls.map step) with
     | some r0, some rs =>
       match P.logDerivRel r0.1 (rs.map (·.1) ++ (if exp then [η] else [])) with

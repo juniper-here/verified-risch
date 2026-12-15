@@ -219,6 +219,11 @@ Assumptions:
 - The recursion is on the height of the tower. This is the design of Bronstein's book. It keeps
   each step's proof local to one level.
 
+**Rule for shortcuts (added 2026-12-15).** For now, slow but proved beats fast but checked:
+speed work waits until slowness blocks development. In the final code a step should be proved
+to do what it does, not tried and checked at run time with a fallback, so its invariants are
+there for bound proofs. Run-time checks are scaffolding, listed in MILESTONES for replacement.
+
 ## 2. Step by step
 
 Each entry gives the method chosen, the faster method it stands in for, what Mathlib and RTB

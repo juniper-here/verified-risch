@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LdrResCode
 import VerifiedRisch.LdrRatRes
 import VerifiedRisch.LdrKrylov
@@ -176,10 +177,10 @@ theorem ldrResStep_complete (w B R : GPoly α) (fy : GFrac α) (c : K)
   rw [← hrootsdef, ← hmdef]
   set ge := roots.map fun q ↦ (GPoly.gcd P.O (GPoly.sub P.O r [ratCode P.O q]) R, ((m : ℚ) * q).num)
   set V := zcode P.O ge
-  set M' := CField.monomial RF.M w
-  set Xc := (P.O.monomial w).add ((P.O.monomial w).mul ((P.O.monomial w).natCast m) fy)
-    ((P.O.monomial w).neg ((P.O.monomial w).mul ((P.O.monomial w).deriv V)
-      ((P.O.monomial w).inv V)))
+  set M' := CField.nmonomial RF.M w
+  set Xc := (P.O.nmonomial w).add ((P.O.nmonomial w).mul ((P.O.nmonomial w).natCast m) fy)
+    ((P.O.nmonomial w).neg ((P.O.nmonomial w).mul ((P.O.nmonomial w).deriv V)
+      ((P.O.nmonomial w).inv V)))
   have hX : GFrac.sem RF.M Xc = φ (C κ) := by
     have e1 : M'.sem Xc = (m : RatFunc K) * GFrac.sem RF.M fy - logDeriv (GFrac.sem RF.M V) := by
       simp only [Xc, M'.sem_add, M'.sem_mul, M'.sem_natCast, M'.sem_neg, M'.sem_deriv,

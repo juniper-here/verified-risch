@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LdrKtAssemble
 import VerifiedRisch.PolyPrdeSpec
 
@@ -81,23 +82,23 @@ theorem ldrKt_sound {P : RischOps α} (RF : RischField K P) (exp : Bool) (η : �
   have hR0 := (ldrQR_spec RF.M d.1 hD0).2.1
   -- the residue step on one combination
   have hstep : ∀ y : List ℚ, y.length = N → ∀ r, ldrResStep P (ktW P.O exp η)
-      (GPoly.divMod P.O (gcombo P.O y d.2.1) Q).1 R (fcombo (P.O.monomial (ktW P.O exp η)) y xs) = some r →
+      (GPoly.divMod P.O (gcombo P.O y d.2.1) Q).1 R (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) = some r →
       r.2.1 ≠ 0 ∧ (∀ x ∈ r.2.2, GPoly.toPoly RF.M x.1 ≠ 0) ∧ ι (RF.M.sem r.1) = r.2.1 * ((y.getD 0 0 : RatFunc K) *
         GFrac.sem RF.M f + ∑ i ∈ Finset.range nws, (y.getD (i + 1) 0 : RatFunc K) * w' i) -
         logDeriv (zprodPhi (tpl RF.M r.2.2)) := by
     intro y hy r hr
     obtain ⟨hm, hge, hX⟩ := ldrResStep_sound RF.M (ktW P.O exp η) _ R _ hr
     refine ⟨hm, hge hR0, ?_⟩
-    have hfy : GFrac.sem RF.M (fcombo (P.O.monomial (ktW P.O exp η)) y xs) =
+    have hfy : GFrac.sem RF.M (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) =
         (y.getD 0 0 : RatFunc K) * GFrac.sem RF.M f +
           ∑ i ∈ Finset.range nws, (y.getD (i + 1) 0 : RatFunc K) * w' i := by
-      have e := sem_fcombo (CField.monomial RF.M (ktW P.O exp η)) y xs hy.ge
+      have e := sem_fcombo (CField.nmonomial RF.M (ktW P.O exp η)) y xs hy.ge
       refine e.trans ?_
       rw [show xs.length = nws + 1 from rfl, Finset.sum_range_succ', add_comm]
-      have h1 : ∀ i, (CField.monomial RF.M (ktW P.O exp η)).sem
-          (xs.getD (i + 1) (P.O.monomial (ktW P.O exp η)).zero) = w' i := fun i ↦ by
+      have h1 : ∀ i, (CField.nmonomial RF.M (ktW P.O exp η)).sem
+          (xs.getD (i + 1) (P.O.nmonomial (ktW P.O exp η)).zero) = w' i := fun i ↦ by
         simp only [hxs, List.getD_cons_succ, hw']
-        rw [← getD_map_sem (CField.monomial RF.M (ktW P.O exp η))]
+        rw [← getD_map_sem (CField.nmonomial RF.M (ktW P.O exp η))]
         rfl
       simp only [h1]
       rfl

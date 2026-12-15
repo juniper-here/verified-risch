@@ -169,6 +169,12 @@ parallel with 1.5–1.8.
 - *Theorem:* C(x, y) is a `RischField`: its parametric RDE and log-derivative test are correct,
   with bounds from the Puiseux expansions (Davenport 1984).
 - *RTB:* reference (`elM_decides_any` covers exp/log over a curve over ℚ).
+- *Done (2026-12-15):* `curveLevel` (`VerifiedRisch/CurveLevel.lean`): all eight procedures
+  with their specifications, the log-derivative test included (`ldrCurve_spec`, class `IsEC`).
+  The parametric Risch equation is solved over `K̄` and descends (`prdeCurve`); the
+  log-derivative test integrates, compares rational parts by a rational null space, and finds
+  the exponent by a search proved to halt (`ldrP_exists`). Hypothesis: the curve is absolutely
+  irreducible (`AbsIrr`); `absIrr_of_eisCheck` proves it by Eisenstein's criterion at a point.
 
 **1.12 Milestone theorem.**
 - *Theorem:* for every f in a tower of the milestone's class, `integrate` returns an elementary
@@ -177,6 +183,15 @@ parallel with 1.5–1.8.
   "gave up" (proved, step budgets included). Follows from Theorem A applied over
   C(x, y). Done-test also includes the DESIGN.md examples: exp(√x)/√x and log(x)·√(x³ + 1)
   inside, √(x + eˣ) rejected by the class check.
+- *Theorem done (2026-12-15):* `milestone` (`VerifiedRisch/Milestone.lean`), for every level of
+  `InClass`: `ℚ(x)`, `ℚ(θ)(x)` or an absolutely irreducible curve over `ℚ(θ)(x)` at the bottom,
+  then genuine exp and log levels (`Level.ext?`). `Level.curve?` builds a curve level from codes
+  (shape check and Eisenstein's criterion). √(x + eˣ) is outside the class (a root above an
+  exp), which the front end has to report.
+- *Not yet:* running the two curve examples. Integration on a curve searches all certificate
+  codes in order (`decideEnumKW`), which is proved to halt but in practice does not finish even
+  for `∫ 1` on `y² = x` (stopped after 20 minutes). Running them needs the certificate built
+  directly and checked, with the enumeration kept as the fallback that the halting proof uses.
 
 ## After milestone 1 (rough)
 
@@ -187,3 +202,10 @@ parallel with 1.5–1.8.
   exp and log, and a theorem that the typed formula's function realizes the tower (G3).
 - **Then the "Once it works" extras** from the coverage chart: real forms, tan and atan,
   special functions, other constants, faster methods.
+- **Proved instead of checked (same priority as the speed work, after the main algorithm):**
+  replace run-time-checked shortcuts by proved versions, so the code has no fallback branch that
+  is never taken, and invariants such as "fractions are in lowest terms, denominator monic" are
+  carried in types or lemmas where later bound proofs can use them. Start with the curve
+  certificates (a direct construction proved to succeed, replacing the enumeration) and any
+  remaining "try, else fall back" step. Fraction reduction already qualifies: `normFrac` is
+  proved to return lowest terms (`normFrac_spec`), with no run-time check.

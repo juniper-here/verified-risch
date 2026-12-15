@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LdrKtStepOk
 import VerifiedRisch.LdrKtExists
 
@@ -67,7 +68,7 @@ theorem step_sound' (RF : RischField K P) (exp : Bool) (η : α) (xs : List (GFr
     (hr : ldrResStep P (ktW P.O exp η)
       (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
         (ldrQ P.O (ldrDecomp P.O exp xs).1)).1 (ldrR P.O (ldrDecomp P.O exp xs).1)
-      (fcombo (P.O.monomial (ktW P.O exp η)) y xs) = some r) :
+      (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) = some r) :
     letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
     r.2.1 ≠ 0 ∧ (∀ x ∈ r.2.2, GPoly.toPoly RF.M x.1 ≠ 0) ∧
       ι (RF.M.sem r.1) = (r.2.1 : RatFunc K) * ∑ j ∈ Finset.range xs.length,
@@ -79,11 +80,11 @@ theorem step_sound' (RF : RischField K P) (exp : Bool) (η : α) (xs : List (GFr
   have hR0 := (ldrQR_spec RF.M _ hD0).2.1
   obtain ⟨hm, hge, hX⟩ := ldrResStep_sound RF.M (ktW P.O exp η) _ _ _ hr
   refine ⟨hm, hge hR0, ?_⟩
-  have hfy : GFrac.sem RF.M (fcombo (P.O.monomial (ktW P.O exp η)) y xs) =
+  have hfy : GFrac.sem RF.M (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) =
       ∑ j ∈ Finset.range xs.length, (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0 :=
-    (sem_fcombo (CField.monomial RF.M (ktW P.O exp η)) y xs hy.ge).trans
+    (sem_fcombo (CField.nmonomial RF.M (ktW P.O exp η)) y xs hy.ge).trans
       (Finset.sum_congr rfl fun j _ ↦ by
-        rw [← getD_map_sem (CField.monomial RF.M (ktW P.O exp η))]; rfl)
+        rw [← getD_map_sem (CField.nmonomial RF.M (ktW P.O exp η))]; rfl)
   rw [hX, hfy]
   rfl
 

@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.KtIntRoots
 
 /-!
@@ -27,8 +28,8 @@ theorem kt_constPoly (w : GPoly α)
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (p : List (GFrac α)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M w)
-    (∀ a ∈ p, ((CField.monomial R.M w).sem a)′ = 0) →
-      GPoly.toPoly (CField.monomial R.M w) p =
+    (∀ a ∈ p, ((CField.nmonomial R.M w).sem a)′ = 0) →
+      GPoly.toPoly (CField.nmonomial R.M w) p =
         (GPoly.toPoly R.M (p.map (constOf P.O))).map (algebraMap K (RatFunc K)) ∧
       ∀ a ∈ p.map (constOf P.O), (R.M.sem a)′ = 0 := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M w)
@@ -59,12 +60,12 @@ theorem ktCRoots_spec (w : GPoly α)
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (p : List (GFrac α)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M w)
-    (∀ a ∈ p, ((CField.monomial R.M w).sem a)′ = 0) →
-      GPoly.toPoly (CField.monomial R.M w) p ≠ 0 →
-      (∀ u ∈ ktCRoots P p, ((CField.monomial R.M w).sem u)′ = 0 ∧
-        (GPoly.toPoly (CField.monomial R.M w) p).eval ((CField.monomial R.M w).sem u) = 0) ∧
-      ∀ c : RatFunc K, c′ = 0 → (GPoly.toPoly (CField.monomial R.M w) p).eval c = 0 →
-        ∃ u ∈ ktCRoots P p, (CField.monomial R.M w).sem u = c := by
+    (∀ a ∈ p, ((CField.nmonomial R.M w).sem a)′ = 0) →
+      GPoly.toPoly (CField.nmonomial R.M w) p ≠ 0 →
+      (∀ u ∈ ktCRoots P p, ((CField.nmonomial R.M w).sem u)′ = 0 ∧
+        (GPoly.toPoly (CField.nmonomial R.M w) p).eval ((CField.nmonomial R.M w).sem u) = 0) ∧
+      ∀ c : RatFunc K, c′ = 0 → (GPoly.toPoly (CField.nmonomial R.M w) p).eval c = 0 →
+        ∃ u ∈ ktCRoots P p, (CField.nmonomial R.M w).sem u = c := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M w)
   have _ := differentialAlgebra_ratFuncOfDeriv (GPoly.toPoly R.M w)
   intro hc hp
@@ -72,7 +73,7 @@ theorem ktCRoots_spec (w : GPoly α)
   have hK0 : GPoly.toPoly R.M (p.map (constOf P.O)) ≠ 0 :=
     fun h ↦ hp (by rw [hmap, h, Polynomial.map_zero])
   obtain ⟨h1, h2⟩ := R.cRoots_spec _ hKc hK0
-  have hsem : ∀ v, (CField.monomial R.M w).sem (liftC P.O v) =
+  have hsem : ∀ v, (CField.nmonomial R.M w).sem (liftC P.O v) =
       algebraMap K (RatFunc K) (R.M.sem v) := fun v ↦ sem_liftC R.M v
   refine ⟨fun u hu ↦ ?_, fun c hc0 hev ↦ ?_⟩
   · obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hu

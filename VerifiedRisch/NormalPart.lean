@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LogPart
 import RischTragerBronstein.Computable.CFrac
 import RischTragerBronstein.Computable.GHermite
@@ -139,8 +140,8 @@ theorem normalPart_sound [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η e :
     (h : normalPart O w A D θ = some (some (g, logs, q))) :
     letI := ratFuncOfDeriv (GPoly.toPoly M w)
     Holds (GFrac.sem M (A, D) - algebraMap K[X] (RatFunc K) (GPoly.toPoly M q)) (GFrac.sem M g)
-      (logs.map fun l ↦ ⟨GPoly.toPoly (CField.monomial M w) l.R,
-        GPoly.toPoly (CField.monomial M w) l.C, GPoly.toPoly (CField.monomial M w) l.S⟩) := by
+      (logs.map fun l ↦ ⟨GPoly.toPoly (CField.nmonomial M w) l.R,
+        GPoly.toPoly (CField.nmonomial M w) l.C, GPoly.toPoly (CField.nmonomial M w) l.S⟩) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly M w)
   simp only [normalPart] at h
   split at h
@@ -155,11 +156,11 @@ theorem normalPart_sound [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η e :
   have hT := (GPoly.residueCheck_iff M w b₀ s hs0).1 ht
   rw [← hr] at hT
   have hsep : (GPoly.toPoly M s).Separable := PerfectField.separable_iff_squarefree.2 hsq
-  have hlogs : (residueLogCodes O s r θ).map (fun l ↦ (⟨GPoly.toPoly (CField.monomial M w) l.R,
-      GPoly.toPoly (CField.monomial M w) l.C, GPoly.toPoly (CField.monomial M w) l.S⟩ :
+  have hlogs : (residueLogCodes O s r θ).map (fun l ↦ (⟨GPoly.toPoly (CField.nmonomial M w) l.R,
+      GPoly.toPoly (CField.nmonomial M w) l.C, GPoly.toPoly (CField.nmonomial M w) l.S⟩ :
         LogPoly (RatFunc K))) =
       residueLogs (GPoly.toPoly M s) (GPoly.toPoly M r) (GFrac.sem M θ) := by
-    have hm := toPoly_map_liftC M (CField.monomial M w) (fun _ ↦ rfl)
+    have hm := toPoly_map_liftC M (CField.nmonomial M w) (fun _ ↦ rfl)
     simp only [residueLogCodes, residueLogs, List.map_cons, List.map_nil, hm, GPoly.toPoly_neg,
       Polynomial.map_neg, List.cons.injEq, LogPoly.mk.injEq, and_true, true_and]
     refine ⟨?_, ?_⟩

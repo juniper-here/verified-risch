@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.ExpShape
 import VerifiedRisch.LinSolve
 import RischTragerBronstein.Computable.ExpLaurentRat
@@ -51,7 +52,7 @@ def liftLog (O : COps α) (l : LogTerm α) : LogTerm (GFrac α) :=
 
 /-- **Integration at an exponential level** `t = exp u`. -/
 def expIntegrate (P : RischOps α) (u : α) (f : GFrac α) : Option (IntResult (GFrac α)) :=
-  if GPoly.isZero P.O f.2 then some (.elem (P.O.monomial (expW P.O u)).zero []) else
+  if GPoly.isZero P.O f.2 then some (.elem (P.O.nmonomial (expW P.O u)).zero []) else
   match expNormalPart P.O (expW P.O u) f.1 f.2 (tC P.O) with
   | none => none
   | some none => some .nonElem
@@ -64,7 +65,7 @@ def expIntegrate (P : RischOps α) (u : α) (f : GFrac α) : Option (IntResult (
       match P.integrate (Λ.getD k P.O.zero) with
       | .nonElem => some .nonElem
       | .elem g₀ logs₀ =>
-        let Ow := P.O.monomial (expW P.O u)
+        let Ow := P.O.nmonomial (expW P.O u)
         some (.elem (Ow.add g (Ow.add (ys, GPoly.monomial P.O k P.O.one) (liftC P.O g₀)))
           (logs ++ logs₀.map (liftLog P.O)))
 

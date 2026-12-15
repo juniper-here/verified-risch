@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LdrKtComplete1
 import VerifiedRisch.LdrKtSound
 import VerifiedRisch.LdrKtPre
@@ -167,7 +168,7 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
   -- the residue step answers on the basis
   obtain ⟨r0, hstep0⟩ := ldrKt_step_complete RF exp η hconst xs y0 hy0len hrows0 hres0
   obtain ⟨rs, hseq⟩ := seqOpt_isSome (l := bls.map fun y ↦ ldrResStep P (ktW P.O exp η)
-      (GPoly.divMod P.O (gcombo P.O y d.2.1) Q).1 R (fcombo (P.O.monomial (ktW P.O exp η)) y xs))
+      (GPoly.divMod P.O (gcombo P.O y d.2.1) Q).1 R (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs))
     fun x hx ↦ by
       obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hx
       obtain ⟨hbl, hrb⟩ := hrowsB b hb

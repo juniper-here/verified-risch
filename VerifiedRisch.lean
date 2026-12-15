@@ -166,3 +166,5 @@ import VerifiedRisch.CurveLevel
 import VerifiedRisch.NormMono
 import VerifiedRisch.CurveEis
 import VerifiedRisch.Milestone
+import VerifiedRisch.CurveAuto
+import VerifiedRisch.CurveFirst

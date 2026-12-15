@@ -10,7 +10,8 @@ and fails if any theorem depends on an axiom outside the allowed list.
 Allowed for general theorems: `propext`, `Classical.choice`, `Quot.sound`.
 `native_decide` is allowed only in modules under `VerifiedRisch.Examples`, and such theorems are
 labelled `[native_decide]`. Depending on the Lean version it shows up as `Lean.ofReduceBool` or as an
-auxiliary axiom `<theorem>._native.native_decide.ax_*` that the theorem itself generated.
+auxiliary axiom `<theorem>._native.native_decide.ax_*` that the theorem itself, or another
+theorem of an example module (a shared lemma proved by `native_decide`), generated.
 -/
 
 open Lean Meta Elab Command
@@ -30,8 +31,12 @@ run_cmd do
     count := count + 1
     let axs ← liftCoreM <| collectAxioms n
     let isExample := (`VerifiedRisch.Examples).isPrefixOf mod
+    let inExample (a : Name) : Bool := match env.getModuleIdxFor? a with
+      | some i => (`VerifiedRisch.Examples).isPrefixOf env.header.moduleNames[i.toNat]!
+      | none => false
     let isNative (a : Name) : Bool :=
-      a == ``Lean.ofReduceBool || (n.isPrefixOf a && a.components.contains `native_decide)
+      a == ``Lean.ofReduceBool ||
+        ((n.isPrefixOf a || inExample a) && a.components.contains `native_decide)
     let extra := axs.filter fun a =>
       !(allowedAxioms.contains a || (isExample && isNative a))
     let tag := if axs.any isNative then " [native_decide]" else ""

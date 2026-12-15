@@ -3,31 +3,18 @@ import VerifiedRisch.CurveHolds
 /-!
 # Integration on the curve, as a search that always halts
 
-`curveIntegrate hS habs a` runs RTB's search with growing bounds and stops at the first bound
-where it answers (`Nat.find`; such a bound exists by `decide_bar`). A witness gives `answerOf`;
-"no witness" gives `nonElem`. `curveIntegrate_spec`: the result meets the interface's
+`curveIntegrate hS habs a` checks a directly built certificate (`autoCertK`) and otherwise runs
+the exhaustive search with growing bounds, stopping at the first bound where it answers
+(`Nat.find`; such a bound exists by `decide_bar`). A witness gives `answerOf`; "no witness" gives
+`nonElem`. `curveIntegrate_spec`: the result meets the interface's
 specification. Since the search never gets a wrong answer at a larger bound
-(`decideEnumKW_mono`), the first answer is the one at every large bound, where `decide_bar`
+(`decideFirst_mono`), the first answer is the one at every large bound, where `decide_bar`
 says it is complete.
 -/
 
 open Polynomial CPoly Differential Curves EllQuad.QCoords
 
 set_option linter.unusedSectionVars false
-
-namespace CurveNF
-
-variable (f : CPoly ℚ) [Fact (Irreducible (toPoly f))]
-
-/-- Once the search answers, a larger bound gives the same answer. -/
-lemma decideEnumKW_mono {P0 : CurveProb (NFC.NF f)} {N N' : ℕ} {o : Option CurveWK}
-    (h : decideEnumKW f P0 N = some o) (hN : N ≤ N') : decideEnumKW f P0 N' = some o := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hN
-  unfold decideEnumKW at h ⊢
-  rw [List.range_add, List.findSome?_append, h]
-  rfl
-
-end CurveNF
 
 namespace VerifiedRisch
 
@@ -40,7 +27,7 @@ variable {f : CPoly ℚ} [Fact (Irreducible (toPoly f))] {C0 : Curves.CurveProb 
 /-- The search answers at some bound. -/
 theorem exists_answer (hS : C0.shapeOK = true) (habs : AbsIrr f C0)
     (a : GPoly (GFrac (NFK.NF f))) :
-    ∃ N, (CurveNF.decideEnumKW f (probOf f C0 a) N).isSome := by
+    ∃ N, (CurveNF.decideFirst f (probOf f C0 a) N).isSome := by
   have : Fact (Irreducible (FX f C0)) := ⟨fx_irreducible hS habs⟩
   have : Fact (FX f C0).Monic := ⟨fx_monic hS⟩
   have : Fact (Irreducible (FbarX f C0)) := ⟨fbarX_irreducible hS habs⟩
@@ -53,10 +40,22 @@ theorem exists_answer (hS : C0.shapeOK = true) (habs : AbsIrr f C0)
 def searchN (hS : C0.shapeOK = true) (habs : AbsIrr f C0) (a : GPoly (GFrac (NFK.NF f))) : ℕ :=
   Nat.find (exists_answer hS habs a)
 
+/-- The search's answer at its bound, computed without running the built certificate twice. -/
+def ansOf (hS : C0.shapeOK = true) (habs : AbsIrr f C0) (a : GPoly (GFrac (NFK.NF f))) :
+    Option (Option CurveNF.CurveWK) :=
+  match CurveNF.autoAns f (probOf f C0 a) with
+  | some o => some o
+  | none => CurveNF.decideEnumKW f (probOf f C0 a) (searchN hS habs a)
+
+lemma ansOf_eq (hS : C0.shapeOK = true) (habs : AbsIrr f C0) (a : GPoly (GFrac (NFK.NF f))) :
+    ansOf hS habs a = CurveNF.decideFirst f (probOf f C0 a) (searchN hS habs a) := by
+  unfold ansOf CurveNF.decideFirst
+  cases CurveNF.autoAns f (probOf f C0 a) <;> rfl
+
 /-- **Integration on the curve.** -/
 def curveIntegrate (hS : C0.shapeOK = true) (habs : AbsIrr f C0)
     (a : GPoly (GFrac (NFK.NF f))) : IntResult (GPoly (GFrac (NFK.NF f))) :=
-  match CurveNF.decideEnumKW f (probOf f C0 a) (searchN hS habs a) with
+  match ansOf hS habs a with
   | some (some V) => answerOf f C0 V
   | _ => .nonElem
 
@@ -73,11 +72,11 @@ theorem curveIntegrate_spec [Fact (Irreducible (FX f C0))] [Fact (FX f C0).Monic
   obtain ⟨N₀, h⟩ := decide_bar hS habs a
   obtain ⟨o, ho, hE, hsrc⟩ := h (max (searchN hS habs a) N₀) (le_max_right _ _)
   have hoo : o' = o := Option.some_injective _
-    ((CurveNF.decideEnumKW_mono f ho' (le_max_left _ _)).symm.trans ho)
+    ((CurveNF.decideFirst_mono f ho' (le_max_left _ _)).symm.trans ho)
   subst hoo
-  have hN : CurveNF.decideEnumKW f (probOf f C0 a) (searchN hS habs a) = some o' := ho'
+  have hN : CurveNF.decideFirst f (probOf f C0 a) (searchN hS habs a) = some o' := ho'
   unfold curveIntegrate
-  rw [hN]
+  rw [ansOf_eq, hN]
   cases o' with
   | none =>
     intro hE'

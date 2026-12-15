@@ -1,3 +1,4 @@
+import VerifiedRisch.CurveFirst
 import VerifiedRisch.CurveIntegrate
 import VerifiedRisch.RdeSearch
 import VerifiedRisch.KtRat

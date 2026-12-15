@@ -23,13 +23,13 @@ variable {f : CPoly ℚ} [Fact (Irreducible (toPoly f))] {C0 : Curves.CurveProb 
 /-- The witness of an integral of `a`, if there is one. -/
 def witOf (hS : C0.shapeOK = true) (habs : AbsIrr f C0) (a : GPoly (GFrac (NFK.NF f))) :
     Option CurveNF.CurveWK :=
-  match CurveNF.decideEnumKW f (probOf f C0 a) (searchN hS habs a) with
+  match ansOf hS habs a with
   | some (some V) => some V
   | _ => none
 
 /-- The search's answer at its bound, with what it proves. -/
 lemma witOf_facts [Fact (Irreducible (FX f C0))] [Fact (FX f C0).Monic] (hS : C0.shapeOK = true) (habs : AbsIrr f C0) (a : GPoly (GFrac (NFK.NF f))) :
-    ∃ o, CurveNF.decideEnumKW f (probOf f C0 a) (searchN hS habs a) = some o ∧
+    ∃ o, CurveNF.decideFirst f (probOf f C0 a) (searchN hS habs a) = some o ∧
       (HasElementaryIntegral (AdjoinRoot.mk (FX f C0)
         (CPoly.toPoly (a.map (GFrac.sem (nfRischField f).M)))) → o.isSome) ∧
       ∀ V, o = some V → V.Src f (probOf f C0 a) := by
@@ -40,7 +40,7 @@ lemma witOf_facts [Fact (Irreducible (FX f C0))] [Fact (FX f C0).Monic] (hS : C0
   obtain ⟨N₀, h⟩ := decide_bar hS habs a
   obtain ⟨o, ho, hE, hsrc⟩ := h (max (searchN hS habs a) N₀) (le_max_right _ _)
   have hoo : o' = o := Option.some_injective _
-    ((CurveNF.decideEnumKW_mono f ho' (le_max_left _ _)).symm.trans ho)
+    ((CurveNF.decideFirst_mono f ho' (le_max_left _ _)).symm.trans ho)
   subst hoo
   exact ⟨o', ho', hE, hsrc⟩
 
@@ -50,7 +50,7 @@ theorem witOf_some [Fact (Irreducible (FX f C0))] [Fact (FX f C0).Monic] (hS : C
     V.Src f (probOf f C0 a) := by
   obtain ⟨o, ho, -, hsrc⟩ := witOf_facts hS habs a
   unfold witOf at hV
-  rw [ho] at hV
+  rw [ansOf_eq, ho] at hV
   rcases o with _ | V'
   · simp at hV
   · simp only [Option.some.injEq] at hV
@@ -64,7 +64,7 @@ theorem witOf_none [Fact (Irreducible (FX f C0))] [Fact (FX f C0).Monic]
     ¬ HasElementaryIntegral ((ML f C0).sem a) := by
   obtain ⟨o, ho, hE, -⟩ := witOf_facts hS habs a
   unfold witOf at hV
-  rw [ho] at hV
+  rw [ansOf_eq, ho] at hV
   rcases o with _ | V'
   · intro hE'
     have hsem : (ML f C0).sem a =

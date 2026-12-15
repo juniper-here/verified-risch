@@ -188,10 +188,17 @@ parallel with 1.5–1.8.
   then genuine exp and log levels (`Level.ext?`). `Level.curve?` builds a curve level from codes
   (shape check and Eisenstein's criterion). √(x + eˣ) is outside the class (a root above an
   exp), which the front end has to report.
-- *Not yet:* running the two curve examples. Integration on a curve searches all certificate
-  codes in order (`decideEnumKW`), which is proved to halt but in practice does not finish even
-  for `∫ 1` on `y² = x` (stopped after 20 minutes). Running them needs the certificate built
-  directly and checked, with the enumeration kept as the fallback that the halting proof uses.
+- *Curve examples (2026-12-15):* integration on a curve first checks a certificate built
+  directly (`autoCertK`, `VerifiedRisch/CurveAuto.lean`, from RTB's automatic pipeline: Newton
+  polygons, integral basis, log and non-torsion witnesses, number fields extended as roots are
+  missing). Its construction is not proved; only the proved checker decides, and the exhaustive
+  search stays as the fallback that the halting proof uses (`decideFirst`,
+  `VerifiedRisch/CurveFirst.lean`). The residue bound in the Risch equation on a curve does the
+  same (`autoBrK`, `brBound`). Run on `y² = x` (`VerifiedRisch/Examples/Curve.lean`):
+  `∫ exp(√x)/√x` elementary, `∫ exp(√x)/x` and `∫ √x/log x` not elementary, about two minutes
+  each for the exp ones. On `y² = x³ + 1` the built certificate answers correctly
+  (`∫ 1/√(x³+1)` not elementary, `∫ x²/√(x³+1)` elementary) but takes about 7 minutes per curve
+  integral, so `log(x)·√(x³ + 1)`, which needs several, has not been run yet.
 
 ## After milestone 1 (rough)
 
@@ -206,6 +213,7 @@ parallel with 1.5–1.8.
   replace run-time-checked shortcuts by proved versions, so the code has no fallback branch that
   is never taken, and invariants such as "fractions are in lowest terms, denominator monic" are
   carried in types or lemmas where later bound proofs can use them. Start with the curve
-  certificates (a direct construction proved to succeed, replacing the enumeration) and any
+  certificates (prove `autoCertK` and `autoBrK` always succeed, then delete the enumeration and
+  the fallback) and any
   remaining "try, else fall back" step. Fraction reduction already qualifies: `normFrac` is
   proved to return lowest terms (`normFrac_spec`), with no run-time check.

@@ -4,5 +4,6 @@ import VerifiedRisch.Examples.LogLevel
 import VerifiedRisch.Examples.Tower
 import VerifiedRisch.Examples.NfRoots
 import VerifiedRisch.Examples.NfTower
+import VerifiedRisch.Examples.Curve
 
 /-! Worked examples. Theorems here may use `native_decide`; the axiom audit labels them. -/

@@ -1,4 +1,4 @@
-import VerifiedRisch.Tower
+import VerifiedRisch.TowerCheck
 
 /-!
 # Examples: the complete decision on `ℚ(x)` and one level above
@@ -10,6 +10,11 @@ these levels add no new constants (the condition of `Level.ext`) is not proved h
 * `∫ (x² + 1) = x + x³/3`; `∫ dx/(x² + 1)²` is elementary (with a log part, here `atan`);
 * `∫ exp x²` is not elementary; `∫ 2x exp x² = exp x²`;
 * `∫ dx / log x` is not elementary; `∫ log x = x log x − x`.
+
+Checking new levels (`newLevelOk`, exact by `newLevelOk_iff`): over `ℚ(x)`, `log x`, `log x²`
+and `exp x` are new levels, `exp 3` and `log 0` are not; over `ℚ(x)(log x)`, `exp (log x)` and
+`exp (log x / 2)` (that is `x` and `√x`) are not. (A new `log` over `ℚ(x)(log x)` is decided
+too, but the arithmetic is too slow to run here: the coefficients are never reduced.)
 -/
 
 namespace VerifiedRisch.Examples
@@ -49,5 +54,17 @@ theorem inv_log : answerTag (L.integrate ([X0.O.one], [X0.O.zero, X0.O.one])) = 
 
 theorem log_x : answerTag (L.integrate ([X0.O.zero, X0.O.one], [X0.O.one])) = "elementary" := by
   native_decide
+
+theorem new_log_x : newLevelOk X0 false ([0, 1], [1]) = true := by native_decide
+theorem new_log_x_sq : newLevelOk X0 false ([0, 0, 1], [1]) = true := by native_decide
+theorem new_exp_x : newLevelOk X0 true ([0, 1], [1]) = true := by native_decide
+theorem not_new_exp_3 : newLevelOk X0 true ([3], [1]) = false := by native_decide
+theorem not_new_log_0 : newLevelOk X0 false ([0], [1]) = false := by native_decide
+
+private def tL : GFrac (GFrac ℚ) := ([X0.O.zero, X0.O.one], [X0.O.one])
+
+theorem not_new_exp_log : newLevelOk L true tL = false := by native_decide
+theorem not_new_exp_half_log :
+    newLevelOk L true ([X0.O.zero, ([1], [2])], [X0.O.one]) = false := by native_decide
 
 end VerifiedRisch.Examples

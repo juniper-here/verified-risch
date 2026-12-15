@@ -74,3 +74,5 @@ import VerifiedRisch.XIntegrate
 import VerifiedRisch.XField
 import VerifiedRisch.HoldsElem
 import VerifiedRisch.Tower
+import VerifiedRisch.NewConst
+import VerifiedRisch.TowerCheck

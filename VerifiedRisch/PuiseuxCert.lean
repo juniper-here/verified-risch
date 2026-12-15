@@ -41,18 +41,15 @@ lemma getD_of_trunc {y : CPoly F} {L : ℕ} {r : PowerSeries K} (h : y.map ψ = 
   rw [List.getD_eq_getElem _ _ (by omega)]
   simpa [trunc] using this
 
-/-- **Truncated roots pass the branch check.** -/
-theorem certCheck_of_trunc (Fc : BPoly F) (n : ℕ) (a : F) (N : ℕ) (hN : 0 < N)
-    (l : List (PowerSeries K)) (hl : l.length = n)
-    (hsplit : repEq ψ Fc a N = (l.map fun r ↦ X - Polynomial.C r).prod)
-    (hder : ∀ r ∈ l, (derivative (repEq ψ Fc a N)).eval r ≠ 0) :
-    ∃ B, ∀ prec L, B < prec → B + prec ≤ L → ∀ ys : List (CPoly F),
-      (↑(ys.map (List.map ψ)) : Multiset (List K)) = (↑l : Multiset _).map (trunc L) →
-      certCheck Fc n a ⟨N, ys, prec⟩ = true := by
+omit [DecidableEq F] in
+/-- The bound of `certCheck_of_B`: the orders of `D` at the roots and where two roots differ. -/
+lemma bound_K (l : List (PowerSeries K)) (D : PowerSeries K → PowerSeries K)
+    (hder : ∀ r ∈ l, D r ≠ 0) :
+    ∃ B, ∀ r ∈ l, (∃ d ≤ B, (∀ i < d, PowerSeries.coeff i (D r) = 0) ∧
+      PowerSeries.coeff d (D r) ≠ 0) ∧
+      ∀ r' ∈ l, r ≠ r' → ∃ i ≤ B, PowerSeries.coeff i r ≠ PowerSeries.coeff i r' := by
   classical
-  set D := fun r ↦ (derivative (repEq ψ Fc a N)).eval r
-  have hnd : l.Nodup := nodup_of_derivative l fun r hr ↦ by rw [← hsplit]; exact hder r hr
-  obtain ⟨B, hB⟩ := exists_bound
+  exact exists_bound
     (fun r B ↦ (∃ d ≤ B, (∀ i < d, PowerSeries.coeff i (D r) = 0) ∧ PowerSeries.coeff d (D r) ≠ 0) ∧
       ∀ r' ∈ l, r ≠ r' → ∃ i ≤ B, PowerSeries.coeff i r ≠ PowerSeries.coeff i r')
     (fun r B B' hBB' h ↦ ⟨by obtain ⟨d, hd, h1⟩ := h.1; exact ⟨d, hd.trans hBB', h1⟩,
@@ -75,7 +72,21 @@ theorem certCheck_of_trunc (Fc : BPoly F) (n : ℕ) (a : F) (N : ℕ) (hN : 0 < 
         Nat.find_spec hex⟩, fun r' hr' hne ↦ ?_⟩
       · by_contra h; exact Nat.find_min hex hi h
       · obtain ⟨i, hi, h1⟩ := hB2 r' hr' hne; exact ⟨i, hi.trans (le_max_right _ _), h1⟩)
-  refine ⟨B, fun prec L hprec hL ys hys ↦ ?_⟩
+
+/-- **Truncated roots pass the branch check**, beyond a bound `B` from `bound_K`. -/
+theorem certCheck_of_B (Fc : BPoly F) (n : ℕ) (a : F) (N : ℕ) (hN : 0 < N)
+    (l : List (PowerSeries K)) (hl : l.length = n)
+    (hsplit : repEq ψ Fc a N = (l.map fun r ↦ X - Polynomial.C r).prod)
+    (hder : ∀ r ∈ l, (derivative (repEq ψ Fc a N)).eval r ≠ 0) (B : ℕ)
+    (hB : ∀ r ∈ l, (∃ d ≤ B, (∀ i < d, PowerSeries.coeff i ((derivative (repEq ψ Fc a N)).eval r) = 0) ∧
+      PowerSeries.coeff d ((derivative (repEq ψ Fc a N)).eval r) ≠ 0) ∧
+      ∀ r' ∈ l, r ≠ r' → ∃ i ≤ B, PowerSeries.coeff i r ≠ PowerSeries.coeff i r') :
+    ∀ prec L, B < prec → B + prec ≤ L → ∀ ys : List (CPoly F),
+      (↑(ys.map (List.map ψ)) : Multiset (List K)) = (↑l : Multiset _).map (trunc L) →
+      certCheck Fc n a ⟨N, ys, prec⟩ = true := by
+  classical
+  have hnd : l.Nodup := nodup_of_derivative l fun r hr ↦ by rw [← hsplit]; exact hder r hr
+  intro prec L hprec hL ys hys
   -- the root of each entry
   have hmem : ∀ y ∈ ys, ∃ r ∈ l, y.map ψ = trunc L r := fun y hy ↦ by
     have : y.map ψ ∈ (↑(ys.map (List.map ψ)) : Multiset (List K)) :=
@@ -127,5 +138,16 @@ theorem certCheck_of_trunc (Fc : BPoly F) (n : ℕ) (a : F) (N : ℕ) (hN : 0 < 
     refine ⟨i, by omega, fun h ↦ h1 ?_⟩
     rw [List.getD_eq_getElem _ _ hk2, List.getD_eq_getElem _ _ hk2'] at h
     rw [← getD_of_trunc ψ e (by omega), ← getD_of_trunc ψ e' (by omega), h]
+
+/-- **Truncated roots pass the branch check.** -/
+theorem certCheck_of_trunc (Fc : BPoly F) (n : ℕ) (a : F) (N : ℕ) (hN : 0 < N)
+    (l : List (PowerSeries K)) (hl : l.length = n)
+    (hsplit : repEq ψ Fc a N = (l.map fun r ↦ X - Polynomial.C r).prod)
+    (hder : ∀ r ∈ l, (derivative (repEq ψ Fc a N)).eval r ≠ 0) :
+    ∃ B, ∀ prec L, B < prec → B + prec ≤ L → ∀ ys : List (CPoly F),
+      (↑(ys.map (List.map ψ)) : Multiset (List K)) = (↑l : Multiset _).map (trunc L) →
+      certCheck Fc n a ⟨N, ys, prec⟩ = true := by
+  obtain ⟨B, hB⟩ := bound_K l (fun r ↦ (derivative (repEq ψ Fc a N)).eval r) hder
+  exact ⟨B, certCheck_of_B ψ Fc n a N hN l hl hsplit hder B hB⟩
 
 end Puis

@@ -10,8 +10,18 @@ proved Puiseux layer that the mixed case needs anyway.
 2. A proved Newton–Puiseux layer over any computable field of characteristic 0 with a complete
    root finder: truncated branches that satisfy the curve to the stated precision, all of them,
    with a precision bound computed from the input.
+   **Done (2026-12-15).** No Newton polygon: after `x = a + Tᴺ`, the branches through a root `c`
+   of `G(0, Y)` of multiplicity `μ` are the roots of `G(T, c + T·Y)/T^μ`
+   (`PuiseuxShift*.lean`, `brE_ok`). `certAt` (`PuiseuxAt.lean`) searches `(N, precision)` and
+   stops for every monic separable curve (`stopAt_exists`), either with a certificate that
+   passes RTB's `certCheck` or with a polynomial that does not split over the field.
+   `certsOf` (`PuiseuxBuild.lean`) does this at the roots of `D · disc` and above infinity;
+   **`certsOf_valid`**: when it succeeds, the problem passes RTB's `valid`. Roots with
+   multiplicities come from any candidate root list, checked (`rmOf_spec`).
 3. Prove that the curve certificate builder succeeds; delete `decideEnumKW`, `brSearch` and the
    fallback in `CurveFirst`.
+   Remaining: the field-extension loop around `certsOf` (RTB's `extStep`, with `extStep_spec`,
+   adjoins a root of a reported polynomial) and its termination; the log and torsion witnesses.
 4. Integral basis over K[t], normal at infinity.
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).
 6. Residues and torsion over a function field.

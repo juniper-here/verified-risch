@@ -24,15 +24,6 @@ set_option linter.unusedSectionVars false
 
 variable {F : Type*} [Field F] [DecidableEq F]
 
-/-- `∏ (X − r)`. -/
-def prodLin : List F → CPoly F
-  | [] => [1]
-  | r :: rs => mul [-r, 1] (prodLin rs)
-
-lemma toPoly_prodLin : ∀ rs : List F, toPoly (prodLin rs) = (rs.map fun r ↦ X - Polynomial.C r).prod
-  | [] => by simp [prodLin, toPoly_cons]
-  | r :: rs => by rw [prodLin, toPoly_mul, toPoly_lin, toPoly_prodLin rs]; simp
-
 /-- The squarefree part of `g` without its roots in `F`. -/
 def remK (roots : CPoly F → Option (List F)) (g : CPoly F) : CPoly F :=
   match roots (sqfreePart g) with
@@ -45,14 +36,6 @@ variable [CharZero F] (roots : CPoly F → Option (List F))
   (hs : ∀ Q rs, roots Q = some rs → ∀ r ∈ rs, (toPoly Q).eval r = 0)
   (hc : ∀ Q, Squarefree (toPoly Q) → ∃ rs, roots Q = some rs ∧ ∀ r, (toPoly Q).eval r = 0 → r ∈ rs)
 include hs hc
-
-omit hs hc in
-lemma prodLin_dvd {Q : F[X]} (rs : List F) (hrs : ∀ r ∈ rs, Q.eval r = 0) :
-    (rs.dedup.map fun r ↦ X - Polynomial.C r).prod ∣ Q := by
-  rw [← List.prod_toFinset _ (List.nodup_dedup rs)]
-  exact Finset.prod_dvd_of_coprime
-    (fun a _ b _ hab ↦ pairwise_coprime_X_sub_C (s := id) Function.injective_id hab)
-    (fun r hr ↦ dvd_iff_isRoot.mpr (hrs r (List.mem_dedup.mp (List.mem_toFinset.mp hr))))
 
 /-- `sqfreePart g = ∏ (X − r) · remK g`, the product over the roots of `sqfreePart g` in `F`. -/
 lemma remK_mul (g : CPoly F) (hg : toPoly g ≠ 0) :

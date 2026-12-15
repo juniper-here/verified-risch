@@ -1,6 +1,7 @@
 import VerifiedRisch.PuiseuxShift
 import RischTragerBronstein.Computable.SquarefreePart
 import RischTragerBronstein.Algebraic.NFRoots
+import VerifiedRisch.RootsFast
 
 /-!
 # Roots with multiplicities
@@ -8,7 +9,7 @@ import RischTragerBronstein.Algebraic.NFRoots
 `rmOf roots P`: the candidates `roots (sqfreePart P)`, deduplicated, each with its multiplicity in
 `P` (`multR`, repeated exact division by `X − r`), accepted when the multiplicities add up to the
 degree. `rmOf_spec`: this is sound (`RMSpec`) whatever `roots` returns. `rmNF M`: with the roots
-of a number field (`NFC.rootsIn`, Trager's norm method).
+of a number field (`rootsF`: checked guesses, then Trager's norm method for the rest).
 -/
 
 open Polynomial
@@ -91,7 +92,7 @@ theorem rmOf_spec (roots : CPoly F → Option (List F)) : RMSpec (rmOf roots) :=
 
 /-- Roots with multiplicities in a number field. -/
 def rmNF (M : CPoly ℚ) [Fact (Irreducible (toPoly M))] : RootsM (NFC.NF M) :=
-  rmOf (NFC.rootsIn M)
+  rmOf (rootsF M)
 
 theorem rmNF_spec (M : CPoly ℚ) [Fact (Irreducible (toPoly M))] : RMSpec (rmNF M) :=
   rmOf_spec _

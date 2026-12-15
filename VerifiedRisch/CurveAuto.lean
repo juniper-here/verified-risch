@@ -1,5 +1,6 @@
 import VerifiedRisch.CurveWitK
 import VerifiedRisch.RdeSearch
+import VerifiedRisch.RootsFast
 import RischTragerBronstein.Torsion.Front
 
 /-!
@@ -35,8 +36,8 @@ def kIOf {F : Type*} (Fc : BPoly F) : ℕ :=
 `ℚ[γ]/(M)`; find an image `γ''` of `γ` under which `g` has a root, and return the image of `r`. -/
 def carry (M M' : CPoly ℚ) [Fact (Irreducible (toPoly M))] [Fact (Irreducible (toPoly M'))]
     (g : CPoly (NF M)) (r : NF M) : Option (NF M') :=
-  let gs := ((NFC.rootsIn M' (M.map fun q ↦ (q : NF M'))).getD []).dedup
-  (gs.find? fun γ'' ↦ !((NFC.rootsIn M' (g.map (embAt γ''))).getD []).isEmpty).map
+  let gs := ((Puis.rootsF M' (M.map fun q ↦ (q : NF M'))).getD []).dedup
+  (gs.find? fun γ'' ↦ !((Puis.rootsF M' (g.map (embAt γ''))).getD []).isEmpty).map
     fun γ'' ↦ embAt γ'' r
 
 /-- `g` without the roots it already has in `ℚ[γ]/(M)`: the squarefree part divided by `X − ρ` for
@@ -45,7 +46,7 @@ field. -/
 def dropKnownRoots (M : CPoly ℚ) [Fact (Irreducible (toPoly M))] (g : CPoly (NF M)) :
     CPoly (NF M) :=
   let h := sqfreePart g
-  ((NFC.rootsIn M h).getD []).dedup.foldl (fun h ρ ↦ (divMod h [-ρ, 1]).1) h
+  ((Puis.rootsF M h).getD []).dedup.foldl (fun h ρ ↦ (divMod h [-ρ, 1]).1) h
 
 variable (f : CPoly ℚ) [Fact (Irreducible (toPoly f))]
 

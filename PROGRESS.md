@@ -251,6 +251,15 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     coefficients at the ℚ(x) level are never reduced; checks at ℚ(x) and exp checks one level up
     take seconds.
 
+  - `NfEmb`, `NfNorm`, `NfShift`, `NfGcd`, `NfRootsCode`, `NfRoots`: **roots in a number
+    field** (2026-12-15). `Nf.nfRoots f P` lists the roots in `NF f = ℚ[y]/(f)` (RTB's computable
+    number field) of a polynomial over it, by Trager's method: squarefree part, the first shift
+    `s ≤ (deg f · deg P)²` whose norm `N_s = Norm(P(z − sθ))` (interpolated from norms of values,
+    `normPoly_map`) is squarefree (`exists_good_shift` proves one exists), RTB's factoring over ℚ,
+    and a gcd with each factor (linear at a root: `gcd_linear`). `nfRoots_spec`: for `P ≠ 0`,
+    `c ∈ nfRoots f P ↔ P(c) = 0`. Examples (`Examples/NfRoots.lean`) in ℚ(√2) and ℚ(∛2) run in
+    seconds.
+
 ## Next step
 - Checked 2026-12-15 (DESIGN D2, D8): the curve steps need factoring over ℚ and over number
   fields (Trager's norm method); a formal sum over roots does not avoid it. Rewriting refused
@@ -262,8 +271,9 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   the residue step, and that condition needs the roots in the constant field of a polynomial
   over it, which over a number field is Trager's squarefree-norm method (on RTB's factoring
   over ℚ, `factorQ_spec`, and resultants, `resC_eq`). So factoring over a number field is first
-  needed here, not only on curves. Plan: `nfRoots` (roots in ℚ(θ) of a polynomial over it, by
-  a squarefree norm N_s = Norm(P(z − sθ)) with s searched up to a proved bound, ℚ-factoring of
-  N_s and a gcd over ℚ(θ) with each factor), then the residue step, then the base field.
+  needed here, not only on curves. `nfRoots` is done (above). Next: the log-derivative test
+  with residues in the constants (a root-finding operation `cRoots` on the constant field, the
+  ℚ-coordinate condition in the residue step, `hratc` dropped), then the base field ℚ(θ), then
+  towers over ℚ(θ)(x).
 - Then the curve steps (1.9–1.11). Reducing fractions at each level (RTB's `normalizeBy`)
   would fix the speed problem without touching the proofs' structure.

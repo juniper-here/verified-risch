@@ -140,3 +140,8 @@ import VerifiedRisch.RdeCodes
 import VerifiedRisch.RdeRows
 import VerifiedRisch.RdeCombine
 import VerifiedRisch.RdeBarFacts
+import VerifiedRisch.RdeBarRhs
+import VerifiedRisch.RdeBar
+import VerifiedRisch.RdeDescent
+import VerifiedRisch.RdeSpan
+import VerifiedRisch.RdeSpec

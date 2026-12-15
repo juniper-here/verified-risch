@@ -172,3 +172,27 @@ covers `a = h′` only; the difference is one term in the pole bound.
 - **Output in the interface's form.** `hs` = the ansatz basis, `rows` = the coordinates over `K`
   of `Σ dᵢ (βᵢ′ + a βᵢ) − Σ cⱼ wⱼ` (common denominator, reduced mod `F`). No null space is
   needed: the rows hold exactly when the equation does, because coordinates are unique.
+
+### The log-derivative test on the curve (plan, 2026-12-15 afternoon)
+
+No residues are computed and no torsion test is needed. Write `π : K̄ → ℚ` for the normalized
+trace `π(a) = Tr_{ℚ(a)/ℚ}(a)/[ℚ(a):ℚ]`; it is `ℚ`-linear and fixes `ℚ`.
+
+- **The rational part of a log part.** Integrate each of `f, w₁, …, wₖ` on the curve (the witness
+  search). A witness gives `g = v′ + Σⱼ cⱼ uⱼ′/uⱼ` in `L[z]/(R)`, `cⱼ ∈ ℚ(γ)`. Put
+  `P(g) = Σⱼ π(cⱼ) · mean_R(uⱼ′/uⱼ) ∈ L` (the mean over the roots of `R`, as for the exact part;
+  `π(cⱼ)` is a trace over `ℚ`, computed as a sum over the roots of `γ`'s minimal polynomial).
+  Over `K̄`, `g = G′ + Σ eₖ Uₖ′/Uₖ` and `P(g) = Σ π(eₖ) Uₖ′/Uₖ` for the same `eₖ, Uₖ`.
+- **Key lemma** (RTB's residues along branches: `res_liouvilleG`, `curve_second_kind`): if
+  `h = G′ + Σ eₖ Uₖ′/Uₖ` over `K̄` and `m h = V′/V`, then `h = Σ π(eₖ) Uₖ′/Uₖ`. (The difference
+  `h − Σ π(eₖ)Uₖ′/Uₖ` is a Liouville form two ways; its residues are rational and killed by `π`,
+  so they vanish, and a rational combination of log derivatives with no residues is `0`.)
+- **The test.** A relation `n f = v′/v + Σ cᵢ wᵢ` exists exactly when the rational null space of
+  `n (f − P(f)) − Σ cᵢ (wᵢ − P(wᵢ)) = 0` (`ratNull`, one row) has a vector with `n ≠ 0`. Given
+  one, `h = f − Σ (cᵢ/n) wᵢ` is a rational combination of log derivatives over `K̄`; `v` is found
+  by searching `m = 1, 2, …` for a non-zero solution of `y′ = m h y` (`prdeCurve` with no right
+  side, constants found by `ratNull` on the rows expanded in the basis `1, θ, …` of `K`). The
+  search halts: with `W = Π Uₖ^{D π(eₖ)}`, the constant coefficient `y` of `W`'s minimal
+  polynomial over `L` (degree `d`) satisfies `y′/y = d D h`.
+- `ldrOk` on the curve is `IsEC`, as on the other levels: an `IsEC` input has an elementary
+  integral, so its witness exists.

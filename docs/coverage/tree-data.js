@@ -286,7 +286,7 @@ const SIMPLE = {
  "4": "Bronstein's pipeline, but only in its parametric form (5a), so RDE, limited integration and the parametric RDE are proved once. The base field may be a curve over the constants, C(x, y): that RDE is settled (Davenport 1984, Bronstein 1991) and is in milestone 1.",
  "6": "Antiderivative from the same run, log part as a sum over roots.",
  "2a": "Risch's structure theorem plus a linear system with rational unknowns. The same module answers 5b.",
- "2b": "ℚ or a number field; algebraic constants by dynamic evaluation (D5: split on zero divisors, gcds only). Simpler than factoring over number fields.",
+ "2b": "ℚ or a number field, by factoring (D2): every reused proof assumes a genuine field. Dynamic evaluation (gcds only, splitting on zero divisors) is a later speed-up.",
  "2c": "Merge adjacent algebraic generators with a primitive element (resultant, try c = 0, 1, 2, … until squarefree). Does not remove the mixed case.",
  "M1": "Division with remainder; for exp, also split off powers of t.",
  "M2": "Hermite's original version with Yun's squarefree factorization. Mack's linear version is the faster one. Partial fractions over a splitting field would leave the tower.",
@@ -306,21 +306,29 @@ const SIMPLE = {
  "A7": "Bronstein 1990/1991; torsion over a function field by reduction modulo primes (Bronstein 1990, pp. 129–130) or by specialising to constants. Unlike A1–A3, Hermite reduction here needs an integral basis over K[t], which the Puiseux conditions can still produce. The RDE on a curve over a transcendental field has an algorithm with proofs (Bronstein 1990, pp. 161–170) but no complete implementation; it is the largest part to formalise."
 };
 
-// What this repository proves so far, per step (Lean, checked by ./check.sh). Over ℚ only.
+// What this repository proves so far, per step (Lean, checked by ./check.sh).
 const OURS = {
- "2": ["p", "Towers of exp and log over ℚ(x), as nested computable types with proofs at each level (Level, Level.base, Level.ext). No algebraic level yet."],
+ "2": ["v", "Milestone 1's class (InClass): ℚ(x), ℚ(θ)(x) or an absolutely irreducible curve over ℚ(θ)(x) at the bottom, then any number of genuine exp and log levels (Level.ext?, Level.curve?). Roots above an exp or log are milestone 2."],
  "2a": ["p", "Decided, both directions: a new log or exp is a genuine level iff the Risch equation or log-derivative test one level down says so (newLevelOk_iff, Level.ext?). Rewriting a refused log or exp is not written yet."],
- "2b": ["p", "ℚ only. Number fields are planned (MILESTONES 1.3)."],
- "2c": ["n", ""],
- "3": ["p", "Done for t = x, log u and exp u (xOps, ktOps). Algebraic t not yet."],
- "M": ["v", "For t = x, log u and exp u: every answer proved correct, and it never gives up."],
+ "2b": ["v", "ℚ or one number field ℚ(θ), its minimal polynomial certified irreducible (RTB's Kronecker factorization). Fields needed for residues and branches are built during integration (RTB's extStep)."],
+ "2c": ["p", "One algebraic generator y over ℚ(θ)(x), given by its equation; absolute irreducibility proved by Eisenstein's criterion at a point (absIrr_of_eisCheck). Merging several radicals into one curve is not written."],
+ "3": ["p", "Done for t = x, log u, exp u, and an algebraic y over ℚ(θ)(x) (curveLevel). An algebraic t over an exp or log level is milestone 2."],
+ "M": ["v", "For t = x, log u and exp u, over ℚ, a number field or a curve: every answer proved correct, and it never gives up."],
  "M1": ["v", ""],
  "M2": ["v", ""],
  "M3": ["v", "Residue criterion; the log part is a sum over the roots of a polynomial, proved to be an elementary integral (hasElementaryIntegral_of_holds)."],
  "P1": ["v", "t = x: term-wise antiderivative (xIntegrate). t = log u: a chain of limited integrations (primChain)."],
  "X1": ["v", ""],
  "X2": ["v", ""],
- "4": ["v", "Only in parametric form (prdeKt_spec): sound and complete over K(t) when K(t) has no new constants."],
+ "A": ["v", "Over ℚ(θ)(x): decided, with the antiderivative, and it halts (decideFirst_decides). A proved checker accepts a certificate (branches, log and torsion witnesses). The certificate is built directly when that works; otherwise an exhaustive search finds it, and the halting proof uses the search. Milestone 2 is replacing the search by construction with proofs."],
+ "A1": ["v", "Integrality from Puiseux branches at the roots of the discriminant (RTB's certCheck). Milestone 2: the branches are now constructed with proofs (certsOf_valid), and the number fields they need are built by a loop proved to halt (extRun_halts)."],
+ "A2": ["v", "Through the checked certificate (see A)."],
+ "A3": ["v", "Infinity is one more point for the branches."],
+ "A4": ["v", "Residues from the branches; the log witnesses are checked. Building them with proofs is the next step of milestone 2."],
+ "A5": ["v", "Torsion witnesses are checked; for now the search finds them."],
+ "A6": ["v", "As A5."],
+ "A7": ["n", "Milestone 2, after the search is gone: integral basis over K[t], Hermite reduction, residues and torsion over a function field, the RDE on a curve (docs/M2_PLAN.md, steps 4–8)."],
+ "4": ["v", "Only in parametric form (prdeKt_spec): sound and complete over K(t) when K(t) has no new constants. On a curve over ℚ(θ)(x): solved over the algebraic closure, then brought down (prdeCurve), with a residue bound now computed by the proved field-extension loop (brBound)."],
  "4a": ["v", "Not a separate step: the coefficient is put in lowest terms."],
  "4b": ["v", "Denominator bound (den_prim, den_exp), from RTB's sys_den_bound and the indicial norm."],
  "4c": ["v", "Special denominator tᴺ at an exp level, from the log-derivative test (expSpecBound_spec)."],
@@ -330,9 +338,9 @@ const OURS = {
  "4g": ["v", "Not a separate step (see 4e)."],
  "4h": ["v", "Not a separate step (see 4e)."],
  "5": ["v", ""],
- "5a": ["v", "prdeKt_spec."],
- "5b": ["v", "A recursion on the tower, sound and complete (ldrKt_spec)."],
+ "5a": ["v", "prdeKt_spec; on a curve, prdeCurve."],
+ "5b": ["v", "A recursion on the tower, sound and complete (ldrKt_spec); on a curve, ldrCurve_spec."],
  "5c": ["v", "Rational null spaces and linear solving (ratNull, linSolve)."],
- "R": ["v", "Theorem A (ktField): if K meets the interface, so does K(t). Towers over ℚ(x): Level.decide."],
- "6": ["v", "Elementary (with the antiderivative) or not elementary, never 'gave up' (Level.decide_iff)."]
+ "R": ["v", "Theorem A (ktField): if K meets the interface, so does K(t). Every tower of milestone 1's class: milestone (Milestone.lean)."],
+ "6": ["v", "Milestone 1 (milestone): on every tower of the class, an elementary antiderivative or a proof that none exists; it halts on every input and never gives up."]
 };

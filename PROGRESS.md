@@ -185,6 +185,12 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     `E = H Q^B (tᴺ)` of every solution, the polynomial equation for `W = E y` with its degree
     bound, then `polyPrde`; the answer's parameters are `polyPrde`'s, and its conditions are
     `cᵢ = dᵢ` plus `polyPrde`'s.
+  - `VerifiedRisch/Spec.lean`, `Base.lean`: the field interface gains rational roots of a
+    polynomial (`ratRoots`), rational null spaces of a matrix (`ratNull`), and the class
+    `ldrOk` of elements on which the log-derivative test is asked to work (closed under sums,
+    rational multiples, derivatives and log-derivatives). Proved for `ℚ`.
+  - `VerifiedRisch/KtRat.lean`: rational roots and rational null spaces over `K(t)`, reduced to
+    `K`'s by expanding coefficients in powers of `t` (`ktRatRoots_spec`, `ktRatNull_spec`).
 
 ## Next step
 - The log-derivative test over `K(t)`, then Theorem A (a `RischField` for `K(t)`), and with it the exp/log tower.

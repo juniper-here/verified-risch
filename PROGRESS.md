@@ -204,6 +204,11 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     root of any such annihilator (`exists_ratAnnihilator`, `eval_eq_zero_of_dvd_comp`); after
     the log part built from the rational residues is removed, the element lies in `K`
     (`res_step_const`); the inputs split as `xᵢ = Bᵢ / D + Lᵢ / t^K` (`ldrDecomp_spec`).
+  - `VerifiedRisch/LdrRows.lean`, `LdrResCode.lean`, `LdrResComplete.lean`: the conditions
+    "only simple poles" and "no polynomial part" as linear rows (`ldrRows_iff`); the residue
+    step's code (`ldrResStep`: residue polynomial, Krylov system, rational roots, the log part
+    `V`), sound (`ldrResStep_sound`) and never failing on an element of the allowed form
+    (`ldrResStep_complete`).
 
 ## Next step
 - The log-derivative test over `K(t)`, then Theorem A (a `RischField` for `K(t)`), and with it the exp/log tower.

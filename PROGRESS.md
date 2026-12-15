@@ -199,6 +199,11 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     residue polynomial (`res_dvd_sub`); the simple-pole condition (`dvd_of_simple`); the
     polynomial-part conditions (`c2_prim`, `c2_exp`); and the step showing the corrected
     element lies in `K` (`eq_const_of_regular`, `res_zprodPhi`).
+  - `VerifiedRisch/LdrKrylov.lean`, `LdrStep.lean`, `LdrDecomp.lean`: a rational polynomial of
+    degree at most `deg R` annihilates the residue polynomial modulo `R` and every residue is a
+    root of any such annihilator (`exists_ratAnnihilator`, `eval_eq_zero_of_dvd_comp`); after
+    the log part built from the rational residues is removed, the element lies in `K`
+    (`res_step_const`); the inputs split as `xᵢ = Bᵢ / D + Lᵢ / t^K` (`ldrDecomp_spec`).
 
 ## Next step
 - The log-derivative test over `K(t)`, then Theorem A (a `RischField` for `K(t)`), and with it the exp/log tower.

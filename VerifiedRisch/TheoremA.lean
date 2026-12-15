@@ -1,5 +1,5 @@
 import VerifiedRisch.IntTotal
-import VerifiedRisch.KtIntRoots
+import VerifiedRisch.KtCRoots
 import VerifiedRisch.KtSpec
 import VerifiedRisch.LdrKtComplete
 import VerifiedRisch.PrimIntegrateSpec
@@ -14,7 +14,7 @@ correct: if `K` is a `RischField`, so is `K(t)`, under DESIGN D7's hypotheses:
 
 * `K(t)` has no new constants (`t` is a monomial in a reduced tower);
 * `t`'s own `η` (`u′/u`, or `u′`) is in `K`'s class `ldrOk`;
-* at a logarithmic level, `u ≠ 0` and the constants of `K` are rational numbers.
+* at a logarithmic level, `u ≠ 0`.
 
 Integration at the new level never gives up (`primIntegrate_ne_none`, `expIntegrate_ne_none`),
 so `integrate` is total: the fallback in `ktOps` is never used.
@@ -39,6 +39,7 @@ def ktOps (P : RischOps α) (exp : Bool) (u : α) : RischOps (GFrac α) where
   logDerivRel f ws := ldrKt P exp (ktEta P.O exp u) f ws
   intRoots := ktIntRoots P
   ratRoots := ktRatRoots P
+  cRoots := ktCRoots P
   ratNull := ktRatNull P
 
 variable {P : RischOps α} {K : Type u} [Field K] [Differential K] [CharZero K]
@@ -68,10 +69,9 @@ lemma monomial_sem (w : GPoly α) :
 theorem ktLdr_spec (exp : Bool) (u : α)
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
-    (hratc : exp = false → ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q)
     (hη : R.ldrOk (R.M.sem (ktEta P.O exp u))) (f : GFrac α) (ws : List (GFrac α)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
-    (∀ w ∈ ws, IsE (RatFunc K) ((CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem w)) →
+    (∀ w ∈ ws, IsEC (RatFunc K) ((CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem w)) →
     LogDerivRelSpec ((CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem f)
       (ws.map (CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem)
       (((ktOps P exp u).logDerivRel f ws).map fun r ↦
@@ -80,15 +80,13 @@ theorem ktLdr_spec (exp : Bool) (u : α)
   intro hws
   rw [monomial_sem] at hws ⊢
   rw [show (ktOps P exp u).logDerivRel f ws = ldrKt P exp (ktEta P.O exp u) f ws from rfl]
-  exact ldrKt_spec R exp _ f ws hconst hratc hη hws
+  exact ldrKt_spec R exp _ f ws hconst hη hws
 
 /-- **Theorem A.** If `K` is a `RischField`, so is `K(t)` for `t = log u` or `t = exp u`, when
-`K(t)` has no new constants, `t`'s `η` is in `K`'s class, and (log level) `u ≠ 0` and the
-constants of `K` are rational. -/
+`K(t)` has no new constants, `t`'s `η` is in `K`'s class, and (log level) `u ≠ 0`. -/
 noncomputable def ktField (exp : Bool) (u : α) (hu : exp = false → R.M.sem u ≠ 0)
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
-    (hratc : exp = false → ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q)
     (hη : R.ldrOk (R.M.sem (ktEta P.O exp u))) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
     RischField (RatFunc K) (ktOps P exp u) :=
@@ -96,14 +94,15 @@ noncomputable def ktField (exp : Bool) (u : α) (hu : exp = false → R.M.sem u 
   { M := CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))
     integrate_spec := ktIntegrate_spec R exp u hu hconst
     prde_spec := prdeKt_spec R exp _ hconst hη
-    ldrOk := IsE (RatFunc K)
-    ldrOk_add := fun _ _ ↦ isE_add
-    ldrOk_qsmul := fun q _ ↦ isE_qsmul q
-    ldrOk_deriv := isE_deriv
-    ldrOk_logDeriv := isE_logDeriv
-    logDerivRel_spec := ktLdr_spec R exp u hconst hratc hη
+    ldrOk := IsEC (RatFunc K)
+    ldrOk_add := fun _ _ ↦ isEC_add
+    ldrOk_csmul := fun c _ hc ↦ isEC_csmul c hc
+    ldrOk_deriv := isEC_deriv
+    ldrOk_logDeriv := isEC_logDeriv
+    logDerivRel_spec := ktLdr_spec R exp u hconst hη
     intRoots_spec := ktIntRoots_spec R _ hconst
     ratRoots_spec := ktRatRoots_spec R _
+    cRoots_spec := ktCRoots_spec R _ hconst
     ratNull_spec := ktRatNull_spec R _ }
 
 end VerifiedRisch

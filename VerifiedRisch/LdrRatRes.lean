@@ -80,6 +80,17 @@ lemma ratRes_sum [CharZero K] {w R : K[X]} {ι : Type*} (s : Finset ι) (f : ι 
     exact ratRes_add (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
+/-- A logarithmic derivative has integer residues. -/
+lemma ratRes_logDeriv [CharZero K] {w R : K[X]} {u : RatFunc K} (hu : u ≠ 0) :
+    letI : Differential (RatFunc K) := ratFuncOfDeriv w
+    RatRes w R (logDeriv u) := by
+  let _ : Differential K[X] := polynomialOfDeriv w
+  let _ : Differential (RatFunc K) := ratFuncOfDeriv w
+  have _ : DifferentialAlgebra K[X] (RatFunc K) := differentialAlgebra_ofFractionRing _ _
+  intro p hp _
+  obtain ⟨m, e⟩ := res_logDeriv hp.prime hu
+  exact ⟨m, by simpa using e⟩
+
 section Unique
 
 variable [Differential K[X]] [Differential (RatFunc K)] [DifferentialAlgebra K[X] (RatFunc K)]

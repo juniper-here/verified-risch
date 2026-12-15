@@ -188,14 +188,15 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   - `VerifiedRisch/Spec.lean`, `Base.lean`: the field interface gains rational roots of a
     polynomial (`ratRoots`), rational null spaces of a matrix (`ratNull`), and the class
     `ldrOk` of elements on which the log-derivative test is asked to work (closed under sums,
-    rational multiples, derivatives and log-derivatives). Proved for `ℚ`.
+    constant multiples, derivatives and log-derivatives), and the constant roots of a polynomial
+    with constant coefficients (`cRoots`). Proved for `ℚ`.
   - `VerifiedRisch/KtRat.lean`: rational roots and rational null spaces over `K(t)`, reduced to
     `K`'s by expanding coefficients in powers of `t` (`ktRatRoots_spec`, `ktRatNull_spec`).
   - `VerifiedRisch/LdrBasic.lean`, `LdrLift.lean`, `LdrRes.lean`, `LdrInK.lean`: the math
-    behind the log-derivative test over `K(t)`. The class `IsE` of elements `G′ + q·v′/v`
-    (`q` rational) and its closures; Liouville's theorem brought down to `K` for both kinds of
-    monomial (`ek_prim`, `ek_exp`, `lk_prim`, `lk_exp`, via RTB); residues at a monic
-    irreducible `p` (`Res`), rational for `IsE` elements (`res_isE`) and read off from the
+    behind the log-derivative test over `K(t)`. The class `IsEC` of elements `G′ + Σ cⱼ·vⱼ′/vⱼ`
+    (`cⱼ` constant) and its closures; Liouville's theorem brought down to `K` for both kinds of
+    monomial (`ekc_prim`, `ekc_exp`, `lk_prim`, `lk_exp`, via RTB); residues at a monic
+    irreducible `p` (`Res`), constant for `IsEC` elements (`res_isEC`) and read off from the
     residue polynomial (`res_dvd_sub`); the simple-pole condition (`dvd_of_simple`); the
     polynomial-part conditions (`c2_prim`, `c2_exp`); and the step showing the corrected
     element lies in `K` (`eq_const_of_regular`, `res_zprodPhi`).
@@ -212,20 +213,30 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   - `LdrKtCode`, `LdrKtAssemble`, `LdrKtSound`: the whole log-derivative test over K(t) (`ldrKt`):
     split the inputs, solve the linear conditions, run the residue step on one particular solution
     and on each direction, ask K's test, assemble the answer. Proved sound (`ldrKt_sound`): every
-    answer is a relation, assuming the wᵢ are of the form G′ + q·v′/v, t's own η is in K's class,
-    no new constants, and (primitive level) K's constants are rational. Completeness is in the
-    next bullet.
+    answer is a relation, assuming the wᵢ are of the form G′ + Σ cⱼ·vⱼ′/vⱼ with constant cⱼ, t's
+    own η is in K's class, and no new constants. Completeness is in the next bullet.
   - `LdrKtStar`, `LdrKtExists`, `LdrKtStepOk`, `LdrKtComplete1`, `LdrKtComplete`: the log-
     derivative test over K(t) never fails when an answer exists (`ldrKt_complete`), so it meets
     the interface's specification (`ldrKt_spec`), under the same assumptions. Pieces: a relation's
     coefficients solve the linear conditions; the residue step answers on every solution; the
     residue parts give a relation over K, which K's own test finds.
+  - `LdrPreCode`, `LdrPreKrylov`, `LdrPrePieces`, `LdrPreSpec`, `LdrPreSpan`, `LdrRatRes`,
+    `LdrKtPre`, `KtCRoots` (2026-12-15): **residues in the constants.** The residues may now be
+    any constants of K, not only rational numbers, so the old assumption that K's constants are
+    rational is gone from Theorem A and from towers. Before the residue step, a pre-step
+    (`ldrPre`) keeps exactly the solutions of the linear conditions whose residues are rational:
+    for each basis vector it takes the residue polynomial, a constant-coefficient polynomial that
+    the residues are roots of (Krylov), its constant roots (`cRoots`), splits R by gcds into
+    pieces with known residues, and solves the rational conditions that make every residue
+    rational. Proved: its output solves the conditions with rational residues (`ldrPre_ratRes`)
+    and spans every such solution (`ldrPre_span`). Constant roots over K(t) come from K's
+    (`ktCRoots_spec`). No factoring is used: K's `cRoots` is the only root finder, and over ℚ it
+    is RTB's rational roots.
 
   - `IntTotal`, `KtIntRoots`, `TheoremA`: integration over K(t) never gives up, at either level
     (`primIntegrate_ne_none`, `expIntegrate_ne_none`); integer roots over K(t) (`ktIntRoots_spec`);
     **Theorem A** (`ktField`): if K meets the interface, so does K(t) for t = log u or t = exp u,
-    assuming no new constants, t's own η in K's class, and (log level) u ≠ 0 and K's constants
-    rational.
+    assuming no new constants, t's own η in K's class, and (log level) u ≠ 0.
 
   - `XIntegrate`, `XField`: the base level K(x), x′ = 1, over a field of constants: integration
     (normal part, then the term-wise antiderivative of the polynomial part), proved correct and
@@ -237,7 +248,7 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     exp u, each adding no new constants (`Level.base`, `Level.ext`); on every level `integrate`
     decides elementary integrability (`Level.decide`, `Level.decide_iff`). It is a total
     function, so it halts on every input, and it never gives up. DESIGN D7's condition on t's own
-    η holds automatically (`ktEta_ok`), and the constants stay rational from level to level.
+    η holds automatically (`ktEta_ok`).
     Examples: `VerifiedRisch/Examples/Tower.lean`.
 
   - `NewConst`, `TowerCheck`: **step 1.7's second half**, is a new exp or log a genuine level?
@@ -271,9 +282,8 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   the residue step, and that condition needs the roots in the constant field of a polynomial
   over it, which over a number field is Trager's squarefree-norm method (on RTB's factoring
   over ℚ, `factorQ_spec`, and resultants, `resC_eq`). So factoring over a number field is first
-  needed here, not only on curves. `nfRoots` is done (above). Next: the log-derivative test
-  with residues in the constants (a root-finding operation `cRoots` on the constant field, the
-  ℚ-coordinate condition in the residue step, `hratc` dropped), then the base field ℚ(θ), then
-  towers over ℚ(θ)(x).
+  needed here, not only on curves. `nfRoots` and the log-derivative test with residues in the
+  constants are done (above). Next: the base field ℚ(θ) as a `RischField` (`cRoots = nfRoots`),
+  then towers over ℚ(θ)(x).
 - Then the curve steps (1.9–1.11). Reducing fractions at each level (RTB's `normalizeBy`)
   would fix the speed problem without touching the proofs' structure.

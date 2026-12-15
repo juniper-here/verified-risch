@@ -120,12 +120,23 @@ def ratOps : RischOps ℚ where
   intRoots := ratIntRoots
   ratRoots p := (CPoly.ratRootsQ p).filter fun q ↦ evalList p q = 0
   ratNull N rows := constNull (COps.ofDecidableField ℚ) N rows
+  cRoots p := (CPoly.ratRootsQ p).filter fun q ↦ evalList p q = 0
 
 lemma toPoly_ofDecidableField (p : List ℚ) :
     GPoly.toPoly (CField.ofDecidableField ℚ rat_deriv) p = CPoly.toPoly p := by
   induction p with
   | nil => rfl
   | cons a p ih => simp only [GPoly.toPoly_cons, CPoly.toPoly_cons, ih]; rfl
+
+lemma ratOps_ratRoots_spec (p : List ℚ)
+    (hp : GPoly.toPoly (CField.ofDecidableField ℚ rat_deriv) p ≠ 0) (r : ℚ) :
+    r ∈ ratOps.ratRoots p ↔ (GPoly.toPoly (CField.ofDecidableField ℚ rat_deriv) p).eval
+      ((r : ℚ) : ℚ) = 0 := by
+  have e := toPoly_ofDecidableField p
+  have hp' : CPoly.toPoly p ≠ 0 := e ▸ hp
+  refine Iff.trans ?_ (Iff.of_eq (congrArg (fun P : ℚ[X] ↦ P.eval ((r : ℚ) : ℚ) = 0) e.symm))
+  simp only [ratOps, List.mem_filter, decide_eq_true_eq, evalList_eq]
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨CPoly.ratRootsQ_spec p r hp' h, h⟩⟩
 
 /-- `ratOps` meets the specification. -/
 def ratRischField : RischField ℚ ratOps where
@@ -156,7 +167,7 @@ def ratRischField : RischField ℚ ratOps where
       linarith
   ldrOk _ := True
   ldrOk_add _ _ _ _ := trivial
-  ldrOk_qsmul _ _ _ := trivial
+  ldrOk_csmul _ _ _ _ := trivial
   ldrOk_deriv _ := trivial
   ldrOk_logDeriv _ := trivial
   logDerivRel_spec f ws _ := by
@@ -178,12 +189,7 @@ def ratRischField : RischField ℚ ratOps where
     have e := toPoly_ofDecidableField p
     exact (ratIntRoots_spec p (e ▸ hp) n).trans
       (Iff.of_eq (congrArg (fun P : ℚ[X] ↦ P.eval (n : ℚ) = 0) e.symm))
-  ratRoots_spec p hp r := by
-    have e := toPoly_ofDecidableField p
-    have hp' : CPoly.toPoly p ≠ 0 := e ▸ hp
-    refine Iff.trans ?_ (Iff.of_eq (congrArg (fun P : ℚ[X] ↦ P.eval ((r : ℚ) : ℚ) = 0) e.symm))
-    simp only [ratOps, List.mem_filter, decide_eq_true_eq, evalList_eq]
-    exact ⟨fun h ↦ h.2, fun h ↦ ⟨CPoly.ratRootsQ_spec p r hp' h, h⟩⟩
+  ratRoots_spec := ratOps_ratRoots_spec
   ratNull_spec N rows := by
     have hs := constNull_spec (CField.ofDecidableField ℚ rat_deriv) N rows
     have hz0 : (COps.ofDecidableField ℚ).zero = (0 : ℚ) := rfl
@@ -196,5 +202,7 @@ def ratRischField : RischField ℚ ratOps where
         have := hx _ (List.mem_map_of_mem hρ)
         simpa [rapp, ratApp, vec, CField.ofDecidableField, hz0] using this
       exact ⟨z, fun j hj ↦ by simpa [ratOps, bval, vec, CField.ofDecidableField, hz0] using hz j hj⟩
+  cRoots_spec p _ hp := ⟨fun u hu ↦ ⟨rat_deriv _, (ratOps_ratRoots_spec p hp u).mp hu⟩,
+    fun c _ hc ↦ ⟨c, (ratOps_ratRoots_spec p hp c).mpr hc, rfl⟩⟩
 
 end VerifiedRisch

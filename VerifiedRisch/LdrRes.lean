@@ -10,8 +10,8 @@ import RischTragerBronstein.Differential.Monomial
 `p`, with residue `c ∈ K`. RTB's local theory gives:
 
 * `res_logDeriv`: a logarithmic derivative has an integer residue at every prime;
-* `res_isE`: at a normal prime, an element `G′ + q v′ / v` with at most a simple pole there has a
-  rational residue (its `G` has no pole at `p`);
+* `res_isEC`: at a normal prime, an element `G′ + Σ cⱼ vⱼ′ / vⱼ` (constant `cⱼ`) with at most a
+  simple pole there has a constant residue (its `G` has no pole at `p`);
 * `res_dvd_sub`: if `R = p R₁` (`p ∤ R₁`) and `r R′ ≡ B (mod R)`, then the residue `c` of `B / R`
   at the normal prime `p` satisfies `p ∣ r - c`;
 * `res_logDeriv_poly`: `a′ / a` has residue `1` at a simple factor `p` of `a`, `0` if `p ∤ a`.
@@ -107,28 +107,6 @@ lemma res_logDeriv_poly {a : K[X]} (ha : a ≠ 0) (hsq : ¬p * p ∣ a) :
     refine res_logDeriv_simple hp fun h ↦ hsq ?_
     exact mul_dvd_mul_left p h
   · exact res_logDeriv_unit hp hpa
-
-/-- At a normal prime, an element `G′ + q v′ / v` with at most a simple pole has a rational
-residue. -/
-lemma res_isE [CharZero K] (hnorm : ¬p ∣ p′) {h : RatFunc K} (eh : IsE (RatFunc K) h)
-    (hs : φ p * h ∈ O p hp) : ∃ q : ℚ, Res p hp h q := by
-  obtain ⟨G, u, q, hu, rfl⟩ := eh
-  have hnat : ∀ k : ℕ, k ≠ 0 → ¬p ∣ (k : K[X]) := fun k hk hdvd ↦
-    hp.not_isUnit (isUnit_of_dvd_unit hdvd (by
-      rw [← C_eq_natCast, isUnit_C, isUnit_iff_ne_zero]; exact Nat.cast_ne_zero.mpr hk))
-  have hq : (q : RatFunc K) = φ (C (q : K)) := by
-    rw [RatFunc.algebraMap_C, ← RatFunc.algebraMap_eq_C, map_ratCast]
-  have hG := mem_regularAt_of_liouville_eq' hp hnorm hnat {()} (fun _ ↦ (q : RatFunc K))
-    (fun _ ↦ u) G _ (fun _ _ ↦ by rw [hq]; exact algebraMap_mem_regularAt hp _)
-    (fun _ _ ↦ hu) hs (by rw [Finset.sum_singleton]; ring)
-  obtain ⟨n, hn⟩ := res_logDeriv hp hu
-  refine ⟨q * n, ?_⟩
-  have e1 := res_of_mem hp (deriv_mem_regularAt hp hG)
-  have e2 := res_smul hp (q : K) hn
-  rw [← hq] at e2
-  have := res_add hp e1 e2
-  push_cast at this ⊢
-  simpa using this
 
 /-- At a normal prime, an element `G′ + Σ cⱼ vⱼ′ / vⱼ` (constants `cⱼ`, all in `K`) with at most a
 simple pole has a constant residue. -/

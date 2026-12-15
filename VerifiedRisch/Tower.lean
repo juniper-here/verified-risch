@@ -5,7 +5,7 @@ import VerifiedRisch.HoldsElem
 /-!
 # Exp/log towers over `ℚ(x)`: the complete decision (step 1.8)
 
-A `Level` is a differential field `K` (characteristic zero, all constants rational) with
+A `Level` is a differential field `K` of characteristic zero with
 executable procedures `P` and the proofs `R` that they meet the interface. Levels are built
 from the base `ℚ(x)` (`Level.base`) by adjoining `t = log u` or `t = exp u` (`Level.ext`) under
 two conditions:
@@ -13,8 +13,7 @@ two conditions:
 * `K(t)` has no new constants (`t` is a monomial of a reduced tower);
 * at a logarithmic level, `u ≠ 0`.
 
-DESIGN D7's third condition, that `t`'s own `η` is in `K`'s class, always holds (`ktEta_ok`), and
-the constants stay rational (`ratc`, carried from level to level).
+DESIGN D7's third condition, that `t`'s own `η` is in `K`'s class, always holds (`ktEta_ok`).
 
 `Level.decide`: on every level, `integrate` decides elementary integrability, with an
 antiderivative when there is one. `integrate` is an ordinary total Lean function (no `partial`,
@@ -25,7 +24,7 @@ open Polynomial Differential
 
 namespace VerifiedRisch
 
-/-- A level of a tower: a field with correct procedures, all of whose constants are rational. -/
+/-- A level of a tower: a field with correct procedures. -/
 structure Level where
   α : Type
   K : Type
@@ -34,7 +33,6 @@ structure Level where
   [char : CharZero K]
   P : RischOps α
   R : RischField K P
-  ratc : ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q
 
 attribute [instance] Level.field Level.diff Level.char
 
@@ -65,10 +63,7 @@ noncomputable def Level.base : Level where
   K := RatFunc ℚ
   diff := ratFuncOfDeriv (GPoly.toPoly ratRischField.M (xW ratOps.O))
   P := xOps ratOps
-  R := xField ratRischField rat_deriv (fun c _ ↦ ⟨c, rfl⟩) trivial
-  ratc c hc := by
-    obtain ⟨q, rfl⟩ := xConst ratRischField.M rat_deriv c hc
-    exact ⟨q, eq_ratCast _ q⟩
+  R := xField ratRischField rat_deriv trivial
 
 /-- `t`'s own `η` (`u′/u`, or `u′`) is always in `K`'s class: it is a log derivative or a
 derivative. -/
@@ -89,15 +84,6 @@ noncomputable def Level.ext (L : Level) (exp : Bool) (u : L.α)
   K := RatFunc L.K
   diff := ratFuncOfDeriv (GPoly.toPoly L.R.M (ktW L.P.O exp (ktEta L.P.O exp u)))
   P := ktOps L.P exp u
-  R := ktField L.R exp u hu hconst (fun _ ↦ L.ratc) (ktEta_ok L.R exp u)
-  ratc c hc := by
-    let _ := ratFuncOfDeriv (GPoly.toPoly L.R.M (ktW L.P.O exp (ktEta L.P.O exp u)))
-    have _ := differentialAlgebra_ratFuncOfDeriv
-      (GPoly.toPoly L.R.M (ktW L.P.O exp (ktEta L.P.O exp u)))
-    obtain ⟨k, rfl⟩ := hconst c hc
-    rw [deriv_algebraMap] at hc
-    have hk : k′ = 0 := (algebraMap L.K (RatFunc L.K)).injective (by rw [hc, map_zero])
-    obtain ⟨q, rfl⟩ := L.ratc k hk
-    exact ⟨q, map_ratCast _ q⟩
+  R := ktField L.R exp u hu hconst (ktEta_ok L.R exp u)
 
 end VerifiedRisch

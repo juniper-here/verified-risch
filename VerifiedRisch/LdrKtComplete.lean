@@ -1,13 +1,15 @@
 import VerifiedRisch.LdrKtComplete1
 import VerifiedRisch.LdrKtSound
+import VerifiedRisch.LdrKtPre
 
 /-!
 # The log-derivative test over `K(t)`: completeness (DESIGN D7)
 
 `ldrKt_complete`: when a relation `n f = v′ / v + Σ cᵢ wᵢ` exists, the test answers. The
-relation's coefficients give a solution `y*` of the conditions, so `ratNull` has a vector with a
-nonzero first entry; the residue step answers on every solution; and the residue parts give a
-relation over `K`, which `K`'s own test then finds.
+relation's coefficients give a solution `y*` of the conditions with rational residues, so the
+pre-step's vectors span it and one has a nonzero first entry; the residue step answers on every
+combination of them; and the residue parts give a relation over `K`, which `K`'s own test then
+finds.
 `ldrKt_spec`: the test meets the interface's `LogDerivRelSpec`.
 -/
 
@@ -27,10 +29,9 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
     (ws : List (GFrac α))
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
-    (hratc : exp = false → ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q)
     (hη : RF.ldrOk (RF.M.sem η))
     (hws : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
-      ∀ x ∈ ws, IsE (RatFunc K) (GFrac.sem RF.M x))
+      ∀ x ∈ ws, IsEC (RatFunc K) (GFrac.sem RF.M x))
     (hrel : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∃ n cs v, IsLogDerivRel (GFrac.sem RF.M f) (ws.map (GFrac.sem RF.M)) n cs v) :
     ∃ r, ldrKt P exp η f ws = some r := by
@@ -47,10 +48,9 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
   set Q := ldrQ P.O d.1 with hQ
   set R := ldrR P.O d.1 with hR
   set rows := ldrRows P.O N Q d.2.1 d.2.2.1 d.2.2.2 with hrows
-  set vs := P.ratNull N rows with hvs
   set xx : ℕ → RatFunc K := fun j ↦ (xs.map (GFrac.sem RF.M)).getD j 0 with hxx
   -- every input is of the form `G′ + q v′ / v`
-  have hwsE : ∀ i < nws, IsE (RatFunc K) ((ws.map (GFrac.sem RF.M)).getD i 0) := fun i hi ↦ by
+  have hwsE : ∀ i < nws, IsEC (RatFunc K) ((ws.map (GFrac.sem RF.M)).getD i 0) := fun i hi ↦ by
     rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map]
     exact hws _ (List.getElem_mem _)
   have hcombo : combo (cs.map fun q : ℚ ↦ (q : RatFunc K)) (ws.map (GFrac.sem RF.M)) =
@@ -59,21 +59,21 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
     exact Finset.sum_congr rfl fun i _ ↦ by rw [getD_map_ratCast (K := RatFunc K)]
   rw [hcombo] at heq
   have hn' : (n : RatFunc K) ≠ 0 := Int.cast_ne_zero.mpr hn
-  have hfE : IsE (RatFunc K) (GFrac.sem RF.M f) := by
-    have h1 : IsE (RatFunc K) ((n : RatFunc K) * GFrac.sem RF.M f) := by
+  have hfE : IsEC (RatFunc K) (GFrac.sem RF.M f) := by
+    have h1 : IsEC (RatFunc K) ((n : RatFunc K) * GFrac.sem RF.M f) := by
       rw [heq]
-      exact isE_add (isE_logDeriv _) (isE_sum _ _ fun i hi ↦
-        isE_qsmul _ (hwsE i (Finset.mem_range.mp hi)))
-    have h2 := isE_qsmul (1 / n : ℚ) h1
+      exact isEC_add (isEC_logDeriv _) (isEC_sum _ _ fun i hi ↦
+        isEC_qsmul _ (hwsE i (Finset.mem_range.mp hi)))
+    have h2 := isEC_qsmul (1 / n : ℚ) h1
     rwa [← mul_assoc, show ((1 / n : ℚ) : RatFunc K) * (n : RatFunc K) = 1 by
       push_cast; field_simp, one_mul] at h2
-  have hxxE : ∀ j < N, IsE (RatFunc K) (xx j) := by
+  have hxxE : ∀ j < N, IsEC (RatFunc K) (xx j) := by
     intro j hj
     cases j with
     | zero => simpa [hxx, hxs] using hfE
     | succ i => simpa [hxx, hxs] using hwsE i (by omega)
-  have hSE : ∀ y : ℕ → ℚ, IsE (RatFunc K) (∑ j ∈ Finset.range N, (y j : RatFunc K) * xx j) :=
-    fun y ↦ isE_sum _ _ fun j hj ↦ isE_qsmul _ (hxxE j (Finset.mem_range.mp hj))
+  have hSE : ∀ y : ℕ → ℚ, IsEC (RatFunc K) (∑ j ∈ Finset.range N, (y j : RatFunc K) * xx j) :=
+    fun y ↦ isEC_sum _ _ fun j hj ↦ isEC_qsmul _ (hxxE j (Finset.mem_range.mp hj))
   -- the relation's coefficients solve the conditions
   set ystar : ℕ → ℚ := fun j ↦ if j = 0 then 1 else -(cs.getD (j - 1) 0) / n with hystar
   have hSstar : ∑ j ∈ Finset.range N, (ystar j : RatFunc K) * xx j =
@@ -94,8 +94,17 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
     push_cast
     linear_combination (n : RatFunc K)⁻¹ * heq - GFrac.sem RF.M f * hinv
   have hrowsStar := rows_of_star RF exp η xs ystar ((1 / n : ℚ) : K) v hv hSstar
-  obtain ⟨hrowsV, hcomp⟩ := RF.ratNull_spec N rows
-  obtain ⟨z, hz⟩ := hcomp ystar hrowsStar
+  -- the pre-step: its vectors span the solutions with rational residues, `ystar` among them
+  obtain ⟨vs, hpre, hrowsV', hratV, hspan⟩ := ldrKt_pre RF exp η hconst xs hSE
+  have hresStar : RatRes (GPoly.toPoly RF.M (ktW P.O exp η)) (GPoly.toPoly RF.M R)
+      (∑ j ∈ Finset.range N, (ystar j : RatFunc K) * xx j) := by
+    rw [hSstar, phi_C, map_ratCast]
+    exact ratRes_qsmul _ (ratRes_logDeriv hv)
+  obtain ⟨z, hz⟩ := hspan ystar hrowsStar hresStar
+  have hrowsV : ∀ u ∈ vs, ∀ ρ ∈ rows.map (List.map RF.M.sem),
+      ratApp N ρ (fun j ↦ u.getD j 0) = 0 := fun u hu ↦ (hrowsV' u hu).2
+  rw [show ldrPre P P.cRoots (ktW P.O exp η) N d.2.1 Q R (P.ratNull N rows) = some vs from hpre]
+  dsimp only
   have hz0 : (1 : ℚ) = ∑ l ∈ Finset.range vs.length, z l * (vs.getD l []).getD 0 0 := by
     simpa [hystar] using hz 0 (by omega)
   -- so `ratNull` has a vector with a nonzero first entry
@@ -139,16 +148,33 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hb
     exact ⟨by simp, hlin 1 (-(u.getD 0 0 / vstar.getD 0 0)) u hu _ fun j hj ↦ by
       rw [getD_range_map' N j _ 0 hj]; ring⟩
+  -- the test's basis has rational residues
+  have hlinR : ∀ (a b : ℚ) (u : List ℚ), u ∈ vs → ∀ (y : List ℚ),
+      (∀ j < N, y.getD j 0 = a * u.getD j 0 + b * vstar.getD j 0) →
+      RatRes (GPoly.toPoly RF.M (ktW P.O exp η)) (GPoly.toPoly RF.M R)
+        (∑ j ∈ Finset.range N, (y.getD j 0 : RatFunc K) * xx j) := by
+    intro a b u hu y hy
+    have e : ∑ j ∈ Finset.range N, (y.getD j 0 : RatFunc K) * xx j =
+        (a : RatFunc K) * ∑ j ∈ Finset.range N, (u.getD j 0 : RatFunc K) * xx j +
+        (b : RatFunc K) * ∑ j ∈ Finset.range N, (vstar.getD j 0 : RatFunc K) * xx j := by
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun j hj ↦ by
+        rw [hy j (Finset.mem_range.mp hj)]; push_cast; ring
+    rw [e]
+    exact ratRes_add (ratRes_qsmul a (hratV u hu)) (ratRes_qsmul b (hratV vstar hmem))
+  have hres0 := hlinR 0 (1 / vstar.getD 0 0) vstar hmem y0 fun j hj ↦ by
+    rw [hy0, getD_range_map' N j _ 0 hj]; ring
   -- the residue step answers on the basis
-  obtain ⟨r0, hstep0⟩ := ldrKt_step_complete RF exp η hconst xs y0 hy0len hrows0
-    (ratRes_of_isE_combo RF exp η hconst xs y0 hy0len hrows0 (hSE fun j ↦ y0.getD j 0))
+  obtain ⟨r0, hstep0⟩ := ldrKt_step_complete RF exp η hconst xs y0 hy0len hrows0 hres0
   obtain ⟨rs, hseq⟩ := seqOpt_isSome (l := bls.map fun y ↦ ldrResStep P (ktW P.O exp η)
       (GPoly.divMod P.O (gcombo P.O y d.2.1) Q).1 R (fcombo (P.O.monomial (ktW P.O exp η)) y xs))
     fun x hx ↦ by
       obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hx
       obtain ⟨hbl, hrb⟩ := hrowsB b hb
-      exact ldrKt_step_complete RF exp η hconst xs b hbl hrb
-        (ratRes_of_isE_combo RF exp η hconst xs b hbl hrb (hSE fun j ↦ b.getD j 0))
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hb
+      exact ldrKt_step_complete RF exp η hconst xs _ hbl hrb
+        (hlinR 1 (-(u.getD 0 0 / vstar.getD 0 0)) u hu _ fun j hj ↦ by
+          rw [getD_range_map' N j _ 0 hj]; ring)
   rw [hstep0, hseq]
   dsimp only
   -- what the residue steps say
@@ -173,12 +199,12 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
     rcases List.mem_append.mp hx with hx | hx
     · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
       obtain ⟨l, hl', rfl⟩ := List.mem_iff_getElem.mp hr
-      apply ldrOk_of_isE RF exp η hconst hratc hη
+      apply ldrOk_of_isEC RF exp η hconst hη
       rw [show rs[l] = rs.getD l dflt from (List.getD_eq_getElem _ _ hl').symm,
         (hstepl l (by omega)).2.2, sub_eq_add_neg]
-      refine isE_add ?_ ?_
-      · simpa using isE_qsmul ((rs.getD l dflt).2.1 : ℚ) (hSE fun j ↦ (bls.getD l []).getD j 0)
-      · simpa using isE_qsmul (-1) (isE_logDeriv (L := RatFunc K) _)
+      refine isEC_add ?_ ?_
+      · simpa using isEC_qsmul ((rs.getD l dflt).2.1 : ℚ) (hSE fun j ↦ (bls.getD l []).getD j 0)
+      · simpa using isEC_qsmul (-1) (isEC_logDeriv (L := RatFunc K) _)
     · cases exp <;> simp at hx; rw [hx]; exact hη
   -- the relation over `K`
   set lam : ℕ → K := fun l ↦ RF.M.sem (rs.getD l dflt).1 with hlam
@@ -244,10 +270,9 @@ theorem ldrKt_spec (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac α)
     (ws : List (GFrac α))
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
-    (hratc : exp = false → ∀ c : K, c′ = 0 → ∃ q : ℚ, c = q)
     (hη : RF.ldrOk (RF.M.sem η))
     (hws : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
-      ∀ x ∈ ws, IsE (RatFunc K) (GFrac.sem RF.M x)) :
+      ∀ x ∈ ws, IsEC (RatFunc K) (GFrac.sem RF.M x)) :
     letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
     LogDerivRelSpec (GFrac.sem RF.M f) (ws.map (GFrac.sem RF.M))
       ((ldrKt P exp η f ws).map fun r ↦ (r.1, r.2.1, GFrac.sem RF.M r.2.2)) := by
@@ -255,11 +280,11 @@ theorem ldrKt_spec (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac α)
   cases h : ldrKt P exp η f ws with
   | none =>
     intro n cs v hr
-    obtain ⟨r, hr'⟩ := ldrKt_complete RF exp η f ws hconst hratc hη hws ⟨n, cs, v, hr⟩
+    obtain ⟨r, hr'⟩ := ldrKt_complete RF exp η f ws hconst hη hws ⟨n, cs, v, hr⟩
     rw [h] at hr'
     exact absurd hr' (by simp)
   | some r =>
     obtain ⟨n, cs, U⟩ := r
-    exact ldrKt_sound RF exp η f ws hconst hratc hη hws h
+    exact ldrKt_sound RF exp η f ws hconst hη hws h
 
 end VerifiedRisch

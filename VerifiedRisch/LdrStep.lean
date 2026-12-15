@@ -4,10 +4,10 @@ import VerifiedRisch.LdrInK
 # The residue step lands in `K` (DESIGN D7)
 
 Let `f = B / R + c` with `R` squarefree, every factor of `R` normal, `deg B < deg R`, and let `r`
-be a residue polynomial: `R ∣ r R′ - B`. If `f` is of the form `G′ + q v′ / v` (`IsE`), then
+be a residue polynomial: `R ∣ r R′ - B`. If every irreducible `p ∣ R` divides `r - q_p` for a
+rational `q_p` (the residue of `f` at `p`), then
 
-* every irreducible `p ∣ R` divides `r - q_p` for a rational `q_p`, the residue of `f` at `p`
-  (`res_rat_of_isE`);
+* `res_rat_dvd` gives that residue at each `p`;
 * if `roots` lists every such `q_p` (without repeats), `m qᵢ = eᵢ` are integers and `g q` is a
   gcd of `r - q` and `R`, then `m f - V′ / V ∈ K` for `V = Π g(qᵢ) ^ eᵢ` (`res_step_const`).
 -/
@@ -31,22 +31,6 @@ lemma mem_of_res_zero {p : K[X]} {hp : Prime p} {h : RatFunc K} (e : Res p hp h 
 lemma not_dvd_cofactor {p R₁ : K[X]} (hp : Irreducible p) (hsq : Squarefree (p * R₁)) :
     ¬p ∣ R₁ := fun ⟨s, hs⟩ ↦ hp.not_isUnit (hsq p ⟨s, by rw [hs]; ring⟩)
 
-/-- **Residues are rational.** -/
-theorem res_rat_of_isE [CharZero K] {B R r : K[X]} (hsq : Squarefree R)
-    (hnorm : ∀ p : K[X], Irreducible p → p ∣ R → ¬p ∣ p′) (hr : R ∣ r * R′ - B) (c : K)
-    (hE : IsE (RatFunc K) (φ B / φ R + φ (C c))) {p : K[X]} (hp : Irreducible p) (hpR : p ∣ R) :
-    ∃ q : ℚ, Res p hp.prime (φ B / φ R) q ∧ p ∣ r - C (q : K) := by
-  obtain ⟨R₁, rfl⟩ := hpR
-  have hR₁ := not_dvd_cofactor hp hsq
-  have hs : φ p * (φ B / φ (p * R₁) + φ (C c)) ∈ O p hp.prime := by
-    have hp0 : φ p ≠ 0 := phi_ne_zero hp.ne_zero
-    rw [mul_add, map_mul, show φ p * (φ B / (φ p * φ R₁)) = φ B / φ R₁ by field_simp, ← map_mul]
-    exact add_mem (phi_div_mem hp.prime hR₁) (algebraMap_mem_regularAt _ _)
-  obtain ⟨q, hq⟩ := res_isE hp.prime (hnorm p hp (dvd_mul_right p R₁)) hE hs
-  have e := res_sub hp.prime hq (res_of_mem hp.prime (algebraMap_mem_regularAt hp.prime (C c)))
-  rw [add_sub_cancel_right, sub_zero] at e
-  exact ⟨q, e, res_dvd_sub hp.prime (hnorm p hp (dvd_mul_right p R₁)) hR₁ hr e⟩
-
 /-- **A rational residue is a root of the residue polynomial.** -/
 theorem res_rat_dvd {B R r : K[X]} (hsq : Squarefree R)
     (hnorm : ∀ p : K[X], Irreducible p → p ∣ R → ¬p ∣ p′) (hr : R ∣ r * R′ - B)
@@ -57,23 +41,6 @@ theorem res_rat_dvd {B R r : K[X]} (hsq : Squarefree R)
   obtain ⟨R₁, rfl⟩ := hpR
   exact ⟨q, e, res_dvd_sub hp.prime (hnorm p hp (dvd_mul_right p R₁)) (not_dvd_cofactor hp hsq)
     hr e⟩
-
-/-- An element `G′ + q v′ / v` of the form `B / R + c` has rational residues. -/
-theorem hrat_of_isE [CharZero K] {B R : K[X]} (hsq : Squarefree R)
-    (hnorm : ∀ p : K[X], Irreducible p → p ∣ R → ¬p ∣ p′) (c : K)
-    (hE : IsE (RatFunc K) (φ B / φ R + φ (C c))) :
-    ∀ p : K[X], (hp : Irreducible p) → p ∣ R → ∃ q : ℚ, Res p hp.prime (φ B / φ R) q := by
-  intro p hp hpR
-  obtain ⟨R₁, rfl⟩ := hpR
-  have hR₁ := not_dvd_cofactor hp hsq
-  have hs : φ p * (φ B / φ (p * R₁) + φ (C c)) ∈ O p hp.prime := by
-    have hp0 : φ p ≠ 0 := phi_ne_zero hp.ne_zero
-    rw [mul_add, map_mul, show φ p * (φ B / (φ p * φ R₁)) = φ B / φ R₁ by field_simp, ← map_mul]
-    exact add_mem (phi_div_mem hp.prime hR₁) (algebraMap_mem_regularAt _ _)
-  obtain ⟨q, hq⟩ := res_isE hp.prime (hnorm p hp (dvd_mul_right p R₁)) hE hs
-  have e := res_sub hp.prime hq (res_of_mem hp.prime (algebraMap_mem_regularAt hp.prime (C c)))
-  rw [add_sub_cancel_right, sub_zero] at e
-  exact ⟨q, e⟩
 
 open Classical in
 /-- The residues of `V′ / V` at a factor `p` of `R`, when `p` matches exactly one listed root. -/

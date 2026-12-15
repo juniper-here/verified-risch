@@ -144,7 +144,8 @@ def tryPrec (f : List ℚ) (g : List (List ℚ)) (G : Good) (ok : List ℚ → B
     if found.length ≥ need || ks.isEmpty then found else tryPrec f g G ok need ks
 
 /-- **The candidates.** `ok` checks one exactly. -/
-def padicCands (f : List ℚ) (g : List (List ℚ)) (ok : List ℚ → Bool) : List (List ℚ) :=
+def padicCands (f : List ℚ) (g0 : List (List ℚ)) (ok : List ℚ → Bool) : List (List ℚ) :=
+  let g := (g0.reverse.dropWhile fun c ↦ c.all (· == 0)).reverse
   match findGood f g 3000 with
   | none => []
   | some G =>

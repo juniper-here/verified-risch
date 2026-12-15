@@ -32,11 +32,14 @@ proved Puiseux layer that the mixed case needs anyway.
 7. The Risch equation on a curve over K(t) (Bronstein 1990, pp. 161–170).
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.
 
-Curve tests use `y² = x` while root finding in number fields of degree 4 and more is slow
-(about 7 minutes per integral on `y² = x³ + 1`, nearly all in RTB's root finding). Root finding
-is revisited at step 2 or 3, possibly with our own norm-based factoring. The loop's own test on
-`y² = x² − x` (which needs `ℚ(√2, i)`) ran out of memory in RTB's root finding over that
-degree-4 field.
+Root finding in number fields (2026-12-15): `rootsF` (`RootsFast.lean`) first guesses the roots by
+p-adic lifting at a prime where the field's polynomial splits (`PadicCands.lean`, untrusted),
+keeps the guesses that are roots, and runs RTB's norm method only on what is left; it is proved
+sound and complete whatever the guesses are. It replaced RTB's `rootsIn` in our code and in the
+certificate builder. Measured in the interpreter: the loop on `y² = x² − x` (field `ℚ(√2, i)`),
+which ran out of memory before, takes seconds; `∫ 1/√(x³+1)` and `∫ x²/√(x³+1)` take about 25
+seconds together (about 7 minutes each before). `∫ log(x)·√(x³ + 1)` still did not finish in 10
+minutes.
 
 ## Survey of RTB (step 1)
 

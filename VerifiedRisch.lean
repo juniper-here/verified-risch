@@ -180,3 +180,5 @@ import VerifiedRisch.RemKnown
 import VerifiedRisch.PuiseuxErr
 import VerifiedRisch.ExtBound
 import VerifiedRisch.ExtLoop
+import VerifiedRisch.ExtKData
+import VerifiedRisch.ExtHalt

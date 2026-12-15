@@ -189,3 +189,7 @@ import VerifiedRisch.Round2Crit
 import VerifiedRisch.TraceNil
 import VerifiedRisch.TraceRad
 import VerifiedRisch.Round2Order
+import VerifiedRisch.R2Code
+import VerifiedRisch.R2Vec
+import VerifiedRisch.R2Solve
+import VerifiedRisch.R2Ker

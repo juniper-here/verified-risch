@@ -221,6 +221,13 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     coefficients solve the linear conditions; the residue step answers on every solution; the
     residue parts give a relation over K, which K's own test finds.
 
+  - `IntTotal`, `KtIntRoots`, `TheoremA`: integration over K(t) never gives up, at either level
+    (`primIntegrate_ne_none`, `expIntegrate_ne_none`); integer roots over K(t) (`ktIntRoots_spec`);
+    **Theorem A** (`ktField`): if K meets the interface, so does K(t) for t = log u or t = exp u,
+    assuming no new constants, t's own η in K's class, and (log level) u ≠ 0 and K's constants
+    rational.
+
 ## Next step
-- Theorem A (a `RischField` for `K(t)`), and with it the exp/log tower: the integration
-  procedures at both levels never giving up, integer roots over `K(t)`, then the instance.
+- The base level C(x) (x′ = 1, not a log of anything in C), which `ktField` does not cover: its
+  own integration (normal part plus a polynomial antiderivative) and instance; then the tower
+  corollary, a complete decision for every exp/log tower over Q(x).

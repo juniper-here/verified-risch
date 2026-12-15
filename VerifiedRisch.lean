@@ -41,6 +41,9 @@ import VerifiedRisch.LdrKtExists
 import VerifiedRisch.LdrKtStepOk
 import VerifiedRisch.LdrKtComplete1
 import VerifiedRisch.LdrKtComplete
+import VerifiedRisch.IntTotal
+import VerifiedRisch.KtIntRoots
+import VerifiedRisch.TheoremA
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

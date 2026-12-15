@@ -145,3 +145,12 @@ import VerifiedRisch.RdeBar
 import VerifiedRisch.RdeDescent
 import VerifiedRisch.RdeSpan
 import VerifiedRisch.RdeSpec
+import VerifiedRisch.LdrPi
+import VerifiedRisch.LdrPiRoot
+import VerifiedRisch.LdrPiNF
+import VerifiedRisch.LdrKey
+import VerifiedRisch.EbarConst
+import VerifiedRisch.ExpDescent
+import VerifiedRisch.LdrRep
+import VerifiedRisch.CurveEbarRoots
+import VerifiedRisch.CurveRatPart

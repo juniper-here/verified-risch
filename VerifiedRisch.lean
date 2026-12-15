@@ -132,3 +132,11 @@ import VerifiedRisch.CurveHolds
 import VerifiedRisch.CurveIntegrate
 import VerifiedRisch.CurveNoConst
 import VerifiedRisch.AdjoinSpecs
+import VerifiedRisch.RdeLocalGen
+import VerifiedRisch.RdeRes
+import VerifiedRisch.RdePoles
+import VerifiedRisch.RdeSearch
+import VerifiedRisch.RdeCodes
+import VerifiedRisch.RdeRows
+import VerifiedRisch.RdeCombine
+import VerifiedRisch.RdeBarFacts

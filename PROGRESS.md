@@ -259,6 +259,11 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   rational roots and rational null spaces by ℚ-coordinates), but the log-derivative test's class
   `IsE` and its residue step assume rational residues, which fails for towers like
   K(x)(log x)(x^√2). That part needs residues in the constants and a ℚ-coordinate condition in
-  the residue step.
+  the residue step, and that condition needs the roots in the constant field of a polynomial
+  over it, which over a number field is Trager's squarefree-norm method (on RTB's factoring
+  over ℚ, `factorQ_spec`, and resultants, `resC_eq`). So factoring over a number field is first
+  needed here, not only on curves. Plan: `nfRoots` (roots in ℚ(θ) of a polynomial over it, by
+  a squarefree norm N_s = Norm(P(z − sθ)) with s searched up to a proved bound, ℚ-factoring of
+  N_s and a gcd over ℚ(θ) with each factor), then the residue step, then the base field.
 - Then the curve steps (1.9–1.11). Reducing fractions at each level (RTB's `normalizeBy`)
   would fix the speed problem without touching the proofs' structure.

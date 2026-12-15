@@ -67,8 +67,13 @@ Assumptions:
   Rothstein–Trager's more compact answers.
 - *Own interface:* the algebraic-constants code sits behind its own interface, so that swapping in
   dynamic evaluation later (L6, or the mixed case) changes only that layer.
+- *Correction (2026-12-15):* with number-field constants the exp/log part does need roots in
+  the constant field. The log-derivative test must find the rational combinations of residues
+  that lie in C, as in ℚ(√2)(x)(log x)(x^√2), where a residue is √2. So `nfRoots` (Trager's
+  squarefree norm, roots only) comes before both the exp/log part over a number field and the
+  curves.
 - *Nothing built before it is needed:* factoring over ℚ is already in RTB, and the exp/log part
-  of milestone 1 needs no algebraic numbers. Trager's norm method (factoring over a number field)
+  of milestone 1 over ℚ needs no algebraic numbers. Trager's norm method (factoring over a number field)
   is first needed by the curve steps; whether to build it, or dynamic evaluation instead, is
   decided there, so neither is built twice.
 - *Checked 2026-12-15: a formal sum over the roots does not avoid factoring on curves.* On

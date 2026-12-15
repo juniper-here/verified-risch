@@ -171,3 +171,7 @@ import VerifiedRisch.CurveFirst
 import VerifiedRisch.PuiseuxShift
 import VerifiedRisch.PuiseuxShiftSpec
 import VerifiedRisch.PuiseuxShiftOk
+import VerifiedRisch.RootsMult
+import VerifiedRisch.PuiseuxCert
+import VerifiedRisch.PuiseuxAt
+import VerifiedRisch.PuiseuxBuild

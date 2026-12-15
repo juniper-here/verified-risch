@@ -144,10 +144,10 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
   <div class="panel" id="details" aria-live="polite"><p class="small">Click a step in the chart to see what it does, where it branches and recurses, the simplest method for it, and what RTB already has.</p></div>
   <div class="panel" id="design">
     <h2>Slow but total: the simplest correct method at each step</h2>
-    <p class="small">The target is one theorem: for every integrand in a reduced exp/log/algebraic tower over a computable constant field, the algorithm halts in finite time and returns either a proved antiderivative or a proof that none is elementary; it never gives up. Proved so far: one exponential or logarithmic level, where every answer is proved and the step halts on every input; that it never gives up, and the parts that stack levels into a tower, are not proved yet. Speed is ignored; faster methods replace steps later. Click a step to see its method (details in docs/DESIGN.md).</p>
+    <p class="small">The target is one theorem: for every integrand in a reduced exp/log/algebraic tower over a computable constant field, the algorithm halts in finite time and returns either a proved antiderivative or a proof that none is elementary; it never gives up. Proved so far: milestone 1, the whole decision on its class of towers (ℚ, a number field or a curve at the bottom, then exp and log levels), halting and never giving up. Milestone 2, the mixed case, is under way; its first part replaces the curve steps' exhaustive search by construction with proofs. Speed is ignored; faster methods replace steps later. Click a step to see its method (details in docs/DESIGN.md).</p>
     <ul class="small">
       <li><b>Computable, not just total:</b> every Lean function halts, and a noncomputable one could decide by classical logic, so the algorithm must run on explicit data.</li>
-      <li><b>Constants:</b> dynamic evaluation (gcds only) instead of factoring over number fields.</li>
+      <li><b>Constants:</b> ℚ or a number field, by factoring, since every reused proof assumes a genuine field; dynamic evaluation is a later speed-up.</li>
       <li><b>One parametric RDE solver</b> for the RDE, limited integration and the cancellation cases.</li>
       <li><b>One structure-theorem module</b> for tower reduction (2a) and the log-derivative problem (5b).</li>
       <li><b>Curves without an integral basis:</b> a discriminant ansatz with Puiseux conditions, then linear algebra.</li>

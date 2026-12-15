@@ -1,13 +1,13 @@
 import VerifiedRisch.LdrResCode
-import VerifiedRisch.LdrStep
+import VerifiedRisch.LdrRatRes
 import VerifiedRisch.LdrKrylov
 import RischTragerBronstein.Liouville.ResidueTest
 
 /-!
 # The residue step of the log-derivative test: completeness (DESIGN D7)
 
-If `fy = B / R + c` (`R` squarefree with normal factors, `deg B < deg R`) is of the form
-`G′ + q v′ / v`, then `ldrResStep` returns an answer (`ldrResStep_complete`): the Krylov system
+If `fy = B / R + c` (`R` squarefree with normal factors, `deg B < deg R`) is with rational residues at
+every factor of `R`, then `ldrResStep` returns an answer (`ldrResStep_complete`): the Krylov system
 has a constant solution with a nonzero polynomial (a rational annihilator of `r` modulo `R`
 exists, `exists_ratAnnihilator`), every residue of `fy` is among its rational roots
 (`eval_eq_zero_of_dvd_comp`), and `m fy - V′ / V` then lies in `K` (`res_step_const`).
@@ -85,7 +85,7 @@ variable [CharZero K] {P : RischOps α} (RF : RischField K P)
 
 local notation "tq" => GPoly.toPoly RF.M
 
-/-- **The residue step succeeds** on an element `B / R + c` of the form `G′ + q v′ / v`. -/
+/-- **The residue step succeeds** on an element `B / R + c` with rational residues. -/
 theorem ldrResStep_complete (w B R : GPoly α) (fy : GFrac α) (c : K)
     (hR0 : tq R ≠ 0) (hsq : Squarefree (tq R))
     (hnorm : ∀ p : K[X], Irreducible p → p ∣ tq R → ¬p ∣ implicitDeriv (tq w) p)
@@ -93,7 +93,7 @@ theorem ldrResStep_complete (w B R : GPoly α) (fy : GFrac α) (c : K)
     (hfy : GFrac.sem RF.M fy = φ (tq B) / φ (tq R) + φ (C c))
     (hP : letI := ratFuncOfDeriv (tq w)
       ∀ u : RatFunc K, u ≠ 0 → ∃ κ : K, IsProperFrac K (logDeriv u - φ (C κ)))
-    (hE : letI := ratFuncOfDeriv (tq w); IsE (RatFunc K) (GFrac.sem RF.M fy)) :
+    (hrat : RatRes (tq w) (tq R) (φ (tq B) / φ (tq R))) :
     ∃ X m ge, ldrResStep P w B R fy = some (X, m, ge) := by
   let _ : Differential K[X] := polynomialOfDeriv (tq w)
   let _ : Differential (RatFunc K) := ratFuncOfDeriv (tq w)
@@ -106,10 +106,9 @@ theorem ldrResStep_complete (w B R : GPoly α) (fy : GFrac α) (c : K)
     rw [← hD]; exact isCoprime_deriv_of_squarefree hsq hnorm'
   have hr : tq R ∣ tq r * (tq R)′ - tq B := by
     have := GPoly.residuePoly_spec RF.M w B R hR0 hcop; rwa [← hD] at this
-  rw [hfy] at hE
-  have hrat : ∀ p : K[X], Irreducible p → p ∣ tq R → ∃ q : ℚ, p ∣ tq r - C (q : K) :=
-    fun p hp hpR ↦ let ⟨q, _, h⟩ := res_rat_of_isE hsq hnorm' hr c hE hp hpR; ⟨q, h⟩
-  obtain ⟨F, hFm, hFd, hFdvd⟩ := exists_ratAnnihilator hR0 hrat
+  have hrat' : ∀ p : K[X], Irreducible p → p ∣ tq R → ∃ q : ℚ, p ∣ tq r - C (q : K) :=
+    fun p hp hpR ↦ let ⟨q, _, h⟩ := res_rat_dvd hsq hnorm' hr hrat hp hpR; ⟨q, h⟩
+  obtain ⟨F, hFm, hFd, hFdvd⟩ := exists_ratAnnihilator hR0 hrat'
   set N := R.length with hNdef
   have hRN : (tq R).natDegree < N :=
     (natDegree_lt_iff_degree_lt hR0).mpr (GPoly.degree_toPoly_lt RF.M R)
@@ -167,7 +166,7 @@ theorem ldrResStep_complete (w B R : GPoly α) (fy : GFrac α) (c : K)
   have hg3 : ∀ (q : ℚ) (d : K[X]), d ∣ tq r - C (q : K) → d ∣ tq R → d ∣ g q := fun q d h1 h2 ↦ by
     rw [hgdef]; dsimp only; rw [GPoly.toPoly_gcd]
     exact GPoly.dvd_egcd RF.M _ _ (by rwa [hsub]) h2
-  obtain ⟨κ, hκ⟩ := res_step_const hP hR0 hsq hnorm' hdeg hr c hE roots (List.nodup_dedup _)
+  obtain ⟨κ, hκ⟩ := res_step_const hP hR0 hsq hnorm' hdeg hr c hrat roots (List.nodup_dedup _)
     hroots m (fun q ↦ ((m : ℚ) * q).num) (fun q hq ↦ num_mul_eq (den_dvd_denLcm hq)) g hg1 hg2 hg3
   -- the code
   unfold ldrResStep

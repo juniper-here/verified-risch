@@ -141,13 +141,14 @@ theorem ldrKt_complete (RF : RischField K P) (exp : Bool) (η : α) (f : GFrac �
       rw [getD_range_map' N j _ 0 hj]; ring⟩
   -- the residue step answers on the basis
   obtain ⟨r0, hstep0⟩ := ldrKt_step_complete RF exp η hconst xs y0 hy0len hrows0
-    (hSE fun j ↦ y0.getD j 0)
+    (ratRes_of_isE_combo RF exp η hconst xs y0 hy0len hrows0 (hSE fun j ↦ y0.getD j 0))
   obtain ⟨rs, hseq⟩ := seqOpt_isSome (l := bls.map fun y ↦ ldrResStep P (ktW P.O exp η)
       (GPoly.divMod P.O (gcombo P.O y d.2.1) Q).1 R (fcombo (P.O.monomial (ktW P.O exp η)) y xs))
     fun x hx ↦ by
       obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hx
       obtain ⟨hbl, hrb⟩ := hrowsB b hb
-      exact ldrKt_step_complete RF exp η hconst xs b hbl hrb (hSE fun j ↦ b.getD j 0)
+      exact ldrKt_step_complete RF exp η hconst xs b hbl hrb
+        (ratRes_of_isE_combo RF exp η hconst xs b hbl hrb (hSE fun j ↦ b.getD j 0))
   rw [hstep0, hseq]
   dsimp only
   -- what the residue steps say

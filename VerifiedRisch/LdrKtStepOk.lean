@@ -86,22 +86,37 @@ theorem rows_of_star (RF : RischField K P) (exp : Bool) (η : α) (xs : List (GF
   · subst he; show implicitDeriv _ p = _; rw [toPoly_ktW_prim]
   · subst he; show implicitDeriv _ p = _; rw [toPoly_ktW_exp]
 
-/-- **The residue step answers.** -/
-theorem ldrKt_step_complete (RF : RischField K P) (exp : Bool) (η : α)
+lemma sum_eq_fcombo (RF : RischField K P) (exp : Bool) (η : α) (xs : List (GFrac α))
+    (y : List ℚ) (hy : y.length = xs.length) :
+    letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+    ∑ j ∈ Finset.range xs.length, (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0 =
+      GFrac.sem RF.M (fcombo (P.O.monomial (ktW P.O exp η)) y xs) := by
+  let _ := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+  refine ((sem_fcombo (CField.monomial RF.M (ktW P.O exp η)) y xs hy.ge).trans
+    (Finset.sum_congr rfl fun j _ ↦ ?_)).symm
+  rw [← getD_map_sem (CField.monomial RF.M (ktW P.O exp η))]; rfl
+
+/-- **A solution of the conditions**: `Σ yⱼ xⱼ = B'' / R + c` with `R` squarefree with normal factors
+and `deg B'' < deg R`. -/
+theorem combo_facts (RF : RischField K P) (exp : Bool) (η : α)
     (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (xs : List (GFrac α)) (y : List ℚ) (hy : y.length = xs.length)
     (hrows : ∀ ρ ∈ (ldrRows P.O xs.length (ldrQ P.O (ldrDecomp P.O exp xs).1)
         (ldrDecomp P.O exp xs).2.1 (ldrDecomp P.O exp xs).2.2.1
         (ldrDecomp P.O exp xs).2.2.2).map (List.map RF.M.sem),
-      ratApp xs.length ρ (fun j ↦ y.getD j 0) = 0)
-    (hE : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
-      IsE (RatFunc K) (∑ j ∈ Finset.range xs.length,
-        (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0)) :
-    ∃ r, ldrResStep P (ktW P.O exp η)
-      (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
-        (ldrQ P.O (ldrDecomp P.O exp xs).1)).1 (ldrR P.O (ldrDecomp P.O exp xs).1)
-      (fcombo (P.O.monomial (ktW P.O exp η)) y xs) = some r := by
+      ratApp xs.length ρ (fun j ↦ y.getD j 0) = 0) :
+    GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1) ≠ 0 ∧
+    Squarefree (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1)) ∧
+    (∀ p : K[X], Irreducible p → p ∣ GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1) →
+      ¬p ∣ implicitDeriv (GPoly.toPoly RF.M (ktW P.O exp η)) p) ∧
+    (GPoly.toPoly RF.M (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
+      (ldrQ P.O (ldrDecomp P.O exp xs).1)).1).degree <
+      (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1)).degree ∧
+    ∃ c : K, GFrac.sem RF.M (fcombo (P.O.monomial (ktW P.O exp η)) y xs) =
+      φ (GPoly.toPoly RF.M (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
+        (ldrQ P.O (ldrDecomp P.O exp xs).1)).1) /
+        φ (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1)) + φ (C c) := by
   obtain ⟨hD0, hBlen, hLlen, hBdeg, hXD, -, hx⟩ := ldrDecomp_spec RF.M exp xs
   obtain ⟨hQ0, hR0, hDRQ⟩ := ldrQR_spec RF.M (ldrDecomp P.O exp xs).1 hD0
   obtain ⟨hdvd, hcoef⟩ := (ldrRows_iff RF.M xs.length _ hQ0 _ _ hBlen hLlen _
@@ -172,6 +187,27 @@ theorem ldrKt_step_complete (RF : RischField K P) (exp : Bool) (η : α)
     · rw [toPoly_ktW_prim] at hconst ⊢; exact normal_prim _ hconst hp
     · rw [toPoly_ktW_exp] at hconst ⊢
       exact normal_exp _ hconst hp fun hXp ↦ hXD rfl (hXp.trans (hpR.trans hRD))
+  exact ⟨hR0, hsq, hnorm, hdeg, c, hfy⟩
+
+/-- **The residue step answers.** -/
+theorem ldrKt_step_complete (RF : RischField K P) (exp : Bool) (η : α)
+    (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+      ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (xs : List (GFrac α)) (y : List ℚ) (hy : y.length = xs.length)
+    (hrows : ∀ ρ ∈ (ldrRows P.O xs.length (ldrQ P.O (ldrDecomp P.O exp xs).1)
+        (ldrDecomp P.O exp xs).2.1 (ldrDecomp P.O exp xs).2.2.1
+        (ldrDecomp P.O exp xs).2.2.2).map (List.map RF.M.sem),
+      ratApp xs.length ρ (fun j ↦ y.getD j 0) = 0)
+    (hres : RatRes (GPoly.toPoly RF.M (ktW P.O exp η))
+      (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1))
+      (∑ j ∈ Finset.range xs.length,
+        (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0)) :
+    ∃ r, ldrResStep P (ktW P.O exp η)
+      (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
+        (ldrQ P.O (ldrDecomp P.O exp xs).1)).1 (ldrR P.O (ldrDecomp P.O exp xs).1)
+      (fcombo (P.O.monomial (ktW P.O exp η)) y xs) = some r := by
+  obtain ⟨hR0, hsq, hnorm, hdeg, c, hfy⟩ := combo_facts RF exp η hconst xs y hy hrows
+  let _ := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
   have hP : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
       ∀ u : RatFunc K, u ≠ 0 → ∃ κ : K, IsProperFrac K (logDeriv u - φ (C κ)) := by
     cases exp
@@ -191,11 +227,34 @@ theorem ldrKt_step_complete (RF : RischField K P) (exp : Bool) (η : α)
       obtain ⟨e, n, -, hp⟩ := logDeriv_sub_isProperFrac_exp
         (show ∀ P : K[X], P′ = implicitDeriv (C (RF.M.sem η) * X) P from fun _ ↦ rfl) u hu
       exact ⟨_, hp⟩
-  obtain ⟨X', m, ge, h⟩ := ldrResStep_complete RF (ktW P.O exp η) B'' R _ c hR0 hsq hnorm hdeg hfy
+  obtain ⟨X', m, ge, h⟩ := ldrResStep_complete RF (ktW P.O exp η) _ _ _ c hR0 hsq hnorm hdeg hfy
     hP (by
-      refine (congrArg _ ((sem_fcombo (CField.monomial RF.M (ktW P.O exp η)) y xs hy.ge).trans
-        (Finset.sum_congr rfl fun j _ ↦ ?_))).mpr hE
-      rw [← getD_map_sem (CField.monomial RF.M (ktW P.O exp η))]; rfl)
+      rw [← ratRes_add_const _ _ _ c, ← hfy, (sum_eq_fcombo RF exp η xs y hy).symm]
+      exact hres)
   exact ⟨_, h⟩
+
+/-- An `IsE` combination has rational residues. -/
+theorem ratRes_of_isE_combo (RF : RischField K P) (exp : Bool) (η : α)
+    (hconst : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+      ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (xs : List (GFrac α)) (y : List ℚ) (hy : y.length = xs.length)
+    (hrows : ∀ ρ ∈ (ldrRows P.O xs.length (ldrQ P.O (ldrDecomp P.O exp xs).1)
+        (ldrDecomp P.O exp xs).2.1 (ldrDecomp P.O exp xs).2.2.1
+        (ldrDecomp P.O exp xs).2.2.2).map (List.map RF.M.sem),
+      ratApp xs.length ρ (fun j ↦ y.getD j 0) = 0)
+    (hE : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+      IsE (RatFunc K) (∑ j ∈ Finset.range xs.length,
+        (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0)) :
+    RatRes (GPoly.toPoly RF.M (ktW P.O exp η))
+      (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1))
+      (∑ j ∈ Finset.range xs.length,
+        (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0) := by
+  obtain ⟨hR0, hsq, hnorm, hdeg, c, hfy⟩ := combo_facts RF exp η hconst xs y hy hrows
+  let _ : Differential K[X] := polynomialOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+  let _ := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
+  have _ : DifferentialAlgebra K[X] (RatFunc K) := differentialAlgebra_ofFractionRing _ _
+  rw [sum_eq_fcombo RF exp η xs y hy, hfy] at hE ⊢
+  rw [ratRes_add_const]
+  exact hrat_of_isE hsq (fun p hp h ↦ hnorm p hp h) c hE
 
 end VerifiedRisch

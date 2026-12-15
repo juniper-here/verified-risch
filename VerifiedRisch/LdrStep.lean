@@ -47,6 +47,34 @@ theorem res_rat_of_isE [CharZero K] {B R r : K[X]} (hsq : Squarefree R)
   rw [add_sub_cancel_right, sub_zero] at e
   exact ⟨q, e, res_dvd_sub hp.prime (hnorm p hp (dvd_mul_right p R₁)) hR₁ hr e⟩
 
+/-- **A rational residue is a root of the residue polynomial.** -/
+theorem res_rat_dvd {B R r : K[X]} (hsq : Squarefree R)
+    (hnorm : ∀ p : K[X], Irreducible p → p ∣ R → ¬p ∣ p′) (hr : R ∣ r * R′ - B)
+    (hrat : ∀ p : K[X], (hp : Irreducible p) → p ∣ R → ∃ q : ℚ, Res p hp.prime (φ B / φ R) q)
+    {p : K[X]} (hp : Irreducible p) (hpR : p ∣ R) :
+    ∃ q : ℚ, Res p hp.prime (φ B / φ R) q ∧ p ∣ r - C (q : K) := by
+  obtain ⟨q, e⟩ := hrat p hp hpR
+  obtain ⟨R₁, rfl⟩ := hpR
+  exact ⟨q, e, res_dvd_sub hp.prime (hnorm p hp (dvd_mul_right p R₁)) (not_dvd_cofactor hp hsq)
+    hr e⟩
+
+/-- An element `G′ + q v′ / v` of the form `B / R + c` has rational residues. -/
+theorem hrat_of_isE [CharZero K] {B R : K[X]} (hsq : Squarefree R)
+    (hnorm : ∀ p : K[X], Irreducible p → p ∣ R → ¬p ∣ p′) (c : K)
+    (hE : IsE (RatFunc K) (φ B / φ R + φ (C c))) :
+    ∀ p : K[X], (hp : Irreducible p) → p ∣ R → ∃ q : ℚ, Res p hp.prime (φ B / φ R) q := by
+  intro p hp hpR
+  obtain ⟨R₁, rfl⟩ := hpR
+  have hR₁ := not_dvd_cofactor hp hsq
+  have hs : φ p * (φ B / φ (p * R₁) + φ (C c)) ∈ O p hp.prime := by
+    have hp0 : φ p ≠ 0 := phi_ne_zero hp.ne_zero
+    rw [mul_add, map_mul, show φ p * (φ B / (φ p * φ R₁)) = φ B / φ R₁ by field_simp, ← map_mul]
+    exact add_mem (phi_div_mem hp.prime hR₁) (algebraMap_mem_regularAt _ _)
+  obtain ⟨q, hq⟩ := res_isE hp.prime (hnorm p hp (dvd_mul_right p R₁)) hE hs
+  have e := res_sub hp.prime hq (res_of_mem hp.prime (algebraMap_mem_regularAt hp.prime (C c)))
+  rw [add_sub_cancel_right, sub_zero] at e
+  exact ⟨q, e⟩
+
 open Classical in
 /-- The residues of `V′ / V` at a factor `p` of `R`, when `p` matches exactly one listed root. -/
 lemma sum_indicator_roots {p R r : K[X]} (hp : Irreducible p) (roots : List ℚ)
@@ -74,7 +102,8 @@ theorem res_step_const [CharZero K]
     (hP : ∀ u : RatFunc K, u ≠ 0 → ∃ κ : K, IsProperFrac K (logDeriv u - φ (C κ)))
     {B R r : K[X]} (hR0 : R ≠ 0) (hsq : Squarefree R)
     (hnorm : ∀ p : K[X], Irreducible p → p ∣ R → ¬p ∣ p′) (hdeg : B.degree < R.degree)
-    (hr : R ∣ r * R′ - B) (c : K) (hE : IsE (RatFunc K) (φ B / φ R + φ (C c)))
+    (hr : R ∣ r * R′ - B) (c : K)
+    (hrat : ∀ p : K[X], (hp : Irreducible p) → p ∣ R → ∃ q : ℚ, Res p hp.prime (φ B / φ R) q)
     (roots : List ℚ) (hnd : roots.Nodup)
     (hroots : ∀ p : K[X], Irreducible p → p ∣ R → ∀ q : ℚ, p ∣ r - C (q : K) → q ∈ roots)
     (m : ℕ) (e : ℚ → ℤ) (he : ∀ q ∈ roots, (e q : K) = m * q)
@@ -94,7 +123,7 @@ theorem res_step_const [CharZero K]
       exact hp.not_isUnit (hsq p (h.trans (hg2 q)))
     have eV := res_zprodPhi hp.prime l hl0 hpp
     by_cases hpR : p ∣ R
-    · obtain ⟨q, eq, hpq⟩ := res_rat_of_isE hsq hnorm hr c hE hp hpR
+    · obtain ⟨q, eq, hpq⟩ := res_rat_dvd hsq hnorm hr hrat hp hpR
       have hq := hroots p hp hpR q hpq
       rw [sum_indicator_roots hp roots hnd g e hg1 hg3 hpR hq hpq, he q hq] at eV
       have := res_sub hp.prime (res_smul hp.prime (m : K) eq) eV

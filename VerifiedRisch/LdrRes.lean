@@ -130,6 +130,47 @@ lemma res_isE [CharZero K] (hnorm : ¬p ∣ p′) {h : RatFunc K} (eh : IsE (Rat
   push_cast at this ⊢
   simpa using this
 
+/-- At a normal prime, an element `G′ + Σ cⱼ vⱼ′ / vⱼ` (constants `cⱼ`, all in `K`) with at most a
+simple pole has a constant residue. -/
+lemma res_isEC [CharZero K] (hnorm : ¬p ∣ p′)
+    (hconst : ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    {h : RatFunc K} (eh : IsEC (RatFunc K) h) (hs : φ p * h ∈ O p hp) :
+    ∃ c : K, (algebraMap K (RatFunc K) c)′ = 0 ∧ Res p hp h c := by
+  classical
+  obtain ⟨G, l, hl, rfl⟩ := eh
+  have hnat : ∀ k : ℕ, k ≠ 0 → ¬p ∣ (k : K[X]) := fun k hk hdvd ↦
+    hp.not_isUnit (isUnit_of_dvd_unit hdvd (by
+      rw [← C_eq_natCast, isUnit_C, isUnit_iff_ne_zero]; exact Nat.cast_ne_zero.mpr hk))
+  have hcoef : ∀ i : Fin l.length, ∃ κ : K, algebraMap K (RatFunc K) κ = l[i.1].1 := fun i ↦
+    hconst _ (hl _ (List.getElem_mem _)).1
+  choose κ hκ using hcoef
+  have hκφ : ∀ i, l[i.1].1 = φ (C (κ i)) := fun i ↦ by
+    rw [← hκ i, RatFunc.algebraMap_C, RatFunc.algebraMap_eq_C]
+  have hsum : (l.map fun x ↦ x.1 * logDeriv x.2).sum =
+      ∑ i : Fin l.length, l[i.1].1 * logDeriv l[i.1].2 :=
+    (Fin.sum_univ_fun_getElem l fun x ↦ x.1 * logDeriv x.2).symm
+  have hG := mem_regularAt_of_liouville_eq' hp hnorm hnat Finset.univ
+    (fun i : Fin l.length ↦ l[i.1].1) (fun i ↦ l[i.1].2) G _
+    (fun i _ ↦ by rw [hκφ]; exact algebraMap_mem_regularAt hp _)
+    (fun i _ ↦ (hl _ (List.getElem_mem _)).2) hs (by rw [← hsum]; ring)
+  have hn : ∀ i : Fin l.length, ∃ n : ℤ, Res p hp (logDeriv l[i.1].2) n := fun i ↦
+    res_logDeriv hp (hl _ (List.getElem_mem _)).2
+  choose n hn using hn
+  refine ⟨∑ i, κ i * n i, ?_, ?_⟩
+  · rw [map_sum, map_sum]
+    refine Finset.sum_eq_zero fun i _ ↦ ?_
+    have hn0 : (algebraMap K (RatFunc K) ((n i : ℤ) : K))′ = 0 := by
+      have := deriv_ratCast (L := RatFunc K) ((n i : ℤ) : ℚ)
+      rwa [Rat.cast_intCast, ← map_intCast (algebraMap K (RatFunc K))] at this
+    rw [map_mul, hκ]
+    exact deriv_mul_eq_zero (hl _ (List.getElem_mem _)).1 hn0
+  · have e1 := res_of_mem hp (deriv_mem_regularAt hp hG)
+    have e2 := res_sum hp Finset.univ (fun i ↦ l[i.1].1 * logDeriv l[i.1].2)
+      (fun i ↦ κ i * n i) fun i _ ↦ by rw [hκφ]; exact res_smul hp (κ i) (hn i)
+    have := res_add hp e1 e2
+    rw [hsum]
+    simpa using this
+
 /-- `a / (p b)` regular at `p` with `p ∤ b` forces `p ∣ a`. -/
 lemma dvd_of_div_mem {a b : K[X]} (hb : ¬p ∣ b) (h : φ a / φ (p * b) ∈ O p hp) : p ∣ a := by
   obtain ⟨c, d, hd, hcd⟩ := h

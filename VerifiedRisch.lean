@@ -122,3 +122,10 @@ import VerifiedRisch.CurveLR
 import VerifiedRisch.CurveLRData
 import VerifiedRisch.CurveLRValid
 import VerifiedRisch.ConjSum
+import VerifiedRisch.AdjoinModel
+import VerifiedRisch.CodeEval
+import VerifiedRisch.CurveCodes
+import VerifiedRisch.CurveWitCode
+import VerifiedRisch.CurveWitId
+import VerifiedRisch.CurveMean
+import VerifiedRisch.CurveHolds

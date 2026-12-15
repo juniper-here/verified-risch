@@ -146,3 +146,29 @@ the final theorem.
 
 Order of work: the field and arithmetic, the constant procedures, integration, then the Risch
 equation and the log-derivative test (which share the residue machinery).
+
+### The Risch equation on the curve, any coefficient (plan, 2026-12-15 morning)
+
+Integration and the constant procedures are done (`curveIntegrate_spec`, `curve_hconst`,
+`AdjoinSpecs`). The parametric RDE `z′ + a z = Σ cⱼ wⱼ` must hold for every `a`, because the
+monomial levels above call it with coefficients built from their own inputs. RTB's `curveRde`
+covers `a = h′` only; the difference is one term in the pole bound.
+
+- **Local bound (done, `rde_local_gen`).** Along a branch with parameter `T`, if `Z′ + A Z = G`
+  and `G` has no term below `Tᵇ`, then `Z` has none below `T^{min(0, b+1, −m)}` whenever the
+  residue of `A` is not a natural number above `m`. (A positive integer residue `k` is the only
+  way a pole of order `k` can cancel.)
+- **Residues of `a dx` along every branch.** Take the integration problem of `a` itself
+  (`probOf f C0 a`); valid branch data exist after a base change to some number field
+  (`exists_valid_nf`), found by a search like the integration's. RTB's `resFin_sem`/`resInf_sem`
+  give the residue along each certified branch (`allRes`); coverage and RTB's `transfer_res` carry
+  it to every branch, scaled by the ramification (`N₀ · res = N · r`). So a positive integer
+  residue `k` along a branch with parameter `N` is `N · q / N₀` for a positive rational `q` in
+  `allRes`, and `k ≤ N · m` with `m` the largest such `⌈q⌉`.
+- **Pole bounds and the ansatz.** With that `m`, every solution has pole order at most
+  `N · mult_c(Q · (D·disc)^m)` above finite `c` and `N · (D_W + 1 − deg Q + m)` above infinity;
+  RTB's `ansatz` turns this into the explicit space `W(x, y)/(disc · Q · (D·disc)^m)` with bounded
+  `x`-degrees.
+- **Output in the interface's form.** `hs` = the ansatz basis, `rows` = the coordinates over `K`
+  of `Σ dᵢ (βᵢ′ + a βᵢ) − Σ cⱼ wⱼ` (common denominator, reduced mod `F`). No null space is
+  needed: the rows hold exactly when the equation does, because coordinates are unique.

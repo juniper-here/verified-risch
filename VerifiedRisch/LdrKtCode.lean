@@ -1,5 +1,5 @@
 import VerifiedRisch.LdrDecomp
-import VerifiedRisch.LdrResCode
+import VerifiedRisch.LdrPreCode
 
 /-!
 # The log-derivative test over `K(t)`: the code (DESIGN D7)
@@ -22,12 +22,6 @@ open Polynomial Differential
 namespace VerifiedRisch
 
 variable {α β : Type*}
-
-/-- All of a list of options, or `none`. -/
-def seqOpt : List (Option β) → Option (List β)
-  | [] => some []
-  | none :: _ => none
-  | some b :: l => (seqOpt l).map (b :: ·)
 
 /-- Exponents scaled by `k`. -/
 def zscale (k : ℤ) (l : List (GPoly α × ℤ)) : List (GPoly α × ℤ) := l.map fun x ↦ (x.1, k * x.2)
@@ -76,27 +70,6 @@ def ldrKt (P : RischOps α) (exp : Bool) (η : α) (f : GFrac α) (ws : List (GF
     | _, _ => none
 
 /-! ### Lemmas about the pieces -/
-
-lemma seqOpt_eq_some {l : List (Option β)} {bs : List β} (h : seqOpt l = some bs) :
-    l = bs.map some := by
-  induction l generalizing bs with
-  | nil => simp [seqOpt] at h; simp [← h]
-  | cons x l ih =>
-    cases x with
-    | none => simp [seqOpt] at h
-    | some b =>
-      simp only [seqOpt, Option.map_eq_some_iff] at h
-      obtain ⟨bs', h1, rfl⟩ := h
-      simp [ih h1]
-
-lemma seqOpt_isSome {l : List (Option β)} (h : ∀ x ∈ l, ∃ b, x = some b) :
-    ∃ bs, seqOpt l = some bs := by
-  induction l with
-  | nil => exact ⟨[], rfl⟩
-  | cons x l ih =>
-    obtain ⟨b, rfl⟩ := h x (List.mem_cons_self ..)
-    obtain ⟨bs, hbs⟩ := ih fun y hy ↦ h y (List.mem_cons_of_mem _ hy)
-    exact ⟨b :: bs, by simp [seqOpt, hbs]⟩
 
 section Semantics
 

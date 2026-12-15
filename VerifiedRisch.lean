@@ -1,5 +1,6 @@
 import VerifiedRisch.Spec
 import VerifiedRisch.Base
+import VerifiedRisch.ConstField
 import VerifiedRisch.RatIntRoots
 import VerifiedRisch.ConstRoots
 import VerifiedRisch.IndNormSem
@@ -90,3 +91,6 @@ import VerifiedRisch.NfShift
 import VerifiedRisch.NfGcd
 import VerifiedRisch.NfRootsCode
 import VerifiedRisch.NfRoots
+import VerifiedRisch.NfCoord
+import VerifiedRisch.NfRat
+import VerifiedRisch.NfField

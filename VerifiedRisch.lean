@@ -114,3 +114,11 @@ import VerifiedRisch.DiffMaps
 import VerifiedRisch.CurveIrr
 import VerifiedRisch.CurveBar
 import VerifiedRisch.CurveBarMap
+import VerifiedRisch.RootSum
+import VerifiedRisch.IrrTransfer
+import VerifiedRisch.CurveConst
+import VerifiedRisch.CurveMinR
+import VerifiedRisch.CurveLR
+import VerifiedRisch.CurveLRData
+import VerifiedRisch.CurveLRValid
+import VerifiedRisch.ConjSum

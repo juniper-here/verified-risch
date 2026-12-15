@@ -8,7 +8,7 @@ import Mathlib.FieldTheory.Differential.Basic
 A differential field `K` is handled through a computable model in the sense of RTB's
 `Computable/CField`: codes `α` with executable operations `COps α`, and a semantics `CField α K O`
 into `K`. On top of the field operations, a field that the Risch algorithm can work over offers
-three procedures, collected in `RischOps`:
+procedures, collected in `RischOps`:
 
 * `integrate f`: either an elementary antiderivative of `f`, in the form
   `f = g′ + Σ_{R(γ) = 0} C(γ) · (S(γ))′ / S(γ)` with every `C(γ)` a constant, or the verdict that
@@ -17,7 +17,12 @@ three procedures, collected in `RischOps`:
   `y′ + a y = Σ cᵢ bᵢ`, as a spanning family together with linear conditions;
 * `logDerivRel f ws`: a relation `n f = v′ / v + Σ cᵢ wᵢ` with `n ≠ 0` and rational `cᵢ`, or the
   verdict that none exists;
-* `intRoots p`: the integer roots of a nonzero polynomial whose coefficients are constants.
+* `intRoots p`: the integer roots of a nonzero polynomial whose coefficients are constants;
+* `ratRoots p`: the rational roots of a nonzero polynomial;
+* `ratNull N rows`: a basis of the rational solutions of a linear system.
+
+`logDerivRel` is only promised to be complete when every `wᵢ` lies in a class `ldrOk` that the
+field chooses (closed under rational combinations, containing all `g′` and `v′ / v`; DESIGN D7).
 
 `RischField` holds the proofs that these do what they say. The tower construction (later steps)
 builds a `RischField` for `K(t)` from one for `K`; this file only states the contract, and
@@ -126,16 +131,29 @@ def LogDerivRelSpec [CharZero K] (f : K) (ws : List K) : Option (ℤ × List ℚ
   | some (n, cs, v) => IsLogDerivRel f ws n cs v
   | none => ∀ n cs v, ¬ IsLogDerivRel f ws n cs v
 
+/-- `Σ_{j<N} ρⱼ xⱼ` for a row `ρ` and rational `x`. -/
+noncomputable def ratApp [CharZero K] (N : ℕ) (ρ : List K) (x : ℕ → ℚ) : K :=
+  ∑ j ∈ Finset.range N, ρ.getD j 0 * (x j : K)
+
+/-- The specification of `ratNull N rows = vs`: every `v ∈ vs` solves the system, and every
+rational solution is a rational combination of the `vs` (in the first `N` entries). -/
+def RatNullSpec [CharZero K] (N : ℕ) (rows : List (List K)) (vs : List (List ℚ)) : Prop :=
+  (∀ v ∈ vs, ∀ ρ ∈ rows, ratApp N ρ (fun j ↦ v.getD j 0) = 0) ∧
+    ∀ x : ℕ → ℚ, (∀ ρ ∈ rows, ratApp N ρ x = 0) →
+      ∃ z : ℕ → ℚ, ∀ j < N, x j = ∑ l ∈ Finset.range vs.length, z l * (vs.getD l []).getD j 0
+
 end Semantics
 
 /-- The executable part of a field the Risch algorithm can work over: field operations and the
-three procedures. Pure data, so that it can be evaluated. -/
+its procedures. Pure data, so that it can be evaluated. -/
 structure RischOps (α : Type*) where
   O : COps α
   integrate : α → IntResult α
   prde : α → List α → List α × List (List α)
   logDerivRel : α → List α → Option (ℤ × List ℚ × α)
   intRoots : List α → List ℤ
+  ratRoots : List α → List ℚ
+  ratNull : ℕ → List (List α) → List (List ℚ)
 
 /-- The proofs that `P` is correct for the differential field `K`. -/
 structure RischField {α : Type*} (K : Type u) [Field K] [Differential K] [CharZero K]
@@ -144,10 +162,19 @@ structure RischField {α : Type*} (K : Type u) [Field K] [Differential K] [CharZ
   integrate_spec : ∀ f, IntSpec M.sem (GPoly.toPoly M) (M.sem f) (P.integrate f)
   prde_spec : ∀ a bs, PRDESpec (M.sem a) (bs.map M.sem) ((P.prde a bs).1.map M.sem)
     ((P.prde a bs).2.map fun ρ ↦ ρ.map M.sem)
-  logDerivRel_spec : ∀ f ws, LogDerivRelSpec (M.sem f) (ws.map M.sem)
+  /-- The `wᵢ` for which `logDerivRel` is complete (D7). -/
+  ldrOk : K → Prop
+  ldrOk_add : ∀ a b, ldrOk a → ldrOk b → ldrOk (a + b)
+  ldrOk_qsmul : ∀ (q : ℚ) a, ldrOk a → ldrOk ((q : K) * a)
+  ldrOk_deriv : ∀ g : K, ldrOk g′
+  ldrOk_logDeriv : ∀ v : K, ldrOk (logDeriv v)
+  logDerivRel_spec : ∀ f ws, (∀ w ∈ ws, ldrOk (M.sem w)) → LogDerivRelSpec (M.sem f) (ws.map M.sem)
     ((P.logDerivRel f ws).map fun r ↦ (r.1, r.2.1, M.sem r.2.2))
   intRoots_spec : ∀ p : List α, (∀ a ∈ p, (M.sem a)′ = 0) → GPoly.toPoly M p ≠ 0 →
     ∀ n : ℤ, n ∈ P.intRoots p ↔ (GPoly.toPoly M p).eval (n : K) = 0
+  ratRoots_spec : ∀ p : List α, GPoly.toPoly M p ≠ 0 →
+    ∀ r : ℚ, r ∈ P.ratRoots p ↔ (GPoly.toPoly M p).eval (r : K) = 0
+  ratNull_spec : ∀ N rows, RatNullSpec N (rows.map fun ρ ↦ ρ.map M.sem) (P.ratNull N rows)
 
 /-- Sanity check of the specification: an answer without a log part is an elementary integral. -/
 theorem hasElementaryIntegral_of_holds_nil {K : Type u} [Field K] [Differential K] {f g : K}

@@ -204,3 +204,8 @@ import VerifiedRisch.R2MultU
 import VerifiedRisch.R2StepCode
 import VerifiedRisch.R2StepSpec
 import VerifiedRisch.R2StepNext
+import VerifiedRisch.R2Loop
+import VerifiedRisch.R2Ord0
+import VerifiedRisch.R2SqfPart
+import VerifiedRisch.R2Frac
+import VerifiedRisch.R2Final

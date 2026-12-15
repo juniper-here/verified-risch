@@ -168,3 +168,6 @@ import VerifiedRisch.CurveEis
 import VerifiedRisch.Milestone
 import VerifiedRisch.CurveAuto
 import VerifiedRisch.CurveFirst
+import VerifiedRisch.PuiseuxShift
+import VerifiedRisch.PuiseuxShiftSpec
+import VerifiedRisch.PuiseuxShiftOk

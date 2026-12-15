@@ -29,8 +29,8 @@ set_option linter.unusedSectionVars false
 `θ ↦`: an embedding of the old field that the new field extends. -/
 def nextRoot (M M' : CPoly ℚ) [Fact (Irreducible (toPoly M'))] (h : CPoly (NF M)) (r : NF M) :
     Option (NF M') :=
-  ((rootsIn M' (EllQuad.liftK (K := NF M') M)).getD []).findSome? fun θ ↦
-    if ((rootsIn M' (h.map fun c ↦ EllQuad.evalQK c.1 θ)).getD []).isEmpty then none
+  ((rootsF M' (EllQuad.liftK (K := NF M') M)).getD []).findSome? fun θ ↦
+    if ((rootsF M' (h.map fun c ↦ EllQuad.evalQK c.1 θ)).getD []).isEmpty then none
     else some (EllQuad.evalQK r.1 θ)
 
 section Next
@@ -46,32 +46,32 @@ lemma nextRoot_sound {h : CPoly (NF M)} {r : NF M} {r' : NF M'} (hn : nextRoot M
       ((toPoly h).map (emb M M' hθ)).eval α = 0 ∧ r' = emb M M' hθ r := by
   obtain ⟨θ, hθl, hθ⟩ := List.exists_of_findSome?_eq_some hn
   have hθ0 : aeval θ (toPoly M) = 0 := by
-    rcases e : rootsIn M' (EllQuad.liftK (K := NF M') M) with _ | rs
+    rcases e : rootsF M' (EllQuad.liftK (K := NF M') M) with _ | rs
     · rw [e] at hθl; simp at hθl
     · rw [e, Option.getD_some] at hθl
-      have := rootsIn_sound M' _ e θ hθl
+      have := rootsF_sound M' _ e θ hθl
       rwa [EllQuad.toPoly_liftK, eval_map_algebraMap] at this
   refine ⟨θ, hθ0, ?_⟩
   split_ifs at hθ with hemp
-  rcases e : rootsIn M' (h.map fun c ↦ EllQuad.evalQK c.1 θ) with _ | rs
+  rcases e : rootsF M' (h.map fun c ↦ EllQuad.evalQK c.1 θ) with _ | rs
   · rw [e] at hemp; simp at hemp
   rw [e, Option.getD_some] at hemp
   obtain ⟨α, hα⟩ := List.exists_mem_of_ne_nil rs (by simpa using hemp)
   refine ⟨α, ?_, ?_⟩
   · rw [map_emb_eq M M' hθ0]
-    exact rootsIn_sound M' _ e α hα
+    exact rootsF_sound M' _ e α hα
   · rw [emb_apply]; exact (Option.some.inj hθ).symm
 
 lemma nextRoot_ne_none {h : CPoly (NF M)} (hsq : Squarefree (toPoly h)) (r : NF M)
     {θ' : NF M'} (hθ' : aeval θ' (toPoly M) = 0) {α' : NF M'}
     (hα' : ((toPoly h).map (emb M M' hθ')).eval α' = 0) : nextRoot M M' h r ≠ none := by
-  obtain ⟨rs, hrs, hc⟩ := rootsIn_complete M' _ (squarefree_liftK M M')
+  obtain ⟨rs, hrs, hc⟩ := rootsF_complete M' _ (squarefree_liftK M M')
   have hθm : θ' ∈ rs := hc θ' (by rw [EllQuad.toPoly_liftK, eval_map_algebraMap]; exact hθ')
   have hsq' : Squarefree (toPoly (h.map fun c ↦ EllQuad.evalQK c.1 θ')) := by
     rw [show (h.map fun c ↦ EllQuad.evalQK c.1 θ') = h.map (evK M M' θ') from rfl,
       ← map_emb_eq M M' hθ']
     exact ((PerfectField.separable_iff_squarefree.mpr hsq).map).squarefree
-  obtain ⟨rs2, hrs2, hc2⟩ := rootsIn_complete M' _ hsq'
+  obtain ⟨rs2, hrs2, hc2⟩ := rootsF_complete M' _ hsq'
   have hα2 : α' ∈ rs2 := hc2 α' (by
     rw [show (h.map fun c ↦ EllQuad.evalQK c.1 θ') = h.map (evK M M' θ') from rfl,
       ← map_emb_eq M M' hθ']; exact hα')
@@ -107,11 +107,11 @@ def extLoop (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
           (shapeOK_baseChange _ P0 hS _ _) (rmNF_spec M) with
       | .ok (pts, inf) => some ⟨M, hM, r, pts, inf⟩
       | .error g =>
-        match NFC.extStep M (remK (rootsIn M) g) with
+        match NFC.extStep M (remK (rootsF M) g) with
         | none => none
         | some ⟨M', hM'⟩ =>
           haveI : Fact (Irreducible (toPoly M')) := ⟨Kron.irredQ_sound M' hM'⟩
-          match nextRoot M M' (remK (rootsIn M) g) r with
+          match nextRoot M M' (remK (rootsF M) g) r with
           | none => none
           | some r' => extLoop P0 hS fuel M' hM' r'
     else none
@@ -127,7 +127,7 @@ def extStart : Option (Σ M : CPoly ℚ, Σ' _ : Kron.irredQ M = true, NF M) :=
   | none => none
   | some ⟨M, hM⟩ =>
     haveI : Fact (Irreducible (toPoly M)) := ⟨Kron.irredQ_sound M hM⟩
-    ((rootsIn M (EllQuad.liftK (K := NF M) f)).getD []).head?.map fun r ↦ ⟨M, hM, r⟩
+    ((rootsF M (EllQuad.liftK (K := NF M) f)).getD []).head?.map fun r ↦ ⟨M, hM, r⟩
 
 /-- The loop from the first field. -/
 def extRun (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) (fuel : ℕ) : Option ExtAns :=

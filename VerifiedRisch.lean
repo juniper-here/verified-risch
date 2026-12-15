@@ -182,3 +182,5 @@ import VerifiedRisch.ExtBound
 import VerifiedRisch.ExtLoop
 import VerifiedRisch.ExtKData
 import VerifiedRisch.ExtHalt
+import VerifiedRisch.PadicCands
+import VerifiedRisch.RootsFast

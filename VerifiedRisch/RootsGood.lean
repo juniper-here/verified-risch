@@ -22,9 +22,6 @@ set_option linter.unusedSectionVars false
 
 variable {F : Type*} [Field F] [DecidableEq F]
 
-lemma toPoly_lin (r : F) : toPoly ([-r, 1] : CPoly F) = X - Polynomial.C r := by
-  simp [toPoly_cons]; ring
-
 /-- **`multR` is the multiplicity.** -/
 lemma multR_eq (r : F) : ∀ (k : ℕ) (P : CPoly F), toPoly P ≠ 0 →
     multR r k P = min k ((toPoly P).rootMultiplicity r)
@@ -129,11 +126,11 @@ theorem rmOf_some [CharZero F] (roots : CPoly F → Option (List F)) (P : CPoly 
 
 /-- Roots in a number field: good, and complete for split polynomials. -/
 theorem rmNF_good (M : CPoly ℚ) [Fact (Irreducible (toPoly M))] : RMGood (rmNF M) :=
-  rmOf_good _ fun Q _ h ↦ NFC.rootsIn_sound M Q h
+  rmOf_good _ fun Q _ h ↦ rootsF_sound M Q h
 
 theorem rmNF_some (M : CPoly ℚ) [Fact (Irreducible (toPoly M))] (P : CPoly (NFC.NF M))
     (hP : toPoly P ≠ 0) (hsplit : (toPoly P).roots.card = (toPoly P).natDegree) : (rmNF M P).isSome := by
-  obtain ⟨rs, hrs, hc⟩ := NFC.rootsIn_complete M (sqfreePart P) (squarefree_sqfreePart P hP)
-  exact rmOf_some _ P hP hsplit hrs (NFC.rootsIn_sound M _ hrs) hc
+  obtain ⟨rs, hrs, hc⟩ := rootsF_complete M (sqfreePart P) (squarefree_sqfreePart P hP)
+  exact rmOf_some _ P hP hsplit hrs (rootsF_sound M _ hrs) hc
 
 end Puis

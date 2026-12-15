@@ -92,12 +92,12 @@ theorem extLoop_isSome (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) (ι0 : N
       · rfl
       rename_i g hc
       obtain ⟨hg0, hnone, hroots⟩ := hΩ _ ψ hcomp (rmNF M) (rmNF_spec M) (rmNF_good M) [] dfltCert g hc
-      have hs : ∀ Q rs, rootsIn M Q = some rs → ∀ x ∈ rs, (toPoly Q).eval x = 0 :=
-        fun Q rs h ↦ rootsIn_sound M Q h
-      have hcm := rootsIn_complete M
+      have hs : ∀ Q rs, rootsF M Q = some rs → ∀ x ∈ rs, (toPoly Q).eval x = 0 :=
+        fun Q rs h ↦ rootsF_sound M Q h
+      have hcm := rootsF_complete M
       have hns : (toPoly g).roots.card ≠ (toPoly g).natDegree := fun h ↦ by
         have := rmNF_some M g hg0 h; rw [hnone] at this; simp at this
-      set h := remK (rootsIn M) g with hh
+      set h := remK (rootsF M) g with hh
       have hsq : Squarefree (toPoly h) := remK_squarefree _ hs hcm g hg0
       have hpos : 0 < (toPoly h).natDegree := remK_pos _ hs hcm g hg0 hns
       obtain ⟨M', hM', hext, hprop⟩ := extStep_spec M h hsq hpos
@@ -143,7 +143,7 @@ theorem extStart_spec : ∃ s, extStart f = some s ∧
   obtain ⟨M, hM, hext, θ', hθ', α', hα'⟩ := extStep_spec [0, 1] _ hsq hpos
   rw [hext]
   have : Fact (Irreducible (toPoly M)) := ⟨Kron.irredQ_sound M hM⟩
-  obtain ⟨rs, hrs, hc⟩ := rootsIn_complete M _ (squarefree_liftK f M)
+  obtain ⟨rs, hrs, hc⟩ := rootsF_complete M _ (squarefree_liftK f M)
   have hα : (toPoly (EllQuad.liftK (K := NF M) f)).eval α' = 0 := by
     rw [EllQuad.toPoly_liftK, ← RingHom.ext_rat ((emb [0, 1] M hθ').comp (algebraMap ℚ _))
       (algebraMap ℚ (NF M)), ← Polynomial.map_map, ← EllQuad.toPoly_liftK]
@@ -152,7 +152,7 @@ theorem extStart_spec : ∃ s, extStart f = some s ∧
   rcases e : rs with _ | ⟨r0, rs'⟩
   · simp [e] at hr
   refine ⟨⟨M, hM, r0⟩, by simp [hrs, e], ?_⟩
-  have := rootsIn_sound M _ hrs r0 (by simp [e])
+  have := rootsF_sound M _ hrs r0 (by simp [e])
   rwa [EllQuad.toPoly_liftK, eval_map_algebraMap] at this
 
 /-- **The loop halts**: for some fuel it answers. -/

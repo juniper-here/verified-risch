@@ -36,6 +36,11 @@ import VerifiedRisch.LdrResComplete
 import VerifiedRisch.LdrKtCode
 import VerifiedRisch.LdrKtAssemble
 import VerifiedRisch.LdrKtSound
+import VerifiedRisch.LdrKtStar
+import VerifiedRisch.LdrKtExists
+import VerifiedRisch.LdrKtStepOk
+import VerifiedRisch.LdrKtComplete1
+import VerifiedRisch.LdrKtComplete
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

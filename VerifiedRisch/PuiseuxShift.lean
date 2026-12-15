@@ -79,6 +79,20 @@ lemma brStep_ok {r : BPoly F → Except (Option (CPoly F)) (List (CPoly F))} {W 
     | error e => rw [hr] at h; cases h
     | ok a => rw [hr] at h; exact ⟨b, a, rfl, rfl, by cases h; rfl⟩
 
+lemma brStep_err {r : BPoly F → Except (Option (CPoly F)) (List (CPoly F))} {W : BPoly F}
+    {p : F × ℕ} {acc : Except (Option (CPoly F)) (List (CPoly F))} {e : Option (CPoly F)}
+    (h : brStep r W p acc = .error e) : divOK (shiftB W p.1) p.2 = false ∨
+      r (dropB (shiftB W p.1) p.2) = .error e ∨ acc = .error e := by
+  unfold brStep at h
+  split_ifs at h with hd
+  · cases hr : r (dropB (shiftB W p.1) p.2) with
+    | error e' => rw [hr] at h; cases h; exact Or.inr (Or.inl rfl)
+    | ok b =>
+      cases acc with
+      | error e' => rw [hr] at h; cases h; exact Or.inr (Or.inr rfl)
+      | ok a => rw [hr] at h; cases h
+  · exact Or.inl (by simpa using hd)
+
 /-! ### Semantics -/
 
 lemma toB_at0_coeff (W : BPoly F) (l : ℕ) : (at0 W).getD l 0 = (W.getD l []).getD 0 0 := by

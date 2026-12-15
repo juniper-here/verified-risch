@@ -129,3 +129,6 @@ import VerifiedRisch.CurveWitCode
 import VerifiedRisch.CurveWitId
 import VerifiedRisch.CurveMean
 import VerifiedRisch.CurveHolds
+import VerifiedRisch.CurveIntegrate
+import VerifiedRisch.CurveNoConst
+import VerifiedRisch.AdjoinSpecs

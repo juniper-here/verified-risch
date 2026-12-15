@@ -131,5 +131,18 @@ the final theorem.
   along the way: Hilbert 90 for the `K`-rationality of `v` (Mathlib has it for finite Galois
   extensions).
 
+### Progress notes (2026-12-15, night)
+
+- **Absolute irreducibility is a hypothesis of the curve level** (`CurveBar.AbsIrr`: `F`
+  irreducible over `K̄[x]`). It implies irreducibility over `K(x)` (proved). For an irreducible
+  curve it is equivalent to "no new constants", so it does not narrow the final theorem; the front
+  end will establish it (or extend the constants) as planned above.
+- **Halting and "no integral"** are proved by realizing the curve over `K̄ = AlgebraicClosure K`
+  (`CurveBar.Ebar`) and applying `decideEnumKW_decides` there; an integral over `L` gives one over
+  `K̄(x, y)` (`HasElementaryIntegral.over_ext`), so the search finds a witness (`decide_bar`).
+- **Sum over the roots without a trace.** For any monic `R` that splits as `∏ (z − γᵢ)` and any
+  polynomial `h`, `Σᵢ h(γᵢ)` is the coefficient of `z^(d−1)` in `h·R′ mod R` (each
+  `h(z)∏_{j≠i}(z − γⱼ) ≡ h(γᵢ)∏_{j≠i}(z − γⱼ)` mod `R`). This replaces power sums.
+
 Order of work: the field and arithmetic, the constant procedures, integration, then the Risch
 equation and the log-derivative test (which share the residue machinery).

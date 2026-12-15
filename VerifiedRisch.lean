@@ -30,6 +30,9 @@ import VerifiedRisch.LdrInK
 import VerifiedRisch.LdrKrylov
 import VerifiedRisch.LdrStep
 import VerifiedRisch.LdrDecomp
+import VerifiedRisch.LdrRows
+import VerifiedRisch.LdrResCode
+import VerifiedRisch.LdrResComplete
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

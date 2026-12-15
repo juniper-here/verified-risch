@@ -166,6 +166,21 @@ Assumptions:
   and the condition "residue rational" becomes a linear condition in a ℚ-basis of the constants.
   That is added to MILESTONES 1.3 (number fields), next to the number-field `intRoots`.
 
+**D8. A new exp or log that is not independent: rewrite the generators (added 2026-12-15).**
+- *When:* the tower builder adds exp(u) or log(u) and finds it is not a new monomial. For exp(u)
+  this is the log-derivative test: n·u′ = v′/v + Σ cᵢ ηᵢ with the existing exps' ηᵢ = uᵢ′
+  (D7, called with the uᵢ′ as wᵢ). Then u = Σ qᵢ uᵢ + (log of a radical) + constant, qᵢ ∈ ℚ.
+- *exp:* do not adjoin exp(u) as an algebraic element (a root above an exp is the mixed case,
+  milestone 2). Instead change generators: the exponents u₁ … u_k, u span a ℤ-lattice of rank k
+  over the old ones' span; take a ℤ-basis b₁ … b_k of it (Hermite normal form over ℤ) and use
+  exp(bⱼ) as the new generators. Every old exp(uᵢ) and the new exp(u) is a Laurent monomial in
+  them times an element of K (the radical's part and the constant). Example: exp(x), exp(x/2)
+  becomes the single generator exp(x/2), with exp(x) = exp(x/2)².
+- *log:* log(u) = Σ qᵢ log(uᵢ) + g with g in the field, so log(u) is already in the field and is
+  replaced by that expression. No new generator, no lattice step.
+- *Cost:* integer linear algebra and a substitution in the integrand. Slower towers are possible
+  (generators like exp(x/6)), which is acceptable since speed is not a goal yet.
+
 **The skeleton as two generic constructions.**
 - Write the algorithm for a field K given procedures for K's subproblems: integrate in K, the
   parametric RDE in K, the log-derivative test in K, arithmetic with a zero test, and the integer

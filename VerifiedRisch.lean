@@ -22,6 +22,7 @@ import VerifiedRisch.KtFacts
 import VerifiedRisch.KtDen
 import VerifiedRisch.KtRows
 import VerifiedRisch.KtSpec
+import VerifiedRisch.KtRat
 import VerifiedRisch.LogPart
 import VerifiedRisch.NormalPart
 import VerifiedRisch.ExpPart

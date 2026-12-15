@@ -162,4 +162,8 @@ def discRad : GPoly α := let D := disc O n fs; GPoly.div O D (GPoly.gcd O D (de
 /-- **Integral basis** (fuel-bounded; the proofs give enough fuel). -/
 def intBasis (fuel : ℕ) : Option (Ord α) := loop O n fs (discRad O n fs) fuel (ord0 O n)
 
+/-- **Integral basis**, with the fuel the proofs show is enough: the length of the
+discriminant, which exceeds its degree. -/
+def intBasisT : Option (Ord α) := intBasis O n fs (disc O n fs).length
+
 end VerifiedRisch.R2

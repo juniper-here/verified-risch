@@ -179,3 +179,4 @@ import VerifiedRisch.RootsGood
 import VerifiedRisch.RemKnown
 import VerifiedRisch.PuiseuxErr
 import VerifiedRisch.ExtBound
+import VerifiedRisch.ExtLoop

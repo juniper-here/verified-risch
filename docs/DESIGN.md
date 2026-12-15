@@ -71,6 +71,18 @@ Assumptions:
   of milestone 1 needs no algebraic numbers. Trager's norm method (factoring over a number field)
   is first needed by the curve steps; whether to build it, or dynamic evaluation instead, is
   decided there, so neither is built twice.
+- *Checked 2026-12-15: a formal sum over the roots does not avoid factoring on curves.* On
+  exp/log levels the log part can stay a formal sum over the roots of the residue polynomial,
+  because the decision only asks whether every residue is constant. On a curve every residue is
+  constant already; the decision asks whether certain divisors are torsion, and those divisors
+  come from writing the residues in a ℚ-basis of the space they span (A4). That basis depends
+  on how the residue polynomial factors. Example: residues 1, 2, −3 at three places (from
+  z² − 3z + 2 and a rational third residue) give one torsion condition, D = P + 2Q − 3O;
+  residues (3 ± √5)/2 and −3 (from z² − 3z + 1) give two, P + Q − 2O and P − Q. A formal sum
+  cannot tell these apart. So the curve steps need the field the residues generate: factoring
+  over ℚ (RTB's Kronecker) and over number fields (Trager's norm method). The answer itself can
+  still be written as sums over roots of irreducible factors, so factoring does not force
+  radicals into answers.
 - *Superseded version:* "dynamic evaluation (D5), not factoring": a constant was z mod p(z), p
   squarefree, split into gcd(a, p) and p / gcd(a, p) when a zero test met a zero divisor.
 
@@ -180,6 +192,15 @@ Assumptions:
   replaced by that expression. No new generator, no lattice step.
 - *Cost:* integer linear algebra and a substitution in the integrand. Slower towers are possible
   (generators like exp(x/6)), which is acceptable since speed is not a goal yet.
+- *Where it sits (2026-12-15):* turning an expression into a reduced tower is the front end's
+  job (0–1). The core theorem is for elements of reduced towers, and `Level.ext?` already decides
+  exactly when a new exp or log is a genuine level. Inside the core the rewrite could be stated
+  differentially (an element θ of the new tower with θ′ = u′θ, or θ′ = u′/u), but that needs n-th
+  roots of elements and substitution t ↦ s^m through every level above, and a radical that is
+  not a power of the generators is a root above an exp, which is the mixed case. Also, the
+  differential statement cannot see constants: log(2x) and log x satisfy the same equation, and
+  telling them apart (log 2) is the link to functions, L6. So D8 is done with the front end,
+  after the core.
 
 **The skeleton as two generic constructions.**
 - Write the algorithm for a field K given procedures for K's subproblems: integrate in K, the

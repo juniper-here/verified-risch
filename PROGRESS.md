@@ -252,6 +252,13 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     take seconds.
 
 ## Next step
-- Rewriting refused levels (needs algebraic levels for exp; a constant for log), then
-  number-field constants (1.3) and the curve steps (1.9–1.11). Reducing fractions at each level
-  (RTB's `normalizeBy`) would fix the speed problem without touching the proofs' structure.
+- Checked 2026-12-15 (DESIGN D2, D8): the curve steps need factoring over ℚ and over number
+  fields (Trager's norm method); a formal sum over roots does not avoid it. Rewriting refused
+  levels (D8) belongs to the front end, after the core.
+- Number-field constants (1.3): the base field ℚ[z]/(q) needs no factoring (integer and
+  rational roots and rational null spaces by ℚ-coordinates), but the log-derivative test's class
+  `IsE` and its residue step assume rational residues, which fails for towers like
+  K(x)(log x)(x^√2). That part needs residues in the constants and a ℚ-coordinate condition in
+  the residue step.
+- Then the curve steps (1.9–1.11). Reducing fractions at each level (RTB's `normalizeBy`)
+  would fix the speed problem without touching the proofs' structure.

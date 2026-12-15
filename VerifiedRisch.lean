@@ -94,3 +94,4 @@ import VerifiedRisch.NfRoots
 import VerifiedRisch.NfCoord
 import VerifiedRisch.NfRat
 import VerifiedRisch.NfField
+import VerifiedRisch.NfQCoords

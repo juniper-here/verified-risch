@@ -191,6 +191,14 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     rational multiples, derivatives and log-derivatives). Proved for `ℚ`.
   - `VerifiedRisch/KtRat.lean`: rational roots and rational null spaces over `K(t)`, reduced to
     `K`'s by expanding coefficients in powers of `t` (`ktRatRoots_spec`, `ktRatNull_spec`).
+  - `VerifiedRisch/LdrBasic.lean`, `LdrLift.lean`, `LdrRes.lean`, `LdrInK.lean`: the math
+    behind the log-derivative test over `K(t)`. The class `IsE` of elements `G′ + q·v′/v`
+    (`q` rational) and its closures; Liouville's theorem brought down to `K` for both kinds of
+    monomial (`ek_prim`, `ek_exp`, `lk_prim`, `lk_exp`, via RTB); residues at a monic
+    irreducible `p` (`Res`), rational for `IsE` elements (`res_isE`) and read off from the
+    residue polynomial (`res_dvd_sub`); the simple-pole condition (`dvd_of_simple`); the
+    polynomial-part conditions (`c2_prim`, `c2_exp`); and the step showing the corrected
+    element lies in `K` (`eq_const_of_regular`, `res_zprodPhi`).
 
 ## Next step
 - The log-derivative test over `K(t)`, then Theorem A (a `RischField` for `K(t)`), and with it the exp/log tower.

@@ -80,5 +80,9 @@ Write our own existence proof for inputs over `K = NFC.NF f`, on RTB's generic l
 3. The total decider enumerates certificates (as RTB's `decideEnum`), so it halts by the
    existence proof. The antiderivative comes from RTB's witness mirror (`decideLogTPW`).
 
+Status (2026-12-15): steps 1–3 are done for the decision (`CurveNF.decideEnumK_decides`,
+`VerifiedRisch/CurveDecide.lean`), with no narrowing: the theorem holds for every embedding of
+`K` into the constants. The antiderivative (step 3's last sentence) is next.
+
 This is written fresh (RTB has no license, so nothing is copied). It is far smaller than
 building curve integration ourselves, and it keeps number-field constants on curves.

@@ -95,3 +95,11 @@ import VerifiedRisch.NfCoord
 import VerifiedRisch.NfRat
 import VerifiedRisch.NfField
 import VerifiedRisch.NfQCoords
+import VerifiedRisch.CurveEmb
+import VerifiedRisch.CurveShape
+import VerifiedRisch.CurveValid
+import VerifiedRisch.CurveCert
+import VerifiedRisch.CurveTors
+import VerifiedRisch.CurveNonTors
+import VerifiedRisch.CurveMob
+import VerifiedRisch.CurveDecide

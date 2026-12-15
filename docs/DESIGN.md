@@ -28,8 +28,9 @@ Assumptions:
   f has no elementary integral.
 - *Halting and completeness, both part of the guarantee:*
   - `integrate` halts in finite time on every input. This comes from Lean: every definition must
-    pass its termination check, and CI (`check.sh`, `scripts/dep_scan.py`) rejects `partial` and
-    `unsafe` in our code and in every dependency we import, the only ways around that check.
+    pass its termination check, and CI (`check.sh`) rejects `partial` and `unsafe` in our code
+    (`scripts/dep_scan.py`) and in every dependency declaration that our code uses, transitively
+    (`scripts/DepCode.lean`), the only ways around that check.
   - It never gives up. The steps may return "gave up" when an internal check fails, for example
     when a step budget set from the input's size runs out. The theorem's own content is that this
     branch is unreachable, budgets included, so the answer is always one of the two above.

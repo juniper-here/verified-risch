@@ -111,35 +111,36 @@ theorem brE_err_some : ∀ (d : ℕ) (W : BPoly F) (S : Multiset (PowerSeries K)
 
 end Inv
 
-/-- **The search stops** for a monic curve, separable over `F(x)`. -/
-theorem stopAt_exists [CharZero F] (Fc : BPoly F) (n : ℕ) (a : F) (pmin : ℕ → ℕ)
-    (hmon : (toB Fc).Monic) (hdeg : (toB Fc).natDegree = n) (R : F[X]) (hR : R ≠ 0)
-    (A B : F[X][X]) (hAB : Polynomial.C R = A * toB Fc + B * derivative (toB Fc)) :
-    ∃ k, stopAt rm Fc n a pmin k = true := by
+end Stop
+
+/-- **The search stops at one index for every field**: for a monic curve `G` over an algebraically
+closed `K`, separable over `K(x)`, and a point `z`, one index `k` makes the search stop over every
+field `F` embedded in `K` that carries `G` and `z`. -/
+theorem stopAt_unif {K : Type*} [Field K] [IsAlgClosed K] [CharZero K] (G : K[X][X]) (n : ℕ)
+    (hmon : G.Monic) (hdeg : G.natDegree = n) (R : K[X]) (hR : R ≠ 0) (A B : K[X][X])
+    (hAB : Polynomial.C R = A * G + B * derivative G) (z : K) (pmin : ℕ → ℕ) :
+    ∃ k, ∀ {F : Type*} [Field F] [DecidableEq F] (ψ : F →+* K) (rm : RootsM F), RMSpec rm →
+      ∀ (Fc : BPoly F) (a : F), (toB Fc).map (mapRingHom ψ) = G → ψ a = z →
+        stopAt rm Fc n a pmin k = true := by
   classical
-  set ψ : F →+* AlgebraicClosure F := algebraMap F (AlgebraicClosure F)
-  set G := (toB Fc).map (mapRingHom ψ) with hG
-  obtain ⟨N, hN, l, hl, hsplit⟩ := exists_roots G (hmon.map _) n
-    (by rw [hmon.natDegree_map, hdeg]) (ψ a)
-  have hrep : repEq ψ Fc a N = (l.map fun r ↦ X - Polynomial.C r).prod := hsplit
-  have hder : ∀ r ∈ l, (derivative (repEq ψ Fc a N)).eval r ≠ 0 := by
+  obtain ⟨N, hN, l, hl, hsplit⟩ := exists_roots G hmon n hdeg z
+  have hder : ∀ r ∈ l, (derivative (G.map (psSubR N z))).eval r ≠ 0 := by
     intro r hr h0
-    have e := congrArg (fun P ↦ ((P.map (mapRingHom ψ)).map (psSubR N (ψ a))).eval r) hAB
+    have e := congrArg (fun P ↦ (P.map (psSubR N z)).eval r) hAB
     simp only [Polynomial.map_C, eval_C, Polynomial.map_add, Polynomial.map_mul, eval_add,
       eval_mul] at e
-    rw [← Polynomial.derivative_map, ← Polynomial.derivative_map] at e
-    have h1 : (((toB Fc).map (mapRingHom ψ)).map (psSubR N (ψ a))).eval r = 0 := by
-      rw [show ((toB Fc).map (mapRingHom ψ)).map (psSubR N (ψ a)) = repEq ψ Fc a N from rfl, hrep]
-      exact eval_prod_of_mem l r hr
-    rw [h1, show derivative (((toB Fc).map (mapRingHom ψ)).map (psSubR N (ψ a))) =
-      derivative (repEq ψ Fc a N) from rfl, h0, mul_zero, mul_zero, add_zero] at e
-    exact hR (by
-      have := psSubR_injective N hN (ψ a) (a₁ := mapRingHom ψ R) (a₂ := 0) (by rw [e, map_zero])
-      simpa [Polynomial.map_eq_zero_iff ψ.injective] using this)
-  obtain ⟨B0, hB0⟩ := certCheck_of_trunc ψ Fc n a N (Nat.pos_of_ne_zero hN) l hl hrep hder
+    rw [← Polynomial.derivative_map] at e
+    have h1 : (G.map (psSubR N z)).eval r = 0 := by
+      rw [hsplit]; exact eval_prod_of_mem l r hr
+    rw [h1, h0, mul_zero, mul_zero, add_zero] at e
+    exact hR (psSubR_injective N hN z (by rw [e, map_zero]))
+  obtain ⟨B0, hB0⟩ := bound_K l (fun r ↦ (derivative (G.map (psSubR N z))).eval r) hder
+  refine ⟨Nat.pair (N - 1) B0, fun {F} _ _ ψ rm hrm Fc a hG ha ↦ ?_⟩
+  have hrep : repEq ψ Fc a N = G.map (psSubR N z) := by rw [repEq, hG, ha]
+  have hcert := certCheck_of_B ψ Fc n a N (Nat.pos_of_ne_zero hN) l hl (hrep.trans hsplit)
+    (fun r hr ↦ by rw [hrep]; exact hder r hr) B0 (by rw [hrep]; exact hB0)
   have hinv : Inv ψ (atPt Fc a N) (↑l) := ⟨1, good_one, by
-    rw [map_atPt, hrep, one_mul, Multiset.map_coe, Multiset.prod_coe]⟩
-  refine ⟨Nat.pair (N - 1) B0, ?_⟩
+    rw [map_atPt, hrep, hsplit, one_mul, Multiset.map_coe, Multiset.prod_coe]⟩
   have hk : pAt pmin (Nat.pair (N - 1) B0) =
       (N, pmin N + B0 + 1, pmin N + 2 * B0 + 1) := by
     simp only [pAt, Nat.unpair_pair, Nat.sub_add_cancel (Nat.pos_of_ne_zero hN)]
@@ -152,8 +153,23 @@ theorem stopAt_exists [CharZero F] (Fc : BPoly F) (n : ℕ) (a : F) (pmin : ℕ 
     rfl
   | ok ys =>
     have eys := brE_ok ψ hrm _ _ _ hinv ys hb
-    exact hB0 _ _ (by dsimp only; omega) (by dsimp only; omega) ys eys
+    exact hcert _ _ (by dsimp only; omega) (by dsimp only; omega) ys eys
 
-end Stop
+/-- **The search stops** for a monic curve, separable over `F(x)`. -/
+theorem stopAt_exists [CharZero F] {rm : RootsM F} (hrm : RMSpec rm) (Fc : BPoly F) (n : ℕ)
+    (a : F) (pmin : ℕ → ℕ)
+    (hmon : (toB Fc).Monic) (hdeg : (toB Fc).natDegree = n) (R : F[X]) (hR : R ≠ 0)
+    (A B : F[X][X]) (hAB : Polynomial.C R = A * toB Fc + B * derivative (toB Fc)) :
+    ∃ k, stopAt rm Fc n a pmin k = true := by
+  set ψ : F →+* AlgebraicClosure F := algebraMap F (AlgebraicClosure F)
+  obtain ⟨k, hk⟩ := stopAt_unif ((toB Fc).map (mapRingHom ψ)) n (hmon.map _)
+    (by rw [hmon.natDegree_map, hdeg]) (R.map ψ) ((Polynomial.map_ne_zero_iff ψ.injective).mpr hR)
+    (A.map (mapRingHom ψ)) (B.map (mapRingHom ψ))
+    (by
+      have := congrArg (Polynomial.map (mapRingHom ψ)) hAB
+      simpa [Polynomial.map_add, Polynomial.map_mul, Polynomial.derivative_map] using this)
+    (ψ a) pmin
+  exact ⟨k, hk ψ rm hrm Fc a rfl rfl⟩
+
 
 end Puis

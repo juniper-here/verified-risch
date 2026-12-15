@@ -11,10 +11,8 @@ from valid branch data of the problem of `a` over a number field `ℚ[γ]/(M)` c
   computed residues; `resBound_spec` (every positive rational value of a residue, under any
   embedding, is at most `resBound`);
 * `BrK`: branch data over a number field with a root of `f`; `BrK.run` checks it (`valid`) and
-  returns `resBound`; `brSearch` runs the first `N` codes;
-* `brSearch_exists`: valid branch data exist (`exists_valid_nf`), so the search answers for some
-  `N`. The bound itself (`brBound`, which first tries branch data built directly) is in
-  `CurveFirst`.
+  returns `resBound`. The bound itself (`brBound`, which first tries branch data built directly
+  and otherwise runs the field-extension loop) is in `CurveFirst`.
 -/
 
 open Polynomial CPoly Sup NFC Curves
@@ -84,42 +82,5 @@ def BrK.run (P0 : CurveProb (NF f)) (c : BrK) : Option ℕ :=
       c.2.2.1 c.2.2.2
     if P.valid then some (resBound c.1.1 P) else none
   else none
-
-/-- The search over the first `N` codes. -/
-def brSearch (P0 : CurveProb (NF f)) (N : ℕ) : Option ℕ :=
-  (List.range N).findSome? fun k ↦ (Encodable.decode (α := BrK) k).bind (BrK.run f P0)
-
-/-- **What a found bound means**: valid branch data over some number field, with the bound. -/
-theorem brSearch_spec (P0 : CurveProb (NF f)) (N m : ℕ) (h : brSearch f P0 N = some m) :
-    ∃ (M : CPoly ℚ) (hM : Kron.irredQ M = true),
-      haveI : Fact (Irreducible (toPoly M)) := ⟨Kron.irredQ_sound M hM⟩
-      ∃ (r : NF M) (hr : aeval r (toPoly f) = 0) (pts : List (NF M × BranchCert (NF M)))
-        (inf : BranchCert (NF M)), (P0.baseChange (embC f M hr) P0.k pts inf).valid = true ∧
-        m = resBound M (P0.baseChange (embC f M hr) P0.k pts inf) := by
-  obtain ⟨k, -, hk⟩ := List.exists_of_findSome?_eq_some h
-  obtain ⟨⟨⟨M, hM⟩, r, pts, inf⟩, -, hc⟩ := Option.bind_eq_some_iff.mp hk
-  have : Fact (Irreducible (toPoly M)) := ⟨Kron.irredQ_sound _ hM⟩
-  unfold BrK.run at hc
-  split_ifs at hc with hr0
-  dsimp only at hc
-  split_ifs at hc with hv
-  exact ⟨M, hM, r, _, pts, inf, hv, (Option.some.inj hc).symm⟩
-
-/-- **The search answers** for problems with valid shape. -/
-theorem brSearch_exists (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
-    ∃ N, (brSearch f P0 N).isSome := by
-  classical
-  obtain ⟨z, hz, -⟩ := exists_root_comp f (algebraMap (NF f) (AlgebraicClosure (NF f)))
-  obtain ⟨M, hM, -, -, -, -, r, hr, -, pts, inf, hv, -⟩ :=
-    exists_valid_nf f P0 hS hz (sep_of_shape P0 hS) (sepInf_of_shape P0 hS) ∅
-  have : Fact (Irreducible (toPoly M)) := ⟨Kron.irredQ_sound _ hM⟩
-  let c : BrK := ⟨⟨M, hM⟩, r, pts, inf⟩
-  refine ⟨Encodable.encode c + 1, ?_⟩
-  unfold brSearch
-  rw [List.findSome?_isSome_iff]
-  refine ⟨Encodable.encode c, List.mem_range.mpr (by omega), ?_⟩
-  rw [Encodable.encodek]
-  have hr0 : EllQuad.evalQK f r = 0 := by rwa [EllQuad.evalQK_eq]
-  simp only [Option.bind_some, BrK.run, c, hr0, hv, ↓reduceDIte, ↓reduceIte, Option.isSome_some]
 
 end CurveNF

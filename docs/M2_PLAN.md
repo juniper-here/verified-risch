@@ -20,8 +20,12 @@ proved Puiseux layer that the mixed case needs anyway.
    multiplicities come from any candidate root list, checked (`rmOf_spec`).
 3. Prove that the curve certificate builder succeeds; delete `decideEnumKW`, `brSearch` and the
    fallback in `CurveFirst`.
-   Remaining: the field-extension loop around `certsOf` (RTB's `extStep`, with `extStep_spec`,
-   adjoins a root of a reported polynomial) and its termination; the log and torsion witnesses.
+   Done: the field-extension loop around `certsOf` (`ExtLoop.lean`: each round adjoins, with
+   RTB's `extStep`, a root of the polynomial `certsOf` reports). `extRun_valid`: its answer is
+   valid branch data. `extRun_halts`: it halts (`ExtHalt.lean`; every reported polynomial has its
+   roots in one finite set over the algebraic closure, `err_bound_bc`, and each round adds one
+   of them). `brSearch` is deleted; `brBound` runs the loop when the built data fail.
+   Remaining: the log and torsion witnesses, then `decideEnumKW` can go.
 4. Integral basis over K[t], normal at infinity.
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).
 6. Residues and torsion over a function field.
@@ -30,7 +34,9 @@ proved Puiseux layer that the mixed case needs anyway.
 
 Curve tests use `y² = x` while root finding in number fields of degree 4 and more is slow
 (about 7 minutes per integral on `y² = x³ + 1`, nearly all in RTB's root finding). Root finding
-is revisited at step 2 or 3, possibly with our own norm-based factoring.
+is revisited at step 2 or 3, possibly with our own norm-based factoring. The loop's own test on
+`y² = x² − x` (which needs `ℚ(√2, i)`) ran out of memory in RTB's root finding over that
+degree-4 field.
 
 ## Survey of RTB (step 1)
 

@@ -227,7 +227,20 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     assuming no new constants, t's own η in K's class, and (log level) u ≠ 0 and K's constants
     rational.
 
+  - `XIntegrate`, `XField`: the base level K(x), x′ = 1, over a field of constants: integration
+    (normal part, then the term-wise antiderivative of the polynomial part), proved correct and
+    never giving up; the instance `xField`. `ktField` does not cover this level: x is not the
+    logarithm of anything in K.
+  - `HoldsElem`: an `elem` answer is an elementary integral (`hasElementaryIntegral_of_holds`):
+    the log part is a Liouville form in the splitting field of its polynomials.
+  - `Tower`: **step 1.8's corollary.** Levels built from ℚ(x) by adjoining log u (u ≠ 0) or
+    exp u, each adding no new constants (`Level.base`, `Level.ext`); on every level `integrate`
+    decides elementary integrability (`Level.decide`, `Level.decide_iff`). It is a total
+    function, so it halts on every input, and it never gives up. DESIGN D7's condition on t's own
+    η holds automatically (`ktEta_ok`), and the constants stay rational from level to level.
+    Examples: `VerifiedRisch/Examples/Tower.lean`.
+
 ## Next step
-- The base level C(x) (x′ = 1, not a log of anything in C), which `ktField` does not cover: its
-  own integration (normal part plus a polynomial antiderivative) and instance; then the tower
-  corollary, a complete decision for every exp/log tower over Q(x).
+- Step 1.7's second half: decide whether a new exp or log adds new constants or is algebraic
+  over the tower (the structure theorem, DESIGN D4), so that `Level.ext`'s hypothesis is
+  checked instead of supplied. Then number-field constants (1.3) and the curve steps (1.9–1.11).

@@ -128,6 +128,7 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
       <span class="lab">Colour by</span>
       <button data-view="plan" aria-pressed="true">Plan</button>
       <button data-view="rtb" aria-pressed="false">RTB in Lean</button>
+      <button data-view="ours" aria-pressed="false">Proved here</button>
       <span class="sep"></span>
       <span class="lab">Highlight</span>
       <button data-filter="all" aria-pressed="true">Everything</button>
@@ -291,7 +292,7 @@ const state={view:"plan", filter:"all", sel:null};
 const NS="http://www.w3.org/2000/svg";
 function el(tag, attrs, parent, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; if(parent) parent.appendChild(e); return e; }
 function combined(s){ let best=null, who=[]; for(const [k,name] of IMPL){ const x=s[k]; if(!x) continue; if(best===null||RANK[x[0]]<RANK[best]){best=x[0];who=[name];} else if(x[0]===best) who.push(name);} return [best||"u", who.join(", ")]; }
-function statusFor(n){ if(!n) return null; if(state.view==="plan") return n.key==="A7"?"m2":"m1"; const s=n.s; if(!s) return null; return (s.rtb||["u"])[0]; }
+function statusFor(n){ if(!n) return null; if(state.view==="plan") return n.key==="A7"?"m2":"m1"; if(state.view==="ours") return (OURS[n.key]||["n"])[0]; const s=n.s; if(!s) return null; return (s.rtb||["u"])[0]; }
 function matches(n){
   if(state.filter==="all") return true;
   if(state.filter==="minimal") return !!(n&&GAPS[n.key]);
@@ -457,6 +458,8 @@ function select(k, paneId){
   if(n.b){ const p=el2("p",d,""); el2("span",p,"Branches").className="tag"; const ul=el2("ul",d,""); n.b.forEach(x=>el2("li",ul,x)); }
   if(n.r){ const p=el2("p",d,""); el2("span",p,"Recurses").className="tag"; p.appendChild(document.createTextNode(n.r)); }
   if(GAPS[n.key]) for(const [gid,txt] of GAPS[n.key]){ const p=el2("p",d,""); el2("span",p,"Gap "+gid).className="tag gaptag"; p.appendChild(document.createTextNode(txt)); }
+  if(OURS[n.key]){ const x=OURS[n.key]; const g=el2("div",d,""); g.className="notes"; el2("span",g,"Here").className="k";
+    const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); }
   if(n.s&&n.s.rtb){ const x=n.s.rtb; const g=el2("div",d,""); g.className="notes"; el2("span",g,"RTB").className="k";
     const v=el2("span",g,""); const pl=el2("span",v,S[x[0]].short); pl.className="pill s-"+x[0]; v.appendChild(document.createTextNode(" "+(x[1]||S[x[0]].label))); }
   toolBlock(n,d,pane!=="details");
@@ -473,6 +476,7 @@ function renderTree(nodes, parent, depth){
     const tw=document.createElement("span"); tw.className="tw"; tw.textContent="›"; sum.appendChild(tw);
     const ttl=document.createElement("span"); ttl.className="ttl"; ttl.textContent=n.t; sum.appendChild(ttl);
     const pills=document.createElement("span"); pills.className="pills";
+    if(OURS[n.key]){ const x=OURS[n.key]; pills.appendChild(pill(x[0], "Here: "+S[x[0]].short)); }
     if(n.s&&n.s.rtb){ const x=n.s.rtb; pills.appendChild(pill(x[0], "RTB: "+S[x[0]].short)); }
     sum.appendChild(pills); det.appendChild(sum);
     const body=document.createElement("div"); body.className="body";

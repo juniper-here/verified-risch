@@ -305,3 +305,34 @@ const SIMPLE = {
  "A6": "The same linear algebra as the principality test.",
  "A7": "Bronstein 1990/1991; torsion over a function field by reduction modulo primes (Bronstein 1990, pp. 129–130) or by specialising to constants. Unlike A1–A3, Hermite reduction here needs an integral basis over K[t], which the Puiseux conditions can still produce. The RDE on a curve over a transcendental field has an algorithm with proofs (Bronstein 1990, pp. 161–170) but no complete implementation; it is the largest part to formalise."
 };
+
+// What this repository proves so far, per step (Lean, checked by ./check.sh). Over ℚ only.
+const OURS = {
+ "2": ["p", "Towers of exp and log over ℚ(x), as nested computable types with proofs at each level (Level, Level.base, Level.ext). No algebraic level yet."],
+ "2a": ["n", "Not written yet. A tower level is accepted only with a proof that it adds no new constants (the hypothesis of Level.ext)."],
+ "2b": ["p", "ℚ only. Number fields are planned (MILESTONES 1.3)."],
+ "2c": ["n", ""],
+ "3": ["p", "Done for t = x, log u and exp u (xOps, ktOps). Algebraic t not yet."],
+ "M": ["v", "For t = x, log u and exp u: every answer proved correct, and it never gives up."],
+ "M1": ["v", ""],
+ "M2": ["v", ""],
+ "M3": ["v", "Residue criterion; the log part is a sum over the roots of a polynomial, proved to be an elementary integral (hasElementaryIntegral_of_holds)."],
+ "P1": ["v", "t = x: term-wise antiderivative (xIntegrate). t = log u: a chain of limited integrations (primChain)."],
+ "X1": ["v", ""],
+ "X2": ["v", ""],
+ "4": ["v", "Only in parametric form (prdeKt_spec): sound and complete over K(t) when K(t) has no new constants."],
+ "4a": ["v", "Not a separate step: the coefficient is put in lowest terms."],
+ "4b": ["v", "Denominator bound (den_prim, den_exp), from RTB's sys_den_bound and the indicial norm."],
+ "4c": ["v", "Special denominator tᴺ at an exp level, from the log-derivative test (expSpecBound_spec)."],
+ "4d": ["v", "Degree bounds (deg_bound_gt, deg_bound_hom, deg_bound_prim)."],
+ "4e": ["v", "Not a separate step: the bounded equation is solved coefficient by coefficient with K's own solver (polyPrde), the cancellation cases included."],
+ "4f": ["v", "Not a separate step (see 4e)."],
+ "4g": ["v", "Not a separate step (see 4e)."],
+ "4h": ["v", "Not a separate step (see 4e)."],
+ "5": ["v", ""],
+ "5a": ["v", "prdeKt_spec."],
+ "5b": ["v", "A recursion on the tower, sound and complete (ldrKt_spec)."],
+ "5c": ["v", "Rational null spaces and linear solving (ratNull, linSolve)."],
+ "R": ["v", "Theorem A (ktField): if K meets the interface, so does K(t). Towers over ℚ(x): Level.decide."],
+ "6": ["v", "Elementary (with the antiderivative) or not elementary, never 'gave up' (Level.decide_iff)."]
+};

@@ -177,3 +177,4 @@ import VerifiedRisch.PuiseuxAt
 import VerifiedRisch.PuiseuxBuild
 import VerifiedRisch.RootsGood
 import VerifiedRisch.RemKnown
+import VerifiedRisch.PuiseuxErr

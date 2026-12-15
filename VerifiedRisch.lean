@@ -185,3 +185,4 @@ import VerifiedRisch.ExtHalt
 import VerifiedRisch.PadicCands
 import VerifiedRisch.RootsFast
 import VerifiedRisch.KtEch
+import VerifiedRisch.Round2Crit

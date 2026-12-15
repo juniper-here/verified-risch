@@ -25,7 +25,13 @@ proved Puiseux layer that the mixed case needs anyway.
    valid branch data. `extRun_halts`: it halts (`ExtHalt.lean`; every reported polynomial has its
    roots in one finite set over the algebraic closure, `err_bound_bc`, and each round adds one
    of them). `brSearch` is deleted; `brBound` runs the loop when the built data fail.
-   Remaining: the log and torsion witnesses, then `decideEnumKW` can go.
+   Remaining: the log and torsion witnesses, then `decideEnumKW` can go. Found 2026-12-15: a
+   non-torsion witness (RTB's `TorsWitP`) holds an integral basis certificate (`GlobalCert`,
+   `IntBasisCert`), place certificates, two good primes with their reductions and principality
+   witnesses modulo each prime. RTB proves only that these exist; its torsion directory is about
+   38k lines. Building them with proofs is far larger than the loop above. Proposed order: step 4
+   (a proved integral basis, which the mixed case needs anyway) first, then the witnesses on top
+   of it; the exhaustive search stays until then.
 4. Integral basis over K[t], normal at infinity.
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).
 6. Residues and torsion over a function field.

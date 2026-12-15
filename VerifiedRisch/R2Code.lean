@@ -118,12 +118,16 @@ def multRows (T : List (List (Row α))) (Tr : List (Row α)) (G : List (Row α))
 /-- The moduli of `multRows`. -/
 def multMod (p : GPoly α) (j : ℕ) : GPoly α := if j % (2 * n) < n then p else GPoly.mul O p p
 
-/-- One step: `none` if `O` is maximal at `p`, else the order `(1/p) U`. -/
-def step (p : GPoly α) (o : Ord α) : Option (Ord α) :=
+/-- The rows spanning `U = {z ∈ O : z I ⊆ pI}`, in coordinates. -/
+def uRows (p : GPoly α) (o : Ord α) : List (Row α) :=
   let T := table O n fs o
   let Tr := traceM O n T
   let G := kerMod O n n Tr fun _ ↦ p
-  let U := kerMod O (2 * n * G.length) n (multRows O n T Tr G) (multMod O n p)
+  kerMod O (2 * n * G.length) n (multRows O n T Tr G) (multMod O n p)
+
+/-- One step: `none` if `O` is maximal at `p`, else the order `(1/p) U`. -/
+def step (p : GPoly α) (o : Ord α) : Option (Ord α) :=
+  let U := uRows O n fs p o
   if U.all fun c ↦ c.all fun a ↦ GPoly.isZero O (divMod O a p).2 then none
   else some (GPoly.mul O p o.1, ech O n (U.map fun c ↦ lcomb O c o.2))
 

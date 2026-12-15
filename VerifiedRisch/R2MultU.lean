@@ -100,11 +100,7 @@ lemma forall_rad_iff (pc : GPoly α) (hpc : toPoly M pc = p) (z : Ob) :
 /-- **The multiplier kernel.** -/
 theorem mem_U_iff (hp : p ≠ 0) (pc : GPoly α) (hpc : toPoly M pc = p) {c : ℕ → K[X]}
     (hc : c ∈ supp (k + 1)) :
-    c ∈ spanR M (let T := table O (k + 1) fs o
-      let Tr := traceM O (k + 1) T
-      let Gs := kerMod O (k + 1) (k + 1) Tr fun _ ↦ pc
-      kerMod O (2 * (k + 1) * Gs.length) (k + 1) (multRows O (k + 1) T Tr Gs)
-        (multMod O (k + 1) pc)) ↔
+    c ∈ spanR M (uRows O (k + 1) fs pc o) ↔
       ∀ x ∈ rad Ob p, elt S G Ob hO c * x ∈ pRad Ob p := by
   rw [forall_rad_iff S G Ob hO p pc hpc]
   set T := table O (k + 1) fs o
@@ -112,8 +108,7 @@ theorem mem_U_iff (hp : p ≠ 0) (pc : GPoly α) (hpc : toPoly M pc = p) {c : �
   set Gs := kerMod O (k + 1) (k + 1) Tr fun _ ↦ pc
   have hsupp : ∀ g ∈ Gs, rsem M g ∈ supp (k + 1) := fun g hg ↦
     ((mem_kerMod M _ _ _ _ _).1 (mem_spanR M Gs hg)).1
-  simp only
-  rw [mem_kerMod]
+  rw [uRows, mem_kerMod]
   -- the coordinates of `elt c · elt g`
   set y : Row α → ℕ → K[X] := fun g ↦ ∑ i ∈ Finset.range (k + 1),
     c i • rsem M (mulW O (k + 1) T i g)

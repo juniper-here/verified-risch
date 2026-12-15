@@ -110,3 +110,7 @@ import VerifiedRisch.AlgRat
 import VerifiedRisch.AlgConst
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
+import VerifiedRisch.DiffMaps
+import VerifiedRisch.CurveIrr
+import VerifiedRisch.CurveBar
+import VerifiedRisch.CurveBarMap

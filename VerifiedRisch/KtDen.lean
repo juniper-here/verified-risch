@@ -51,6 +51,7 @@ lemma toPoly_ktE (exp : Bool) (η : α) (a : GFrac α) (bs : List (GFrac α)) :
 theorem kt_den (exp : Bool) (η : α)
     (hconst : letI := ratFuncOfDeriv (tp (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (hη : R.ldrOk (R.M.sem η))
     (a : GFrac α) (bs : List (GFrac α)) (G : K[X]) (y : RatFunc K) :
     letI := ratFuncOfDeriv (tp (ktW P.O exp η))
     y′ + φ (tp (normFrac P.O a).1) / φ (tp (normFrac P.O a).2) * y =
@@ -84,7 +85,8 @@ theorem kt_den (exp : Bool) (η : α)
       rw [Bool.eq_false_iff]; exact fun h1 ↦ hQ0 ((R.M.isZero_iff _).mp h1)
     simp only [hz, Bool.false_eq_true, ite_false] at hr
     have hres := R.logDerivRel_spec (P.O.neg (P.O.mul (A0.headD P.O.zero)
-      (P.O.inv (Q.headD P.O.zero)))) [η]
+      (P.O.inv (Q.headD P.O.zero)))) [η] fun w hw ↦ by
+        rw [List.mem_singleton] at hw; subst hw; exact hη
     simp only [List.map_cons, List.map_nil, R.M.sem_neg, R.M.sem_mul, R.M.sem_inv] at hres
     have hr' := lt_of_le_of_lt (le_max_right _ _) hr
     rw [← expSpecBound_map R.M.sem] at hr'

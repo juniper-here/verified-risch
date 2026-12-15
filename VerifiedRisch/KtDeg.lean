@@ -55,6 +55,7 @@ local notation "tp" => GPoly.toPoly R.M
 theorem ktDeg_spec (exp : Bool) (η : α)
     (hconst : letI := ratFuncOfDeriv (tp (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (hη : R.ldrOk (R.M.sem η))
     (A B : GPoly α) (Gs : List (GPoly α)) (hA : GPoly.trim P.O A = A)
     (hB : GPoly.trim P.O B = B) (hA0 : tp A ≠ 0) (W G : K[X])
     (hG : ∀ d, (Gs.map List.length).foldr max 0 ≤ d → G.coeff d = 0)
@@ -112,7 +113,9 @@ theorem ktDeg_spec (exp : Bool) (η : α)
     have := deg_bound_hom _ (tp A) (tp B) W G hBA hA0 _ hG
       (expSpecBound (P.logDerivRel (P.O.neg (ktLam P.O A B)) [P.O.neg η])) (fun r hr e he ↦ ?_) h
     · rwa [hdA] at this
-    have hres := R.logDerivRel_spec (P.O.neg (ktLam P.O A B)) [P.O.neg η]
+    have hres := R.logDerivRel_spec (P.O.neg (ktLam P.O A B)) [P.O.neg η] fun w hw ↦ by
+      rw [List.mem_singleton] at hw; subst hw
+      simpa [R.M.sem_neg] using R.ldrOk_qsmul (-1) _ hη
     simp only [List.map_cons, List.map_nil, R.M.sem_neg, ktLam, R.M.sem_mul,
       R.M.sem_inv] at hres
     rw [← expSpecBound_map R.M.sem] at hr

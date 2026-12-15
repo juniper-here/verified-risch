@@ -55,6 +55,7 @@ lemma gSum_coeff_eq_zero (Gs : List (GPoly α)) (c : ℕ → K) (d : ℕ)
 theorem prdeKt_spec (exp : Bool) (η : α)
     (hconst : letI := ratFuncOfDeriv (tp (ktW P.O exp η))
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
+    (hη : R.ldrOk (R.M.sem η))
     (a : GFrac α) (bs : List (GFrac α)) :
     letI := ratFuncOfDeriv (tp (ktW P.O exp η))
     PRDESpec (GFrac.sem R.M a) (bs.map (GFrac.sem R.M))
@@ -129,9 +130,9 @@ theorem prdeKt_spec (exp : Bool) (η : α)
   rw [hsem_hs, hsa', hcomb]
   constructor
   · intro h
-    obtain ⟨V, rfl⟩ := kt_den R exp η hconst a bs (gSum R Gs κ) y h
+    obtain ⟨V, rfl⟩ := kt_den R exp η hconst hη a bs (gSum R Gs κ) y h
     have hpoly := (hkt V κ).mp h
-    have hdeg : V.natDegree ≤ n := ktDeg_spec R exp η hconst pk.1 pk.2.1 pk.2.2 hA hB hA0 V _
+    have hdeg : V.natDegree ≤ n := ktDeg_spec R exp η hconst hη pk.1 pk.2.1 pk.2.2 hA hB hA0 V _
       (gSum_coeff_eq_zero R pk.2.2 κ) hpoly
     set cl := (List.range bs.length).map κ
     have hcl : ∀ c ∈ cl, c′ = 0 := fun c hc ↦ by

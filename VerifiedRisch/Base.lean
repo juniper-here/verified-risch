@@ -1,5 +1,6 @@
 import VerifiedRisch.Spec
 import VerifiedRisch.RatIntRoots
+import VerifiedRisch.ConstNull
 import RischTragerBronstein.Liouville.Strong
 
 /-!
@@ -117,6 +118,8 @@ def ratOps : RischOps ℚ where
   logDerivRel f ws :=
     if f = 0 ∨ sumSq ws ≠ 0 then some (1, ws.map fun w ↦ f * w / sumSq ws, 1) else none
   intRoots := ratIntRoots
+  ratRoots p := (CPoly.ratRootsQ p).filter fun q ↦ evalList p q = 0
+  ratNull N rows := constNull (COps.ofDecidableField ℚ) N rows
 
 lemma toPoly_ofDecidableField (p : List ℚ) :
     GPoly.toPoly (CField.ofDecidableField ℚ rat_deriv) p = CPoly.toPoly p := by
@@ -151,7 +154,12 @@ def ratRischField : RischField ℚ ratOps where
       rw [rat_deriv, hy]
       simp only [id]
       linarith
-  logDerivRel_spec f ws := by
+  ldrOk _ := True
+  ldrOk_add _ _ _ _ := trivial
+  ldrOk_qsmul _ _ _ := trivial
+  ldrOk_deriv _ := trivial
+  ldrOk_logDeriv _ := trivial
+  logDerivRel_spec f ws _ := by
     simp only [ratOps, CField.ofDecidableField, List.map_id]
     split_ifs with h
     · refine ⟨one_ne_zero, by simp, one_ne_zero, ?_⟩
@@ -170,5 +178,23 @@ def ratRischField : RischField ℚ ratOps where
     have e := toPoly_ofDecidableField p
     exact (ratIntRoots_spec p (e ▸ hp) n).trans
       (Iff.of_eq (congrArg (fun P : ℚ[X] ↦ P.eval (n : ℚ) = 0) e.symm))
+  ratRoots_spec p hp r := by
+    have e := toPoly_ofDecidableField p
+    have hp' : CPoly.toPoly p ≠ 0 := e ▸ hp
+    refine Iff.trans ?_ (Iff.of_eq (congrArg (fun P : ℚ[X] ↦ P.eval ((r : ℚ) : ℚ) = 0) e.symm))
+    simp only [ratOps, List.mem_filter, decide_eq_true_eq, evalList_eq]
+    exact ⟨fun h ↦ h.2, fun h ↦ ⟨CPoly.ratRootsQ_spec p r hp' h, h⟩⟩
+  ratNull_spec N rows := by
+    have hs := constNull_spec (CField.ofDecidableField ℚ rat_deriv) N rows
+    have hz0 : (COps.ofDecidableField ℚ).zero = (0 : ℚ) := rfl
+    refine ⟨fun v hv ρ hρ ↦ ?_, fun x hx ↦ ?_⟩
+    · simp only [ratOps] at hv
+      obtain ⟨ρ', hρ', rfl⟩ := List.mem_map.1 hρ
+      have := hs.2.1 v hv ρ' hρ'
+      simpa [rapp, ratApp, vec, CField.ofDecidableField, hz0] using this
+    · obtain ⟨z, -, hz⟩ := hs.2.2 (fun j ↦ x j) (fun _ _ ↦ rat_deriv _) fun ρ hρ ↦ by
+        have := hx _ (List.mem_map_of_mem hρ)
+        simpa [rapp, ratApp, vec, CField.ofDecidableField, hz0] using this
+      exact ⟨z, fun j hj ↦ by simpa [ratOps, bval, vec, CField.ofDecidableField, hz0] using hz j hj⟩
 
 end VerifiedRisch

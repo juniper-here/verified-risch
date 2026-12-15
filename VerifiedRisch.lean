@@ -76,3 +76,9 @@ import VerifiedRisch.HoldsElem
 import VerifiedRisch.Tower
 import VerifiedRisch.NewConst
 import VerifiedRisch.TowerCheck
+import VerifiedRisch.NfEmb
+import VerifiedRisch.NfNorm
+import VerifiedRisch.NfShift
+import VerifiedRisch.NfGcd
+import VerifiedRisch.NfRootsCode
+import VerifiedRisch.NfRoots

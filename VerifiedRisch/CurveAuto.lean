@@ -1,6 +1,6 @@
 import VerifiedRisch.CurveWitK
 import VerifiedRisch.RdeSearch
-import VerifiedRisch.RootsFast
+import VerifiedRisch.RootsMult
 import RischTragerBronstein.Torsion.Front
 
 /-!
@@ -12,7 +12,8 @@ of searched for. It works over number fields `ℚ[γ]/(M)` holding a root `r` of
 certificates by Newton polygons (`autoCurveProb`), the integral basis (`autoGlobal`), and for
 each coordinate of the residues a log witness or a non-torsion witness (`autoCoord`). When a
 polynomial's roots are missing (`probeMissing`), a root is adjoined (`NFC.extStep`) and `r` is
-carried into the larger field (`carry`). Only the complete root finder `rfNF` is used.
+carried into the larger field (`carry`). Roots come from `rfF` (`Puis.rootsF`: checked p-adic
+guesses, then RTB's complete norm method for the rest).
 
 Nothing here is proved: every candidate goes through the proved checker `CertK.runW`, and the
 first that passes is returned. That the builder always succeeds is milestone 2's work; until then
@@ -22,6 +23,11 @@ the curve procedures fall back to the exhaustive search when it returns `none`.
 namespace CurveNF
 
 open CPoly Sup NFC Curves EllQuad.QCoords
+
+/-- All roots in `ℚ[γ]/(M)` when the polynomial splits there (`Puis.rmNF`, with the fast root
+finder `Puis.rootsF`), else `none`. -/
+def rfF (M : CPoly ℚ) [Fact (Irreducible (toPoly M))] : RootFinder (NF M) := fun P ↦
+  (Puis.rmNF M P).map (·.map Prod.fst)
 
 /-- `a ∈ ℚ[γ]/(M)` at `γ ↦ γ'`. -/
 def embAt {M M' : CPoly ℚ} [Fact (Irreducible (toPoly M))] [Fact (Irreducible (toPoly M'))]
@@ -41,7 +47,7 @@ def carry (M M' : CPoly ℚ) [Fact (Irreducible (toPoly M))] [Fact (Irreducible 
     fun γ'' ↦ embAt γ'' r
 
 /-- `g` without the roots it already has in `ℚ[γ]/(M)`: the squarefree part divided by `X − ρ` for
-each root `ρ` found (`rfNF`, the complete root finder). Adjoining a root of the result enlarges the
+each root `ρ` found (`Puis.rootsF`). Adjoining a root of the result enlarges the
 field. -/
 def dropKnownRoots (M : CPoly ℚ) [Fact (Irreducible (toPoly M))] (g : CPoly (NF M)) :
     CPoly (NF M) :=
@@ -70,7 +76,7 @@ def baseAt (P0 : CurveProb (NF f)) (Mi : IrrQ) [Fact (Irreducible (toPoly Mi.1))
 /-- Certificates from the pipeline over `ℚ[γ]/(M)` (with `r`), the first that passes the check. -/
 def certTry (P0 : CurveProb (NF f)) (exs : List ℕ) (ex fuel L tp B : ℕ) (Mi : IrrQ)
     [Fact (Irreducible (toPoly Mi.1))] (r : NF Mi.1) (Pm : CurveProb (NF Mi.1)) : Option CertK :=
-  let rf := NFC.rfNF Mi.1
+  let rf := rfF Mi.1
   (autoGlobal rf Pm.Fc Pm.n (kIOf Pm.Fc) ex fuel).bind fun T ↦
     exs.findSome? fun e ↦ (autoCurveProb rf Pm.Fc Pm.n Pm.k Pm.A Pm.D e).bind fun P ↦
       (autoPairs Mi.1 3).findSome? fun pq ↦
@@ -85,7 +91,7 @@ def certTry (P0 : CurveProb (NF f)) (exs : List ℕ) (ex fuel L tp B : ℕ) (Mi 
 def brTry (P0 : CurveProb (NF f)) (exs : List ℕ) (Mi : IrrQ) [Fact (Irreducible (toPoly Mi.1))]
     (r : NF Mi.1) (Pm : CurveProb (NF Mi.1)) : Option BrK :=
   exs.findSome? fun e ↦
-    (autoCurveProb (NFC.rfNF Mi.1) Pm.Fc Pm.n Pm.k Pm.A Pm.D e).bind fun P ↦
+    (autoCurveProb (rfF Mi.1) Pm.Fc Pm.n Pm.k Pm.A Pm.D e).bind fun P ↦
       let c : BrK := ⟨Mi, r, P.pts, P.inf⟩
       if (c.run f P0).isSome then some c else none
 
@@ -101,7 +107,7 @@ def autoLoop : ℕ → (Mi : IrrQ) → NF Mi.1 → Option α
   | m + 1, Mi, r =>
     haveI : Fact (Irreducible (toPoly Mi.1)) := ⟨Kron.irredQ_sound _ Mi.2⟩
     (baseAt f P0 Mi r).bind fun Pm ↦
-    match probeMissing (NFC.rfNF Mi.1) Pm.Fc Pm.n Pm.k (kIOf Pm.Fc) Pm.D L fuel with
+    match probeMissing (rfF Mi.1) Pm.Fc Pm.n Pm.k (kIOf Pm.Fc) Pm.D L fuel with
     | none => tryAt Mi r Pm
     | some g =>
       let g' := dropKnownRoots Mi.1 g

@@ -197,8 +197,9 @@ parallel with 1.5–1.8.
   same (`autoBrK`, `brBound`). Run on `y² = x` (`VerifiedRisch/Examples/Curve.lean`):
   `∫ exp(√x)/√x` elementary, `∫ exp(√x)/x` and `∫ √x/log x` not elementary, about two minutes
   each for the exp ones. On `y² = x³ + 1` the built certificate answers correctly
-  (`∫ 1/√(x³+1)` not elementary, `∫ x²/√(x³+1)` elementary) but takes about 7 minutes per curve
-  integral, so `log(x)·√(x³ + 1)`, which needs several, has not been run yet.
+  (`∫ 1/√(x³+1)` not elementary, `∫ x²/√(x³+1)` elementary); it took about 7 minutes per curve
+  integral, and about 25 seconds for both since the faster root finder (docs/M2_PLAN.md).
+  `log(x)·√(x³ + 1)`, which needs several, did not finish in 10 minutes.
 
 ## After milestone 1 (rough)
 

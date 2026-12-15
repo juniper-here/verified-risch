@@ -13,8 +13,8 @@ these levels add no new constants (the condition of `Level.ext`) is not proved h
 
 Checking new levels (`newLevelOk`, exact by `newLevelOk_iff`): over `ℚ(x)`, `log x`, `log x²`
 and `exp x` are new levels, `exp 3` and `log 0` are not; over `ℚ(x)(log x)`, `exp (log x)` and
-`exp (log x / 2)` (that is `x` and `√x`) are not. (A new `log` over `ℚ(x)(log x)` is decided
-too, but the arithmetic is too slow to run here: the coefficients are never reduced.)
+`exp (log x / 2)` (that is `x` and `√x`) are not, and `log (x + 1)` and `log (log x)` are new
+levels.
 -/
 
 namespace VerifiedRisch.Examples
@@ -66,5 +66,10 @@ private def tL : GFrac (GFrac ℚ) := ([X0.O.zero, X0.O.one], [X0.O.one])
 theorem not_new_exp_log : newLevelOk L true tL = false := by native_decide
 theorem not_new_exp_half_log :
     newLevelOk L true ([X0.O.zero, ([1], [2])], [X0.O.one]) = false := by native_decide
+
+theorem new_log_x_add_one : newLevelOk L false ([([1, 1], [1])], [X0.O.one]) = true := by
+  native_decide
+
+theorem new_log_log : newLevelOk L false tL = true := by native_decide
 
 end VerifiedRisch.Examples

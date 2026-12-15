@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.PrimIntegrate
 import VerifiedRisch.ExpShape
 
@@ -24,7 +25,7 @@ theorem primIntegrate_spec (u : α) (hu : R.M.sem u ≠ 0)
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (f : GFrac α) {r : IntResult (GFrac α)} (h : primIntegrate P u f = some r) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (primW P.O u))
-    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.monomial R.M (primW P.O u)))
+    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.nmonomial R.M (primW P.O u)))
       (GFrac.sem R.M f) r := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (primW P.O u))
   have _ := differentialAlgebra_ratFuncOfDeriv (GPoly.toPoly R.M (primW P.O u))
@@ -38,7 +39,7 @@ theorem primIntegrate_spec (u : α) (hu : R.M.sem u ≠ 0)
     subst h
     have hD : GPoly.toPoly R.M D = 0 := (GPoly.isZero_iff R.M D).1 hD0
     simp only [IntSpec, List.map_nil, holds_nil_iff]
-    simp [GFrac.sem, hD, COps.monomial]
+    simp [GFrac.sem, hD, COps.nmonomial, COps.monomial]
   split at h
   · simp at h
   · rename_i hnp
@@ -97,8 +98,8 @@ theorem primIntegrate_spec (u : α) (hu : R.M.sem u ≠ 0)
   have H2 := holds_deriv (algebraMap K[X] (RatFunc K) (GPoly.toPoly R.M ps))
   have H3 := holds_map (L := RatFunc K) hspec₀
   have H := holds_add H1 (holds_add H2 H3)
-  have hadd : ∀ a b, GFrac.sem R.M ((P.O.monomial (primW P.O u)).add a b) =
-      GFrac.sem R.M a + GFrac.sem R.M b := (CField.monomial R.M (primW P.O u)).sem_add
+  have hadd : ∀ a b, GFrac.sem R.M ((P.O.nmonomial (primW P.O u)).add a b) =
+      GFrac.sem R.M a + GFrac.sem R.M b := (CField.nmonomial R.M (primW P.O u)).sem_add
   convert H using 1
   · rw [hc₀, ← heq]; ring
   · rw [hadd, hadd, sem_liftC]
@@ -106,7 +107,7 @@ theorem primIntegrate_spec (u : α) (hu : R.M.sem u ≠ 0)
   · simp only [List.map_append, List.nil_append, List.map_map]
     congr 1
     refine List.map_congr_left fun l _ ↦ ?_
-    simp [liftLog, LogPoly.mapAlg, toPoly_map_liftC R.M (CField.monomial R.M (primW P.O u))
+    simp [liftLog, LogPoly.mapAlg, toPoly_map_liftC R.M (CField.nmonomial R.M (primW P.O u))
       (fun _ ↦ rfl)]
 
 end VerifiedRisch

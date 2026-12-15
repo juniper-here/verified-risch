@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.TheoremA
 import VerifiedRisch.XIntegrate
 
@@ -21,7 +22,7 @@ variable {α : Type*}
 
 /-- **The procedures over `K(x)`.** -/
 def xOps (P : RischOps α) : RischOps (GFrac α) where
-  O := P.O.monomial (xW P.O)
+  O := P.O.nmonomial (xW P.O)
   integrate f := (xIntegrate P.O f).getD .nonElem
   prde a bs := prdeKt P false P.O.one a bs
   logDerivRel f ws := ldrKt P false P.O.one f ws
@@ -38,7 +39,7 @@ lemma ktW_one : ktW P.O false P.O.one = xW P.O := rfl
 /-- Integration over `K(x)` meets its specification. -/
 theorem xOps_integrate_spec (hK : ∀ a : K, a′ = 0) (f : GFrac α) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (xW P.O))
-    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.monomial R.M (xW P.O)))
+    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.nmonomial R.M (xW P.O)))
       (GFrac.sem R.M f) ((xOps P).integrate f) := by
   obtain ⟨r, hr⟩ := Option.ne_none_iff_exists'.mp (xIntegrate_ne_none R.M hK f)
   rw [show (xOps P).integrate f = (xIntegrate P.O f).getD .nonElem from rfl, hr]
@@ -52,7 +53,7 @@ noncomputable def xField (hK : ∀ a : K, a′ = 0)
     RischField (RatFunc K) (xOps P) :=
   letI := ratFuncOfDeriv (GPoly.toPoly R.M (xW P.O))
   have hη : R.ldrOk (R.M.sem P.O.one) := by rw [R.M.sem_one]; exact h1
-  { M := CField.monomial R.M (xW P.O)
+  { M := CField.nmonomial R.M (xW P.O)
     integrate_spec := xOps_integrate_spec R hK
     prde_spec := prdeKt_spec R false P.O.one (xConst R.M hK) hη
     ldrOk := IsEC (RatFunc K)

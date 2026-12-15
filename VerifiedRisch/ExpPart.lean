@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.NormalPart
 import RischTragerBronstein.Computable.GSplitX
 
@@ -50,8 +51,8 @@ theorem expNormalPart_sound [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η 
     letI := ratFuncOfDeriv (GPoly.toPoly M w)
     Holds (GFrac.sem M (A, D) - (algebraMap K[X] (RatFunc K) (GPoly.toPoly M q) +
         algebraMap K[X] (RatFunc K) (GPoly.toPoly M v) / RatFunc.X ^ k)) (GFrac.sem M g)
-      (logs.map fun l ↦ ⟨GPoly.toPoly (CField.monomial M w) l.R,
-        GPoly.toPoly (CField.monomial M w) l.C, GPoly.toPoly (CField.monomial M w) l.S⟩) := by
+      (logs.map fun l ↦ ⟨GPoly.toPoly (CField.nmonomial M w) l.R,
+        GPoly.toPoly (CField.nmonomial M w) l.C, GPoly.toPoly (CField.nmonomial M w) l.S⟩) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly M w)
   set sp := GPoly.expSplit O A D with hsp
   simp only [expNormalPart, ← hsp] at h

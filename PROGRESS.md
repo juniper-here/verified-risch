@@ -34,6 +34,23 @@
 - Local rebuild of RTB abeb546: no errors, no sorry; all 27 headline theorems use only the
   three standard axioms. 14 example modules ran out of memory; 10 passed when rebuilt alone, 4 need >15 GB. See docs/RTB_AUDIT.md.
 
+- **The curve as a level, and the milestone theorem (2026-12-15).** `CurveLevel.lean`:
+  `curveField`/`curveLevel`, all eight procedures on `ℚ(θ)(x)(y)` with their specifications. The
+  log-derivative test (`CurveLdr*.lean`, `ldrCurve_spec`) is sound, complete and halts: a
+  relation needs an elementary integral of `f` (else `none`), the rational parts are compared by
+  a rational null space (`ldrData`), and the exponent `m` with `(v)′ = m h v` solvable is found
+  by `Nat.find`, its existence proved through `K̄` (`ldrP_exists`, `exp_descent`).
+  `CurveEis.lean`: Eisenstein's criterion at a point proves absolute irreducibility.
+  `Milestone.lean`: `InClass` and `milestone`, the decision on every tower of the class.
+- **Fractions in lowest terms (2026-12-15).** `NormMono.lean`: `COps.nmonomial` is RTB's
+  fraction model with `add`, `mul` and `deriv` followed by `normFrac` (gcd and monic
+  denominator); `CField.nmonomial` has the same semantics, since `normFrac` keeps the value. All
+  levels use it; three proofs needed one more unfolding, and every example still passes.
+- **Speed on curves.** Integration on a curve enumerates all certificate codes
+  (`decideEnumKW`); it is proved to halt, but `∫ 1` on `y² = x` did not finish in 20 minutes.
+  The DESIGN examples on curves need a direct certificate construction, checked, with the
+  enumeration as fallback.
+
 ## Next step
 - On hold: the user said "not yet" to the revised plan (2026-12-14). When approved: spec review of RTB headline statements
   (docs/RTB_SPEC_REVIEW.md), then differential testing of `rtb` vs SymPy/FriCAS on the Rubi suite.
@@ -260,9 +277,9 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     (`newLevelOk_iff`). `Level.ext?` builds a level from codes alone when the check passes;
     `Level.ext?_eq_none_log` / `_exp` say exactly when it refuses. Not done: rewriting a
     refused exp or log (a power of exp u that is an element times a constant gives a radical;
-    log u = element + constant). Speed: a new log over ℚ(x)(log x) ran over 9 minutes, because
-    coefficients at the ℚ(x) level are never reduced; checks at ℚ(x) and exp checks one level up
-    take seconds.
+    log u = element + constant). Speed: a new log over ℚ(x)(log x) ran over 9 minutes while
+    coefficients were never reduced; with fractions in lowest terms (`NormMono`, below) it takes
+    under a second (`new_log_x_add_one`, `new_log_log` in `Examples/Tower.lean`).
 
   - `NfEmb`, `NfNorm`, `NfShift`, `NfGcd`, `NfRootsCode`, `NfRoots`: **roots in a number
     field** (2026-12-15). `Nf.nfRoots f P` lists the roots in `NF f = ℚ[y]/(f)` (RTB's computable
@@ -323,5 +340,6 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   needed here, not only on curves. `nfRoots`, the log-derivative test with residues in the
   constants, ℚ(θ) and towers over ℚ(θ)(x) are done (above).
 - Curve steps (1.9–1.11), plan in docs/CURVES_PLAN.md: the decision over ℚ(θ) is proved
-  with the antiderivative (above); next, curves as a level of the tower. Reducing fractions at each level (RTB's `normalizeBy`) would fix the speed
-  problem without touching the proofs' structure (deferred: speed is not a current goal).
+  with the antiderivative (above); curves as a level of the tower and the milestone theorem are done (above).
+- Next: the front end (expression to reduced tower, absolute irreducibility or more constants,
+  D8), and a direct certificate construction on curves so the curve examples run.

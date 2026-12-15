@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.StepNonElem
 import VerifiedRisch.StepComplete
 import VerifiedRisch.ExpShape
@@ -38,11 +39,11 @@ def polyInt (O : COps α) (q : GPoly α) : GPoly α := O.zero :: polyIntAux O 0 
 
 /-- **Integration over `K(x)`**, `K` a field of constants. -/
 def xIntegrate (O : COps α) (f : GFrac α) : Option (IntResult (GFrac α)) :=
-  if GPoly.isZero O f.2 then some (.elem (O.monomial (xW O)).zero []) else
+  if GPoly.isZero O f.2 then some (.elem (O.nmonomial (xW O)).zero []) else
   match normalPart O (xW O) f.1 f.2 (liftC O O.one) with
   | none => none
   | some none => some .nonElem
-  | some (some (g, logs, q)) => some (.elem ((O.monomial (xW O)).add g (polyInt O q, [O.one])) logs)
+  | some (some (g, logs, q)) => some (.elem ((O.nmonomial (xW O)).add g (polyInt O q, [O.one])) logs)
 
 variable {O : COps α} {K : Type u} [Field K] [Differential K] (M : CField α K O)
 
@@ -106,7 +107,7 @@ theorem xIntegrate_ne_none (hK : ∀ a : K, a′ = 0) (f : GFrac α) : xIntegrat
 theorem xIntegrate_spec (hK : ∀ a : K, a′ = 0) (f : GFrac α) {r : IntResult (GFrac α)}
     (h : xIntegrate O f = some r) :
     letI := ratFuncOfDeriv (GPoly.toPoly M (xW O))
-    IntSpec (GFrac.sem M) (GPoly.toPoly (CField.monomial M (xW O))) (GFrac.sem M f) r := by
+    IntSpec (GFrac.sem M) (GPoly.toPoly (CField.nmonomial M (xW O))) (GFrac.sem M f) r := by
   let _ := ratFuncOfDeriv (GPoly.toPoly M (xW O))
   have _ := differentialAlgebra_ratFuncOfDeriv (GPoly.toPoly M (xW O))
   obtain ⟨A, D⟩ := f
@@ -116,7 +117,7 @@ theorem xIntegrate_spec (hK : ∀ a : K, a′ = 0) (f : GFrac α) {r : IntResult
     subst h
     have hD : GPoly.toPoly M D = 0 := (GPoly.isZero_iff M D).1 hD0
     simp only [IntSpec, List.map_nil, holds_nil_iff]
-    simp [GFrac.sem, hD, COps.monomial]
+    simp [GFrac.sem, hD, COps.nmonomial, COps.monomial]
   split at h
   · simp at h
   · rename_i hnp
@@ -132,8 +133,8 @@ theorem xIntegrate_spec (hK : ∀ a : K, a′ = 0) (f : GFrac α) {r : IntResult
   have H1 := normalPart_sound M _ A D (liftC O O.one) 1 0 (toPoly_xW' M) hθ hnp
   have H2 := holds_deriv (algebraMap K[X] (RatFunc K) (GPoly.toPoly M (polyInt O q)))
   have H := holds_add H1 H2
-  have hadd : ∀ a b, GFrac.sem M ((O.monomial (xW O)).add a b) = GFrac.sem M a + GFrac.sem M b :=
-    (CField.monomial M (xW O)).sem_add
+  have hadd : ∀ a b, GFrac.sem M ((O.nmonomial (xW O)).add a b) = GFrac.sem M a + GFrac.sem M b :=
+    (CField.nmonomial M (xW O)).sem_add
   convert H using 1
   · rw [polyInt_deriv M hK]; ring
   · rw [hadd]

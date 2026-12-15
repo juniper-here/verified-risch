@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.ExpIntegrate
 import VerifiedRisch.StepNonElem
 
@@ -23,7 +24,7 @@ theorem expIntegrate_spec (u : α)
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (f : GFrac α) {r : IntResult (GFrac α)} (h : expIntegrate P u f = some r) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (expW P.O u))
-    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.monomial R.M (expW P.O u)))
+    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.nmonomial R.M (expW P.O u)))
       (GFrac.sem R.M f) r := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (expW P.O u))
   have _ := differentialAlgebra_ratFuncOfDeriv (GPoly.toPoly R.M (expW P.O u))
@@ -35,7 +36,7 @@ theorem expIntegrate_spec (u : α)
     subst h
     have hD : GPoly.toPoly R.M D = 0 := (GPoly.isZero_iff R.M D).1 hD0
     simp only [IntSpec, List.map_nil, holds_nil_iff]
-    simp [GFrac.sem, hD, COps.monomial]
+    simp [GFrac.sem, hD, COps.nmonomial, COps.monomial]
   have hD : GPoly.toPoly R.M D ≠ 0 := fun h0 ↦ hD0 ((GPoly.isZero_iff R.M D).2 h0)
   split at h
   · simp at h
@@ -94,8 +95,8 @@ theorem expIntegrate_spec (u : α)
       simp only [add_zero] at this
       rw [coeff_toPoly_sem, coeff_toPoly_sem, this]
   rw [coeff_toPoly_sem] at hlaur
-  have hadd : ∀ a b, GFrac.sem R.M ((P.O.monomial (expW P.O u)).add a b) =
-      GFrac.sem R.M a + GFrac.sem R.M b := (CField.monomial R.M (expW P.O u)).sem_add
+  have hadd : ∀ a b, GFrac.sem R.M ((P.O.nmonomial (expW P.O u)).add a b) =
+      GFrac.sem R.M a + GFrac.sem R.M b := (CField.nmonomial R.M (expW P.O u)).sem_add
   have hX : (RatFunc.X : RatFunc K) ^ k ≠ 0 := pow_ne_zero _ RatFunc.X_ne_zero
   convert H using 1
   · rw [hlaur, hΛ]
@@ -107,7 +108,7 @@ theorem expIntegrate_spec (u : α)
   · simp only [List.map_append, List.nil_append, List.map_map]
     congr 1
     refine List.map_congr_left fun l _ ↦ ?_
-    simp [liftLog, LogPoly.mapAlg, toPoly_map_liftC R.M (CField.monomial R.M (expW P.O u))
+    simp [liftLog, LogPoly.mapAlg, toPoly_map_liftC R.M (CField.nmonomial R.M (expW P.O u))
       (fun _ ↦ rfl)]
 
 end VerifiedRisch

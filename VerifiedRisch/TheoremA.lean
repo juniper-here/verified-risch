@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.IntTotal
 import VerifiedRisch.KtCRoots
 import VerifiedRisch.KtSpec
@@ -33,7 +34,7 @@ def ktEta (O : COps α) (exp : Bool) (u : α) : α := if exp then O.deriv u else
 
 /-- **The procedures over `K(t)`**, `t = log u` or `t = exp u`. -/
 def ktOps (P : RischOps α) (exp : Bool) (u : α) : RischOps (GFrac α) where
-  O := P.O.monomial (ktW P.O exp (ktEta P.O exp u))
+  O := P.O.nmonomial (ktW P.O exp (ktEta P.O exp u))
   integrate f := (if exp then expIntegrate P u f else primIntegrate P u f).getD .nonElem
   prde a bs := prdeKt P exp (ktEta P.O exp u) a bs
   logDerivRel f ws := ldrKt P exp (ktEta P.O exp u) f ws
@@ -51,7 +52,7 @@ theorem ktIntegrate_spec (exp : Bool) (u : α) (hu : exp = false → R.M.sem u �
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (f : GFrac α) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
-    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))))
+    IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.nmonomial R.M (ktW P.O exp (ktEta P.O exp u))))
       (GFrac.sem R.M f) ((ktOps P exp u).integrate f) := by
   cases exp
   · obtain ⟨r, hr⟩ := Option.ne_none_iff_exists'.mp (primIntegrate_ne_none R u hconst f)
@@ -63,7 +64,7 @@ theorem ktIntegrate_spec (exp : Bool) (u : α) (hu : exp = false → R.M.sem u �
 
 lemma monomial_sem (w : GPoly α) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M w)
-    (CField.monomial R.M w).sem = GFrac.sem R.M := rfl
+    (CField.nmonomial R.M w).sem = GFrac.sem R.M := rfl
 
 /-- The log-derivative test over `K(t)`, in the interface's form. -/
 theorem ktLdr_spec (exp : Bool) (u : α)
@@ -71,11 +72,11 @@ theorem ktLdr_spec (exp : Bool) (u : α)
       ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)))
     (hη : R.ldrOk (R.M.sem (ktEta P.O exp u))) (f : GFrac α) (ws : List (GFrac α)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
-    (∀ w ∈ ws, IsEC (RatFunc K) ((CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem w)) →
-    LogDerivRelSpec ((CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem f)
-      (ws.map (CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem)
+    (∀ w ∈ ws, IsEC (RatFunc K) ((CField.nmonomial R.M (ktW P.O exp (ktEta P.O exp u))).sem w)) →
+    LogDerivRelSpec ((CField.nmonomial R.M (ktW P.O exp (ktEta P.O exp u))).sem f)
+      (ws.map (CField.nmonomial R.M (ktW P.O exp (ktEta P.O exp u))).sem)
       (((ktOps P exp u).logDerivRel f ws).map fun r ↦
-        (r.1, r.2.1, (CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))).sem r.2.2)) :=
+        (r.1, r.2.1, (CField.nmonomial R.M (ktW P.O exp (ktEta P.O exp u))).sem r.2.2)) :=
   by
   intro hws
   rw [monomial_sem] at hws ⊢
@@ -91,7 +92,7 @@ noncomputable def ktField (exp : Bool) (u : α) (hu : exp = false → R.M.sem u 
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
     RischField (RatFunc K) (ktOps P exp u) :=
   letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
-  { M := CField.monomial R.M (ktW P.O exp (ktEta P.O exp u))
+  { M := CField.nmonomial R.M (ktW P.O exp (ktEta P.O exp u))
     integrate_spec := ktIntegrate_spec R exp u hu hconst
     prde_spec := prdeKt_spec R exp _ hconst hη
     ldrOk := IsEC (RatFunc K)

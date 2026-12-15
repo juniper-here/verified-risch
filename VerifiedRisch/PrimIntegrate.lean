@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.PrimNonElem
 import VerifiedRisch.ExpIntegrate
 
@@ -33,7 +34,7 @@ def primW (O : COps α) (u : α) : GPoly α := [logCoef O u]
 
 /-- **Integration at a logarithmic level** `t = log u`. -/
 def primIntegrate (P : RischOps α) (u : α) (f : GFrac α) : Option (IntResult (GFrac α)) :=
-  if GPoly.isZero P.O f.2 then some (.elem (P.O.monomial (primW P.O u)).zero []) else
+  if GPoly.isZero P.O f.2 then some (.elem (P.O.nmonomial (primW P.O u)).zero []) else
   match normalPart P.O (primW P.O u) f.1 f.2 (liftC P.O P.O.one) with
   | none => none
   | some none => some .nonElem
@@ -47,7 +48,7 @@ def primIntegrate (P : RischOps α) (u : α) (f : GFrac α) : Option (IntResult 
           (P.O.neg (P.O.mul η (ps.getD 1 P.O.zero)))) with
       | .nonElem => some .nonElem
       | .elem g₀ logs₀ =>
-        let Ow := P.O.monomial (primW P.O u)
+        let Ow := P.O.nmonomial (primW P.O u)
         some (.elem (Ow.add g (Ow.add (ps, [P.O.one]) (liftC P.O g₀)))
           (logs ++ logs₀.map (liftLog P.O)))
 

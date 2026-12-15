@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.KtRows
 import VerifiedRisch.NormFrac
 
@@ -151,18 +152,18 @@ local notation "ι" => algebraMap K (RatFunc K)
 /-- **Rational roots over `K(t)`.** -/
 theorem ktRatRoots_spec (w : GPoly α) (p : List (GFrac α)) :
     letI := ratFuncOfDeriv (tp w)
-    GPoly.toPoly (CField.monomial R.M w) p ≠ 0 →
-      ∀ r : ℚ, r ∈ ktRatRoots P p ↔ (GPoly.toPoly (CField.monomial R.M w) p).eval (r : RatFunc K) = 0 := by
+    GPoly.toPoly (CField.nmonomial R.M w) p ≠ 0 →
+      ∀ r : ℚ, r ∈ ktRatRoots P p ↔ (GPoly.toPoly (CField.nmonomial R.M w) p).eval (r : RatFunc K) = 0 := by
   let _ := ratFuncOfDeriv (tp w)
   intro hp r
-  set M' := CField.monomial R.M w
+  set M' := CField.nmonomial R.M w
   set Ns := (comDen P.O (p.map (normFrac P.O))).2
   set rows := expandRows P.O p.length Ns
   -- the value at `r`, by rows
   have hev : (GPoly.toPoly M' p).eval (r : RatFunc K) = 0 ↔
       ∀ row ∈ rows, (tp row).eval (r : K) = 0 := by
     rw [eval_toPoly_sum M']
-    have e1 : ∀ j, M'.sem (p.getD j (P.O.monomial w).zero) = (p.map (GFrac.sem R.M)).getD j 0 :=
+    have e1 : ∀ j, M'.sem (p.getD j (P.O.nmonomial w).zero) = (p.map (GFrac.sem R.M)).getD j 0 :=
       fun j ↦ (getD_map_sem M' p j).symm
     have e2 : ∀ j, ((r : RatFunc K)) ^ j = ι ((r : K) ^ j) := fun j ↦ by simp
     simp only [e1, e2]
@@ -225,11 +226,11 @@ theorem ktRatRoots_spec (w : GPoly α) (p : List (GFrac α)) :
 
 lemma ratApp_row_iff (w : GPoly α) (N : ℕ) (ρ : List (GFrac α)) (x : ℕ → ℚ) :
     letI := ratFuncOfDeriv (tp w)
-    ratApp N (ρ.map (CField.monomial R.M w).sem) x = 0 ↔
+    ratApp N (ρ.map (CField.nmonomial R.M w).sem) x = 0 ↔
       ∀ row ∈ expandRows P.O N (comDen P.O (ρ.map (normFrac P.O))).2,
         ratApp N (row.map R.M.sem) x = 0 := by
   let _ := ratFuncOfDeriv (tp w)
-  have e1 : ratApp N (ρ.map (CField.monomial R.M w).sem) x =
+  have e1 : ratApp N (ρ.map (CField.nmonomial R.M w).sem) x =
       ∑ j ∈ Finset.range N, (ρ.map (GFrac.sem R.M)).getD j 0 * ι (x j : K) :=
     Finset.sum_congr rfl fun j _ ↦ by rw [map_ratCast]; rfl
   rw [e1, row_iff R.M ρ N fun j ↦ (x j : K), ← expandRows_iff R.M]
@@ -240,7 +241,7 @@ lemma ratApp_row_iff (w : GPoly α) (N : ℕ) (ρ : List (GFrac α)) (x : ℕ �
 /-- **Rational null spaces over `K(t)`.** -/
 theorem ktRatNull_spec (w : GPoly α) (N : ℕ) (rows : List (List (GFrac α))) :
     letI := ratFuncOfDeriv (tp w)
-    RatNullSpec N (rows.map fun ρ ↦ ρ.map (CField.monomial R.M w).sem) (ktRatNull P N rows) := by
+    RatNullSpec N (rows.map fun ρ ↦ ρ.map (CField.nmonomial R.M w).sem) (ktRatNull P N rows) := by
   let _ := ratFuncOfDeriv (tp w)
   have hK := R.ratNull_spec N
     (rows.flatMap fun ρ ↦ expandRows P.O N (comDen P.O (ρ.map (normFrac P.O))).2)

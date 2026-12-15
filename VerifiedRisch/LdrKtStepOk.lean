@@ -1,3 +1,4 @@
+import VerifiedRisch.NormMono
 import VerifiedRisch.LdrKtSound
 import VerifiedRisch.LdrResComplete
 import VerifiedRisch.StepComplete
@@ -92,11 +93,11 @@ lemma sum_eq_fcombo (RF : RischField K P) (exp : Bool) (η : α) (xs : List (GFr
     (y : List ℚ) (hy : y.length = xs.length) :
     letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
     ∑ j ∈ Finset.range xs.length, (y.getD j 0 : RatFunc K) * (xs.map (GFrac.sem RF.M)).getD j 0 =
-      GFrac.sem RF.M (fcombo (P.O.monomial (ktW P.O exp η)) y xs) := by
+      GFrac.sem RF.M (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
-  refine ((sem_fcombo (CField.monomial RF.M (ktW P.O exp η)) y xs hy.ge).trans
+  refine ((sem_fcombo (CField.nmonomial RF.M (ktW P.O exp η)) y xs hy.ge).trans
     (Finset.sum_congr rfl fun j _ ↦ ?_)).symm
-  rw [← getD_map_sem (CField.monomial RF.M (ktW P.O exp η))]; rfl
+  rw [← getD_map_sem (CField.nmonomial RF.M (ktW P.O exp η))]; rfl
 
 /-- **A solution of the conditions**: `Σ yⱼ xⱼ = B'' / R + c` with `R` squarefree with normal factors
 and `deg B'' < deg R`. -/
@@ -115,7 +116,7 @@ theorem combo_facts (RF : RischField K P) (exp : Bool) (η : α)
     (GPoly.toPoly RF.M (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
       (ldrQ P.O (ldrDecomp P.O exp xs).1)).1).degree <
       (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1)).degree ∧
-    ∃ c : K, GFrac.sem RF.M (fcombo (P.O.monomial (ktW P.O exp η)) y xs) =
+    ∃ c : K, GFrac.sem RF.M (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) =
       φ (GPoly.toPoly RF.M (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
         (ldrQ P.O (ldrDecomp P.O exp xs).1)).1) /
         φ (GPoly.toPoly RF.M (ldrR P.O (ldrDecomp P.O exp xs).1)) + φ (C c) := by
@@ -149,16 +150,16 @@ theorem combo_facts (RF : RischField K P) (exp : Bool) (η : α)
   have hinj := IsFractionRing.injective K[X] (RatFunc K)
   have hφ : ∀ a : K[X], a ≠ 0 → φ a ≠ 0 := fun a ha ↦ (map_ne_zero_iff _ hinj).mpr ha
   -- the combination, in the form `B'' / R + c`
-  have hfy : GFrac.sem RF.M (fcombo (P.O.monomial (ktW P.O exp η)) y xs) =
+  have hfy : GFrac.sem RF.M (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) =
       φ (GPoly.toPoly RF.M B'') / φ (GPoly.toPoly RF.M R) + φ (C c) := by
-    refine (sem_fcombo (CField.monomial RF.M (ktW P.O exp η)) y xs hy.ge).trans ?_
+    refine (sem_fcombo (CField.nmonomial RF.M (ktW P.O exp η)) y xs hy.ge).trans ?_
     have hsum := decomp_sum N (fun j ↦ (xs.map (GFrac.sem RF.M)).getD j 0) _ _ D _
       (fun j ↦ y.getD j 0) hx
     have e1 : ∑ j ∈ Finset.range xs.length, ((y.getD j 0 : ℚ) : RatFunc K) *
-        (CField.monomial RF.M (ktW P.O exp η)).sem (xs.getD j (P.O.monomial (ktW P.O exp η)).zero) =
+        (CField.nmonomial RF.M (ktW P.O exp η)).sem (xs.getD j (P.O.nmonomial (ktW P.O exp η)).zero) =
         ∑ j ∈ Finset.range N, ((y.getD j 0 : ℚ) : RatFunc K) *
           (xs.map (GFrac.sem RF.M)).getD j 0 :=
-      Finset.sum_congr rfl fun j _ ↦ by rw [← getD_map_sem (CField.monomial RF.M (ktW P.O exp η))]; rfl
+      Finset.sum_congr rfl fun j _ ↦ by rw [← getD_map_sem (CField.nmonomial RF.M (ktW P.O exp η))]; rfl
     rw [e1, hsum, ← hSB, ← hSL, hSBQ, hSLc, hDRQ, map_mul, map_mul, map_mul, map_pow]
     have hQ' := hφ _ hQ0
     have hR' := hφ _ hR0
@@ -207,7 +208,7 @@ theorem ldrKt_step_complete (RF : RischField K P) (exp : Bool) (η : α)
     ∃ r, ldrResStep P (ktW P.O exp η)
       (GPoly.divMod P.O (gcombo P.O y (ldrDecomp P.O exp xs).2.1)
         (ldrQ P.O (ldrDecomp P.O exp xs).1)).1 (ldrR P.O (ldrDecomp P.O exp xs).1)
-      (fcombo (P.O.monomial (ktW P.O exp η)) y xs) = some r := by
+      (fcombo (P.O.nmonomial (ktW P.O exp η)) y xs) = some r := by
   obtain ⟨hR0, hsq, hnorm, hdeg, c, hfy⟩ := combo_facts RF exp η hconst xs y hy hrows
   let _ := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))
   have hP : letI := ratFuncOfDeriv (GPoly.toPoly RF.M (ktW P.O exp η))

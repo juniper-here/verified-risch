@@ -1,4 +1,5 @@
 import VerifiedRisch.CurveAuto
+import VerifiedRisch.ExtHalt
 
 /-!
 # The curve search: the built certificate first, then the exhaustive search
@@ -11,8 +12,8 @@ the proved checker `CertK.runW` decides, so the guarantees are those of the exha
 * `decideFirst_decides`: for every large bound it answers, correctly, with the witness's origin.
 
 The same for the bound on the residues in the Risch equation: `brBound` checks branch data built
-by `autoBrK` and otherwise searches (`brSearch`); `brBound_spec` says it comes from valid branch
-data.
+by `autoBrK` and otherwise runs the field-extension loop (`Puis.extRun`, proved to halt and to
+answer valid branch data); `brBound_spec` says it comes from valid branch data.
 -/
 
 open Polynomial IntermediateField Differential
@@ -82,13 +83,21 @@ theorem decideFirst_decides (hC : ∀ c : Kc, c′ = 0) (S : CurveData Kc E) (hx
 
 end Valid
 
-/-- **The bound**: from the built branch data if they pass the check, else the exhaustive
-search's answer at the least bound where it answers. -/
+/-- The loop's answer at the least fuel where it answers (`Puis.extRun_halts`). -/
+def brAns (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) : Puis.ExtAns :=
+  (Puis.extRun f P0 hS (Nat.find (Puis.extRun_halts f P0 hS))).get
+    (Nat.find_spec (Puis.extRun_halts f P0 hS))
+
+/-- **The bound**: from the built branch data if they pass the check, else from the branch data of
+the field-extension loop. -/
 def brBound (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) : ℕ :=
   match (autoBrK f P0).bind (BrK.run f P0) with
   | some m => m
-  | none => (brSearch f P0 (Nat.find (brSearch_exists f P0 hS))).get
-      (Nat.find_spec (brSearch_exists f P0 hS))
+  | none =>
+    let a := brAns f P0 hS
+    haveI : Fact (Irreducible (toPoly a.1)) := ⟨Kron.irredQ_sound _ a.2.1⟩
+    resBound a.1 (P0.baseChange (embC f a.1
+      (Puis.extRun_valid f P0 hS (Option.some_get _).symm).fst) P0.k a.2.2.2.1 a.2.2.2.2)
 
 theorem brBound_spec (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
     ∃ (M : CPoly ℚ) (hM : Kron.irredQ M = true),
@@ -106,6 +115,7 @@ theorem brBound_spec (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
     dsimp only at hc
     split_ifs at hc with hv
     exact ⟨M, hM, r, (by rwa [EllQuad.evalQK_eq] at hr0), pts, inf, hv, (Option.some.inj hc).symm⟩
-  · exact brSearch_spec f P0 _ _ (Option.some_get _).symm
+  · have h := Puis.extRun_valid f P0 hS (Option.some_get (Nat.find_spec (Puis.extRun_halts f P0 hS))).symm
+    exact ⟨_, (brAns f P0 hS).2.1, _, h.fst, _, _, h.snd, rfl⟩
 
 end CurveNF

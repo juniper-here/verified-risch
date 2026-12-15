@@ -88,3 +88,48 @@ tower (1.11).
 
 This is written fresh (RTB has no license, so nothing is copied). It is far smaller than
 building curve integration ourselves, and it keeps number-field constants on curves.
+
+## Plan for 1.11: the curve as a level of the tower (2026-12-15)
+
+What a `RischField` on a curve `C(x, y)` needs, and the route for each part. Nothing here narrows
+the final theorem.
+
+- **The field.** `L = AdjoinRoot F` over `K(x)`, `K = ℚ(θ)`, with `F` monic in `y` and
+  irreducible over `K(x)`. Mathlib already gives `AdjoinRoot` of an irreducible monic polynomial
+  the unique derivation extending `K(x)`'s (`FieldTheory/Differential/Basic`). "No new constants"
+  (`F` absolutely irreducible) is a hypothesis of the level, as `hconst` is for `ktField`. Inputs
+  that are not absolutely irreducible are the front end's job (1.10's theorem: the constants
+  grow).
+- **Arithmetic.** RTB's generic `CField.algVia` (codes: polynomials in `y` over our `K(x)` codes,
+  products reduced mod `F`, inverses by extended Euclid), with `φ = AdjoinRoot.mk F`.
+- **Constant procedures** (`ratNull`, `ratRoots`, `intRoots`, `cRoots`). Expand in the basis
+  `1, y, …, yⁿ⁻¹` over `K(x)` and call `K(x)`'s procedures, as `ktRatNull` does with powers of
+  `t`. Constants of `L` are `K`, so `intRoots` and `cRoots` are `K`'s.
+- **Integration.** `Nat.find` over `decideEnumKW`: the search halts because
+  `decideEnumKW_decides` applied to `L` itself proves a bound exists (no fuel, no `partial`). The
+  witness lives over a number field `NF M ⊇ K` (`θ ↦ r(γ)`); it becomes the interface's form with
+  `R = gcd_K(M(z), r(z) − θ)` (the minimal polynomial of `γ` over `K`), `C`, `S` the witness's
+  log coefficients and arguments read as polynomials in `z`, and the exact part `Tr(v)/deg R`
+  (the trace from the power sums of `R`'s roots). Summing the witness identity over the roots of
+  `R` gives the specification.
+- **Parametric Risch equation** `y′ + a y = Σ cᵢ bᵢ`, `a` arbitrary. An ansatz with a
+  denominator and degree bound, solved by linear algebra over `K`, as RTB's `curveRde` (which
+  handles `a = h′` over ℚ). The bounds come from each place: at a branch, a solution's pole order
+  is at most `max(0, −ord b − 1, ord a − …)`, plus `m` where the residue of `a dx` is a positive
+  integer `m`. RTB's branch lemmas (`rde_branch`, `rde_poleBoundFin`, `rde_poleBoundInf`) are
+  generic in the constants and cover `a = h′`; the general local lemma is ours. Places come from
+  certified Puiseux branches at the poles of `a`, `bᵢ` and the discriminant (RTB's branch
+  certificates, found by a search proved to terminate, as in 1.10).
+- **Log-derivative test** `n f = v′/v + Σ cᵢ wᵢ`, `wᵢ` in the class `IsEC`. If a relation
+  exists, `f` has an elementary integral, so first integrate `f`; if it has none, answer `none`. The
+  integral splits `f` into an exact part `E(f)′` (unique up to a constant, by the structure
+  theorem on the curve) and a log part. A relation exists for `(n, c)` exactly when
+  (i) `n E(f)′ − Σ cᵢ E(wᵢ)′ = 0`, linear over `K`, and (ii) every residue of
+  `n f − Σ cᵢ wᵢ` is rational, linear in a ℚ-basis of the residue field. (ii) is enough because
+  a rational residue divisor that is a constant combination of principal divisors is torsion,
+  and a log part with no residues is zero. The rational solutions come from `ratNull`. To prove
+  along the way: Hilbert 90 for the `K`-rationality of `v` (Mathlib has it for finite Galois
+  extensions).
+
+Order of work: the field and arithmetic, the constant procedures, integration, then the Risch
+equation and the log-derivative test (which share the residue machinery).

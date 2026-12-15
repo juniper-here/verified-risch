@@ -48,3 +48,32 @@ is revisited at step 2 or 3, possibly with our own norm-based factoring.
   given by its equation over an exp or log level, is not covered (GAPS.md, G1). Steps 4–7 check
   RTB's generic lemmas at each step before writing our own; `Mixed/NKIntBasis.lean` has an
   unproved Trager integral basis for curves over ℚ.
+
+## Search beyond RTB (2026-12-15)
+
+Asked by the user: is there Lean work to reuse? Checked Mathlib at our pin (v4.34), GitHub code
+search, Reservoir-listed libraries and the Lean Zulip archive.
+
+- **Mathlib (our pin):** no Puiseux expansions and no Newton polygons. It has the abstract
+  pieces: Henselian rings, Weierstrass preparation, Dedekind domains and integral closure,
+  basic function fields, the elliptic-curve group law. All noncomputable; they can help proofs
+  but replace no step.
+- **TauCeti** (Apache-2.0, Lean v4.37.0-rc2): Newton polygons over Laurent series with the
+  slope–root dictionary (slopes are the orders of the Puiseux roots, with counts per face) and
+  the Puiseux field algebraically closed. This is the theory behind proving a Newton-polygon
+  algorithm complete (step 2). About 17k lines in the two directories; using it means porting
+  the needed files to v4.34 (RTB and CompPoly are pinned there) or moving all pins.
+- **deancureton/Puiseux** (also in LeanPool; Apache-2.0, v4.33): Puiseux's theorem as an
+  existence result. RTB's `puiseux_split` already gives this.
+- **Azurite** (Apache-2.0, v4.36): verified computable polynomials, factoring over finite fields
+  only. Nothing over ℚ or number fields yet.
+- **RingOfIntegersProject** (Lean 4): checks integral bases of number fields from SageMath
+  certificates. Number fields only.
+- **Not Lean:** a Coq proof of Puiseux's theorem (roglo/puiseuxth) and Isabelle's
+  Formal_Puiseux_Series.
+- **Not found:** integral bases of function fields, Hermite reduction or the Risch equation on
+  curves, torsion on Jacobians of general curves.
+
+Effect: no step can be skipped. Step 2 may reuse TauCeti's Newton-polygon theory for its
+completeness proof, if a port is cheaper than proving the algorithm directly by RTB-style Hensel
+induction (decided when step 2's proof is designed).

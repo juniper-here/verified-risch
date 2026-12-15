@@ -193,3 +193,14 @@ import VerifiedRisch.R2Code
 import VerifiedRisch.R2Vec
 import VerifiedRisch.R2Solve
 import VerifiedRisch.R2Ker
+import VerifiedRisch.R2Pow
+import VerifiedRisch.R2Det
+import VerifiedRisch.R2Sem
+import VerifiedRisch.R2Table
+import VerifiedRisch.R2Trace
+import VerifiedRisch.R2Rad
+import VerifiedRisch.R2Mult
+import VerifiedRisch.R2MultU
+import VerifiedRisch.R2StepCode
+import VerifiedRisch.R2StepSpec
+import VerifiedRisch.R2StepNext

@@ -15,12 +15,15 @@ It never gives up. Halting comes from Lean, which accepts a function only if it 
 rejects `partial` and `unsafe`, the only ways around that check). Never giving up is part of
 what has to be proved.
 
-What is proved so far: integration at one exponential or logarithmic level, over a field that
-already has a verified integrator. Every answer it gives is proved correct, and it halts on every
-input. Not proved yet: that it never gives up, and the parametric Risch equation and
-log-derivative test that let levels stack into a tower. Details: [PROGRESS.md](PROGRESS.md).
+What is proved so far, with constants in ℚ: for every tower of exponentials and logarithms over
+ℚ(x) in which each new level adds no new constants, the integrator halts in finite time, never
+gives up, and either returns an antiderivative or proves there is none
+(`VerifiedRisch/Tower.lean`, `Level.decide_iff`). Not done yet: checking that a new exp or log
+adds no new constants (today the caller supplies that proof), algebraic functions (roots), and
+number-field constants. Details: [PROGRESS.md](PROGRESS.md).
 
-Coverage chart (the steps of the algorithm, what is proved, and how other tools compare):
+Coverage chart (the steps of the algorithm, what is proved here and in RTB, and how other tools
+compare):
 <https://juniper-here.github.io/verified-risch/>, rebuilt from `docs/coverage` on every push.
 
 Status and plan: [PROGRESS.md](PROGRESS.md). Prior work and why the plan builds on

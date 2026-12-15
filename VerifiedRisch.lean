@@ -70,3 +70,7 @@ import VerifiedRisch.PolyForm
 import VerifiedRisch.PolyPrde
 import VerifiedRisch.PolyPrdeSpec
 import VerifiedRisch.PolyPrdeComplete
+import VerifiedRisch.XIntegrate
+import VerifiedRisch.XField
+import VerifiedRisch.HoldsElem
+import VerifiedRisch.Tower

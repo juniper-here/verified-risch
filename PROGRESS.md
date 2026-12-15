@@ -271,6 +271,18 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
     `c ∈ nfRoots f P ↔ P(c) = 0`. Examples (`Examples/NfRoots.lean`) in ℚ(√2) and ℚ(∛2) run in
     seconds.
 
+  - `ConstField`, `NfCoord`, `NfRat`, `NfField`: **the base field ℚ(θ)** (step 1.3, 2026-12-15).
+    `constRischField`: any field whose derivation is zero is a `RischField`, given rational null
+    spaces, rational roots and roots in the field; integration, the parametric Risch equation,
+    the log-derivative test and integer roots follow. For `NF f = ℚ[y]/(f)`: rational
+    combinations vanish exactly when every rational coordinate does (`ratLin_eq_zero_iff`), which
+    gives rational null spaces (`nfRatNull_spec`) and rational roots (`nfRatRoots_spec`) from
+    ℚ's; roots in `NF f` are `nfRoots`. `Level.baseNf f` is ℚ(θ)(x), and `Level.ext` builds
+    exp/log towers over it with the same complete decision. Examples
+    (`Examples/NfTower.lean`, seconds): over ℚ(√2)(x)(log x), `x^√2 = exp(√2 log x)` is a new
+    level and `x² = exp(2 log x)` is not. Integrating over ℚ(√2)(x)(log x)(x^√2) is decided but
+    did not finish in 5 minutes (the speed problem noted under `TowerCheck`).
+
 ## Next step
 - Checked 2026-12-15 (DESIGN D2, D8): the curve steps need factoring over ℚ and over number
   fields (Trager's norm method); a formal sum over roots does not avoid it. Rewriting refused
@@ -282,8 +294,7 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   the residue step, and that condition needs the roots in the constant field of a polynomial
   over it, which over a number field is Trager's squarefree-norm method (on RTB's factoring
   over ℚ, `factorQ_spec`, and resultants, `resC_eq`). So factoring over a number field is first
-  needed here, not only on curves. `nfRoots` and the log-derivative test with residues in the
-  constants are done (above). Next: the base field ℚ(θ) as a `RischField` (`cRoots = nfRoots`),
-  then towers over ℚ(θ)(x).
+  needed here, not only on curves. `nfRoots`, the log-derivative test with residues in the
+  constants, ℚ(θ) and towers over ℚ(θ)(x) are done (above).
 - Then the curve steps (1.9–1.11). Reducing fractions at each level (RTB's `normalizeBy`)
   would fix the speed problem without touching the proofs' structure.

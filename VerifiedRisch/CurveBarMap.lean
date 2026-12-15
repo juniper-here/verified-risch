@@ -1,3 +1,4 @@
+import VerifiedRisch.CurveFirst
 import VerifiedRisch.CurveBar
 
 /-!
@@ -129,11 +130,11 @@ variable {f C0}
 answers, and if the integrand has an elementary integral on the curve over `ℚ(θ)`, the answer is a
 witness, from RTB's search. -/
 theorem decide_bar (hS : C0.shapeOK = true) (habs : AbsIrr f C0) (a : GPoly (GFrac (NFK.NF f))) :
-    ∃ N₀, ∀ N, N₀ ≤ N → ∃ o, CurveNF.decideEnumKW f (probOf f C0 a) N = some o ∧
+    ∃ N₀, ∀ N, N₀ ≤ N → ∃ o, CurveNF.decideFirst f (probOf f C0 a) N = some o ∧
       (HasElementaryIntegral (AdjoinRoot.mk (FX f C0)
         (CPoly.toPoly (a.map (GFrac.sem (nfRischField f).M)))) → o.isSome) ∧
       ∀ V, o = some V → V.Src f (probOf f C0 a) := by
-  obtain ⟨N₀, h⟩ := CurveNF.decideEnumKW_decides f (kbar_deriv f) (curveBar hS habs)
+  obtain ⟨N₀, h⟩ := CurveNF.decideFirst_decides f (kbar_deriv f) (curveBar hS habs)
     (xb_deriv f C0) (fun z ↦ ebar_gen z) (probOf f C0 a) (shapeOK_probOf f C0 hS a) (ιb f) rfl
   refine ⟨N₀, fun N hN ↦ ?_⟩
   obtain ⟨o, ho, hiff, hsrc⟩ := h N hN

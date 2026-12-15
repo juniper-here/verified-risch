@@ -1,3 +1,4 @@
+import VerifiedRisch.CurveFirst
 import VerifiedRisch.RdeBarRhs
 import RischTragerBronstein.Torsion.ValidExist
 

@@ -13,7 +13,8 @@ from valid branch data of the problem of `a` over a number field `ℚ[γ]/(M)` c
 * `BrK`: branch data over a number field with a root of `f`; `BrK.run` checks it (`valid`) and
   returns `resBound`; `brSearch` runs the first `N` codes;
 * `brSearch_exists`: valid branch data exist (`exists_valid_nf`), so the search answers for some
-  `N`; `brBound`, the answer at the least such `N` (`Nat.find`), and `brBound_spec`.
+  `N`. The bound itself (`brBound`, which first tries branch data built directly) is in
+  `CurveFirst`.
 -/
 
 open Polynomial CPoly Sup NFC Curves
@@ -120,17 +121,5 @@ theorem brSearch_exists (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
   rw [Encodable.encodek]
   have hr0 : EllQuad.evalQK f r = 0 := by rwa [EllQuad.evalQK_eq]
   simp only [Option.bind_some, BrK.run, c, hr0, hv, ↓reduceDIte, ↓reduceIte, Option.isSome_some]
-
-/-- **The bound**: the search's answer at the least bound where it answers. -/
-def brBound (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) : ℕ :=
-  (brSearch f P0 (Nat.find (brSearch_exists f P0 hS))).get (Nat.find_spec (brSearch_exists f P0 hS))
-
-theorem brBound_spec (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
-    ∃ (M : CPoly ℚ) (hM : Kron.irredQ M = true),
-      haveI : Fact (Irreducible (toPoly M)) := ⟨Kron.irredQ_sound M hM⟩
-      ∃ (r : NF M) (hr : aeval r (toPoly f) = 0) (pts : List (NF M × BranchCert (NF M)))
-        (inf : BranchCert (NF M)), (P0.baseChange (embC f M hr) P0.k pts inf).valid = true ∧
-        brBound f P0 hS = resBound M (P0.baseChange (embC f M hr) P0.k pts inf) :=
-  brSearch_spec f P0 _ _ (Option.some_get _).symm
 
 end CurveNF

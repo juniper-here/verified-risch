@@ -341,5 +341,13 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   constants, ℚ(θ) and towers over ℚ(θ)(x) are done (above).
 - Curve steps (1.9–1.11), plan in docs/CURVES_PLAN.md: the decision over ℚ(θ) is proved
   with the antiderivative (above); curves as a level of the tower and the milestone theorem are done (above).
-- Next: the front end (expression to reduced tower, absolute irreducibility or more constants,
-  D8), and a direct certificate construction on curves so the curve examples run.
+- **Curve certificates built directly (2026-12-15).** `autoCertK` and `autoBrK`
+  (`VerifiedRisch/CurveAuto.lean`) call RTB's automatic pipeline (with the complete root finder
+  `rfNF`; the fast one uses `partial` functions) over number fields containing a root of `f`, and
+  carry that root into each larger field (`carry`). Not proved to succeed: integration on curves
+  and the residue bound check them first and fall back to the exhaustive search
+  (`VerifiedRisch/CurveFirst.lean`), so the theorems are unchanged. Examples on `y² = x` run
+  (`VerifiedRisch/Examples/Curve.lean`, about 5 minutes to build); on `y² = x³ + 1` one curve
+  integral takes about 7 minutes, not yet profiled.
+- Next: per the user (2026-12-15), the front end waits; milestone 2 is next, starting with a
+  proof that the built certificates always succeed so the enumeration can be deleted.

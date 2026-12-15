@@ -296,5 +296,5 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   over ℚ, `factorQ_spec`, and resultants, `resC_eq`). So factoring over a number field is first
   needed here, not only on curves. `nfRoots`, the log-derivative test with residues in the
   constants, ℚ(θ) and towers over ℚ(θ)(x) are done (above).
-- Then the curve steps (1.9–1.11). Reducing fractions at each level (RTB's `normalizeBy`)
+- Then the curve steps (1.9–1.11); plan and what RTB already proves: docs/CURVES_PLAN.md. Reducing fractions at each level (RTB's `normalizeBy`)
   would fix the speed problem without touching the proofs' structure.

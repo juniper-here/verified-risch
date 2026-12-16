@@ -5,9 +5,9 @@ import VerifiedRisch.R2PrimK
 /-!
 # `rdeAuto` is complete at exponential and primitive levels
 
-`rdeAuto_complete_exp` proves the bound at infinity (`rdeAuto_intInf_exp`).
-`rdeAuto_complete_prim` assumes it, as the open gap `PrimInf`, through `rdeAuto_intInf_prim`: the
-`N` of `rdeBounds` satisfies `PrimInfBound`'s conditions by `primK_eq`.
+`rdeAuto_complete_exp` and `rdeAuto_complete_prim` use the bounds at infinity
+`rdeAuto_intInf_exp` and `rdeAuto_intInf_prim`. At a primitive level the `N` of `rdeBounds`
+satisfies the conditions of `intInf_prim` by `primK_eq`.
 -/
 
 open Polynomial Differential IsDedekindDomain
@@ -50,13 +50,15 @@ end Poly
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {P : RischOps α}
   (R : RischField K P) {L : Type*} [Field L] [Algebra K[X] L] [Differential L]
   [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
+  [IsDedekindDomain (integralClosure K[X] (AtInf L))]
+  [IsFractionRing (integralClosure K[X] (AtInf L)) (AtInf L)]
+  [Module.Finite K[X] (integralClosure K[X] (AtInf L))]
 
 local notation "alg" => algebraMap K[X] L
 local notation "tp" => GPoly.toPoly R.M
 
-/-- **`rdeAuto`'s bound at infinity at a primitive level**, assuming the open gap `PrimInf`. -/
-theorem rdeAuto_intInf_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L))
-    (halg : Algebra.IsAlgebraic K[X] L) (η : α) (o : Ord α)
+/-- **`rdeAuto`'s bound at infinity at a primitive level.** -/
+theorem rdeAuto_intInf_prim (η : α) (o : Ord α)
     (e : List ℤ) (fr : GPoly α × GPoly α) (gs : List (El α))
     (hD : ∀ p : K[X], (alg p)′ = alg (implicitDeriv (C (R.M.sem η)) p))
     (hW : NoNewConst (C (R.M.sem η)))
@@ -75,7 +77,7 @@ theorem rdeAuto_intInf_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L))
     | some r => ⌈-r⌉
     | none => 0 with hcc
   have hN : (rdeBounds (k + 1) P false η o e fr gs).1 = max (wg + 1) cc := rfl
-  refine intInf_prim hgap halg (R.M.sem η) hD hη hq wg.toNat _ (by rw [hN]; omega)
+  refine intInf_prim (R.M.sem η) hD hq wg.toNat _ (by rw [hN]; omega)
     (fun r v hrv ↦ ?_) hZ (intInf_rhs R.M o e hw hl hs hd hdet gs hgs c wg.toNat
       (Int.self_le_toNat _))
   rw [← sem_coefM1_inf R.M _ _ hq, ← ha] at hrv
@@ -104,9 +106,6 @@ variable [NoZeroSMulDivisors K[X] L] [Algebra K L] [IsScalarTower K K[X] L] [Cha
   [DifferentialAlgebra K L]
   [IsDedekindDomain (integralClosure K[X] L)] [Module.Finite K[X] (integralClosure K[X] L)]
   [IsFractionRing (integralClosure K[X] L) L]
-  [IsDedekindDomain (integralClosure K[X] (AtInf L))]
-  [IsFractionRing (integralClosure K[X] (AtInf L)) (AtInf L)]
-  [Module.Finite K[X] (integralClosure K[X] (AtInf L))]
   (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L]
 
@@ -148,8 +147,8 @@ theorem rdeAuto_complete_exp (fs : Row α)
     hli hint hnorm hgs hfr hM hO he Z c hc' hZ (rdeAuto_intInf_exp R η o e fr gs hηok hD' hW'
       (intInf_basis F o R.M e hnorm) hl hs hd hdet hgs c hZ')
 
-/-- **`rdeAuto` is complete at a primitive level**, assuming the open gap `PrimInf`. -/
-theorem rdeAuto_complete_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L)) (fs : Row α)
+/-- **`rdeAuto` is complete at a primitive level.** -/
+theorem rdeAuto_complete_prim (fs : Row α)
     (prdeR : α → List (List α) → List (List α) × List (List α)) (η : α)
     (o : Ord α) (e : List ℤ)
     (fr : GPoly α × GPoly α) (gs : List (El α)) (hfs : rsem R.M fs ∈ supp (k + 1))
@@ -183,8 +182,7 @@ theorem rdeAuto_complete_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L)) (fs 
   rw [tp_ktW] at hD' hW'
   simp only [↓reduceIte, Bool.false_eq_true] at hD' hW'
   exact rdeAuto_complete_of R F fs prdeR false η o e fr gs hfs hθ hD hW (fun h ↦ absurd h (by simp))
-    hinv hl hs hd hli hint hnorm hgs hfr hM hO he Z c hc' hZ (rdeAuto_intInf_prim R hgap
-      (isAlgebraic_of_isFractionRing K L) η o e fr gs hD' hW' (intInf_basis F o R.M e hnorm) hl hs
-      hd hdet hgs c hZ')
+    hinv hl hs hd hli hint hnorm hgs hfr hM hO he Z c hc' hZ (rdeAuto_intInf_prim R η o e fr gs
+      hD' hW' (intInf_basis F o R.M e hnorm) hl hs hd hdet hgs c hZ')
 
 end VerifiedRisch.R2

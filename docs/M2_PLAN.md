@@ -432,7 +432,7 @@ proved Puiseux layer that the mixed case needs anyway.
      Exponential levels done (2026-12-16): `rdeAuto_complete_exp` (`R2AutoComplete`), with the
      bounds at finite places (`rdeAuto_QZ_integral`) and at infinity (`rdeAuto_intInf_exp`)
      proved. Primitive levels: `rdeAuto_complete_prim` (`R2AutoPrim`), with `primK` proved
-     (`primK_eq`) and the bound at infinity assumed as the open gap `PrimInf`.
+     (`primK_eq`) and the bound at infinity proved (`intInf_prim`).
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels in the tower; the milestone theorem extended.
@@ -470,7 +470,7 @@ proved Puiseux layer that the mixed case needs anyway.
      three cases (`f` with a pole, order 0, a zero) on each part, splitting again when a
      leading coefficient is a zero divisor. The exp bound `s` comes from `logDerivRel` over `R̄`
      (the trace does not suffice: `η = θ = √t` has trace `0`); the primitive bound `κ(a)`,
-     `a ∈ R̄`, from `prde 0 [a, η]` over `R̄` (the `PrimInf` gap, generalized).
+     `a ∈ R̄`, from `prde 0 [a, η]` over `R̄` (`intInf_prim`, generalized).
    - `logDerivRel` on `L`. Ordinary places: residues (Trager's resultant, `cRoots`), then
      linear algebra over `ℚ`. Special places: the order of `v` from `logDerivRel` over `R̄`
      (unique, since `exp(η)` is transcendental). Then `v` is found up to a factor in `K` (or in
@@ -513,28 +513,20 @@ declaration that uses one and fails on an unrecorded gap.
 - **Abhyankar** (the user's decision, 2026-12-16: a hypothesis until revisited, not an axiom):
   some `t = s^E` with `E` dividing `lcm(1, …, n)` makes the residue algebra at infinity reduced,
   so `xOracle` finds `E`.
-- **PrimInf** (the user's decision, 2026-12-16: a hypothesis for now): for `L` algebraic over
-  `K(t)` (needed: a new transcendental constant `u` solves `u′ = 0` and is not integral at
-  infinity), at a primitive level
-  `t′ = η`, the degree bound at infinity for `Z′ + (fa/fq) Z = G` (`R2BoundInfPrim.PrimInfBound`,
-  Bronstein 1990, Prop. 3.5). Infinity is a special place there (`z′ = −η z²`); the planned proof
-  takes traces of the leading relation over `K`, through norms over `K[ε]/ε²` on `O_v/z²O_v`.
-  Proof plan (2026-12-16, replaces that one; global, no completions). Work in `F = L` seen over
-  `z = 1/t` (`AtInf`), `B` the integral closure of `K[z]`, `v` a place over `z` with
-  `v(z) = e`, `Z` with a pole of order `M` at `v`, `M > e (wg + 1)`.
-  (1) `u = Zᵉ z^M` is a unit at `v` and `u′/u = e (G/Z − f) − M η z` (`logDeriv_special` with
-  `p₀ = z`, `z′ = −η z²`). If `f` has a pole at infinity this has a pole and the others do not:
-  impossible. Otherwise `f = a z + O(z²)` and `u′/u + c z` has order `≥ e + 1`, `c = e a + M η`.
-  (2) Descent: by the Chinese remainder theorem in `B`, `U ∈ B` with `U ≡ u` at `v` and
-  `U ≡ 1` at the other places over `z` (to order `2e + 1`), and `E ∈ B` with `E ≡ 1` at `v`,
-  `E ≡ 0` at the others. Then `Y = U′/U + c z E` has `Y/z` in every maximal ideal over `z`, so
-  `Tr(Y) ∈ z² K[z]_(z)` (trace of a nilpotent matrix mod `z`), and `Tr(E) ≡ d` mod `z` with
-  `d > 0` (trace of an idempotent, `LinearMap.IsProj.trace`). RTB's `trace_logDeriv` over
-  `K(z)`: `Tr(U′/U) = P′/P`, `P = N(U) ∈ K[z]`, `P(0) ≠ 0`. Comparing the coefficients of `z⁰`
-  and `z¹` (`z′ = −η z²` does not reach them): `(p₁/p₀)′ = −d c`, so
-  `a = −(M/e) η − (p₁/(d e p₀))′`, and the hypothesis on `κ(a)` gives `M/e ≤ N`.
-  Plumbing: `FractionRing.liftAlgebra`, a derivation on `K(z)` pulled back from `F`,
-  `Algebra.trace_localization` / `norm_localization`, `B` free over `K[z]` (PID).
+
+Closed:
+
+- **PrimInf** (closed 2026-12-16 the same day; was a hypothesis): at a primitive level
+  `t′ = η`, the degree bound at infinity for `Z′ + (fa/fq) Z = G` (Bronstein 1990, Prop. 3.5),
+  now `R2BoundInfPrim.intInf_prim`. Proof: global, no completions. At a place `v` over `z = 1/t`
+  with `ord(z) = e` and `ord(Z) = −k < −eN`, `u = Zᵉ zᵏ` is a unit and
+  `u′/u + e f₀ + (e a + k η) z` has order `> e`. Approximants `U ≈ u`, `E ≈ 1` at `v` (≈ 1, ≈ 0 at
+  the other places over `z`, Chinese remainder theorem) give a relation in `K[z]` by traces
+  (RTB's `trace_logDeriv`: `Tr(U′/U) = N(U)′/N(U)`; a nilpotent has trace in `(z)`; an idempotent
+  has trace `≡ d > 0`). Its coefficients of `z⁰` and `z¹` give `n (e a + k η) = y′` with `n > 0`
+  (`deriv_of_rel2`), so `a = (−k/e) η − w′` and the hypothesis gives `k ≤ eN`. It needs no
+  `η ≠ y′`. Files: `R2KzDeriv`, `R2RedMod`, `R2PlacesX`, `R2TraceRel`, `R2Rel2`,
+  `R2PrimInfExpand`, `R2BoundInfPrim`.
 - **Not a tagged gap, but not proved yet**: the completeness theorems (`rdeAuto_complete_of`)
   take the oracle's specification `OSpec` (`hO`) as a hypothesis. Proving it for `xOracle` is
   step (D): `splitPrde`, `constPrde`, `curvePrde` (recursive, by induction on the tower),

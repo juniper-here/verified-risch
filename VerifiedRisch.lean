@@ -355,6 +355,12 @@ import VerifiedRisch.R2BoundInf
 import VerifiedRisch.R2BoundInfExp
 import VerifiedRisch.R2BoundInfG
 import VerifiedRisch.R2BoundCoord
+import VerifiedRisch.R2KzDeriv
+import VerifiedRisch.R2RedMod
+import VerifiedRisch.R2PlacesX
+import VerifiedRisch.R2TraceRel
+import VerifiedRisch.R2Rel2
+import VerifiedRisch.R2PrimInfExpand
 import VerifiedRisch.R2BoundInfPrim
 import VerifiedRisch.R2AutoInf
 import VerifiedRisch.R2AutoComplete

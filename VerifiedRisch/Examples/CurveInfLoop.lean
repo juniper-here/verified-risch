@@ -1,4 +1,4 @@
-import VerifiedRisch.R2InfLoop
+import VerifiedRisch.R2InfRde
 import VerifiedRisch.XField
 import VerifiedRisch.Base
 
@@ -14,6 +14,13 @@ solutions of the conditions, `c` and the coordinates of `Y` (coefficients in `t`
 * `Y′ = c · 3t²θ`: `c = 1`, `Y = (1 + t²)θ`, and `c = 0`, `Y = 1`;
 * `Y′ = c θ`: only `c = 0`, `Y = 1` (`∫ θ` needs a logarithm);
 * `Y′ + Y = c (1 + 4t²)θ`: `c = 1`, `Y = (1 + t²)θ`, and no constant (`e⁻ˣ ∉ L`).
+
+`rdeT` adds the denominators: for `Z′ = c g` it finds the denominator `Q` and the solutions
+`Z = (Σ yᵢ wᵢ)/Q`:
+
+* `g = (θ/(t − 1))′`: `Q = 196(1 − t)`, and `c = 1`, `Z = −1 + θ/(t − 1)`, and `c = 0`,
+  `Z = −1/196`;
+* `g = (θ/t)′` with order `μ = 1` allowed at `t`: `Q = −t`, and `c = ∓1/2`, `Z = −1/2 ∓ θ/(2t)`.
 
 These are computations checked with `native_decide`.
 -/
@@ -74,6 +81,37 @@ theorem solve_theta :
 theorem solve_exp :
     solve [xc [1]] [[], [xc [1], xc [], xc [4]]] 3 =
       some ⟨1, [⟨[1], [[xc [], xc [], xc [], xc []], [xc [1], xc [], xc [1]]]⟩]⟩ := by
+  native_decide
+
+/-- `Z ↦ Z′`. -/
+private def dEl (z : El (GFrac ℚ)) : El (GFrac ℚ) :=
+  elDeriv X0.O 2 fs wT (thetaD X0.O 2 fs wT) z
+
+/-- The denominator, the number of parameters and the solutions. -/
+private structure RSols where
+  Q : GPoly (GFrac ℚ)
+  np : ℕ
+  sols : List Sol
+deriving DecidableEq
+
+private def rde (g : El (GFrac ℚ)) (μ : ℕ) : Option RSols :=
+  (normBasis X0.O 2 fs).map fun (o, e) ↦
+    let r := rdeT X0.O 2 fs (splitPrde X0.O 2 X0.prde Pm Qm) true (xc [1]) o e (xc []) [g] 2 μ
+    ⟨r.1, r.2.np, (X0.ratNull r.2.np r.2.rows).map fun v ↦
+      ⟨v.take 1, r.2.ys.map fun y ↦ y.map fun f ↦ evF f v⟩⟩
+
+theorem rde_pole :
+    rde (dEl ([xc [-1], xc [1]], [[], [xc [1]]])) 0 =
+      some ⟨[xc [196], xc [-196]], 2,
+        [⟨[1], [[xc [-196], xc [196], xc []], [xc [-196], xc []]]⟩,
+          ⟨[0], [[xc [-1], xc [1], xc []], [xc [], xc []]]⟩]⟩ := by
+  native_decide
+
+theorem rde_pole_t :
+    rde (dEl ([xc [], xc [1]], [[], [xc [1]]])) 1 =
+      some ⟨[xc [], xc [-1]], 3,
+        [⟨[-1 / 2], [[xc [], xc [1 / 2], xc []], [xc [1 / 2], xc []]]⟩,
+          ⟨[1 / 2], [[xc [], xc [1 / 2], xc []], [xc [-1 / 2], xc []]]⟩]⟩ := by
   native_decide
 
 end VerifiedRisch.Examples.CurveInfLoop

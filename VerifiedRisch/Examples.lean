@@ -15,5 +15,6 @@ import VerifiedRisch.Examples.CurveInfDeep
 import VerifiedRisch.Examples.CurveAns
 import VerifiedRisch.Examples.CurveInt
 import VerifiedRisch.Examples.CurveExt
+import VerifiedRisch.Examples.PrimKappa
 
 /-! Worked examples. Theorems here may use `native_decide`; the axiom audit labels them. -/

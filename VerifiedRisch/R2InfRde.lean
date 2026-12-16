@@ -94,11 +94,14 @@ def coefM1 (fa fq : GPoly α) : α :=
   if 0 < degZ O fq ∧ degZ O r = degZ O fq - 1 then lcP O r else O.zero
 
 /-- The rational `c` with `a = c η − v′` for some `v ∈ K` (Bronstein 1990, Prop. 3.5: `κ(a)` at a
-primitive level `t′ = η`), from `prde 0 [a, η]`; unique, since `η ∉ K′`. -/
+primitive level `t′ = η`), from `prde 0 [a, η]`; unique, since `η ∉ K′`. The constant solutions
+are found over all the constants (`constNull`), as `v` may need irrational ones even when `c` is
+rational; `c` is then the rational root of `c₀ X + c₁`, if any. -/
 def primK (P : RischOps α) (η a : α) : Option ℚ :=
   let r := P.prde P.O.zero [a, η]
-  ((P.ratNull (2 + r.1.length) r.2).find? fun v ↦ v.headD 0 ≠ 0).map fun v ↦
-    -(v.getD 1 0) / v.headD 0
+  match (constNull P.O (2 + r.1.length) r.2).find? fun v ↦ !P.O.isZero (v.getD 0 P.O.zero) with
+  | some v => (P.ratRoots [v.getD 1 P.O.zero, v.getD 0 P.O.zero]).head?
+  | none => none
 
 /-- **The bounds** `N` (weighted degree of `Z` at infinity), `μ` (order of the pole at `t`,
 exponential levels) and `Bi` (at the poles of `f`). -/

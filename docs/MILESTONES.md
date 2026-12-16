@@ -222,3 +222,12 @@ parallel with 1.5–1.8.
   as Raab's method, are done).** Type an integral; an animation shows the algorithm running on
   it: the tower being built, each reduction, the residues, the RDE calls. It would build on the
   coverage chart's nodes. No work on it before then.
+- **Long term: Risch over other kinds of fields.** Which field properties the algorithm really
+  needs: whether factoring is needed, whether full zero testing is needed, and whether it extends
+  to fields such as algebraic periods or exponential periods (with weaker zero testing), dual
+  numbers or split-complex numbers. No work on it before the main algorithm is done.
+- **Before the next speed or profiling pass: a benchmark corpus of hard integrals.** Collect
+  integrals people actually ask about: Rubi's test suite, published lists of hard integrals (such
+  as the ones that found the FriCAS bug), and top-rated integration questions on MathOverflow and
+  Math Stack Exchange. Check each source's license before copying any test data into the repo.
+  This gives the profiling more coverage and tunes the tool to integrals people care about.

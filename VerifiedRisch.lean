@@ -284,3 +284,4 @@ import VerifiedRisch.R2InfStep
 import VerifiedRisch.R2InfElim
 import VerifiedRisch.R2InfRun
 import VerifiedRisch.SeidLocal
+import VerifiedRisch.SeidPlace

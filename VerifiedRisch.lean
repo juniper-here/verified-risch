@@ -262,6 +262,8 @@ import VerifiedRisch.R2ResRoot
 import VerifiedRisch.R2ResRootDet
 import VerifiedRisch.R2ResPolyNe
 import VerifiedRisch.R2ResInv
+import VerifiedRisch.T3BasisLoc
+import VerifiedRisch.T3Bridge
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

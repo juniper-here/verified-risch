@@ -69,6 +69,34 @@ theorem not_noNewConst_prim (η c : K) (hc : c′ = η) : ¬NoNewConst (C η) :=
 lemma noNewConst_prim_iff (η : K) : NoNewConst (C η) ↔ ∀ y : K, y′ ≠ η :=
   ⟨fun h y hy ↦ not_noNewConst_prim η y hy h, noNewConst_prim η⟩
 
+omit [CharZero K] in
+/-- At an exponential level with no `n η` a logarithmic derivative, the only polynomials `P`
+with `P / tⁿ` constant are `c tⁿ`. -/
+lemma exp_polyConst (η : K)
+    (hη : ∀ (m : ℤ) (y : K), m ≠ 0 → y ≠ 0 → logDeriv y ≠ m * η) :
+    letI : Differential K[X] := polynomialOfDeriv (C η * X)
+    ∀ (P : K[X]) (n : ℕ), P′ * X ^ n = P * (X ^ n)′ → ∃ e : K, P = C e * X ^ n := by
+  let _ : Differential K[X] := polynomialOfDeriv (C η * X)
+  have hD : ∀ P : K[X], P′ = implicitDeriv (C η * X) P := fun _ ↦ rfl
+  intro P n h
+  refine ⟨P.coeff n, ?_⟩
+  have hP : implicitDeriv (C η * X) P = C (n * η) * P := by
+    rw [hD, hD, deriv_X_pow] at h
+    apply mul_right_cancel₀ (pow_ne_zero n (X_ne_zero (R := K)))
+    rw [h]; ring
+  ext j
+  rw [coeff_C_mul, coeff_X_pow]
+  split_ifs with hjn
+  · rw [hjn, mul_one]
+  rw [mul_zero]
+  by_contra hne
+  have hc := congrArg (fun Q : K[X] ↦ Q.coeff j) hP
+  simp only [coeff_implicitDeriv_C_mul_X, coeff_C_mul] at hc
+  refine hη ((n : ℤ) - j) (P.coeff j) (sub_ne_zero.2 (by exact_mod_cast Ne.symm hjn)) hne ?_
+  rw [logDeriv, div_eq_iff hne]
+  push_cast
+  linear_combination hc
+
 /-- **Exponential level, no new constants.** -/
 theorem noNewConst_exp (η : K)
     (hη : ∀ (m : ℤ) (y : K), m ≠ 0 → y ≠ 0 → logDeriv y ≠ m * η) : NoNewConst (C η * X) := by
@@ -77,25 +105,7 @@ theorem noNewConst_exp (η : K)
   have _ : DifferentialAlgebra K[X] (RatFunc K) := differentialAlgebra_ofFractionRing _ _
   intro f hf
   have hD : ∀ P : K[X], P′ = implicitDeriv (C η * X) P := fun _ ↦ rfl
-  have hconstP : ∀ (P : K[X]) (n : ℕ), P′ * X ^ n = P * (X ^ n)′ → ∃ e : K, P = C e * X ^ n := by
-    intro P n h
-    refine ⟨P.coeff n, ?_⟩
-    have hP : implicitDeriv (C η * X) P = C (n * η) * P := by
-      rw [hD, hD, deriv_X_pow] at h
-      apply mul_right_cancel₀ (pow_ne_zero n (X_ne_zero (R := K)))
-      rw [h]; ring
-    ext j
-    rw [coeff_C_mul, coeff_X_pow]
-    split_ifs with hjn
-    · rw [hjn, mul_one]
-    rw [mul_zero]
-    by_contra hne
-    have hc := congrArg (fun Q : K[X] ↦ Q.coeff j) hP
-    simp only [coeff_implicitDeriv_C_mul_X, coeff_C_mul] at hc
-    refine hη ((n : ℤ) - j) (P.coeff j) (sub_ne_zero.2 (by exact_mod_cast Ne.symm hjn)) hne ?_
-    rw [logDeriv, div_eq_iff hne]
-    push_cast
-    linear_combination hc
+  have hconstP := exp_polyConst η hη
   obtain ⟨e, he⟩ := constant_of_exponential (K := RatFunc K) η hD hconstP f hf
   exact ⟨e, by rw [he, algebraMap_C_eq]⟩
 

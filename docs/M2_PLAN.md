@@ -325,6 +325,20 @@ proved Puiseux layer that the mixed case needs anyway.
      work with `prdeCurveR2` against about 60 s with `prdeCurve` (`lake env lean` run time 6.5 s
      against 65 s, about 5 s of which is loading).
      Next: the proofs of `rdeBounds` and `rdeAuto` at general levels.
+   - Proof plan for general levels (2026-12-16). `infPrde` has the shape of milestone 1's
+     `polyPrde` (proved in `PolyPrdeSpec`/`PolyPrdeComplete`), with vectors in the basis `w` in
+     place of coefficients and an oracle in the residue algebra `R̄` in place of `K`'s `prde`, so
+     its proofs follow those. In order:
+     (A) foundations: `thetaD_spec` for any `t′ = w` (now only `w = 1`), then `derivMat_spec`
+         (`E wᵢ′ = Σⱼ Mᵢⱼ wⱼ`, from `elDeriv_spec` and `toW_spec`); step 5's proofs need it too;
+     (B) soundness of `infPrde`: the value of `resid` is the coordinates of
+         `E (a Y′ + b Y − Σ cₘ Gₘ)`, `elimC` keeps the solutions, and the final rows hold every
+         coordinate, so parameters meeting the rows give a solution (no bound or oracle needed);
+     (C) completeness of `infPrde` given `N` and an oracle meeting `PRDESpec` in `R̄`: the
+         top-down invariant (`coefInf` reads the coefficient of `t^(j+δ)` at infinity);
+     (D) the oracles: `splitPrde`, `constPrde`, `curvePrde` (recursive), `ramPrde`, `xOracle`
+         (the fuel of `primElt` needs a bound making it complete);
+     (E) `rdeBounds` (Bronstein Props. 3.3–3.5) and the denominator `Q`, then `rdeAuto_spec`.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

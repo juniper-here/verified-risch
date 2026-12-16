@@ -91,9 +91,7 @@ open IntermediateField
 
 set_option linter.unusedSectionVars false
 
-variable {K' : Type*} [Field K'] [CharZero K']
-variable {C L : Type*} [Field C] [CharZero C] [Field L] [CharZero L] [Algebra C L]
-variable [Differential C] [Differential L] [DifferentialAlgebra C L] [Algebra C K']
+variable {K' : Type*} [Field K'] {C L : Type*} [Field C] [Field L] [Algebra C L] [Algebra C K']
 
 /-- A polynomial in `x` as an element of the function field. -/
 noncomputable abbrev pE (S : CurveData C L) (p : C[X]) : C⟮S.x⟯⟮S.y⟯ := ⟨aeval S.x p, S.aeval_mem p⟩
@@ -105,6 +103,9 @@ lemma emb_pE (S : CurveData C L) (β : Br S K') (p : C[X]) :
 lemma pE_ne_zero (S : CurveData C L) {p : C[X]} (hp : p ≠ 0) : pE S p ≠ 0 := fun h ↦ hp <| by
   have h1 := congrArg Subtype.val h
   exact (transcendental_iff_injective.1 S.htr) (by simpa using h1)
+
+variable [CharZero K'] [CharZero C] [CharZero L]
+variable [Differential C] [Differential L] [DifferentialAlgebra C L]
 
 /-- **The ansatz bound at a finite branch.** If `Z′ + (fa/fq) Z = G` with `H G` integral there,
 then `Z g fq^Bi` has no pole along the branch, for `g = s H + t H′` and `Bi` bounding the

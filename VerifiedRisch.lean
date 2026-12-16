@@ -303,3 +303,5 @@ import VerifiedRisch.ResDeriv
 import VerifiedRisch.R2ResPlace
 import VerifiedRisch.R2BoundT
 import VerifiedRisch.R2BoundAssemble
+import VerifiedRisch.R2BoundDen
+import VerifiedRisch.R2BoundAuto

@@ -1,7 +1,7 @@
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2Sem
 import VerifiedRisch.R2Bound
-import RischTragerBronstein.Curves.IntBasisLog
+import VerifiedRisch.R2Places
 
 /-!
 # From our curve data to RTB's curves and branches (milestone 2, bridge)
@@ -14,6 +14,7 @@ Our setting (`Setup`): a field `L` over `K[t]` with `θ^(k+1) = -(f_0 + ⋯ + f_
 * an element of `K(x)(θ)` is integral over `K[t]` exactly when it has no pole along any branch
   above any finite point (`isIntegral_iff_regular`, RTB's `integral_of_regular` and
   `regularFinite_of_integral`);
+* the same with orders along branches (`isIntegral_iff_regAll`, `R2Places`);
 * so the order that Round 2 returns is exactly the set of elements with no finite pole
   (`intBasisT_regular`).
 -/
@@ -118,6 +119,15 @@ theorem Setup.isIntegral_iff_regular (v : K⟮(S.curve fs).x⟯⟮(S.curve fs).y
     obtain ⟨P, hP, hev⟩ := (S.curve fs).integral_of_regular v h
     exact ⟨P, hP, (map_aeval_t P _).symm.trans hev⟩
 
+/-- **Integral over `K[t]` ⇔ order `≥ 0` along every finite branch** (`Curves.Br`: any Laurent
+series root of `F(a + Tᴺ, Y)`). -/
+theorem Setup.isIntegral_iff_regAll (v : K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯) :
+    IsIntegral K[X] (v : L) ↔ RegAll K' v := by
+  classical
+  rw [← Curves.isIntegral_iff_regAll K' v]
+  exact ⟨fun ⟨P, hP, hev⟩ ↦ ⟨P, hP, (map_aeval_t P _).trans hev⟩,
+    fun ⟨P, hP, hev⟩ ↦ ⟨P, hP, (map_aeval_t P _).symm.trans hev⟩⟩
+
 /-- The same for the elements our code computes with. -/
 theorem Setup.esem_isIntegral_iff (a : El α) :
     IsIntegral K[X] (esem M θ k a) ↔
@@ -133,8 +143,8 @@ theorem Setup.intBasisT_regular
     (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ))) :
     ∃ o, intBasisT O (k + 1) fs = some o ∧ Good M k o ∧
       ∀ v : K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯,
-        (v : L) ∈ ordOf M θ k o ↔ (S.curve fs).RegularFinite K' v := by
+        (v : L) ∈ ordOf M θ k o ↔ RegAll K' v := by
   obtain ⟨o, ho, hg, hmem⟩ := intBasisT_spec F S hsp
-  exact ⟨o, ho, hg, fun v ↦ (hmem v).trans (S.isIntegral_iff_regular fs K' v)⟩
+  exact ⟨o, ho, hg, fun v ↦ (hmem v).trans (S.isIntegral_iff_regAll fs K' v)⟩
 
 end VerifiedRisch.R2

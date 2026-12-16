@@ -368,6 +368,10 @@ declaration that uses one and fails on an unrecorded gap.
 - **Abhyankar** (the user's decision, 2026-12-16: a hypothesis until revisited, not an axiom):
   some `t = s^E` with `E` dividing `lcm(1, …, n)` makes the residue algebra at infinity reduced,
   so `xOracle` finds `E`.
+- **PrimInf** (the user's decision, 2026-12-16: a hypothesis for now): at a primitive level
+  `t′ = η`, the degree bound at infinity for `Z′ + (fa/fq) Z = G` (`R2BoundInfPrim.PrimInfBound`,
+  Bronstein 1990, Prop. 3.5). Infinity is a special place there (`z′ = −η z²`); the planned proof
+  takes traces of the leading relation over `K`, through norms over `K[ε]/ε²` on `O_v/z²O_v`.
 - **Seidenberg** is to be proved now, not assumed: differentiating creates no pole at infinity,
   so the derivation matrix in the basis `w̃` has no pole there (`hM` in `iStep_complete`).
 

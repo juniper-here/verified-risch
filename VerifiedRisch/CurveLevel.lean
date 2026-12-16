@@ -1,5 +1,4 @@
-import VerifiedRisch.CurveLdr
-import VerifiedRisch.AlgConst
+import VerifiedRisch.CurvePrdeR2
 
 /-!
 # The curve as a level of the tower
@@ -26,7 +25,7 @@ variable {f : CPoly ℚ} [Fact (Irreducible (toPoly f))] {C0 : Curves.CurveProb 
 def curveOps (hS : C0.shapeOK = true) (habs : AbsIrr f C0) : RischOps (GPoly (GFrac (NFK.NF f))) where
   O := OL f C0
   integrate := curveIntegrate hS habs
-  prde := prdeCurve f C0 hS
+  prde := prdeCurveR2 f C0 hS
   logDerivRel := ldrCurve hS habs
   intRoots := algIntRoots (xOps (nfOps f)) (fxCode f C0)
   ratRoots := algRatRoots (xOps (nfOps f)) (fxCode f C0)
@@ -67,7 +66,7 @@ noncomputable def curveField (hS : C0.shapeOK = true) (habs : AbsIrr f C0) :
   prde_spec := by
     have : Fact (FbarX f C0).Monic := ⟨fbarX_monic hS⟩
     have : Fact (Irreducible (FbarX f C0)) := ⟨fbarX_irreducible hS habs⟩
-    exact prdeCurve_spec hS habs
+    exact prdeCurveR2_spec hS habs
   ldrOk := IsEC (LC f C0)
   ldrOk_add _ _ := isEC_add
   ldrOk_csmul c _ hc e := isEC_csmul c hc e

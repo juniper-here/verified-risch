@@ -178,11 +178,40 @@ proved Puiseux layer that the mixed case needs anyway.
          denominators at most `n` (RTB's `IntBasisAnn` proves a version of this).
        - The torsion bound is the large part: which multiples of the residue divisor to test.
          RTB's `torsion_bound_unram` combines two "prime steps" (reduction modulo `p`), proved
-         only for unramified divisors with points in `C`, in its own formats. A general bound needs
+         only for unramified divisors with points in `C`, in its own formats (but see the plan below:
+         RTB also has the ramified version, `prime_step_places`). A general bound needs
          the reduction of our ideal codes modulo a prime (number fields), or specialization of the
          constants first (tower levels). Until then the curve case keeps `decideEnumKW` for the
          negative answer, and positive answers come from 6d and are checked by differentiation.
        Absolute irreducibility of the curve is assumed, as in milestone 1 (`AbsIrr`) and in Trager.
+       **Torsion plan (2026-12-16, after a source search).** RTB already proves the arithmetic,
+       generically over a Henselian DVR `O`: no prime-to-`p` torsion in the kernel of reduction
+       for general curves (`kernel_no_torsionG`), the prime step for divisors at ramified places
+       (`prime_step_places`), and the two-prime dichotomy (`torsion_iff_test_places`: one
+       principality test at `m_p m_q` decides torsion). Over `ℚ` it also proves that good primes,
+       base fibres and the multipliers `m_p` exist (`NonTorsFinal`, `NonTorsExist*`,
+       `PlacePrimeExist*`, `exists_basepointsR`), in its own formats (`CurveProb ℚ`, `NF M`). So
+       nothing here needs Weil's bound or abelian-variety theory: `m_p` is found by testing
+       multiples over `F_p` (the class group there is finite, Stichtenoth Prop. 5.1.3), and the
+       sources (Trager 1984 ch. 6 §2, Bronstein 1990 Props 1.16–1.17) only cite the injectivity
+       theorem that RTB proves. Steps:
+       - T1. The statement: for an ideal code `Γ` of degree 0, `torsOrd Γ` returns `some m` with
+         `m Γ` principal exactly when some multiple is, `none` otherwise, and halts.
+       - T2. Finish the bridge: principality of our ideal codes ⇔ RTB's `princTest` on branches
+         (orders `n_β`, `rr_eq_zero`, `principal_iff_test`). Only the easy direction of
+         Cor. 1.4.12(c) is needed.
+       - T3. Constants a number field: reduce our `Setup`, basis and place representatives modulo
+         `p`, check them with RTB's `primeCheck`/`PlaceCert.primeCheck` (`hstep_places_of_prime`),
+         search `m_p`, then a second prime. Halting needs "all but finitely many primes are good"
+         for our data: first decide whether RTB's existence theorems transport to our format, or
+         whether to re-prove it (each check is "finitely many fixed elements are `p`-units").
+       - T4. Tower levels (step 8): the constants of the curve are a function field `k` over a
+         number field. Specialize the transcendentals of `k` one at a time at integers, over the
+         DVR `K[[u]]` (Henselian, residue characteristic 0). Every integer is a unit there, so
+         `prime_step_places` with any two primes gives full injectivity: one good specialization
+         gives the exact order, then T3. Good values: all but finitely many integers (finitely
+         many nonzero polynomials must not vanish). Davenport 1981 (Gauss–Manin) and the
+         one-prime variant (Katz 1981) are alternatives we don't need.
 7. The Risch equation on a curve over K(t) (Bronstein 1990, pp. 161–170).
    Read 2026-12-16. Bronstein bounds `ν_p(z)` at every place from `ν_p(f)`, `min ν_p(gᵢ)` and
    the ramification index (Props 3.3–3.5; the case `ν_p(f) = −r` needs the residue of `f` at `p`,

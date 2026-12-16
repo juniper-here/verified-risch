@@ -258,3 +258,5 @@ import VerifiedRisch.R2CheckSpec
 import VerifiedRisch.R2Places
 import VerifiedRisch.R2Bridge
 import VerifiedRisch.R2AnsFin
+import VerifiedRisch.R2AnsInf
+import VerifiedRisch.R2AnsBi

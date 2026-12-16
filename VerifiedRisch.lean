@@ -310,3 +310,5 @@ import VerifiedRisch.R2BoundInfExp
 import VerifiedRisch.R2BoundInfG
 import VerifiedRisch.R2BoundCoord
 import VerifiedRisch.R2BoundInfPrim
+import VerifiedRisch.R2AutoInf
+import VerifiedRisch.R2AutoComplete

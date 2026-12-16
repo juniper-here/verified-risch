@@ -218,3 +218,7 @@ parallel with 1.5–1.8.
   the fallback) and any
   remaining "try, else fall back" step. Fraction reduction already qualifies: `normFrac` is
   proved to return lowest terms (`normFrac_spec`), with no run-time check.
+- **Much later: a live, animated diagram (after the main code and all main stretch goals, such
+  as Raab's method, are done).** Type an integral; an animation shows the algorithm running on
+  it: the tower being built, each reduction, the residues, the RDE calls. It would build on the
+  coverage chart's nodes. No work on it before then.

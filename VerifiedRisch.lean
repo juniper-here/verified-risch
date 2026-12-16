@@ -256,6 +256,7 @@ import VerifiedRisch.R2ToW
 import VerifiedRisch.R2Moeb
 import VerifiedRisch.R2OneW
 import VerifiedRisch.R2Ramif
+import VerifiedRisch.R2ResOrd
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

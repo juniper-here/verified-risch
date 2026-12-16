@@ -213,10 +213,11 @@ proved Puiseux layer that the mixed case needs anyway.
          `w₀ = 1`, so `resIdeal` now takes the coordinates of `1` (`oneW`, `elt_oneW`, done);
          the code spec `fracI_resIdeal` is done, the branch orders are next;
          (d) `ord_β (Ō : J_r) = −ord_β J_r`: an element `Hᵏ/D` with `H = D′^d Q(G/D′)`,
-         `Q = resPoly/(Z − r)^m`, using (e);
+         `Q = resPoly/(Z − r)^m`, using (e) (the witness is done: `exists_inv_witness`,
+         `resPoly_ne_zero`; the assembly needs the normal form of a full-rank ideal);
          (e) every value `G/D′` at a branch above a root of `D` is a root of `resPoly` (the
          evaluation at the branch is an eigen-covector of `Z D′ − G` on `Ō/DŌ`); the final
-         theorem needs this anyway (the residues found are all the residues);
+         theorem needs this anyway (the residues found are all the residues; done: `resPoly_root`);
          (f) run the same code with constants in `K̄` (`CField` along the embedding), so a
          torsion witness `u` over `K̄` needs no Galois descent.
        - T3. Constants a number field: reduce our `Setup`, basis and place representatives modulo
@@ -233,6 +234,30 @@ proved Puiseux layer that the mixed case needs anyway.
          coordinates in the field (RTB proves this only for curves over `ℚ`, `NonTorsFinal`, by
          adjoining the fibre coordinates; the field can grow by a degree up to `n^g`), and the
          bridge T2.
+         Design (2026-12-16, 20:30). Base fibres over a number field are already proved
+         (`CurveNonTors`: `certExistsK_of_inf0`, `exists_valid_nf`; `CurveMob`:
+         `certExistsK_of_curve`), so the curve search halts today, by enumerating all
+         certificates. T3 replaces the enumeration by computing each certificate; what is left is
+         that each computed certificate passes once a search parameter is large:
+         T3a. The global certificate `T` from our integral basis (Round 2, normal at infinity),
+         converted to RTB's `IntBasisCert`; it passes `ibCheck`/`normCheck` at large precision by
+         `basisCheckAt_complete` and `basisCheckInfS_complete`, given `RegAt`/`IndepAt` and
+         `PoleBd`/`IndepInf` from our branch orders (the T2 branch bridge); left inverses by
+         `linSolve` (complete).
+         T3b. The place certificate `Pc` of the residue divisor (`autoPlaceCert`) over a field with
+         the roots of unity of the ramification indices; it passes `PlaceCert.check` at large
+         precision (`assemble_check`, `rootCheck_of_root`), and its `Γ` is our divisor (T2).
+         T3c. The data at a prime `p`: base points modulo `p` from integer abscissas (searched,
+         with the choice of the first root in each fibre), the non-speciality and determinant
+         certificates by `linSolve`, and `m_p` by `autoPlaceData` (complete: RTB's
+         `autoPlaceData_isSome`, independent of the precision by `exists_placeWit_ext`). They pass
+         at all large `p`: the reductions of the characteristic-0 base data of `exists_char0Base`
+         are among the candidates, and `evG_goodBase`/`evG_goodPl` make them good.
+         T3d. The decision: the field loop also adjoins the roots of unity and the branch data
+         above the residue support; a search over `N` (primes, abscissas, precisions up to `N`)
+         halts by T3a–c; then `torsion_iff_test_places` with `hstep_places_of_prime` at `p`, `q`
+         reduces torsion to one test at `m_p m_q c`, which `logPart` runs with `princGen` (T2).
+         The curve route then no longer needs `decideEnumKW`.
        - T4. Tower levels (step 8): the constants of the curve are a function field `k` over a
          number field. Specialize the transcendentals of `k` one at a time at integers, over the
          DVR `K[[u]]` (Henselian, residue characteristic 0). Every integer is a unit there, so

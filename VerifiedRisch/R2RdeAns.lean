@@ -6,15 +6,17 @@ import VerifiedRisch.R2InfRde
 Over the constants (`K = C`, `t = x`, `x′ = 1`) the unknown coefficients are constants, so with
 the bounds of `rdeBounds` the equation `Z′ + f Z = Σ cₘ gₘ` is linear algebra over `C`:
 
+* the bounds `N` and `Bi` (`ansBounds`, as `rdeBounds` but with `κ(a) = a`);
 * `Q = gcd(H, H′) · fq^Bi` (`ansQ`), `H` the common denominator of the `gₘ` in the integral basis
   `w` and `fq` the denominator of `f`: `Q Z` is integral (Bronstein 1990, Prop. 3.3);
 * `Z = Σ pᵢ wᵢ / Q` with `deg pᵢ ≤ N + deg Q + eᵢ` (`ansHs`), `w` normal at infinity with
-  exponents `e` and `N` the bound at infinity (Prop. 3.5);
+  exponents `e`;
 * the conditions on `(c, d)` for `Σ dₖ (hₖ′ + f hₖ) − Σ cₘ gₘ = 0`: the coefficients of `xᵖ θⁱ`
   over a common denominator (`elRows`).
 
 This replaces milestone 1's ansatz (`prdeCurve`), whose denominator carries the discriminant and
-whose degree bound is far larger. No proofs yet.
+whose degree bound is far larger. Proofs: `R2AnsFin`, `R2AnsInf`, `R2AnsBi`, `R2AnsSpan`,
+`R2AnsOrd` so far.
 -/
 
 namespace VerifiedRisch.R2
@@ -44,13 +46,24 @@ def elRows (cols : List (El α)) : List (List α) :=
   (List.range n).flatMap fun i ↦ (List.range L).map fun p ↦
     nums.map fun r ↦ (r.getD i []).getD p O.zero
 
+/-- The bounds over the constants: `N` at infinity (Prop. 3.5) and `Bi` at the poles of `f`.
+Over the constants `κ(a) = a` (`a` the coefficient of `t⁻¹` in `f`), so the bound from `a` is the
+rational root of `X + a`, found by `ratRoots`, which is complete. -/
+def ansBounds (P : RischOps α) (o : Ord α) (e : List ℤ) (fr : GPoly α × GPoly α)
+    (gs : List (El α)) : ℤ × ℕ :=
+  let O := P.O
+  let r := normFrac O fr
+  let wg := (gs.map (toW O n o)).foldl (fun m q ↦ max m (wdegEl O n e q)) 0
+  let Bi := ratRootBound P (indNorm O r.2 r.1 (GPoly.derivT O (ktW O false O.one) r.2))
+  (max (wg + 1) (ratRootBound P [coefM1 O r.1 r.2, O.one] : ℤ), Bi)
+
 /-- **The parametric Risch equation on a curve over the constants**: the basis `hs` of the
 ansatz and the conditions on `(c, d)` (`Z = Σ dₖ hₖ`). -/
 def prdeAns (P : RischOps α) (o : Ord α) (e : List ℤ) (fr : GPoly α × GPoly α)
     (gs : List (El α)) : List (El α) × List (List α) :=
   let O := P.O
-  let B := rdeBounds n P false O.one o e fr gs
-  let Q := ansQ O n o fr gs B.2.2
+  let B := ansBounds n P o e fr gs
+  let Q := ansQ O n o fr gs B.2
   let hs := ansHs O n o e Q B.1
   let w := ktW O false O.one
   let tD := thetaD O n fs w

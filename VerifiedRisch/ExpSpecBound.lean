@@ -116,4 +116,53 @@ theorem expSpecBound_spec_neg (b : K)
   have := expSpecBound_spec_hom (-b) hom g0 res hres r hr e he
   rwa [show g0 - r * -b = g0 + r * b by ring] at this
 
+/-- **The pole order at `t` is read off `logDerivRel`.** If `n (−g₀) = u′/u + c η` with integers
+`n ≠ 0`, `c`, and no `j η` (`j ≠ 0`) is a logarithmic derivative, then `logDerivRel (−g₀) [η]`
+returns a relation `n' (−g₀) = u₁′/u₁ + c' η` with `c'/n' = c/n`. -/
+theorem logDerivRel_ratio (η : K)
+    (hη : ∀ (j : ℤ) (y : K), j ≠ 0 → y ≠ 0 → logDeriv y ≠ j * η) (g0 : K)
+    (res : Option (ℤ × List ℚ × K)) (hres : LogDerivRelSpec (-g0) [η] res) (n c : ℤ) (hn : n ≠ 0)
+    (u : K) (hu : u ≠ 0) (h : (n : K) * -g0 = logDeriv u + c * η) :
+    ∃ x, res = some x ∧ x.2.1.headD 0 / (x.1 : ℚ) = c / n := by
+  cases res with
+  | none =>
+    exact absurd ⟨hn, rfl, hu, by simpa [combo_cons, combo_nil_left] using h⟩
+      (hres n [(c : ℚ)] u)
+  | some x =>
+    obtain ⟨n', cs, u'⟩ := x
+    obtain ⟨hn', hlen, hu', hrel⟩ := hres
+    obtain ⟨c', rfl⟩ : ∃ c', cs = [c'] := by
+      match cs, hlen with
+      | [c'], _ => exact ⟨c', rfl⟩
+    simp only [List.map_cons, List.map_nil, combo_cons, combo_nil_left, add_zero] at hrel
+    refine ⟨_, rfl, ?_⟩
+    simp only [List.headD_cons]
+    set q := c'.den
+    set p := c'.num
+    have hcq : (c' : K) * (q : K) = (p : K) := by
+      have := Rat.mul_den_eq_num c'
+      exact_mod_cast congrArg (fun x : ℚ ↦ (x : K)) this
+    set z := u ^ (n' * q) / u' ^ (n * q)
+    have hz : z ≠ 0 := div_ne_zero (zpow_ne_zero _ hu) (zpow_ne_zero _ hu')
+    have hlz : logDeriv z = ((n * p - n' * q * c : ℤ) : K) * η := by
+      rw [logDeriv_div _ _ (zpow_ne_zero _ hu) (zpow_ne_zero _ hu'), logDeriv_zpow' u hu,
+        logDeriv_zpow' u' hu']
+      have h1 : logDeriv u = n * -g0 - c * η := by rw [h]; ring
+      have h2 : logDeriv u' = n' * -g0 - c' * η := by rw [hrel]; ring
+      rw [h1, h2]
+      push_cast
+      linear_combination (n : K) * η * hcq
+    have hj : n * p - n' * q * c = 0 := by
+      by_contra hj
+      exact hη _ z hj hz hlz
+    have hq0 : (q : ℚ) ≠ 0 := by exact_mod_cast c'.den_nz
+    have hn0 : (n : ℚ) ≠ 0 := by exact_mod_cast hn
+    have hn0' : (n' : ℚ) ≠ 0 := by exact_mod_cast hn'
+    have hcq' : c' * q = p := Rat.mul_den_eq_num c'
+    have hj' : (n : ℚ) * p - n' * q * c = 0 := by exact_mod_cast hj
+    rw [div_eq_div_iff hn0' hn0]
+    rw [← hcq'] at hj'
+    apply mul_left_cancel₀ hq0
+    linear_combination hj'
+
 end VerifiedRisch

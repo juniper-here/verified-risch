@@ -484,7 +484,9 @@ proved Puiseux layer that the mixed case needs anyway.
    Risk: (a) is wiring once steps 5–7 and T1–T4 are proved. (b): unprovable risk low to
    medium (standard results); time risk high, 7–10 days on top of (a), mostly the split loop at
    infinity and its proofs. First de-risking step: a code prototype of that loop on
-   `∫ exp(√(log x))`.
+   `∫ exp(√(log x))`. Done 2026-12-16 (scratch, not committed): idempotents lifted mod
+   `z^N` by Newton, per-component bounds, one shared linear system; on `θ² = t² + 1`,
+   `t = eˣ` it found the two components and the solution `Y = θ`.
 
 Root finding in number fields (2026-12-15): `rootsF` (`RootsFast.lean`) first guesses the roots by
 p-adic lifting at a prime where the field's polynomial splits (`PadicCands.lean`, untrusted),
@@ -517,6 +519,22 @@ declaration that uses one and fails on an unrecorded gap.
   `t′ = η`, the degree bound at infinity for `Z′ + (fa/fq) Z = G` (`R2BoundInfPrim.PrimInfBound`,
   Bronstein 1990, Prop. 3.5). Infinity is a special place there (`z′ = −η z²`); the planned proof
   takes traces of the leading relation over `K`, through norms over `K[ε]/ε²` on `O_v/z²O_v`.
+  Proof plan (2026-12-16, replaces that one; global, no completions). Work in `F = L` seen over
+  `z = 1/t` (`AtInf`), `B` the integral closure of `K[z]`, `v` a place over `z` with
+  `v(z) = e`, `Z` with a pole of order `M` at `v`, `M > e (wg + 1)`.
+  (1) `u = Zᵉ z^M` is a unit at `v` and `u′/u = e (G/Z − f) − M η z` (`logDeriv_special` with
+  `p₀ = z`, `z′ = −η z²`). If `f` has a pole at infinity this has a pole and the others do not:
+  impossible. Otherwise `f = a z + O(z²)` and `u′/u + c z` has order `≥ e + 1`, `c = e a + M η`.
+  (2) Descent: by the Chinese remainder theorem in `B`, `U ∈ B` with `U ≡ u` at `v` and
+  `U ≡ 1` at the other places over `z` (to order `2e + 1`), and `E ∈ B` with `E ≡ 1` at `v`,
+  `E ≡ 0` at the others. Then `Y = U′/U + c z E` has `Y/z` in every maximal ideal over `z`, so
+  `Tr(Y) ∈ z² K[z]_(z)` (trace of a nilpotent matrix mod `z`), and `Tr(E) ≡ d` mod `z` with
+  `d > 0` (trace of an idempotent, `LinearMap.IsProj.trace`). RTB's `trace_logDeriv` over
+  `K(z)`: `Tr(U′/U) = P′/P`, `P = N(U) ∈ K[z]`, `P(0) ≠ 0`. Comparing the coefficients of `z⁰`
+  and `z¹` (`z′ = −η z²` does not reach them): `(p₁/p₀)′ = −d c`, so
+  `a = −(M/e) η − (p₁/(d e p₀))′`, and the hypothesis on `κ(a)` gives `M/e ≤ N`.
+  Plumbing: `FractionRing.liftAlgebra`, a derivation on `K(z)` pulled back from `F`,
+  `Algebra.trace_localization` / `norm_localization`, `B` free over `K[z]` (PID).
 - **Not a tagged gap, but not proved yet**: the completeness theorems (`rdeAuto_complete_of`)
   take the oracle's specification `OSpec` (`hO`) as a hypothesis. Proving it for `xOracle` is
   step (D): `splitPrde`, `constPrde`, `curvePrde` (recursive, by induction on the tower),

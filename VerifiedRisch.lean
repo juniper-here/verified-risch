@@ -266,3 +266,4 @@ import VerifiedRisch.R2AnsOrd
 import VerifiedRisch.R2AnsCode
 import VerifiedRisch.R2AnsHs
 import VerifiedRisch.R2AnsAsm
+import VerifiedRisch.R2AnsCols

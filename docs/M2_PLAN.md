@@ -149,6 +149,12 @@ proved Puiseux layer that the mixed case needs anyway.
        number field, by reduction at two primes (RTB proves the two-primes bound in its branch
        model, `torsion_bound_unram`); over a function field, by specialization first. Open: the
        bridge from ideals to valuations at places, which the negative answers need.
+       Bridge, first part done (2026-12-16, `R2Bridge`, `R2Places`): our `Setup` is an RTB
+       `CurveData` (`Setup.curve`); every `El` lies in `K(x)(θ)` (`esem_mem`); orders along finite
+       branches (`Curves.Br.ord`: multiplicative, ultrametric, `≥ 0` on `K[x]`); integral over
+       `K[t]` ⇔ order `≥ 0` on every finite branch (`isIntegral_iff_regAll`); so Round 2 returns
+       exactly the elements with no finite pole (`intBasisT_regular`); and for invertible ideals,
+       `x ∈ I` ⇔ `x J ⊆ Ō` (`mem_iff_mul_mem`). Left: the principal-divisor criterion, with 6e.
        Survey (2026-12-16). The negative answer has two separate parts.
        - The bridge, through RTB's branches (generic over the constant field `C`, with `K ⊇ C`
          algebraically closed of characteristic 0): `branches_at` (Newton–Puiseux, `x ↦ a + Tᴺ`),
@@ -200,7 +206,11 @@ seconds together (about 7 minutes each before). `∫ log(x)·√(x³ + 1)` still
 minutes. Profiled 2026-12-16: the exhaustive search is never reached; the time goes to the
 curve's Risch-equation solver (`prdeCurve`, the generous linear-system ansatz of milestone 1),
 about 2 minutes per call on this curve and called several times (the residue bound is also
-recomputed for every basis element). Step 7 replaces that solver.
+recomputed for every basis element). Fixed 2026-12-16: the solver recomputed its ansatz
+denominator (about 3 s, mostly the residue bound) for each of the 34 basis elements; computed once,
+and with `comDen` now taking a least common multiple instead of a product, `∫ log(x)·√(x³ + 1)`
+answers "not elementary" in about a minute. Step 7 is still needed for curves over `K(t)` (towers),
+not for speed over constants.
 
 ## Survey of RTB (step 1)
 

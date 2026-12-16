@@ -22,13 +22,14 @@ variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra
 variable {fs : Row α} (S : Setup M θ k fs)
   (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
 
-include S hsp in
-/-- **`P` is nonsingular.** -/
-lemma pMat_det_ne {oI : Ord α} {Ob : Subalgebra K[X] (AtInf L)}
-    (I : Inv M (etaInf K θ (mInf fs)) k oI Ob) : (pMat M fs k oI.2).det ≠ 0 := by
+omit [Algebra.IsSeparable F L] in
+/-- **`P` is nonsingular** when the basis at infinity is independent over `K(t)`. -/
+lemma pMat_det_ne_of {oI : Ord α} (hd : toPoly M oI.1 ≠ 0)
+    (hli : ∀ g : Fin (k + 1) → F,
+      ∑ j, algebraMap F L (g j) * vInf (M := M) (θ := θ) (k := k) (fs := fs) oI j = 0 →
+        ∀ j, g j = 0) : (pMat M fs k oI.2).det ≠ 0 := by
   intro h0
   obtain ⟨x, hx0, hx⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
-  have hd := I.good.d0
   have hx' : ∀ l, ∑ j, x j * pMat M fs k oI.2 j l = 0 := fun l ↦ by
     simpa [Matrix.vecMul, dotProduct] using congrFun hx l
   have hterm : ∀ j, algebraMap F L (algebraMap K[X] F (x j) *
@@ -47,9 +48,15 @@ lemma pMat_det_ne {oI : Ord α} {Ob : Subalgebra K[X] (AtInf L)}
     simp_rw [← Finset.sum_mul, ← map_sum, hx', map_zero, zero_mul, Finset.sum_const_zero]
   apply hx0
   funext j
-  rcases mul_eq_zero.1 (vInf_li F S hsp I _ key j) with h | h
+  rcases mul_eq_zero.1 (hli _ key j) with h | h
   · exact (map_eq_zero_iff _ (IsFractionRing.injective K[X] F)).1 h
   · exact absurd h (mul_ne_zero (zMap_ne_zero hd) (pow_ne_zero _ tE_ne_zero))
+
+include S hsp in
+/-- **`P` is nonsingular.** -/
+lemma pMat_det_ne {oI : Ord α} {Ob : Subalgebra K[X] (AtInf L)}
+    (I : Inv M (etaInf K θ (mInf fs)) k oI Ob) : (pMat M fs k oI.2).det ≠ 0 :=
+  pMat_det_ne_of F I.good.d0 fun g h j ↦ vInf_li F S hsp I g h j
 
 /-- **`R = N_W adj(P)` is nonsingular.** -/
 lemma rMat_det_ne (oI oW : Ord α) (hd : toPoly M oI.1 ≠ 0) (hW : toPoly M oW.1 ≠ 0)

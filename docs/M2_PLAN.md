@@ -243,14 +243,18 @@ proved Puiseux layer that the mixed case needs anyway.
    - Done 2026-12-16: `R2InfRde.rdeT`, the whole equation `Z′ + f Z = Σ cₘ gₘ` (`f ∈ k`):
      common denominator `H` of the `gₘ`, `Z = Y/Q` with `Q = gcd(H₀, ∂H₀) t^μ`, then `infPrde`.
      Examples: `(θ/(t − 1))′` and `(θ/t)′` (with `μ = 1`) on `θ² = e²ˣ + 1`.
-   - Left for step 7: (i) an oracle for a residue algebra that does not split over `k` (for
+   - Done 2026-12-16: the bounds (`rdeBounds`, `rdeAuto`), from Bronstein's Props. 3.4–3.5
+     with `f ∈ k`. Primitive: `w(Z) ≤ max(0, w(g) + 1)` (the `t⁻¹` coefficient of `f` at
+     infinity is `0`). Exponential: a cancelling leading coefficient `c` at a special place
+     solves `c′ + (sη + f)c = 0` over the residue field; its norm gives
+     `n(−f) = v′/v + nsη` over `k`, so `k`'s own `logDerivRel (−f) [η]` finds `s` (unique, else
+     `t` would be algebraic). No principal divisors on a curve are needed (correcting the note
+     above), and the order at `t` comes from the same `s`. Example: `Z′ + Z = cθ` finds
+     `Z = e⁻ˣ = 1/t` and `c = 0`.
+   - Left for step 7: an oracle for a residue algebra that does not split over `k` (for
      `k = C(x)`, milestone 1's `prdeCurve` after converting codes; deeper levels recurse), and
-     ramification at infinity (`t = sᵉ`); (ii) the order `μ` at `t` (exp levels: the same
-     residue-algebra machinery at `t = 0`, i.e. at infinity for `1/t = exp(−η)`); (iii) the
-     degree bound `N`. In the exp case at most one degree `N` cancels (if `f + Nη′` and
-     `f + N′η′` were both log-derivatives in `R̄`, `η′` would be one too, up to `1/(N − N′)`,
-     and `t` would be algebraic over `k`), and finding it is the parametric log-derivative
-     problem on `R̄`, which on a curve needs principal divisors. So 6e comes before (iii).
+     ramification at infinity in the exp case (`t = sᵉ`, or the `+ 1` slack in the bounds once
+     the residue-algebra equation is solved in a non-reduced `R̄`). Then proofs.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

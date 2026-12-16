@@ -194,6 +194,25 @@ proved Puiseux layer that the mixed case needs anyway.
    discriminant and `(D·disc)^{Mr}` in place of the integral basis and per-place bounds), which is
    why it is slow. Both the bounds' proofs and 6e need valuations at places for our ideal codes:
    the bridge to RTB's branches (`branches_at`, `integral_of_regular`, `Curves/Ansatz.lean`).
+   Design (2026-12-16, after reading pp. 164–172). The tower case only meets `f ∈ k`: the
+   polynomial part over a primitive `t` gives `z′ = Σ cᵢ gᵢ` (`f = 0`) and over `t = exp(η)` gives
+   `z′ + l η′ z = g` (`f ∈ k`). Then Bronstein's place-by-place work becomes basis work:
+   - Finite places: `f` has no finite pole (except `t = 0` when `t = exp`), so Prop. 3.3 (ii)
+     applies everywhere: `ν_p(z) ≥ min(0, γ_p + r)`. So `D = G / rad(G)` for the denominator `G`
+     of the `gᵢ` (no factoring: `rad` by gcd), and `Z = zD` is integral. At `t = 0` (exp case)
+     the order comes from Prop. 3.4 (iii), an integer `μ` found by a Risch equation in `k`.
+   - Infinity: in the basis normal at infinity `w̃ᵢ = t^(−eᵢ) wᵢ` (step 4e), write
+     `Z = Σᵢ Σ_l x_{i,l} t^(−l) w̃ᵢ`. The derivation matrix of the `w̃ᵢ` expands in `1/t` with
+     coefficients in `k` (no Puiseux series). The coefficient of `t^(−l)` then gives, for each
+     `l` in turn, a first-order system `X′ + A X = …` over `k`, triangular in `l`. In the log case
+     `A = 0` (the matrix vanishes at infinity for a reduced basis), so these are scalar
+     integrations in `k`. In the exp case `A = η′R + S`, with `R` the residue matrix at infinity
+     (rational eigenvalues over constants, RTB's `IntBasisAnn`) and `S` from differentiating the
+     basis's coefficients in `k`. Open: whether `A` can be made triangular over `k` itself; if
+     not, this is Bronstein's per-place "cage", with scalar Risch equations over algebraic
+     extensions of `k`. The degree bounds `Bᵢ` (Props. 3.4, 3.5) come from the same expansion.
+   Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
+   equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.
 
 Root finding in number fields (2026-12-15): `rootsF` (`RootsFast.lean`) first guesses the roots by

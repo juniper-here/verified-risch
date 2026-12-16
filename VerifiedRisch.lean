@@ -226,3 +226,5 @@ import VerifiedRisch.R2NormSemL
 import VerifiedRisch.R2NormDet
 import VerifiedRisch.R2NormGamma
 import VerifiedRisch.R2Unimod
+import VerifiedRisch.R2NormRel
+import VerifiedRisch.R2NormFinal

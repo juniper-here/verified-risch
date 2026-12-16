@@ -163,8 +163,10 @@ def eCands (n : ℕ) : List ℕ :=
 variable {β : Type*} (Pi : RischOps β) (O : COps (GFrac β))
 
 /-- **The oracle at infinity for `K = k(x)`** (`x′ = ηx` or `ηx x`): `curvePrde` when `R̄` has a
-primitive element, otherwise `ramPrde` on `s = t^(1/E)` with `curvePrde` for `R̄ₛ`, for the first
-`E` in `eCands n` whose `R̄ₛ` has one; `mkR` the oracle one level down. -/
+primitive element (some `v_s`, `s ≤ n³`: over an algebraic closure the eigenvalues of `v_s`
+are polynomials in `s` of degree `< n`, so at most `n(n−1)²/2` values of `s` are bad),
+otherwise `ramPrde` on `s = t^(1/E)` with `curvePrde` for `R̄ₛ`, for the first `E` in
+`eCands n` whose `R̄ₛ` has one; `mkR` the oracle one level down. -/
 def xOracle (exp : Bool) (η : GFrac β) (expx : Bool) (ηx : β)
     (mkR : ℕ → Row β → Ord β → List ℤ → β → List (List β) → List (List β) × List (List β))
     (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) :
@@ -172,17 +174,17 @@ def xOracle (exp : Bool) (η : GFrac β) (expx : Bool) (ηx : β)
   let cand (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) :=
     (List.range (n - 1)).map fun i ↦ resTheta n O o e (i + 1)
   let c := resTable O n fs o e
-  match primEltC n O c (cand fs o e) n with
+  match primEltC n O c (cand fs o e) (n ^ 3) with
   | some _ =>
-    curvePrde n Pi O expx ηx mkR c (resOne O n o e) (inner n Pi O c (cand fs o e) n)
+    curvePrde n Pi O expx ηx mkR c (resOne O n o e) (inner n Pi O c (cand fs o e) (n ^ 3))
   | none =>
     let try1 (E : ℕ) := (ramData O n fs exp η o e E).bind fun r ↦
       let cS := resTable O n r.fsS r.oS r.eS
-      (primEltC n O cS (cand r.fsS r.oS r.eS) n).map fun _ ↦ (E, r, cS)
+      (primEltC n O cS (cand r.fsS r.oS r.eS) (n ^ 3)).map fun _ ↦ (E, r, cS)
     match (eCands n).findSome? try1 with
     | none => fun _ _ ↦ ([], [])
     | some (E, r, cS) =>
       ramPrde O n (curvePrde n Pi O expx ηx mkR cS (resOne O n r.oS r.eS)
-        (inner n Pi O cS (cand r.fsS r.oS r.eS) n)) E r.w1E r.iota r.C
+        (inner n Pi O cS (cand r.fsS r.oS r.eS) (n ^ 3))) E r.w1E r.iota r.C
 
 end VerifiedRisch.R2

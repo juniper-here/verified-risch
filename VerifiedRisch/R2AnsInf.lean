@@ -70,13 +70,14 @@ open IntermediateField
 
 set_option linter.unusedSectionVars false
 
-variable {K' : Type*} [Field K'] [CharZero K']
-variable {C L : Type*} [Field C] [CharZero C] [Field L] [CharZero L] [Algebra C L]
-variable [Differential C] [Differential L] [DifferentialAlgebra C L] [Algebra C K']
+variable {K' : Type*} [Field K'] {C L : Type*} [Field C] [Field L] [Algebra C L] [Algebra C K']
 
 lemma emb_pE_inf (S : CurveData C L) (β : IBr S K') (p : C[X]) :
     β.emb (pE S p) = infSub β.N p := by
   rw [IBr.emb, S.embG_polyX]
+
+variable [CharZero K'] [CharZero C] [CharZero L]
+variable [Differential C] [Differential L] [DifferentialAlgebra C L]
 
 /-- **The ansatz bound above infinity.** If `Z′ + (fa/fq) Z = G` (`fq` monic) with `G` of order
 `≥ −N W` along the branch, and `c` bounds the rational values `−fa_{d−1}` (`d = deg fq`, the

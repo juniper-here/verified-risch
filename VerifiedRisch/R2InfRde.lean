@@ -94,6 +94,13 @@ def coefM1 (fa fq : GPoly α) : α :=
   let r := GPoly.trim O (GPoly.divMod O fa fq).2
   if 0 < degZ O fq ∧ degZ O r = degZ O fq - 1 then lcP O r else O.zero
 
+/-- The rational `c` with `a = c η − v′` for some `v ∈ K` (Bronstein 1990, Prop. 3.5: `κ(a)` at a
+primitive level `t′ = η`), from `prde 0 [a, η]`; unique, since `η ∉ K′`. -/
+def primK (P : RischOps α) (η a : α) : Option ℚ :=
+  let r := P.prde P.O.zero [a, η]
+  ((P.ratNull (2 + r.1.length) r.2).find? fun v ↦ v.headD 0 ≠ 0).map fun v ↦
+    -(v.getD 1 0) / v.headD 0
+
 /-- **The bounds** `N` (weighted degree of `Z` at infinity), `μ` (order of the pole at `t`,
 exponential levels) and `Bi` (at the poles of `f`). -/
 def rdeBounds (P : RischOps α) (exp : Bool) (η : α) (o : Ord α) (e : List ℤ)
@@ -116,8 +123,9 @@ def rdeBounds (P : RischOps α) (exp : Bool) (η : α) (o : Ord α) (e : List �
       max (GPoly.splitX O H).1 (if s0 < 0 then (⌈-s0⌉ + 1).toNat else 0), Bi)
   else
     let a := coefM1 O fa fq
-    let c := if O.isZero a then 0 else
-      ((P.ratRoots [a, O.neg η]).map fun r ↦ ⌈-r⌉).foldr max 0
+    let c := if O.isZero a then 0 else match primK P η a with
+      | some r => ⌈-r⌉
+      | none => 0
     (max (wg + 1) c, 0, Bi)
 
 /-- **The parametric Risch equation on the curve**, with the bounds of `rdeBounds`. -/

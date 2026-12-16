@@ -29,6 +29,11 @@ solutions, `c` and `Z`.
 `θ³ = t`, `t = eˣ` (`E = 2` does not separate the places over infinity; `E = 3` does):
 * `Z′ = c θ′`: `Z = θ` with `c = 1`, and `Z = 1` with `c = 0`.
 
+`θ² = x t`, `t = log x`, `f = −1/(2x) − (5 + 2x)/(2x t)`: `Z′ + f Z = c (−(1 + x) θ)` has
+`Z = (t² + x t) θ` with `c = 1`. The weighted degree of `Z` exceeds that of `Z′ + f Z` by two,
+so the bound comes from the `1/t` coefficient `a = −(5 + 2x)/(2x)` of `f`: `a = −5/2 · (log x)′ −
+x′`, so `κ(a) = −5/2` (Bronstein 1990, Prop. 3.5).
+
 These are computations checked with `native_decide`.
 -/
 
@@ -71,14 +76,17 @@ private structure Sols where
   sols : List Sol
 deriving DecidableEq
 
-private def rde (N : ℕ) (fs : Row (GFrac ℚ)) (exp : Bool) (η f : GFrac ℚ) (g : El (GFrac ℚ)) :
-    Option Sols :=
+private def rdeF (N : ℕ) (fs : Row (GFrac ℚ)) (exp : Bool) (η : GFrac ℚ)
+    (fr : GPoly (GFrac ℚ) × GPoly (GFrac ℚ)) (g : El (GFrac ℚ)) : Option Sols :=
   (normBasis X0.O N fs).map fun (o, e) ↦
-    let r := rdeAuto N fs X0 (xOracle N ratOps X0.O exp η false 1 mkR fs o e) exp η o e
-      ([f], [xc [1]]) [g]
-    ⟨rdeBounds N X0 exp η o e ([f], [xc [1]]) [g], r.1, r.2.np,
+    let r := rdeAuto N fs X0 (xOracle N ratOps X0.O exp η false 1 mkR fs o e) exp η o e fr [g]
+    ⟨rdeBounds N X0 exp η o e fr [g], r.1, r.2.np,
       (X0.ratNull r.2.np r.2.rows).map fun v ↦
         ⟨v.take 1, elNorm X0.O (ofW X0.O o (r.1, r.2.ys.map (·.map (evF · v))))⟩⟩
+
+private def rde (N : ℕ) (fs : Row (GFrac ℚ)) (exp : Bool) (η f : GFrac ℚ) (g : El (GFrac ℚ)) :
+    Option Sols :=
+  rdeF N fs exp η ([f], [xc [1]]) g
 
 /-- `θ/d` (on a curve of degree `N`). -/
 private def th (N : ℕ) (d : GPoly (GFrac ℚ)) : El (GFrac ℚ) :=
@@ -136,6 +144,13 @@ theorem sqrt_log_t : rde 2 fsB false ηl (xc []) (gOf 2 fsB false ηl (xc []) [x
 theorem cube_exp : rde 3 fsC true (xc [1]) (xc []) (gOf 3 fsC true (xc [1]) (xc []) [xc [1]]) =
     some ⟨(1, 0, 0), [xc [1]], 2, [⟨[1], ([xc [1]], [[], [xc [1]], []])⟩,
       ⟨[0], ([xc [1]], [[xc [1]], [], []])⟩]⟩ := by
+  native_decide
+
+/-- `f = −1/(2x) − (5 + 2x)/(2x t)` and `Z = (t² + x t) θ` on `θ² = x t`, `t = log x`:
+`Z′ + f Z = −(1 + x) θ`. -/
+theorem log_kappa : rdeF 2 fsA false ηl ([([-5, -2], [0, 2]), ([-1], [0, 2])], [xc [], xc [1]])
+    ([xc [1]], [[], [xc [-1, -1]]]) =
+      some ⟨(3, 0, 0), [xc [1]], 3, [⟨[1], ([xc [1]], [[], [xc [], xc [0, 1], xc [1]]])⟩]⟩ := by
   native_decide
 
 end VerifiedRisch.Examples.CurveInfRam

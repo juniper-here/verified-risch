@@ -277,9 +277,10 @@ proved Puiseux layer that the mixed case needs anyway.
    - `E` is now chosen by `xOracle`: the first divisor `> 1` of `lcm(1, …, n)` whose `R̄ₛ` has a
      primitive element (`eCands`). `θ³ = t` over `eˣ` tries `E = 2`, then takes `E = 3` (about
      55 s, mostly `normBasis`).
+   - Primitive levels with any `1/t` coefficient `a`: `κ(a)` (the `c` with `a = c η − v′`) from
+     `prde 0 [a, η]` (`primK`); example `log_kappa`, where this bound is the one that matters.
    - Left for step 7: deeper levels (`k` itself a tower level: `mkR` from `xOracle` one level
-     down), `a` non-constant at primitive levels, and the speed of `normBasis` over `ℚ(x)`. Then
-     proofs.
+     down) and the speed of `normBasis` over `ℚ(x)`. Then proofs.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

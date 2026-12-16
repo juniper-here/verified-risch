@@ -237,6 +237,7 @@ import VerifiedRisch.R2IdealLat
 import VerifiedRisch.R2InfDeg
 import VerifiedRisch.R2RRSpace
 import VerifiedRisch.R2Princ
+import VerifiedRisch.R2PrincComplete
 import VerifiedRisch.R2ResCode
 import VerifiedRisch.R2LogCode
 import VerifiedRisch.R2Deriv

@@ -201,16 +201,29 @@ proved Puiseux layer that the mixed case needs anyway.
      applies everywhere: `ν_p(z) ≥ min(0, γ_p + r)`. So `D = G / rad(G)` for the denominator `G`
      of the `gᵢ` (no factoring: `rad` by gcd), and `Z = zD` is integral. At `t = 0` (exp case)
      the order comes from Prop. 3.4 (iii), an integer `μ` found by a Risch equation in `k`.
-   - Infinity: in the basis normal at infinity `w̃ᵢ = t^(−eᵢ) wᵢ` (step 4e), write
-     `Z = Σᵢ Σ_l x_{i,l} t^(−l) w̃ᵢ`. The derivation matrix of the `w̃ᵢ` expands in `1/t` with
-     coefficients in `k` (no Puiseux series). The coefficient of `t^(−l)` then gives, for each
-     `l` in turn, a first-order system `X′ + A X = …` over `k`, triangular in `l`. In the log case
-     `A = 0` (the matrix vanishes at infinity for a reduced basis), so these are scalar
-     integrations in `k`. In the exp case `A = η′R + S`, with `R` the residue matrix at infinity
-     (rational eigenvalues over constants, RTB's `IntBasisAnn`) and `S` from differentiating the
-     basis's coefficients in `k`. Open: whether `A` can be made triangular over `k` itself; if
-     not, this is Bronstein's per-place "cage", with scalar Risch equations over algebraic
-     extensions of `k`. The degree bounds `Bᵢ` (Props. 3.4, 3.5) come from the same expansion.
+   - Infinity: in the basis normal at infinity `w̃ᵢ = tᵉⁱ wᵢ` (step 4e) the elements integral at
+     infinity are `Σ cᵢ w̃ᵢ` with `cᵢ` in `k[z]` localized at `z = 1/t`. The derivation keeps
+     them integral (exp: `z′ = −η′z`; log: `z′ = −η′z²`), so it induces a derivation `δ` on the
+     residue algebra `R̄ = O_∞ / z O_∞`, an `n`-dimensional `k`-algebra (the product of the
+     residue rings at the places over infinity). Its matrix in the basis `w̃ᵢ` is the value at
+     infinity of `A = M t^(eᵢ−eⱼ)/E + diag(eᵢ t′/t)` (`derivMat`, step 5). Writing `Z` as
+     `Σ_l z^l Y_l` (`Y_l` in the `k`-span of the `w̃ᵢ`), the coefficient of `z^l` is a Risch
+     equation in `R̄`, triangular in `l`: `δ(Ȳ_l) + (f − lη′) Ȳ_l = …` (exp) and
+     `δ(Ȳ_l) = …` (log). Corrected 2026-12-16: `δ` is not zero in the log case, and it is
+     not triangular over `k` in general. When `R̄` is a field `k(α)` (one unramified place),
+     the equation is a Risch equation (log: an integration) over the algebraic extension
+     `k(α)` of `k`, i.e. on a curve over `k`. Example: `θ³ + xθt² + t³ = 0` over
+     `k = ℚ(x)`, `t = eˣ`, gives `α³ + xα + 1 = 0`. This is Bronstein's recursion: a Risch
+     equation on a curve over `K(t)` needs Risch equations on curves over `K`, and over
+     `K = C(x)` that is milestone 1's proved `prdeCurve`. It decouples into scalar equations
+     over `k` only in special cases (`R̄` defined over constants, or a radical basis).
+   - Ramification at infinity makes `R̄` non-reduced. Instead of Puiseux expansions over `k`,
+     substitute `t = sᵉ` (`e` the lcm of the ramification indices): `s` is again an exp
+     (`s′/s = η′/e`) or keeps `ν_∞(s′) ≥ 2` (log), the places over infinity become unramified,
+     and a solution `Z` over `L(s)` gives one over `L` by the trace, `Tr(Z)/e`, since the trace
+     commutes with the derivation and is `L`-linear.
+   - `R̄` is a product of fields, found without factoring: work in `k[Y]/(m)` with `m`
+     squarefree and split by a gcd whenever a zero divisor appears (dynamic evaluation).
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

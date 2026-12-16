@@ -239,6 +239,7 @@ import VerifiedRisch.R2RRSpace
 import VerifiedRisch.R2Princ
 import VerifiedRisch.R2PrincComplete
 import VerifiedRisch.R2DivIdeal
+import VerifiedRisch.R2ResIdealSpec
 import VerifiedRisch.R2ResCode
 import VerifiedRisch.R2LogCode
 import VerifiedRisch.R2Deriv
@@ -253,6 +254,8 @@ import VerifiedRisch.R2RdeAns
 import VerifiedRisch.R2RdeAnsRows
 import VerifiedRisch.R2ToW
 import VerifiedRisch.R2Moeb
+import VerifiedRisch.R2OneW
+import VerifiedRisch.R2Ramif
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

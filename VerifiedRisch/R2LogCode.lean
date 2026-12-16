@@ -13,8 +13,9 @@ residue at infinity, Trager's method (thesis, ch. 5) finds the log part:
   among elements of `K`), and `qCoords` writes each `rᵢ = Σⱼ qᵢⱼ bⱼ`;
 * the residue divisor is `Σᵢ rᵢ div(J_{rᵢ}) = Σⱼ (bⱼ / dⱼ) div(Iⱼ)` with `J_r = resIdeal`,
   `dⱼ` the common denominator of the `qᵢⱼ` and `Iⱼ = Πᵢ J_{rᵢ}^{dⱼ qᵢⱼ}`;
-* `firstPrinc` looks for the least `k ≤ B` with `Iⱼᵏ` principal (`princGen`); its generator
-  `uⱼ` gives the term `(bⱼ / (dⱼ k)) log uⱼ`.
+* `firstPrinc` looks for the least `k ≤ B` with `k div(Iⱼ)` principal: it tests `(Ō : Zⱼᵏ)`
+  with `Zⱼ = Iⱼ⁻¹` (built with the signs swapped), an ideal cut out by orders along branches
+  (`mem_idInv_iff`); a generator `uⱼ` gives the term `(bⱼ / (dⱼ k)) log uⱼ`.
 
 `logPart` returns the terms, or `none` when some `Iⱼ` has no principal power up to `B` (then
 either the bound is too small or the integral is not elementary; telling these apart is 6e).
@@ -52,11 +53,12 @@ def qCoords (b : List α) (r : α) : List ℚ :=
 /-- The common denominator of a list of rationals. -/
 def denL (qs : List ℚ) : ℕ := qs.foldl (fun a q ↦ Nat.lcm a q.den) 1
 
-/-- The least `k ≤ B` with `Iᵏ` principal, with a generator. -/
-def firstPrinc (fs : Row α) (oW oI : Ord α) (T : List (List (Row α))) (I : Idl α) (B : ℕ) :
+/-- The least `k ≤ B` with `(Ō : Zᵏ)` principal, with a generator (`Z` is the inverse of the
+divisor tested, so `(Ō : Zᵏ)` is cut out by orders: `mem_idInv_iff`). -/
+def firstPrinc (fs : Row α) (oW oI : Ord α) (T : List (List (Row α))) (Z : Idl α) (B : ℕ) :
     Option (ℕ × GPoly α × Row α) :=
   (List.range B).findSome? fun k ↦
-    match princGen O n fs oW oI (idPow O n T I (k + 1)) with
+    match princGen O n fs oW oI (idInv O n T (idPow O n T Z (k + 1))) with
     | some (some g) => some (k + 1, g)
     | _ => none
 
@@ -78,18 +80,19 @@ def logNorm (u : GPoly α × Row α) : GPoly α × Row α :=
   let lc := ((c.find? fun p ↦ !GPoly.isZero O p).getD [O.one]).getLastD O.one
   (GPoly.smul O (O.inv (h.getLastD O.one)) h, c.map (GPoly.smul O (O.inv lc)))
 
-/-- **The log part**: a list of `(c, (h, g))` standing for `c log (g(θ)/h)`. -/
+/-- **The log part**: a list of `(c, (h, g))` standing for `c log (g(θ)/h)`; `one` holds the
+coordinates of `1` in the basis `w` (`oneW`). -/
 def logPart (cr : List α → List α) (fs : Row α) (oW oI : Ord α) (T : List (List (Row α)))
-    (D : GPoly α) (G : Row α) (B : ℕ) : Option (List (α × GPoly α × Row α)) :=
+    (D : GPoly α) (G : Row α) (one : Row α) (B : ℕ) : Option (List (α × GPoly α × Row α)) :=
   let rs := dedupO O ((cr (resPoly O n T D G)).filter fun r ↦ !O.isZero r)
-  let Js := rs.map fun r ↦ resIdeal O n T D G r n
+  let Js := rs.map fun r ↦ resIdeal O n T D G r n one
   let bs := qBasis rn [] rs
   let qs := rs.map (qCoords rn bs)
   (List.range bs.length).mapM fun j ↦
     let col := qs.map fun q ↦ q.getD j 0
     let d := denL col
-    let I := idProdZ O n T Js (col.map fun q ↦ (q * (d : ℚ)).num)
-    (firstPrinc O n fs oW oI T I B).map fun (k, g) ↦
+    let Z := idProdZ O n T Js (col.map fun q ↦ -(q * (d : ℚ)).num)
+    (firstPrinc O n fs oW oI T Z B).map fun (k, g) ↦
       (O.mul (bs.getD j O.zero) (qCast O (1 / ((d * k : ℕ) : ℚ))), logNorm O g)
 
 end VerifiedRisch.R2

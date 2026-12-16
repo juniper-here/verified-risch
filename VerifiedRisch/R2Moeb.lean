@@ -104,6 +104,11 @@ def curvePrep (fs : Row α) (a : α) (f : El α) :
 def curveRes (fs : Row α) (a : α) (f : El α) : Option (GPoly α) :=
   (curvePrep O n fs a f).map fun (_, _, _, _, T, _, D, A) ↦ resPoly O n T D A
 
+/-- The coordinates of `1` in the basis `w` of `o` (`toW`, then exact division). -/
+def oneW (o : Ord α) : Row α :=
+  let q := toW O n o ([O.one], mkRow n fun j ↦ if j = 0 then [O.one] else [])
+  mkRow n fun i ↦ (GPoly.divMod O (ent i q.2) q.1).1
+
 variable (rn : ℕ → List (List α) → List (List ℚ)) (cr : List α → List α)
 
 /-- **The curve integrator** (constants only): `some (rational part, log terms)` with
@@ -111,7 +116,7 @@ variable (rn : ℕ → List (List α) → List (List ℚ)) (cr : List α → Lis
 up to `B`. `a` must not be a pole of `f`. -/
 def curveInt (fs : Row α) (a : α) (B : ℕ) (f : El α) : Option (El α × List (α × El α)) :=
   (curvePrep O n fs a f).bind fun (m, fs', oW, oI, T, g, D', A') ↦
-    (logPart O n rn cr fs' oW oI T D' A' B).bind fun ts ↦
+    (logPart O n rn cr fs' oW oI T D' A' (oneW O n oW) B).bind fun ts ↦
       if logCheck O n fs' [O.one] oW D' A' ts then
         some (unMoebEl O n a m g, ts.map fun (c, u) ↦ (c, unMoebEl O n a m u))
       else none

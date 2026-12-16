@@ -84,22 +84,24 @@ def resPoly (T : List (List (Row α))) (D : GPoly α) (G : Row α) : GPoly α :=
 def rowMod (D : GPoly α) (c : Row α) : Row α :=
   mkRow n fun i ↦ (GPoly.divMod O (ent i c) D).2
 
-/-- `g^k mod D Ō`, by repeated squaring (coordinates in `w`). -/
+/-- `g^k mod D Ō` for `k ≥ 1`, by repeated squaring (coordinates in `w`; `k = 0` gives `g`). -/
 def powMod (T : List (List (Row α))) (D : GPoly α) (g : Row α) : ℕ → Row α
-  | 0 => rowMod O n D (mkRow n fun i ↦ if i = 0 then [O.one] else [])
-  | k + 1 =>
-    let h := powMod T D g ((k + 1) / 2)
+  | 0 | 1 => rowMod O n D g
+  | k + 2 =>
+    let h := powMod T D g ((k + 2) / 2)
     let h2 := rowMod O n D (mulC O n T h h)
-    if (k + 1) % 2 = 0 then h2 else rowMod O n D (mulC O n T h2 g)
-  decreasing_by omega
+    if (k + 2) % 2 = 0 then h2 else rowMod O n D (mulC O n T h2 g)
+  decreasing_by all_goals omega
 
 /-- **The residue ideal** `J_r = (G − r D′)ᵏ Ō + D Ō`: on the places over the roots of `D`
 where `G/D′ = r` it has the order of `D`, elsewhere order `0`, once `k` is at least every branch
-index (`k = n` will do). The constant `r D′` is put on `w₀`, so the basis must start with
-`w₀ = 1` (it does in the examples; not yet proved for `intBasisT`). -/
-def resIdeal (T : List (List (Row α))) (D : GPoly α) (G : Row α) (r : α) (k : ℕ) : Idl α :=
+index (`k = n` will do; `k ≥ 1`). `one` holds the coordinates of `1` in the basis `w` (`oneW`), so
+`r D′` is `Σᵢ r D′ oneᵢ wᵢ`. -/
+def resIdeal (T : List (List (Row α))) (D : GPoly α) (G : Row α) (r : α) (k : ℕ) (one : Row α) :
+    Idl α :=
   let D' := GPoly.derivX O D
-  let g := mkRow n fun i ↦ GPoly.add O (ent i G) (if i = 0 then GPoly.smul O (O.neg r) D' else [])
+  let g := mkRow n fun i ↦
+    GPoly.add O (ent i G) (GPoly.mul O (GPoly.smul O (O.neg r) D') (ent i one))
   idAdd O n (idGen O n T [O.one] [powMod O n T D g k])
     ([O.one], (idOne O n).2.map (rSmul O D))
 

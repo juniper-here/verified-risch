@@ -272,6 +272,8 @@ import VerifiedRisch.T3NormGen
 import VerifiedRisch.T3NormR2
 import VerifiedRisch.T3LeftInv
 import VerifiedRisch.T3IBCert
+import VerifiedRisch.T3NormDet
+import VerifiedRisch.T3IBR2
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

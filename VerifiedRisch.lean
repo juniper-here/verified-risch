@@ -241,6 +241,8 @@ import VerifiedRisch.R2ResCode
 import VerifiedRisch.R2LogCode
 import VerifiedRisch.R2Deriv
 import VerifiedRisch.R2HermCode
+import VerifiedRisch.R2InfRes
+import VerifiedRisch.R2InfPrim
 import VerifiedRisch.R2Moeb
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec

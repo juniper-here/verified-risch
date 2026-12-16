@@ -37,7 +37,7 @@ theorem val_mul_le_one_at_t (η : K)
     (hη : ∀ (j : ℤ) (y : K), j ≠ 0 → y ≠ 0 → logDeriv y ≠ j * η)
     (v : HeightOneSpectrum (integralClosure K[X] L))
     (hcomap : ∀ q : K[X], algebraMap K[X] (integralClosure K[X] L) q ∈ v.asIdeal ↔ X ∣ q)
-    {fa fq H : K[X]} (hcop : IsCoprime fa fq) (hfq : fq ≠ 0) (hH : H ≠ 0)
+    {fa fq H : K[X]} (hcop : X ∣ fq → ¬ X ∣ fa) (hfq : fq ≠ 0) (hH : H ≠ 0)
     (res : Option (ℤ × List ℚ × K))
     (hres : ¬ X ∣ fq → LogDerivRelSpec (-(fa.coeff 0 / fq.coeff 0)) [η] res)
     {Z G : L} (hZG : Z′ + alg fa / alg fq * Z = G) (hHG : v.valuation L (alg H * G) ≤ 1)
@@ -93,8 +93,7 @@ theorem val_mul_le_one_at_t (η : K)
     obtain ⟨kq, qt, hqt, rfl⟩ := WfDvdMonoid.max_power_factor hfq hXp
     have hk : kq ≠ 0 := by
       rintro rfl; simp only [pow_zero, one_mul] at hdv; exact hqt hdv
-    have hfa : ¬ X ∣ fa := fun h ↦ hXp.not_isUnit (hcop.isUnit_of_dvd' h
-      (dvd_mul_of_dvd_left (dvd_pow_self X hk) _))
+    have hfa : ¬ X ∣ fa := hcop hdv
     have hvf : v.valuation L f = exp (kq * r) := by
       rw [hf, map_div₀, val_poly v X hv r hr hcomap kq hqt, val_poly_unit v X hv hcomap hfa,
         one_div, ← exp_neg, neg_neg]

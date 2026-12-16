@@ -305,3 +305,5 @@ import VerifiedRisch.R2BoundT
 import VerifiedRisch.R2BoundAssemble
 import VerifiedRisch.R2BoundDen
 import VerifiedRisch.R2BoundAuto
+import VerifiedRisch.R2BoundInf
+import VerifiedRisch.R2BoundInfExp

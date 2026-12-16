@@ -42,12 +42,16 @@ def gpow (p : GPoly α) : ℕ → GPoly α
   | 0 => [O.one]
   | k + 1 => GPoly.mul O (gpow p k) p
 
-/-- A common denominator: `(H, [G₁, …])` with `bᵢ = Gᵢ / H`. -/
+/-- A common denominator: `(H, [G₁, …])` with `bᵢ = Gᵢ / H`. `H` is the least common multiple
+of the denominators (up to a constant): `lcm(d, H') = d · (H' / g)`, `g = gcd(d, H')`. -/
 def comDen : List (GFrac α) → GPoly α × List (GPoly α)
   | [] => ([O.one], [])
   | b :: bs =>
-    (GPoly.mul O b.2 (comDen bs).1,
-      GPoly.mul O b.1 (comDen bs).1 :: (comDen bs).2.map (GPoly.mul O b.2))
+    let r := comDen bs
+    let g := GPoly.gcd O b.2 r.1
+    let u := GPoly.div O r.1 g
+    let v := GPoly.div O b.2 g
+    (GPoly.mul O b.2 u, GPoly.mul O b.1 u :: r.2.map (GPoly.mul O v))
 
 /-- `λ = B_δ / A_δ`, `δ = deg A`: the exponential level's special degree data. -/
 def ktLam (A B : GPoly α) : α :=

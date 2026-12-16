@@ -85,8 +85,9 @@ def basisCode (i e : ℕ) (den : GPoly (NFK.NF f)) : GPoly (GFrac (NFK.NF f)) :=
 /-- **The ansatz basis.** -/
 def hsCode (a : GPoly (GFrac (NFK.NF f))) (bs : List (GPoly (GFrac (NFK.NF f)))) :
     List (GPoly (GFrac (NFK.NF f))) :=
-  (List.range C0.n).flatMap fun i ↦ (List.range (degE f C0 hS a bs + 1)).map fun e ↦
-    basisCode f i e (denCode f C0 hS a bs)
+  let E := degE f C0 hS a bs
+  let den := denCode f C0 hS a bs
+  (List.range C0.n).flatMap fun i ↦ (List.range (E + 1)).map fun e ↦ basisCode f i e den
 
 variable [Fact (Irreducible (FX f C0))] [Fact (FX f C0).Monic]
 
@@ -99,13 +100,14 @@ def colsCode (a : GPoly (GFrac (NFK.NF f))) (bs : List (GPoly (GFrac (NFK.NF f))
 /-- The rows over `K(x)`: the `yⁱ`-coefficients of the reduced columns. -/
 def kxRows (a : GPoly (GFrac (NFK.NF f))) (bs : List (GPoly (GFrac (NFK.NF f)))) :
     List (List (GFrac (NFK.NF f))) :=
-  expandRows (OX f) (colsCode f C0 hS a bs).length
-    ((colsCode f C0 hS a bs).map (GPoly.algRed (OX f) (fxCode f C0)))
+  let cs := colsCode f C0 hS a bs
+  expandRows (OX f) cs.length (cs.map (GPoly.algRed (OX f) (fxCode f C0)))
 
 /-- The rows over `K`: denominators cleared, expanded in powers of `x`. -/
 def kRows (a : GPoly (GFrac (NFK.NF f))) (bs : List (GPoly (GFrac (NFK.NF f)))) :
     List (List (NFK.NF f)) :=
-  (kxRows f C0 hS a bs).flatMap fun ρ ↦ expandRows (nfOps f).O (colsCode f C0 hS a bs).length
+  let N := (colsCode f C0 hS a bs).length
+  (kxRows f C0 hS a bs).flatMap fun ρ ↦ expandRows (nfOps f).O N
     (comDen (nfOps f).O (ρ.map (normFrac (nfOps f).O))).2
 
 /-- **The Risch equation on the curve.** -/

@@ -34,6 +34,15 @@ omit [Differential K] in
 lemma φ_C (a : K) : φ (C a) = ι a := by
   simp [RatFunc.algebraMap_C, RatFunc.algebraMap_eq_C]
 
+/-- One step of `comDen`: `H' = u g`, `d = v g` with `g = gcd(d, H') ≠ 0`. -/
+lemma comDen_step (d H : GPoly α) (hd : tp d ≠ 0) :
+    tp (GPoly.gcd O d H) ≠ 0 ∧ tp H = tp (GPoly.div O H (GPoly.gcd O d H)) * tp (GPoly.gcd O d H) ∧
+      tp d = tp (GPoly.div O d (GPoly.gcd O d H)) * tp (GPoly.gcd O d H) := by
+  have hg := GPoly.egcd_dvd M d H
+  rw [← GPoly.toPoly_gcd] at hg
+  have hg0 : tp (GPoly.gcd O d H) ≠ 0 := fun h ↦ hd (zero_dvd_iff.1 (h ▸ hg.1))
+  exact ⟨hg0, GPoly.div_mul_of_dvd M H _ hg0 hg.2, GPoly.div_mul_of_dvd M d _ hg0 hg.1⟩
+
 /-- **A common denominator.** -/
 lemma comDen_spec (bs : List (GFrac α)) (hd : ∀ b ∈ bs, tp b.2 ≠ 0) :
     tp (comDen O bs).1 ≠ 0 ∧ (comDen O bs).2.length = bs.length ∧
@@ -43,17 +52,28 @@ lemma comDen_spec (bs : List (GFrac α)) (hd : ∀ b ∈ bs, tp b.2 ≠ 0) :
   | cons b bs ih =>
     obtain ⟨h0, hl, hm⟩ := ih fun c hc ↦ hd c (List.mem_cons_of_mem _ hc)
     have hb := hd b List.mem_cons_self
+    obtain ⟨hg0, hu, hv⟩ := comDen_step M b.2 (comDen O bs).1 hb
+    set g := GPoly.gcd O b.2 (comDen O bs).1
+    set u := GPoly.div O (comDen O bs).1 g
+    set v := GPoly.div O b.2 g
+    have hu0 : tp u ≠ 0 := fun h ↦ h0 (by rw [hu, h, zero_mul])
+    have hv0 : tp v ≠ 0 := fun h ↦ hb (by rw [hv, h, zero_mul])
     have hφb : φ (tp b.2) ≠ 0 := RatFunc.algebraMap_ne_zero hb
+    have hφu : φ (tp u) ≠ 0 := RatFunc.algebraMap_ne_zero hu0
+    have hφv : φ (tp v) ≠ 0 := RatFunc.algebraMap_ne_zero hv0
     have hφH : φ (tp (comDen O bs).1) ≠ 0 := RatFunc.algebraMap_ne_zero h0
+    have hL : φ (tp b.2) * φ (tp u) = φ (tp v) * φ (tp (comDen O bs).1) := by
+      rw [← map_mul, ← map_mul, hu, hv]; ring_nf
     refine ⟨?_, ?_, ?_⟩
-    · simp only [comDen, GPoly.toPoly_mul]; exact mul_ne_zero hb h0
+    · simp only [comDen, GPoly.toPoly_mul]; exact mul_ne_zero hb hu0
     · simp [comDen, hl]
     · rw [List.map_cons, hm]
       simp only [comDen, List.map_cons, List.map_map, GFrac.sem, GPoly.toPoly_mul, map_mul,
         List.cons.injEq]
-      refine ⟨by field_simp, List.map_congr_left fun G _ ↦ ?_⟩
+      refine ⟨(mul_div_mul_right _ _ hφu).symm, List.map_congr_left fun G _ ↦ ?_⟩
       simp only [Function.comp, GPoly.toPoly_mul, map_mul]
-      field_simp
+      change _ = φ (tp v) * φ (tp G) / (φ (tp b.2) * φ (tp u))
+      rw [hL, mul_div_mul_left _ _ hφv]
 
 /-- **Constants of `K(t)`** come from constants of `K`, when `K(t)` has no new constants. -/
 lemma const_preimage (v : K[X])

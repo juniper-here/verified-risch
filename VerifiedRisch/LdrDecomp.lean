@@ -75,14 +75,23 @@ lemma comDen_degree (bs : List (GFrac α)) (hd : ∀ b ∈ bs, tp b.2 ≠ 0)
   | cons b bs ih =>
     have hH := (comDen_spec M bs fun c hc ↦ hd c (List.mem_cons_of_mem _ hc)).1
     have hb := hd b List.mem_cons_self
+    obtain ⟨hg0, hu, hv⟩ := comDen_step M b.2 (comDen O bs).1 hb
+    have hu0 : tp (GPoly.div O (comDen O bs).1 (GPoly.gcd O b.2 (comDen O bs).1)) ≠ 0 :=
+      fun h ↦ hH (by rw [hu, h, zero_mul])
+    have hv0 : tp (GPoly.div O b.2 (GPoly.gcd O b.2 (comDen O bs).1)) ≠ 0 :=
+      fun h ↦ hb (by rw [hv, h, zero_mul])
     intro G hG
     simp only [comDen, List.mem_cons, List.mem_map] at hG
     simp only [comDen, GPoly.toPoly_mul]
     rcases hG with rfl | ⟨G', hG', rfl⟩
     · rw [GPoly.toPoly_mul, degree_mul, degree_mul]
-      exact WithBot.add_lt_add_right (degree_ne_bot.mpr hH) (hdeg b List.mem_cons_self)
-    · rw [GPoly.toPoly_mul, degree_mul, degree_mul]
-      exact WithBot.add_lt_add_left (degree_ne_bot.mpr hb)
+      exact WithBot.add_lt_add_right (degree_ne_bot.mpr hu0) (hdeg b List.mem_cons_self)
+    · have e : tp b.2 * tp (GPoly.div O (comDen O bs).1 (GPoly.gcd O b.2 (comDen O bs).1)) =
+          tp (GPoly.div O b.2 (GPoly.gcd O b.2 (comDen O bs).1)) * tp (comDen O bs).1 := by
+        rw [hu]; conv_lhs => rw [hv]
+        ring
+      rw [GPoly.toPoly_mul, e, degree_mul, degree_mul]
+      exact WithBot.add_lt_add_left (degree_ne_bot.mpr hv0)
         (ih (fun c hc ↦ hd c (List.mem_cons_of_mem _ hc))
           (fun c hc ↦ hdeg c (List.mem_cons_of_mem _ hc)) G' hG')
 
@@ -91,12 +100,13 @@ lemma comDen_not_X_dvd (bs : List (GFrac α)) (h : ∀ b ∈ bs, ¬X ∣ tp b.2)
   induction bs with
   | nil => simp [comDen, M.sem_one, X_dvd_iff]
   | cons b bs ih =>
+    have hb : tp b.2 ≠ 0 := fun h0 ↦ h b List.mem_cons_self (h0 ▸ dvd_zero X)
+    obtain ⟨-, hu, -⟩ := comDen_step M b.2 (comDen O bs).1 hb
     simp only [comDen, GPoly.toPoly_mul]
     intro hX
     rcases (prime_X (R := K)).dvd_or_dvd hX with h1 | h1
     · exact h b List.mem_cons_self h1
-    · exact ih (fun c hc ↦ h c (List.mem_cons_of_mem _ hc)) h1
-
+    · exact ih (fun c hc ↦ h c (List.mem_cons_of_mem _ hc)) (hu ▸ h1.mul_right _)
 
 lemma foldr_max_eq_zero (l : List ℕ) (h : ∀ k ∈ l, k = 0) : l.foldr max 0 = 0 := by
   induction l with

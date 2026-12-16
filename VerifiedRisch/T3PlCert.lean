@@ -5,8 +5,8 @@ import VerifiedRisch.T3PlSum
 
 For a valid problem `P` over `F`, a coordinate `j₀` of the residues and a primitive `N`-th root of
 unity `ζf ac` for each special point `ac`, `PlCert.cert` assembles the computed local place data
-`locR` of all special fibres (test precision slack `mufFin`, common denominator `s` of all fibres,
-shift `cΓ = ∑ eL`).
+`locR` of all special fibres (test precision slack `txP`, as large as the precision allows and at
+least `mufFin`; common denominator `s` of all fibres; shift `cΓ = ∑ eL`).
 
 **`PlCert.cert_check`**: it passes RTB's `PlaceCert.check`, given distinct special points, vanishing
 computed residues at infinity, the roots of unity and the precision margin of every special
@@ -25,8 +25,31 @@ namespace PlCert
 
 variable (P : CurveProb F) (ζf : F × BranchCert F → F) (j₀ : Fin (dim F))
 
-/-- The test precision slack of a special point. -/
-def txP (ac : F × BranchCert F) : ℕ := P.mufFin ac.1 ac.2.N
+/-- The test precision slack of a special point: as large as its precision allows. -/
+def txP (ac : F × BranchCert F) : ℕ := ac.2.prec / ac.2.N - (2 * PlComp.dmax P.Fc P.n ac.1 ac.2 + 3)
+
+/-- The margin of a special certificate. -/
+abbrev MarginOK (ac : F × BranchCert F) : Prop :=
+  ac.2.N * (2 * PlComp.dmax P.Fc P.n ac.1 ac.2 + 3 + P.mufFin ac.1 ac.2.N) ≤ ac.2.prec
+
+omit [CharZero F] [EllQuad.QCoords F] in
+lemma div_ge {ac : F × BranchCert F} (hN : 0 < ac.2.N) (hM : MarginOK P ac) :
+    2 * PlComp.dmax P.Fc P.n ac.1 ac.2 + 3 + P.mufFin ac.1 ac.2.N ≤ ac.2.prec / ac.2.N :=
+  (Nat.le_div_iff_mul_le hN).mpr (by rw [mul_comm]; exact hM)
+
+omit [CharZero F] [EllQuad.QCoords F] in
+lemma txP_M {ac : F × BranchCert F} (hN : 0 < ac.2.N) (hM : MarginOK P ac) :
+    ac.2.N * (2 * PlComp.dmax P.Fc P.n ac.1 ac.2 + 3 + txP P ac) ≤ ac.2.prec := by
+  have h1 := div_ge P hN hM
+  have e : 2 * PlComp.dmax P.Fc P.n ac.1 ac.2 + 3 + txP P ac = ac.2.prec / ac.2.N := by
+    rw [txP]; omega
+  rw [e]; exact Nat.mul_div_le _ _
+
+omit [CharZero F] [EllQuad.QCoords F] in
+lemma txP_ge {ac : F × BranchCert F} (hN : 0 < ac.2.N) (hM : MarginOK P ac) :
+    P.mufFin ac.1 ac.2.N ≤ txP P ac := by
+  have h1 := div_ge P hN hM
+  rw [txP]; omega
 
 /-- The common denominator of all special fibres. -/
 def sP : ℕ :=
@@ -78,7 +101,13 @@ structure PtsOK : Prop where
   nd : (P.pts.map Prod.fst).Nodup
   inf0 : ∀ wt ∈ P.inf.ys, P.resInf wt = 0
   ζ : ∀ ac ∈ P.pts, IsPrimitiveRoot (ζf ac) ac.2.N
-  M : ∀ ac ∈ P.pts, ac.2.N * (2 * PlComp.dmax P.Fc P.n ac.1 ac.2 + 3 + txP P ac) ≤ ac.2.prec
+  M : ∀ ac ∈ P.pts, MarginOK P ac
+
+omit [CharZero F] [EllQuad.QCoords F] in
+include hV in
+lemma N_pos {ac : F × BranchCert F} (hac : ac ∈ P.pts) : 0 < ac.2.N := by
+  obtain ⟨Φ, -, hF⟩ := exists_fits hV.mon hV.deg _ _ (hV.certs _ hac)
+  exact hF.N ▸ Φ.hN
 
 omit [IsAlgClosed C] in
 include hSF hV in
@@ -90,7 +119,8 @@ lemma locP_sum (h : PtsOK P ζf) {ac : F × BranchCert F} (hac : ac ∈ P.pts) :
   have hz : IsPrimitiveRoot (ζf ac) Φ.N := by rw [hF.N]; exact h.ζ ac hac
   have hN : (ac.2.N : ℚ) ≠ 0 := by exact_mod_cast (hF.N ▸ Φ.hN).ne'
   have e := hF.locR_sum hz (txP P ac) j₀ (sP P ζf j₀) S P hSF rfl hV
-    (by rw [ha]; exact h.M ac hac) (by rw [ha, txP]; omega)
+    (by rw [ha]; exact txP_M P (N_pos P hV hac) (h.M ac hac))
+    (by rw [ha]; have := txP_ge P (N_pos P hV hac) (h.M ac hac); have := N_pos P hV hac; omega)
     (by rw [ha]; exact (hV.prec _ hac).2.2.2) (by rw [ha]; exact denOf_dvd_sP P ζf j₀ hac)
   simp only [ha] at e
   rw [locP, eLP]
@@ -107,13 +137,15 @@ theorem cert_check (h : PtsOK P ζf) : (cert P ζf j₀).check P.Fc P.n = true :
     obtain ⟨Φ, ha, hF⟩ := exists_fits hV.mon hV.deg _ _ (hV.certs _ hac)
     have hz : IsPrimitiveRoot (ζf ac) Φ.N := by rw [hF.N]; exact h.ζ ac hac
     rw [locP, PlComp.locR, ← ha]
-    exact hF.locOf_OK hz _ _ (by rw [ha]; exact h.M ac hac)
+    exact hF.locOf_OK hz _ _ (by rw [ha]; exact txP_M P (N_pos P hV hac) (h.M ac hac))
   · have e : (locs P ζf j₀).map (·.α) = P.pts.map Prod.fst := by
       simp [locs, locP, PlComp.locR, PlComp.locOf]
     rw [e]; exact h.nd
   · rw [locs_length]
-    have hres := sum_resOf S P hSF hV ζf (txP P) h.nd h.inf0 h.ζ h.M
-      (fun ac _ ↦ by rw [txP]; omega)
+    have hres := sum_resOf S P hSF hV ζf (txP P) h.nd h.inf0 h.ζ
+      (fun ac hac ↦ txP_M P (N_pos P hV hac) (h.M ac hac))
+      (fun ac hac ↦ by
+        have := txP_ge P (N_pos P hV hac) (h.M ac hac); have := N_pos P hV hac; omega)
     have hc := congrArg (coord j₀) hres
     rw [map_zero, map_sum] at hc
     have hq : ∑ j : Fin P.pts.length, ((P.pts[j].2.N : ℚ))⁻¹ *

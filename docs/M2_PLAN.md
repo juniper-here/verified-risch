@@ -435,7 +435,56 @@ proved Puiseux layer that the mixed case needs anyway.
      (`primK_eq`) and the bound at infinity assumed as the open gap `PrimInf`.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
-8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.
+8. Curves over exp and log levels in the tower; the milestone theorem extended.
+   Plan (2026-12-16). `Level.ext` (Tower.lean) is generic: it builds `K(t)` from any `Level`,
+   using only the `RischField` specifications of the level below. So the wiring needed depends on
+   whether anything is built on top of an algebraic level `L = K(t)(θ)` (`K` a level, `t` its
+   exp or log generator, `θ` algebraic over `K(t)`).
+   (a) **Algebraic tops** (milestone 2): for every level `K`, every `t` that `Level.ext`
+       accepts and every `θ` whose minimal polynomial is absolutely irreducible over `K(t)`
+       (T2f2), `integrate` on `L` decides elementary integrability, with the same `IntSpec` as
+       `Level.decide`. Pieces: Hermite reduction (step 5), the log part (step 6 with the
+       torsion test T1–T4), the polynomial part through the Risch equation on `L` (step 7,
+       `rdeAuto`, coefficient `f ∈ K(t)`). Several algebraic tops are merged into one by a
+       primitive element (DESIGN 2c). Covers `∫ √(eˣ + 1)`, `∫ log x · √(x + log x)`.
+   (b) **Algebraic levels anywhere** (milestone 3, decided 2026-12-16: not dropped): a
+       constructor `Level.alg`, so that `Level.ext` builds on `L`. Only needed when an exp or log
+       argument involves `θ` (`∫ exp(√(log x))`); otherwise the exp or log moves below `θ`.
+       `Level.ext` over `L` needs these `RischOps` on `L`:
+       - `prde` with a general coefficient `f ∈ L` (step 7 meets only `f ∈ K(t)`).
+       - `logDerivRel` on `L`, `ldrOk = IsEC L`.
+       - `intRoots`, `ratRoots`, `cRoots`, `ratNull`: through coordinates, delegated to `K`.
+       New algebraic constants (`θ² = 2t²`) re-base the tower over a larger number field.
+   Design check of (b) (2026-12-16, Bronstein 1990 pp. 161–172, Risch 1979, GCL 1992 §12.8):
+   no step found that fails.
+   - Recursion. At the special places Bronstein reduces the Risch equation to Risch equations
+     over `k(a₀, b)`, algebraic over the level `k` below (or to plain algebraic equations when
+     `f` has a pole there). Step 7's residue algebra `R̄ = K[Z]/(m)` (dynamic evaluation, no
+     factoring, ramification by `s = t^(1/E)`) is this recursion. The class "reduced finite
+     algebraic extensions of tower levels" is closed under it: `prde` and `logDerivRel` on
+     `K(t)(θ)` call them on `K[Z]/(m)`, one level lower. Halting by induction on the height.
+   - `prde`, general `f`. Finite places: the denominator from the fractional ideals of `f` and
+     the `gᵢ`; at simple poles of `f` a uniform bound from the integer residues (Trager's
+     resultant, `intRoots`). Infinity: `ν_p(f)` can differ between the places over `∞`, so the
+     top-down loop splits `R̄` by idempotents (read from `O_∞ / z^N O_∞`) and runs Bronstein's
+     three cases (`f` with a pole, order 0, a zero) on each part, splitting again when a
+     leading coefficient is a zero divisor. The exp bound `s` comes from `logDerivRel` over `R̄`
+     (the trace does not suffice: `η = θ = √t` has trace `0`); the primitive bound `κ(a)`,
+     `a ∈ R̄`, from `prde 0 [a, η]` over `R̄` (the `PrimInf` gap, generalized).
+   - `logDerivRel` on `L`. Ordinary places: residues (Trager's resultant, `cRoots`), then
+     linear algebra over `ℚ`. Special places: the order of `v` from `logDerivRel` over `R̄`
+     (unique, since `exp(η)` is transcendental). Then `v` is found up to a factor in `K` (or in
+     the algebraic closure of `K` in `L`) by a principality test, and that factor by `K`'s own
+     `logDerivRel`. The search over multiples `n` halts with a torsion bound: T4's
+     specialization argument, extended to levels that themselves contain algebraic levels
+     (reduce to products of finite fields; no factoring over `ℚ`).
+   - Risch 1979's structure theorem makes the monomial test (`TowerCheck`) linear algebra over
+     `ℚ` even with algebraic levels (`n y′ = Σ nᵢ yᵢ′`, `z′/z = Σ rᵢ yᵢ′`). Optional:
+     `logDerivRel` on `L` is needed anyway for the exp Risch-equation bounds.
+   Risk: (a) is wiring once steps 5–7 and T1–T4 are proved. (b): unprovable risk low to
+   medium (standard results); time risk high, 7–10 days on top of (a), mostly the split loop at
+   infinity and its proofs. First de-risking step: a code prototype of that loop on
+   `∫ exp(√(log x))`.
 
 Root finding in number fields (2026-12-15): `rootsF` (`RootsFast.lean`) first guesses the roots by
 p-adic lifting at a prime where the field's polynomial splits (`PadicCands.lean`, untrusted),

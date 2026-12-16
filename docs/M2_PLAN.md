@@ -341,7 +341,8 @@ proved Puiseux layer that the mixed case needs anyway.
      (E) `rdeBounds` (Bronstein Props. 3.3–3.5) and the denominator `Q`, then `rdeAuto_spec`.
      Exponential levels done (2026-12-16): `rdeAuto_complete_exp` (`R2AutoComplete`), with the
      bounds at finite places (`rdeAuto_QZ_integral`) and at infinity (`rdeAuto_intInf_exp`)
-     proved. Primitive levels: the bound at infinity is the open gap `PrimInf`.
+     proved. Primitive levels: `rdeAuto_complete_prim` (`R2AutoPrim`), with `primK` proved
+     (`primK_eq`) and the bound at infinity assumed as the open gap `PrimInf`.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

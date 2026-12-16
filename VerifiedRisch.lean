@@ -312,3 +312,5 @@ import VerifiedRisch.R2BoundCoord
 import VerifiedRisch.R2BoundInfPrim
 import VerifiedRisch.R2AutoInf
 import VerifiedRisch.R2AutoComplete
+import VerifiedRisch.R2PrimK
+import VerifiedRisch.R2AutoPrim

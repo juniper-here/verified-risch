@@ -1,4 +1,4 @@
-import VerifiedRisch.R2LogCode
+import VerifiedRisch.R2Deriv
 import VerifiedRisch.Base
 
 /-!
@@ -16,6 +16,9 @@ so `±1` at the two places over `x = 0` (and `0` at the branch places). The idea
 (`3 (J₁ − J₋₁)` is principal below, `J₁ − J₋₁` is not). So the log
 part is `(1/3) log g` with `g` the generator of `3(P − Q)`; indeed
 `d/dx (1/3) log((y − 1)/(y + 1)) = 1/(x y)`.
+
+`logPart` finds the log parts of `dx/(x y)` and of an integrand with four residues, and
+`logCheck` confirms them by differentiation.
 
 These are computations checked with `native_decide`.
 -/
@@ -100,6 +103,22 @@ integrand. -/
 theorem logPart_four :
     (logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D1 [[], [1]] 10).map
       (·.map (·.1)) = some [1 / 18] := by
+  native_decide
+
+/-- The check by differentiation: `1/(x y) = (1/3) u′/u` for the log part found. -/
+theorem logCheck_dx_xy :
+    logCheck Qc 2 fs [1] oW D0 [[], [1]]
+      ((logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D0 [[], [1]] 10).getD []) =
+      true := by
+  native_decide
+
+/-- For the four-residue integrand the log part accounts for every residue, and what is left is
+`−(1/6) dx/y`, a differential with no poles (`∫ dx/y` is an elliptic integral):
+`y/(x (x − 2)(x³ + 1)) + (1/6)/y = (1/18) u′/u`. -/
+theorem logCheck_four :
+    logCheck Qc 2 fs [1] oW D1 [[], [1, -1 / 3, 1 / 6]]
+      ((logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D1 [[], [1]] 10).getD []) =
+      true := by
   native_decide
 
 end VerifiedRisch.Examples.Torsion

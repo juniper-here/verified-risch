@@ -275,3 +275,5 @@ import VerifiedRisch.CurvePrdeR2
 import VerifiedRisch.R2DerivMat
 import VerifiedRisch.R2InfLoopSound
 import VerifiedRisch.R2InfSer
+import VerifiedRisch.WDeg
+import VerifiedRisch.R2InfTop

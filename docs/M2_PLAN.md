@@ -229,11 +229,21 @@ proved Puiseux layer that the mixed case needs anyway.
      `R2InfPrim` (`primElt`: `R̄ = K[Z]/(m)` with `m` squarefree, `none` when `R̄` is not
      reduced; `toPowers`). Checked on `y² = x³ + 1` (ramified, `none`), `θ² = t² + 1`
      (`m = Z(Z − 2)`) and `θ² = x t² + 1` over `ℚ(x)` (`m = (Z − 1)² − x`, `δ(Y) = Y/(2x)`).
-   - Left for step 7: (i) the Laurent expansion at infinity in the basis `w̃` (coefficients in
-     `R̄`); (ii) the top-down loop, shaped like `PolyPrde` with coefficients in `R̄`, calling a
-     parametric Risch solver on `R̄` (for `k = C(x)`, milestone 1's `prdeCurve` after converting
-     codes; deeper levels recurse), with the final conditions read in the basis `w`;
-     (iii) the degree bound. In the exp case at most one degree `N` cancels (if `f + Nη′` and
+   - Done 2026-12-16 (code, examples, no proofs): `R2InfLoop.infPrde`, the top-down loop for
+     `a Y′ + b Y = Σ cₘ Gₘ` with `Y` integral of weighted degree `≤ N`, shaped like `PolyPrde`
+     with coefficients in `R̄` (the coefficient of `t^(j+δ)` read at infinity by a power series of
+     `1/E`), calling an oracle for the parametric Risch equation in `R̄`, and turning every
+     coefficient of the final residual (in the basis `w`) into a condition. `splitPrde` is the
+     oracle when `R̄` splits by constant idempotents (each place over infinity has residue field
+     `k`); it calls `k`'s own `prde`. Conditions with constant coefficients eliminate parameters
+     after each step (`elimC`); without that the parameters doubled at each call (337 instead of
+     2, and a minute instead of a second, on the examples). `Examples/CurveInfLoop.lean`: on
+     `θ² = e²ˣ + 1` over `ℚ(x)` it finds `((1 + t²)θ)′ = 3t²θ`, that `Y′ = cθ` forces `c = 0`,
+     and `Y′ + Y = (1 + 4t²)θ` with no constant solution.
+   - Left for step 7: (i) an oracle for a residue algebra that does not split over `k` (for
+     `k = C(x)`, milestone 1's `prdeCurve` after converting codes; deeper levels recurse), and
+     ramification at infinity (`t = sᵉ`); (ii) the denominator at finite places and the
+     reduction to `a Y′ + b Y = Σ cₘ Gₘ`; (iii) the degree bound `N`. In the exp case at most one degree `N` cancels (if `f + Nη′` and
      `f + N′η′` were both log-derivatives in `R̄`, `η′` would be one too, up to `1/(N − N′)`,
      and `t` would be algebraic over `k`), and finding it is the parametric log-derivative
      problem on `R̄`, which on a curve needs principal divisors. So 6e comes before (iii).

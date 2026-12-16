@@ -12,6 +12,7 @@ import VerifiedRisch.Examples.CurveInfLoop
 import VerifiedRisch.Examples.CurveInfCurve
 import VerifiedRisch.Examples.CurveInfRam
 import VerifiedRisch.Examples.CurveInfDeep
+import VerifiedRisch.Examples.CurveAns
 import VerifiedRisch.Examples.CurveInt
 import VerifiedRisch.Examples.CurveExt
 

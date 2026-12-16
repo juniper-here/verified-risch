@@ -77,8 +77,19 @@ proved Puiseux layer that the mixed case needs anyway.
        of lattices (a fractional ideal of the finite order, one of the order at infinity). Its
        proof only uses independence and coordinates of the two lattices.
    6b. Ideal arithmetic in the order: sums, products, quotients, powers (echelon forms over K[t]).
+       Done 2026-12-16. A code `(h, C)` stands for the K[t]-module `fracI` spanned by the
+       `(1/h) Σ c_k w_k`, `c` a row of `C`. Proved: `idAdd` codes the sum (`fracI_idAdd`), `idMul`
+       the product (`fracI_idMul`), `idInv` the inverse `{x : x I ⊆ Ō}` (`mem_fracI_idInv`, by
+       the adjugate and a kernel modulo `det C`), and `idLat` writes the ideal as a lattice in
+       the powers of θ with a free basis (`ordOf_idLat`, `li_idLat`).
    6c. Riemann–Roch spaces: `L(D)` is spanned over K by the `t^a w'_i` with `0 ≤ a ≤ e_i`, so a
        divisor of degree 0 is principal exactly when some `e_i = 0`, and then `w'_i` generates.
+       Done 2026-12-16 for ideals of the integral closure: `rrLat_spec` proves that the elements
+       of the ideal with no pole at infinity are exactly the `Σ p_i w'_i` with `deg p_i ≤ e_i`;
+       `princGen` returns `w'_i` when some `e_i = 0`, and `rr_eq_zero` proves that the space is
+       `0` when every `e_i < 0`. Example: on y² = x³ + 1, `3(P − Q)` is principal and `P − Q`,
+       `2(P − Q)` are not (`Examples/Torsion.lean`). That "some `e_i = 0`" means "principal" for a
+       divisor of degree 0 still needs the bridge to valuations (6e).
    6d. Residues (Trager's resultant) and the divisor of each residue coordinate as an ideal
        `(D, A − c D′)`, with the analogue at infinity.
    6e. Torsion: a bound on the order of a torsion divisor, or a proof that it has none. Over a
@@ -95,7 +106,10 @@ sound and complete whatever the guesses are. It replaced RTB's `rootsIn` in our 
 certificate builder. Measured in the interpreter: the loop on `y² = x² − x` (field `ℚ(√2, i)`),
 which ran out of memory before, takes seconds; `∫ 1/√(x³+1)` and `∫ x²/√(x³+1)` take about 25
 seconds together (about 7 minutes each before). `∫ log(x)·√(x³ + 1)` still did not finish in 10
-minutes.
+minutes. Profiled 2026-12-16: the exhaustive search is never reached; the time goes to the
+curve's Risch-equation solver (`prdeCurve`, the generous linear-system ansatz of milestone 1),
+about 2 minutes per call on this curve and called several times (the residue bound is also
+recomputed for every basis element). Step 7 replaces that solver.
 
 ## Survey of RTB (step 1)
 

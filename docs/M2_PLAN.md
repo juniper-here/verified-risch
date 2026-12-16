@@ -244,9 +244,17 @@ proved Puiseux layer that the mixed case needs anyway.
          `basisCheckAt_complete` and `basisCheckInfS_complete`, given `RegAt`/`IndepAt` and
          `PoleBd`/`IndepInf` from our branch orders (the T2 branch bridge); left inverses by
          `linSolve` (complete).
-         T3b. The place certificate `Pc` of the residue divisor (`autoPlaceCert`) over a field with
+         T3b. The place certificate `Pc` of the residue divisor over a field with
          the roots of unity of the ramification indices; it passes `PlaceCert.check` at large
          precision (`assemble_check`, `rootCheck_of_root`), and its `Γ` is our divisor (T2).
+         Done (2026-12-16, `T3Pl*`): RTB only proves that such a certificate exists (through a
+         classical choice of the fibres), so we compute it from the special branch certificates
+         of the problem (`PlCert.cert`): places by comparing approximations below the largest
+         order `D` of `∂_Y G` along the roots, multiplicities `s ρ_π + eL e_π` from the computed
+         residues. `PlCert.cert_check` and `PlCert.cert_torsRes`: it passes `PlaceCert.check`
+         and `torsResCheckP` when every special certificate has `N (2 D + 3 + mufFin) ≤ prec`
+         (guaranteed a priori by `pmin N = N (2 muD R a N + 3 + mufFin)`, `Fits.margin`), the field
+         has a primitive `N`-th root of unity, and the computed residues at infinity vanish.
          T3c. The data at a prime `p`: base points modulo `p` from integer abscissas (searched,
          with the choice of the first root in each fibre), the non-speciality and determinant
          certificates by `linSolve`, and `m_p` by `autoPlaceData` (complete: RTB's

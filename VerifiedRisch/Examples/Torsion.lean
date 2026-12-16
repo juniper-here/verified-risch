@@ -1,4 +1,4 @@
-import VerifiedRisch.R2Deriv
+import VerifiedRisch.R2Moeb
 import VerifiedRisch.Base
 
 /-!
@@ -58,7 +58,7 @@ theorem resPoly_dx_xy : resPoly Qc 2 T D0 [[], [1]] = [0, 0, 0, 0, 0, 0, -729, 0
   native_decide
 
 /-- The residue ideal `J_r = (y − r D′)² Ō + D Ō` (`resIdeal`). -/
-private def Jr (r : ℚ) : Idl ℚ := resIdeal Qc 2 T D0 [[], [1]] r 2
+private def Jr (r : ℚ) : Idl ℚ := resIdeal Qc 2 T D0 [[], [1]] r 2 (oneW Qc 2 oW)
 
 /-- Built from the residue ideals alone, `3 (J₁ − J₋₁)` is principal: the log part of
 `dx/(x y)`. -/
@@ -92,7 +92,7 @@ private def crQ (p : List ℚ) : List ℚ :=
 
 /-- `logPart` on `dx/(x y)`: one term, `(1/3) log u`. -/
 theorem logPart_dx_xy :
-    (logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D0 [[], [1]] 10).map
+    (logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D0 [[], [1]] (oneW Qc 2 oW) 10).map
       (·.map (·.1)) = some [1 / 3] := by
   native_decide
 
@@ -104,14 +104,15 @@ private def D1 : GPoly ℚ := [0, -2, 1, 0, -2, 1]
 principal, so `logPart` returns one term `(1/18) log u`, whose residues are those of the
 integrand. -/
 theorem logPart_four :
-    (logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D1 [[], [1]] 10).map
+    (logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D1 [[], [1]] (oneW Qc 2 oW) 10).map
       (·.map (·.1)) = some [1 / 18] := by
   native_decide
 
 /-- The check by differentiation: `1/(x y) = (1/3) u′/u` for the log part found. -/
 theorem logCheck_dx_xy :
     logCheck Qc 2 fs [1] oW D0 [[], [1]]
-      ((logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D0 [[], [1]] 10).getD []) =
+      ((logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D0 [[], [1]] (oneW Qc 2 oW)
+        10).getD []) =
       true := by
   native_decide
 
@@ -120,7 +121,8 @@ theorem logCheck_dx_xy :
 `y/(x (x − 2)(x³ + 1)) + (1/6)/y = (1/18) u′/u`. -/
 theorem logCheck_four :
     logCheck Qc 2 fs [1] oW D1 [[], [1, -1 / 3, 1 / 6]]
-      ((logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D1 [[], [1]] 10).getD []) =
+      ((logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D1 [[], [1]] (oneW Qc 2 oW)
+        10).getD []) =
       true := by
   native_decide
 

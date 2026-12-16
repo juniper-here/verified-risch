@@ -207,10 +207,11 @@ proved Puiseux layer that the mixed case needs anyway.
          (b) an ideal of the form `(Ō : Z)` is cut out by orders: `x ∈ (Ō : Z)` iff
          `ord_β x ≥ −ord_β Z` on every finite branch (`mem_idInv_iff`, done), and orders of a
          product add (`ordIs_mul`, done). So `logPart` will test `(Ō : Z)` with
-         `Z = Πᵢ (J_{rᵢ} or (Ō : J_{rᵢ}))^{k|aᵢ|}` (the signs swapped), a small code change;
+         `Z = Πᵢ (J_{rᵢ} or (Ō : J_{rᵢ}))^{k|aᵢ|}` (the signs swapped; done, examples unchanged);
          (c) `ord_β J_r` is `ord_β D` at the branches above roots of `D` where `G/D′ = r` and `0`
-         elsewhere (the generators `D`, `(G − r D′)ᵏ`, `1`); needs `w₀ = 1` (or a constant) for
-         Round 2's basis;
+         elsewhere (the generators `D`, `(G − r D′)ᵏ`, `1`). Round 2's basis need not have
+         `w₀ = 1`, so `resIdeal` now takes the coordinates of `1` (`oneW`, `elt_oneW`, done);
+         the code spec `fracI_resIdeal` is done, the branch orders are next;
          (d) `ord_β (Ō : J_r) = −ord_β J_r`: an element `Hᵏ/D` with `H = D′^d Q(G/D′)`,
          `Q = resPoly/(Z − r)^m`, using (e);
          (e) every value `G/D′` at a branch above a root of `D` is a root of `resPoly` (the

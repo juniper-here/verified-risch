@@ -36,16 +36,21 @@ def augRows (n : ℕ) (NW P : List (Row α)) : List (Row α) :=
 /-- The number of leading zero coefficients: the order of vanishing at `0`. -/
 def zval (d : GPoly α) : ℕ := (d.takeWhile fun a ↦ O.isZero a).length
 
-/-- **A basis normal at infinity**: the order `(d_W, N')` and the exponents `e_i`. -/
-def normBasis (n : ℕ) (fs : Row α) : Option (Ord α × List ℤ) := do
-  let oW ← intBasisT O n fs
-  let oI ← infBasis O n fs
-  let m := mInf fs
+/-- **Normalize a lattice at infinity**: a new basis of the lattice `o_W = (d_W, N_W)` (over
+`K[t]`) and the exponents `e_i`, relative to the lattice `o_∞ = (d_∞, N_∞)` at infinity (over
+`K[z]`, in the powers of `η = θ / t^m`). -/
+def normLat (n m : ℕ) (oW oI : Ord α) : Option (Ord α × List ℤ) := do
   let E := m * n + (oI.2.map mInf).sum
   let P := pRows O m n E oI.2
   let rows ← nrmT O n (augRows O n oW.2 P)
   let g : ℤ := E - zval O oI.1 - ((trim O (GPoly.mul O oW.1 (detL O n P))).length - 1 : ℕ)
   some ((oW.1, rows.map fun r ↦ mkRow n fun l ↦ ent (n + l) r),
     rows.map fun r ↦ -(((rlen O r n - 1 : ℕ) : ℤ) + g))
+
+/-- **A basis normal at infinity**: the order `(d_W, N')` and the exponents `e_i`. -/
+def normBasis (n : ℕ) (fs : Row α) : Option (Ord α × List ℤ) := do
+  let oW ← intBasisT O n fs
+  let oI ← infBasis O n fs
+  normLat O n (mInf fs) oW oI
 
 end VerifiedRisch.R2

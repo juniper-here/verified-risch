@@ -43,14 +43,15 @@ lemma vecMul_infRing_iff {n : ℕ} (B : Matrix (Fin n) (Fin n) K[X]) (hB : B.det
 
 variable {L : Type*} [Field L] [Algebra K[X] L] [Algebra F L] [IsScalarTower K[X] F L]
 
-/-- **Trager's normality criterion at infinity.** -/
-theorem normal_iff {n : ℕ} (v : Fin n → L)
-    (hv : ∀ c : Fin n → F, IntInf K L (∑ j, algebraMap F L (c j) * v j) ↔ ∀ j, c j ∈ infRing K F)
+/-- **Trager's normality criterion at infinity**, for any predicate `Q` (integral at infinity, or
+in a lattice at infinity) that holds on `Σ c_j v_j` exactly when no `c_j` has a pole there. -/
+theorem normal_iff {n : ℕ} (v : Fin n → L) (Q : L → Prop)
+    (hv : ∀ c : Fin n → F, Q (∑ j, algebraMap F L (c j) * v j) ↔ ∀ j, c j ∈ infRing K F)
     (R : Matrix (Fin n) (Fin n) K[X]) (ℓ : Fin n → ℕ) (hdeg : ∀ i j, (R i j).natDegree ≤ ℓ i - 1)
     (hA : (Matrix.of fun i j ↦ (R i j).coeff (ℓ i - 1)).det ≠ 0)
     (γ u : F) (g : ℤ) (hγ : γ = tE K F ^ g * u) (hu0 : u ≠ 0) (hu : u ∈ infRing K F)
     (hu' : u⁻¹ ∈ infRing K F) (y : Fin n → F) :
-    IntInf K L (∑ i, algebraMap F L (y i) *
+    Q (∑ i, algebraMap F L (y i) *
         ∑ j, algebraMap F L (γ * algebraMap K[X] F (R i j)) * v j) ↔
       ∀ i, y i * tE K F ^ (((ℓ i - 1 : ℕ) : ℤ) + g) ∈ infRing K F := by
   have hsum : ∑ i, algebraMap F L (y i) * ∑ j, algebraMap F L (γ * algebraMap K[X] F (R i j)) * v j =

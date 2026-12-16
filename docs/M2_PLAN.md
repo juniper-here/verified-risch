@@ -279,8 +279,11 @@ proved Puiseux layer that the mixed case needs anyway.
      55 s, mostly `normBasis`).
    - Primitive levels with any `1/t` coefficient `a`: `κ(a)` (the `c` with `a = c η − v′`) from
      `prde 0 [a, η]` (`primK`); example `log_kappa`, where this bound is the one that matters.
-   - Left for step 7: deeper levels (`k` itself a tower level: `mkR` from `xOracle` one level
-     down) and the speed of `normBasis` over `ℚ(x)`. Then proofs.
+   - Deeper levels need no new code: `mkR` is `xOracle` one level down. `CurveInfDeep`:
+     `θ² = t₁ t₂² + 1` over `ℚ(x)(eˣ)(log x)`, where the inner curve `Z² = t₁` is itself ramified
+     at `t₁ = ∞` (about 45 s per example).
+   - Left for step 7: the speed of `normBasis` over `ℚ(x)` (only if it gets in the way). Then
+     proofs.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

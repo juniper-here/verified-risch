@@ -291,3 +291,5 @@ import VerifiedRisch.SeidInf2
 import VerifiedRisch.SeidInf3
 import VerifiedRisch.R2InfMBound
 import VerifiedRisch.R2InfComplete
+import VerifiedRisch.R2RdeTEq
+import VerifiedRisch.R2RdeTComplete

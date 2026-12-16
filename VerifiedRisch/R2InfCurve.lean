@@ -20,7 +20,7 @@ split `R̄`; this file handles the others.
   algebras (`constPrde` when `k` is the constants). Each parameter of the inner solution (the
   `cₚ` among them) becomes a new parameter, with the conditions `cₚ = dₚ` and the inner ones.
   When `R̄` is not reduced (ramification at infinity), no primitive element is found and
-  nothing is returned: still to do.
+  nothing is returned: `R2InfRam` handles that case.
 
 No proofs yet.
 -/

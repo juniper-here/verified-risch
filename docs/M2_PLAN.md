@@ -264,11 +264,20 @@ proved Puiseux layer that the mixed case needs anyway.
      (`θ² = x t² + 1`, residue field `ℚ(x)(√x)`); on `θ³ + xθt² + t³ = 0` (residue field
      `α³ + xα + 1`) a scratch run found `Z = θ` for `Z′ = c θ′` in about 5 minutes, most of it in
      `normBasis` over `ℚ(x)`.
-   - Left for step 7: ramification at infinity in the exp case (a non-reduced `R̄`: no primitive
-     element, `curvePrde` returns nothing; `t = sᵉ`, or the `+ 1` slack once the equation in `R̄`
-     is solved there), deeper levels (`k` itself a tower level: `mkR` from `curvePrde` one level
-     down), `a` non-constant at primitive levels, and the speed of `normBasis` over `ℚ(x)`. Then
-     proofs.
+   - Done 2026-12-16: ramification at infinity (`R2InfRam`), both exp and primitive levels. As in
+     Bronstein's Puiseux expansions in `t^(−1/r)`, pass to `s = t^(1/E)`: the curve
+     `fs(θ, s^E)` is unramified over `s = ∞`, so its residue algebra `R̄ₛ` is reduced; `R̄`
+     embeds in the `E` levels `ε^k R̄ₛ` (`ε = 1/s`), the derivation is triangular on the levels
+     with diagonal `δₛ − k s′/s` (`s′/s = η/E` or `≡ 0`), so each level is an equation in `R̄ₛ`
+     with `f − k η/E ∈ K` (no twist by units, which is why `s` and not `R̄`'s nilradical), and
+     membership in `R̄` is a set of conditions with coefficients in `K`. The derivation on the
+     `s`-curve is computed as `m D` with `m = s^(E−1)` at primitive levels, where `s′` is not a
+     polynomial. `xOracle` picks `curvePrde` or this. Examples: `Examples/CurveInfRam`
+     (`θ² = x t` with `t = eˣ` and `t = log x`; `θ² = log x`, whose `s`-curve is reducible).
+   - Left for step 7: deeper levels (`k` itself a tower level: `mkR` from `xOracle` one level
+     down), `a` non-constant at primitive levels, `E` chosen by the caller (`lcm(1, …, n)` is
+     always enough; a smaller one from the Newton polygon when it is reduced), and the speed of
+     `normBasis` over `ℚ(x)`. Then proofs.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

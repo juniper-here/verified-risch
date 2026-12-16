@@ -28,14 +28,15 @@ theorem ans_span (o : Ord α) (es : List ℤ)
     (hnorm : ∀ y : Fin (k + 1) → F, IntInf K L (∑ i, algebraMap F L (y i) * wv M θ k o i) ↔
       ∀ i : Fin (k + 1), y i * tE K F ^ (-es.getD i 0) ∈ infRing K F)
     (u : L) (hu : IsIntegral K[X] u) (D : ℤ) (hD : IntInf K L (u * tE K L ^ (-D))) :
-    ∃ c : Fin (k + 1) → ℕ → K, u = ∑ i : Fin (k + 1), ∑ j ∈ Finset.range (D + es.getD i 0 + 1).toNat,
-      algebraMap K[X] L (C (c i j) * X ^ j) * wv M θ k o i := by
+    ∃ c : Fin (k + 1) → ℕ → K, u = ∑ i : Fin (k + 1),
+      ∑ j ∈ Finset.range (D + es.getD i 0 + 1).toNat,
+        algebraMap K[X] L (C (c i j) * X ^ j) * wv M θ k o i := by
   obtain ⟨p, hp⟩ := (Submodule.mem_span_range_iff_exists_fun K[X]).1 ((hint u).2 hu)
   have hmap : ∀ (q : K[X]) (m : ℤ), algebraMap F L (algebraMap K[X] F q * tE K F ^ m) =
       algebraMap K[X] L q * tE K L ^ m := fun q m ↦ by
     rw [map_mul, map_zpow₀, tE_tower, ← IsScalarTower.algebraMap_apply]
-  have hsum : u * tE K L ^ (-D) = ∑ i : Fin (k + 1), algebraMap F L (algebraMap K[X] F (p i) * tE K F ^ (-D)) *
-      wv M θ k o i := by
+  have hsum : u * tE K L ^ (-D) = ∑ i : Fin (k + 1),
+      algebraMap F L (algebraMap K[X] F (p i) * tE K F ^ (-D)) * wv M θ k o i := by
     rw [← hp, Finset.sum_mul]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [hmap, Algebra.smul_def]; ring

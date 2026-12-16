@@ -71,6 +71,13 @@ proved Puiseux layer that the mixed case needs anyway.
        infinity exactly when every `y_i t^(-e_i)` has no pole at infinity (`normal_iff`,
        Trager's criterion). The order is no longer triangular after the row reduction.
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).
+   Done 2026-12-16 (code, checked by differentiation, no proofs): `derivMat` (`E wᵢ′ = Σ Mᵢⱼ wⱼ`,
+   from `θ′ = −F^D(θ)/F_Y(θ)` and the adjugate of the basis matrix), `sqfList` (Yun),
+   `hermStep` (the system (S) modulo `V`, solved by the adjugate and an inverse of the
+   determinant modulo `V`, so no factoring), `hermite` (fuel `deg D`), `hermCheck`. Examples on
+   y² = x³ + 1: `(y/x)′ + 1/(x y)`, `(1/y)′` (poles at the branch places), `(y/x²)′` (two steps).
+   To prove: the invertibility of (S) modulo `V` (Bronstein's Proposition 2.2, through the
+   valuations of 6e) or a fallback when the determinant is not a unit modulo `V`.
 6. Residues and torsion over a function field. Plan (2026-12-16), generic over a computable
    field K with the basis of step 4 (Trager's method, no Puiseux expansions):
    6a. Lattices normal at infinity: `normBasis` generalized from the integral closure to any pair

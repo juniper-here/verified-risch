@@ -6,5 +6,6 @@ import VerifiedRisch.Examples.NfRoots
 import VerifiedRisch.Examples.NfTower
 import VerifiedRisch.Examples.Curve
 import VerifiedRisch.Examples.Torsion
+import VerifiedRisch.Examples.CurveHermite
 
 /-! Worked examples. Theorems here may use `native_decide`; the axiom audit labels them. -/

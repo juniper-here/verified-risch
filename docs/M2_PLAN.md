@@ -251,10 +251,24 @@ proved Puiseux layer that the mixed case needs anyway.
      `t` would be algebraic). No principal divisors on a curve are needed (correcting the note
      above), and the order at `t` comes from the same `s`. Example: `Z′ + Z = cθ` finds
      `Z = e⁻ˣ = 1/t` and `c = 0`.
-   - Left for step 7: an oracle for a residue algebra that does not split over `k` (for
-     `k = C(x)`, milestone 1's `prdeCurve` after converting codes; deeper levels recurse), and
-     ramification at infinity in the exp case (`t = sᵉ`, or the `+ 1` slack in the bounds once
-     the residue-algebra equation is solved in a non-reduced `R̄`). Then proofs.
+   - Done 2026-12-16: `f ∈ K(t)` with poles (`rdeT`, `rdeBounds`): at a simple pole the order of
+     `Z` is `r z`, `z` a nonnegative rational root of the indicial norm, bounded by
+     `ratRootBound`; at infinity (primitive `t`) the candidate `−c` from `a = v′ + c η`, `a` the
+     coefficient of `t⁻¹` in `f` (only `a = 0` or constant handled, which covers the outer levels
+     and curves over the constants). Then `constPrde`, the oracle over the constants (linear
+     algebra on `R̄`), and `curvePrde`, the oracle for a reduced residue algebra over `k(x)`:
+     `R̄ = K[Z]/(m)` by a primitive element (tried first among the residues of `θⁱ/t^d`,
+     `resTheta`, whose minimal polynomials are small; the `v_s` gave a cubic with coefficients of
+     degree 15 on `θ³ + xθt² + t³`), `δ` the unique extension of `K`'s derivation, solved by
+     `rdeAuto` on the curve `m` over `k(x)` and mapped back. Examples: `Examples/CurveInfCurve`
+     (`θ² = x t² + 1`, residue field `ℚ(x)(√x)`); on `θ³ + xθt² + t³ = 0` (residue field
+     `α³ + xα + 1`) a scratch run found `Z = θ` for `Z′ = c θ′` in about 5 minutes, most of it in
+     `normBasis` over `ℚ(x)`.
+   - Left for step 7: ramification at infinity in the exp case (a non-reduced `R̄`: no primitive
+     element, `curvePrde` returns nothing; `t = sᵉ`, or the `+ 1` slack once the equation in `R̄`
+     is solved there), deeper levels (`k` itself a tower level: `mkR` from `curvePrde` one level
+     down), `a` non-constant at primitive levels, and the speed of `normBasis` over `ℚ(x)`. Then
+     proofs.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

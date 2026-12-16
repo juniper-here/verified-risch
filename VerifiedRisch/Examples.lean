@@ -9,6 +9,7 @@ import VerifiedRisch.Examples.Torsion
 import VerifiedRisch.Examples.CurveHermite
 import VerifiedRisch.Examples.CurveInfRes
 import VerifiedRisch.Examples.CurveInfLoop
+import VerifiedRisch.Examples.CurveInfCurve
 import VerifiedRisch.Examples.CurveInt
 import VerifiedRisch.Examples.CurveExt
 

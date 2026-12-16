@@ -3,4 +3,4 @@
 # scripts/OpenGaps.lean (run by check.sh) lists every declaration that uses one and fails on a
 # gap that is not listed here.
 Abhyankar: at infinity, some t = s^E with E dividing lcm(1, ..., n) makes the residue algebra reduced, so the oracle at infinity (R2InfRam.xOracle) finds E. To be proved (milestone 2, step 7).
-PrimInf: at a primitive level t' = eta, the degree bound at infinity for Z' + (fa/fq) Z = G (Bronstein 1990, Prop. 3.5; R2BoundInfPrim.PrimInfBound). To be proved (milestone 2; planned via norms over K[eps]/eps^2).
+PrimInf: for L algebraic over K(t), at a primitive level t' = eta, the degree bound at infinity for Z' + (fa/fq) Z = G (Bronstein 1990, Prop. 3.5; R2BoundInfPrim.PrimInfBound). To be proved (milestone 2; planned via norms over K[eps]/eps^2).

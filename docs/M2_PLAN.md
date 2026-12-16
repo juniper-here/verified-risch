@@ -372,10 +372,20 @@ declaration that uses one and fails on an unrecorded gap.
 - **Abhyankar** (the user's decision, 2026-12-16: a hypothesis until revisited, not an axiom):
   some `t = s^E` with `E` dividing `lcm(1, …, n)` makes the residue algebra at infinity reduced,
   so `xOracle` finds `E`.
-- **PrimInf** (the user's decision, 2026-12-16: a hypothesis for now): at a primitive level
+- **PrimInf** (the user's decision, 2026-12-16: a hypothesis for now): for `L` algebraic over
+  `K(t)` (needed: a new transcendental constant `u` solves `u′ = 0` and is not integral at
+  infinity), at a primitive level
   `t′ = η`, the degree bound at infinity for `Z′ + (fa/fq) Z = G` (`R2BoundInfPrim.PrimInfBound`,
   Bronstein 1990, Prop. 3.5). Infinity is a special place there (`z′ = −η z²`); the planned proof
   takes traces of the leading relation over `K`, through norms over `K[ε]/ε²` on `O_v/z²O_v`.
+- **Not a tagged gap, but not proved yet**: the completeness theorems (`rdeAuto_complete_of`)
+  take the oracle's specification `OSpec` (`hO`) as a hypothesis. Proving it for `xOracle` is
+  step (D): `splitPrde`, `constPrde`, `curvePrde` (recursive, by induction on the tower),
+  `ramPrde` (the levels of `s = t^(1/E)`), `primElt`'s fuel, and Abhyankar (to be stated in Lean
+  when (D) is set up: it needs the semantics of the residue algebra `R̄ₛ`, which do not exist yet).
+  RTB's `hasBranchesInf` (Newton–Puiseux at infinity over the algebraic closure of any field of
+  characteristic `0`) gives the branches; still to show: the ramification indices divide
+  `lcm(1, …, n)`, and the bridge from branches to `R̄ₛ` being reduced.
 - **Seidenberg** is to be proved now, not assumed: differentiating creates no pole at infinity,
   so the derivation matrix in the basis `w̃` has no pole there (`hM` in `iStep_complete`).
 

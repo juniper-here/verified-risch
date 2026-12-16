@@ -554,7 +554,7 @@ const OURS = {
  "A4": ["v", "Residues from the branches; the log witnesses are checked. Building them with proofs is the next step of milestone 2."],
  "A5": ["v", "Torsion witnesses are checked; for now the search finds them."],
  "A6": ["v", "As A5."],
- "A7": ["n", "Milestone 2, after the search is gone: integral basis over K[t], Hermite reduction, residues and torsion over a function field, the RDE on a curve (docs/M2_PLAN.md, steps 4–8)."],
+ "A7": ["p", "Milestone 2. Done: an integral basis over K[t] that is normal at infinity, computed with gcds only (Trager's Round 2 at the discriminant and at 1/t, then a row reduction), proved to always return a basis of the integral closure (intBasisT_spec, normBasis_spec). Next: log and torsion witnesses on it, then Hermite reduction, residues and torsion over a function field, the RDE on a curve (docs/M2_PLAN.md, steps 5–8)."],
  "4": ["v", "Only in parametric form (prdeKt_spec): sound and complete over K(t) when K(t) has no new constants. On a curve over ℚ(θ)(x): solved over the algebraic closure, then brought down (prdeCurve), with a residue bound now computed by the proved field-extension loop (brBound)."],
  "4a": ["v", "Not a separate step: the coefficient is put in lowest terms."],
  "4b": ["v", "Denominator bound (den_prim, den_exp), from RTB's sys_den_bound and the indicial norm."],

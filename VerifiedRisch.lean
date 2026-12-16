@@ -298,3 +298,5 @@ import VerifiedRisch.R2BoundPlace
 import VerifiedRisch.R2Normal
 import VerifiedRisch.R2BoundFin
 import VerifiedRisch.R2BoundQ0
+import VerifiedRisch.R2BoundSpecial
+import VerifiedRisch.ResDeriv

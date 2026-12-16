@@ -260,6 +260,8 @@ import VerifiedRisch.R2ResOrd
 import VerifiedRisch.R2ResPolySpec
 import VerifiedRisch.R2ResRoot
 import VerifiedRisch.R2ResRootDet
+import VerifiedRisch.R2ResPolyNe
+import VerifiedRisch.R2ResInv
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

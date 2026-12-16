@@ -178,6 +178,16 @@ proved Puiseux layer that the mixed case needs anyway.
          negative answer, and positive answers come from 6d and are checked by differentiation.
        Absolute irreducibility of the curve is assumed, as in milestone 1 (`AbsIrr`) and in Trager.
 7. The Risch equation on a curve over K(t) (Bronstein 1990, pp. 161–170).
+   Read 2026-12-16. Bronstein bounds `ν_p(z)` at every place from `ν_p(f)`, `min ν_p(gᵢ)` and
+   the ramification index (Props 3.3–3.5; the case `ν_p(f) = −r` needs the residue of `f` at `p`,
+   an integer), so `z = Σ hᵢ wᵢ / D` with `wᵢ` an integral basis normal at infinity and
+   `deg hᵢ ≤ Bᵢ` (Prop 3.7). Over constants the unknown coefficients of the `hᵢ` are constants
+   and the rest is linear algebra; over `K(t)` they are in `k`, and Bronstein reduces to Risch
+   equations over `k(algebraic numbers)` through Puiseux expansions at the infinite places
+   (pp. 164–170). Milestone 1's `prdeCurve` is the same ansatz with much larger bounds (the
+   discriminant and `(D·disc)^{Mr}` in place of the integral basis and per-place bounds), which is
+   why it is slow. Both the bounds' proofs and 6e need valuations at places for our ideal codes:
+   the bridge to RTB's branches (`branches_at`, `integral_of_regular`, `Curves/Ansatz.lean`).
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.
 
 Root finding in number fields (2026-12-15): `rootsF` (`RootsFast.lean`) first guesses the roots by

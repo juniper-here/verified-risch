@@ -58,13 +58,21 @@ def elInv (a : El α) : El α :=
     if j % 2 = 0 then m else GPoly.neg O m
   (detL O n Mr, rSmul O a.1 adj0)
 
+/-- `F^D(θ)`: the coefficients of `F` differentiated (`F = θⁿ + Σ fⱼ θʲ`). -/
+def fDRow (w : GPoly α) : Row α := mkRow n fun j ↦ GPoly.derivT O w (ent j fs)
+
+/-- `F_Y(θ) = n θⁿ⁻¹ + Σ (j + 1) f_{j+1} θʲ`. -/
+def fYRow : Row α := mkRow n fun j ↦
+  GPoly.add O (if j + 1 < n then GPoly.smul O (O.natCast (j + 1)) (ent (j + 1) fs) else [])
+    (if j + 1 = n then [O.natCast n] else [])
+
 /-- `θ′ = −F^D(θ) / F_Y(θ)`. -/
 def thetaD (w : GPoly α) : El α :=
-  let fD := mkRow n fun j ↦ GPoly.derivT O w (ent j fs)
-  let fY := mkRow n fun j ↦
-    GPoly.add O (if j + 1 < n then GPoly.smul O (O.natCast (j + 1)) (ent (j + 1) fs) else [])
-      (if j + 1 = n then [O.natCast n] else [])
-  elMul O n fs ([O.one], rNeg O fD) (elInv O n fs ([O.one], fY))
+  elMul O n fs ([O.one], rNeg O (fDRow O n fs w)) (elInv O n fs ([O.one], fYRow O n fs))
+
+/-- Whether `a` has a nonzero denominator and at most `n` coordinates. -/
+def okEl (a : El α) : Bool := !(GPoly.isZero O a.1) && decide (a.2.length ≤ n)
+
 
 /-- The derivative of an element, given `θ′`. -/
 def elDeriv (w : GPoly α) (thp a : El α) : El α :=
@@ -76,6 +84,11 @@ def elDeriv (w : GPoly α) (thp a : El α) : El α :=
 
 /-- Whether an element is zero (every coefficient tests as zero). -/
 def elIsZero (a : El α) : Bool := a.2.all (GPoly.isZero O)
+
+/-- **The checked inverse**: `elInv a` has a nonzero denominator and `a · elInv a = 1`. -/
+def invOk (a : El α) : Bool :=
+  !(GPoly.isZero O (elInv O n fs a).1) &&
+    elIsZero O (elAdd O (elMul O n fs a (elInv O n fs a)) (elNeg O (elPoly O n [O.one])))
 
 /-- **The differentiation check of a log part**: is `G/D − Σ c u′/u` zero? `G` has coordinates
 in the basis of `o`. -/

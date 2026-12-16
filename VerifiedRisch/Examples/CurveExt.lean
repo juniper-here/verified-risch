@@ -4,8 +4,9 @@ import VerifiedRisch.R2Ext
 # The curve integrator with residues outside `ℚ`, on `y² = x³ + 1`
 
 `curveIntQ` finds the residue polynomial over `ℚ`, a number field `ℚ[γ]/(M)` where it splits, and
-runs the integrator there; the answer is checked by differentiation (`curveCheck`). Each example
-records `(M, number of log terms, check)`.
+runs the integrator there; the answer is checked by differentiation (`curveCheckS`; by
+`curveCheckS_sound`, `true` means the answer is an antiderivative). Each example records
+`(M, number of log terms, check)`.
 
 * `∫ dx/(x² − 2) = c log((x − √2)/(x + √2))` with `c = ±1/(2√2)`: `M = 1 − 8γ²`;
 * `∫ dx/(x² + 1)`, with residues `±i/2`: `M = 1 + 4γ²`;

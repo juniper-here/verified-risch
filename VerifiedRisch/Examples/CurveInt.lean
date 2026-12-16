@@ -5,9 +5,9 @@ import VerifiedRisch.Base
 # The curve integrator on `y² = x³ + 1` over `ℚ`
 
 `curveInt` moves infinity to `x = 1` (`x = 1 + 1/u`), runs Hermite reduction, the log part and the
-test that nothing is left on the new curve, and maps the answer back; `curveCheck` then checks
-`f = g′ + Σ c u′/u` by differentiation on the original curve. Integrands are in the powers of `y`:
-`(h, [c₀, c₁])` stands for `(c₀ + c₁ y)/h`.
+test that nothing is left on the new curve, and maps the answer back; `curveCheckS` then checks
+`f = g′ + Σ c u′/u` by differentiation on the original curve (sound: `curveCheckS_sound`).
+Integrands are in the powers of `y`: `(h, [c₀, c₁])` stands for `(c₀ + c₁ y)/h`.
 
 * `∫ 3x²/(2y) dx = y` (a pole at infinity only);
 * `∫ dx/(x y) = (1/3) log u`;
@@ -48,7 +48,7 @@ private def int (f : El ℚ) := curveInt Qc 2 VerifiedRisch.ratOps.ratNull crQ f
 
 /-- The answer is found and checked: `(number of log terms, check)`. -/
 private def found (f : El ℚ) : Option (ℕ × Bool) :=
-  (int f).map fun r ↦ (r.2.length, curveCheck Qc 2 fs f r)
+  (int f).map fun r ↦ (r.2.length, curveCheckS Qc 2 fs f r)
 
 theorem int_dy : found ([2, 0, 0, 2], [[], [0, 0, 3]]) = some (0, true) := by native_decide
 

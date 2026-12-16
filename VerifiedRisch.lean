@@ -243,3 +243,6 @@ import VerifiedRisch.R2Deriv
 import VerifiedRisch.R2HermCode
 import VerifiedRisch.R2Moeb
 import VerifiedRisch.R2Ext
+import VerifiedRisch.R2ElSpec
+import VerifiedRisch.R2ElDeriv
+import VerifiedRisch.R2CheckSpec

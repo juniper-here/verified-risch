@@ -139,6 +139,12 @@ proved Puiseux layer that the mixed case needs anyway.
        `dx/(x² − 2)`, `dx/(x² + 1)`, `3x² dx/((x³ − 1) y)` (residues `±1/√2`, a log on the curve)
        and `dx/(x³ − 2)` (a field of degree 6). Degree 8 (`dx/(x⁴ − 2)`) runs out of memory in
        Kronecker factoring of a norm; faster factoring (Hensel lifting) is a speed item for later.
+       Then (2026-12-16): **`curveCheckS_sound`** (`R2CheckSpec`): when `curveCheckS` accepts,
+       `f = g′ + Σ cᵢ uᵢ′/uᵢ` in any differential field holding a root of the curve with
+       `t′ = 1`. The arithmetic of elements is proved (`R2ElSpec`, `R2ElDeriv`); inverses and
+       `θ′ = −F^D/F_Y` are checked (`invOk`), not proved. So every positive answer of the curve
+       integrator is proved correct, whatever happens inside it; what is left to prove is that it
+       does not wrongly return `none` (Hermite, the log part, and the torsion bound of 6e).
    6e. Torsion: a bound on the order of a torsion divisor, or a proof that it has none. Over a
        number field, by reduction at two primes (RTB proves the two-primes bound in its branch
        model, `torsion_bound_unram`); over a function field, by specialization first. Open: the

@@ -16,7 +16,7 @@ rational, the integrator runs again over a number field `ℚ[γ]/(M)` in which `
   at most `k` times. Each step keeps the roots already found (the old field embeds in the new one)
   and adds one, so `deg R` steps suffice;
 * `curveIntQ`: `R` from the remainder after Hermite reduction over `ℚ`, then `curveInt` and its
-  check `curveCheck` over the field from `splitQ`.
+  check `curveCheckS` over the field from `splitQ`.
 
 No proofs yet. RTB's `NFC.splitLoop` is a proved but noncomputable version of `splitQ`.
 -/
@@ -73,7 +73,7 @@ def splitQ (R : List ℚ) : ℕ → Irr → Option Irr
 
 /-- **The curve integrator over `ℚ`, residues anywhere**: the field `ℚ[γ]/(M)` where the residue
 polynomial splits, the answer there (`curveInt`) and its check by differentiation
-(`curveCheck`). -/
+(`curveCheckS`, sound by `curveCheckS_sound`). -/
 def curveIntQ (n : ℕ) (fs : Row ℚ) (a : ℚ) (B : ℕ) (f : El ℚ) :
     Option (Σ Mi : Irr,
       (El (NFK.NF Mi.1) × List (NFK.NF Mi.1 × El (NFK.NF Mi.1))) × Bool) :=
@@ -82,6 +82,6 @@ def curveIntQ (n : ℕ) (fs : Row ℚ) (a : ℚ) (B : ℕ) (f : El ℚ) :
       let fs' := fs.map (·.map (embQ Mi))
       let f' := elQ Mi f
       (curveInt (nfO Mi) n (Nf.nfRatNull Mi.1) (rootsNk Mi) fs' (embQ Mi a) B f').map
-        fun r ↦ ⟨Mi, r, curveCheck (nfO Mi) n fs' f' r⟩
+        fun r ↦ ⟨Mi, r, curveCheckS (nfO Mi) n fs' f' r⟩
 
 end VerifiedRisch.R2

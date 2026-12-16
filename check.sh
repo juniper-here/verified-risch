@@ -27,4 +27,8 @@ echo "== axioms"
 lake env lean scripts/PrintAxioms.lean > "$log" 2>&1; status=$?
 sed -E 's/^[^ ]*:[0-9]+:[0-9]+: (info: )?//' "$log" | tail -n 400
 [ "$status" = 0 ] || fail "disallowed axioms (or audit script error)"
+echo "== open gaps (hypotheses still to prove; see scripts/open_gaps.txt)"
+lake env lean scripts/OpenGaps.lean > "$log" 2>&1; status=$?
+sed -E 's/^[^ ]*:[0-9]+:[0-9]+: (info: )?//' "$log" | tail -n 100
+[ "$status" = 0 ] || fail "an open gap is not listed in scripts/open_gaps.txt (or script error)"
 echo "== OK"

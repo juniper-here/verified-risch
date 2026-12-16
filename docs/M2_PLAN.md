@@ -133,6 +133,12 @@ proved Puiseux layer that the mixed case needs anyway.
        y² = x³ + 1 it integrates `3x²/(2y)`, `1/(x y)` and `(y/x)′ + 1/(x y)`, and returns
        `none` for `1/y` and the four-residue integrand. Residues outside `K` still need an
        extension field.
+       Then (2026-12-16): residues outside `ℚ` (`R2Ext`). `curveIntQ` takes the residue
+       polynomial over `ℚ`, adjoins roots of what is missing (RTB's `NFC.extStep`, roots by
+       `Puis.rootsF`) until it splits, and runs `curveInt` over that field. Checked on
+       `dx/(x² − 2)`, `dx/(x² + 1)`, `3x² dx/((x³ − 1) y)` (residues `±1/√2`, a log on the curve)
+       and `dx/(x³ − 2)` (a field of degree 6). Degree 8 (`dx/(x⁴ − 2)`) runs out of memory in
+       Kronecker factoring of a norm; faster factoring (Hensel lifting) is a speed item for later.
    6e. Torsion: a bound on the order of a torsion divisor, or a proof that it has none. Over a
        number field, by reduction at two primes (RTB proves the two-primes bound in its branch
        model, `torsion_bound_unram`); over a function field, by specialization first. Open: the

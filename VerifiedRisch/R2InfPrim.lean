@@ -16,8 +16,8 @@ the (possibly reducible) curve `m(Y) = 0` over `K`. This file finds such a prese
   that `R̄` is not reduced (ramification at infinity) or the fuel is too small;
 * `toPowers`: the coordinates of an element in the basis `1, v, …, v^(n−1)` (Cramer's rule).
 
-`charPolyK` is proved correct in `R2LinAlgSpec` (`toPoly_charPolyK`); the rest has no proofs
-yet.
+`charPolyK` is proved correct in `R2LinAlgSpec` (`toPoly_charPolyK`), and `primElt` with
+`n³` tries succeeds on a reduced algebra in `R2PrimEltSpec` (`primElt_isSome`).
 -/
 
 namespace VerifiedRisch.R2

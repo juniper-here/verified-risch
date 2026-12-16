@@ -52,6 +52,17 @@ proved Puiseux layer that the mixed case needs anyway.
    integral x, and the Pohst–Zassenhaus criterion (`round2_crit`) gives maximality at p.
    4e. Normal at infinity: the same at `1/t`, then a reduced (Popov) form over K[t] that makes
        the two bases agree up to powers of `t` (Trager's normalization).
+       Done 2026-12-16. `infBasis` runs Round 2 at the prime `z = 1/t` on the curve of
+       `η = θ / t^m` (`infFs`), in the type synonym `AtInf L` where K[z] acts through `1/t`;
+       `infBasis_spec` proves it returns an order maximal at `z`, and `intInf_coord_iff` that
+       `Σ c_j v_j` is integral at infinity exactly when no `c_j` has a pole there.
+       `normBasis` writes the finite basis in the basis at infinity (`R = N_W adj(P)`), row-reduces
+       `[R | N_W]` by unimodular K[t] row operations until the leading matrix is nonsingular
+       (`nrmT`, fuel `Σ ℓ_i + 1`, proved enough), and returns the new order and exponents `e_i`.
+       `normBasis_spec` proves that it always returns, that its basis spans exactly the integral
+       closure of K[t] and is independent, and that `Σ y_i w_i` (`y_i ∈ K(t)`) is integral at
+       infinity exactly when every `y_i t^(-e_i)` has no pole at infinity (`normal_iff`,
+       Trager's criterion). The order is no longer triangular after the row reduction.
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).
 6. Residues and torsion over a function field.
 7. The Risch equation on a curve over K(t) (Bronstein 1990, pp. 161–170).

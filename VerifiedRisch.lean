@@ -282,6 +282,9 @@ import VerifiedRisch.T3PlOK
 import VerifiedRisch.T3PlBound
 import VerifiedRisch.T3PlRes
 import VerifiedRisch.T3PlGam
+import VerifiedRisch.T3PlSum
+import VerifiedRisch.T3PlCert
+import VerifiedRisch.T3PlTors
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

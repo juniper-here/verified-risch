@@ -315,3 +315,4 @@ import VerifiedRisch.R2AutoComplete
 import VerifiedRisch.R2PrimK
 import VerifiedRisch.R2AutoPrim
 import VerifiedRisch.R2LinAlgSpec
+import VerifiedRisch.R2PrimEltAlg

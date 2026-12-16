@@ -32,6 +32,13 @@ proved Puiseux layer that the mixed case needs anyway.
    38k lines. Building them with proofs is far larger than the loop above. Proposed order: step 4
    (a proved integral basis, which the mixed case needs anyway) first, then the witnesses on top
    of it; the exhaustive search stays until then.
+   Decided 2026-12-16 (after step 4): build no RTB-format witnesses. RTB's `TorsWitP`,
+   `GlobalCert` and `PlaceCert` are tied to number fields and to its branch model (Puiseux
+   series over the algebraic closure, a specialization `x = a` irreducible modulo `p`, prime
+   certificates over `ZMod p`), and the mixed case needs divisors and torsion on a curve whose
+   constant field is a tower level (step 6), which those formats can't express. So M1 gets its
+   log part from step 6, done generically, and `decideEnumKW` goes when step 6 is done. Building
+   RTB's witnesses with proofs would be M1-only work.
 4. Integral basis over K[t], normal at infinity.
    Design (2026-12-15). K is a tower level, so the only tools over K are field operations and
    gcd in K[t]: no factoring and no roots in K̄. That rules out a Puiseux-based basis (RTB's
@@ -64,7 +71,20 @@ proved Puiseux layer that the mixed case needs anyway.
        infinity exactly when every `y_i t^(-e_i)` has no pole at infinity (`normal_iff`,
        Trager's criterion). The order is no longer triangular after the row reduction.
 5. Hermite reduction on a curve over K(t) (Bronstein 1990, system (S)).
-6. Residues and torsion over a function field.
+6. Residues and torsion over a function field. Plan (2026-12-16), generic over a computable
+   field K with the basis of step 4 (Trager's method, no Puiseux expansions):
+   6a. Lattices normal at infinity: `normBasis` generalized from the integral closure to any pair
+       of lattices (a fractional ideal of the finite order, one of the order at infinity). Its
+       proof only uses independence and coordinates of the two lattices.
+   6b. Ideal arithmetic in the order: sums, products, quotients, powers (echelon forms over K[t]).
+   6c. Riemann–Roch spaces: `L(D)` is spanned over K by the `t^a w'_i` with `0 ≤ a ≤ e_i`, so a
+       divisor of degree 0 is principal exactly when some `e_i = 0`, and then `w'_i` generates.
+   6d. Residues (Trager's resultant) and the divisor of each residue coordinate as an ideal
+       `(D, A − c D′)`, with the analogue at infinity.
+   6e. Torsion: a bound on the order of a torsion divisor, or a proof that it has none. Over a
+       number field, by reduction at two primes (RTB proves the two-primes bound in its branch
+       model, `torsion_bound_unram`); over a function field, by specialization first. Open: the
+       bridge from ideals to valuations at places, which the negative answers need.
 7. The Risch equation on a curve over K(t) (Bronstein 1990, pp. 161–170).
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.
 

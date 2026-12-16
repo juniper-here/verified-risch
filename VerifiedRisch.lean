@@ -213,3 +213,8 @@ import VerifiedRisch.R2Bound
 import VerifiedRisch.R2NormCode
 import VerifiedRisch.R2NormLead
 import VerifiedRisch.R2NormStep
+import VerifiedRisch.R2Zmap
+import VerifiedRisch.R2InfCode
+import VerifiedRisch.R2InfSetup
+import VerifiedRisch.R2InfLocal
+import VerifiedRisch.R2InfRing

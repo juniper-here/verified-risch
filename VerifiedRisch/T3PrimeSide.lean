@@ -45,16 +45,16 @@ omit [IsAlgClosed C] [Field C] [CharZero C] [Field L] [CharZero L] [Algebra C L]
 lemma Ds_fib_length (t : ℕ) : (Ds P ζf j₀ t).fib.length = P.pts.length := by
   simp [Ds, cert, assemble, locs, liftP]
 
-/-- **One multiplier at a good prime for the lifted place certificates.** -/
-theorem prime_side_lift (T : GlobalCert (NFC.NF M)) (hTF : T.Fc = P.Fc) (hTn : T.n = P.n)
-    (xs : List (NFC.NF M)) (ys lam : List (List (NFC.NF M)))
-    (Ls : List (List (List (NFC.NF M)))) (irrP : ℕ) (hC : Char0Base T xs ys lam Ls irrP)
+/-- **One multiplier at a good prime for the lifted place certificates**, for any prime
+certificate `Pr` that passes `primeCheck` (the base search's output, or RTB's reduction). -/
+theorem prime_side_lift' (T : GlobalCert (NFC.NF M)) (hTF : T.Fc = P.Fc) (hTn : T.n = P.n)
+    (hglob : GlobalFacts T) (xs : List (NFC.NF M))
     (hpl : Char0Pl T.Fc T.n T.I.Dc xs (Ds P ζf j₀ 0))
     {p : ℕ} [Fact p.Prime] (R : RedFns p (NFC.NF M)) (hNF : NFRed p R) (φ : NFC.NF M →+* ℚ_[p])
     (hR : RedValid p R φ)
     (hM : toPoly M ∈ lifts (ratSub p).subtype) (hlc : (toPoly M).leadingCoeff⁻¹ ∈ ratSub p)
-    (hGB : GoodBase R T xs ys lam Ls irrP) (hGP : GoodPl R T.Fc T.n T.I.Dc xs (Ds P ζf j₀ 0)) :
-    primeCheck R T (redPrimeCert R T xs ys lam Ls irrP) = true ∧
+    (Pr : PrimeCert p) (hprim : primeCheck R T Pr = true) (hPrx : Pr.xs = xs.map R.red)
+    (hGP : GoodPl R T.Fc T.n T.I.Dc xs (Ds P ζf j₀ 0)) :
     ∃ mm : ℕ, 0 < mm ∧ ∀ t, (∀ j < P.pts.length, ∀ k < T.n,
         mm * ((Ds P ζf j₀ 0).rs j k * (Ds P ζf j₀ 0).Γp.getD ((Ds P ζf j₀ 0).rπ j k) 0) +
           (Ds P ζf j₀ 0).fN j * muD T.I.Dc ((Ds P ζf j₀ 0).fα j) 1 ≤ t) →
@@ -63,10 +63,9 @@ theorem prime_side_lift (T : GlobalCert (NFC.NF M)) (hTF : T.Fc = P.Fc) (hTn : T
   set D := Ds P ζf j₀ with hD
   have hchk : ∀ t, (D t).Facts T.Fc T.n := fun t ↦ by
     rw [hTF, hTn]; exact Ds_facts S hSF hV ζf j₀ h hζf t
-  have hprim := primeCheck_redPrimeCert R hR T xs ys lam Ls irrP hC hGB
   have hPF := primeCheck_spec R hprim
-  have hirr := (irr_all R φ hR T hC.glob _ hPF).2.2
-  obtain ⟨hn0, hmon, hdeg, -⟩ := hC.glob.shape
+  have hirr := (irr_all R φ hR T hglob _ hPF).2.2
+  obtain ⟨hn0, hmon, hdeg, -⟩ := hglob.shape
   set SK := stdCurve (toB T.Fc) hmon (by rw [hdeg]; exact hn0) hirr
   have hSK : SK.F = toB T.Fc := rfl
   -- the family refines `D 0`
@@ -99,14 +98,15 @@ theorem prime_side_lift (T : GlobalCert (NFC.NF M)) (hTF : T.Fc = P.Fc) (hTn : T
   have hpreT : ∀ t, (D t).primePre R T.Fc T.n T.I.Dc (xs.map R.red) = true := fun t ↦
     primePre_refine R hpl.facts (hfib t) (hrt t) (hpl' t) (hπ t) hlen (htp t) (hok t) hpre0
   -- one multiplier
-  obtain ⟨mm, hmm, hfam⟩ := placeCheck_family R φ hR SK T hSK hC.glob _ hPF D
+  obtain ⟨mm, hmm, hfam⟩ := placeCheck_family R φ hR SK T hSK hglob _ hPF D
     (fun t ↦ by rw [show SK.F.natDegree = T.n from hdeg]; exact hchk t) hfib hrt hΓp hcΓ hpl' hπ
-    hlen hpreT
-  refine ⟨hprim, mm, hmm, fun t hbound ↦ ?_⟩
+    hlen (by rw [hPrx]; exact hpreT)
+  refine ⟨mm, hmm, fun t hbound ↦ ?_⟩
   have hDok : ∀ c ∈ T.I.Dc, R.ok c = true := fun c hc ↦ (hGP.Dg c hc).1
   have hNj : ∀ j < (D 0).fib.length, 0 < (D 0).fN j := fun j hj ↦ by
-    obtain ⟨hπj, -, hs, hN, -⟩ := (hpl.facts.rt j hj).2 0 hC.n0
+    obtain ⟨hπj, -, hs, hN, -⟩ := (hpl.facts.rt j hj).2 0 hn0
     rw [hN]; exact Nat.mul_pos hs (hpl.facts.pl _ hπj).2.1
+  rw [← hPrx]
   exact hfam t
     (fun j hj ↦ (muD_red R hR hDok (hGP.α j hj).1 (hpl.Dne j hj) (hGP.μ j hj) (hNj j hj)).2)
     (fun j hj k hk ↦ by
@@ -116,6 +116,26 @@ theorem prime_side_lift (T : GlobalCert (NFC.NF M)) (hTF : T.Fc = P.Fc) (hTn : T
       have h2 := lift_tp ζf j₀ hV h t (by rw [← hfl]; exact hj)
       show _ ≤ (cert (liftP P t) ζf j₀).tp.getD j 0
       omega)
+
+/-- **One multiplier at a good prime for the lifted place certificates** (RTB's reduced prime
+certificate). -/
+theorem prime_side_lift (T : GlobalCert (NFC.NF M)) (hTF : T.Fc = P.Fc) (hTn : T.n = P.n)
+    (xs : List (NFC.NF M)) (ys lam : List (List (NFC.NF M)))
+    (Ls : List (List (List (NFC.NF M)))) (irrP : ℕ) (hC : Char0Base T xs ys lam Ls irrP)
+    (hpl : Char0Pl T.Fc T.n T.I.Dc xs (Ds P ζf j₀ 0))
+    {p : ℕ} [Fact p.Prime] (R : RedFns p (NFC.NF M)) (hNF : NFRed p R) (φ : NFC.NF M →+* ℚ_[p])
+    (hR : RedValid p R φ)
+    (hM : toPoly M ∈ lifts (ratSub p).subtype) (hlc : (toPoly M).leadingCoeff⁻¹ ∈ ratSub p)
+    (hGB : GoodBase R T xs ys lam Ls irrP) (hGP : GoodPl R T.Fc T.n T.I.Dc xs (Ds P ζf j₀ 0)) :
+    primeCheck R T (redPrimeCert R T xs ys lam Ls irrP) = true ∧
+    ∃ mm : ℕ, 0 < mm ∧ ∀ t, (∀ j < P.pts.length, ∀ k < T.n,
+        mm * ((Ds P ζf j₀ 0).rs j k * (Ds P ζf j₀ 0).Γp.getD ((Ds P ζf j₀ 0).rπ j k) 0) +
+          (Ds P ζf j₀ 0).fN j * muD T.I.Dc ((Ds P ζf j₀ 0).fα j) 1 ≤ t) →
+      ∃ Q : PlaceCert.PrimeData p, Q.mp = mm ∧
+        (Ds P ζf j₀ t).primeCheck R T.Fc T.n T.I.δL T.I.Bc T.I.Dc (xs.map R.red) Q = true := by
+  have hprim := primeCheck_redPrimeCert R hR T xs ys lam Ls irrP hC hGB
+  exact ⟨hprim, prime_side_lift' S hSF hV ζf j₀ h hζf T hTF hTn hC.glob xs hpl R hNF φ hR
+    hM hlc _ hprim rfl hGP⟩
 
 end PlCert
 

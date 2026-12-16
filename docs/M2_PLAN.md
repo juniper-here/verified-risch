@@ -261,6 +261,19 @@ proved Puiseux layer that the mixed case needs anyway.
          `autoPlaceData_isSome`, independent of the precision by `exists_placeWit_ext`). They pass
          at all large `p`: the reductions of the characteristic-0 base data of `exists_char0Base`
          are among the candidates, and `evG_goodBase`/`evG_goodPl` make them good.
+         Done (2026-12-17, `T3GlobalMap` … `T3BaseHalts`): `baseSearch` at one prime tries
+         abscissas below `B`, every ordering of every `n` roots of each fibre over `𝔽_p`
+         (`n!` per fibre; fixing only the first root needs invariance lemmas for `irrAt`,
+         `detCheck`, `nsCheck`, a later speed-up) and the subset precision below `B`, with `lam`
+         and `Ls` from `linSolve` (`nsCheck_lamOf`, `detCheck_lsOf`); sound by construction,
+         complete for RTB's reduced shape (`baseSearch_complete`). Halting
+         (`baseSearch_halts`): the characteristic-0 base data live in a larger field
+         `ℚ[γ]/(M) ∋ θ, ordinates` (`exists_char0Base_ext`, from `T`'s own integral basis); `T`
+         is carried there (`GlobalCert.mapR`, `globalCheck_mapR`); RTB's reduced certificate passes
+         at large `p` at a simple root of `M` (`ev_primeCheck`) and transports back to `K` at the
+         induced simple root of `f` (`ev_transport`: the two `p`-adic embeddings agree on `θ` by
+         Hensel uniqueness, `redL_embC`). `prime_side_lift'` takes any passing prime certificate.
+         Left for T3d: the place data `m_p` along the same transport.
          T3d. The decision: the field loop also adjoins the roots of unity and the branch data
          above the residue support; a search over `N` (primes, abscissas, precisions up to `N`)
          halts by T3a–c; then `torsion_iff_test_places` with `hstep_places_of_prime` at `p`, `q`
@@ -503,6 +516,13 @@ denominator (about 3 s, mostly the residue bound) for each of the 34 basis eleme
 and with `comDen` now taking a least common multiple instead of a product, `∫ log(x)·√(x³ + 1)`
 answers "not elementary" in about a minute. Step 7 is still needed for curves over `K(t)` (towers),
 not for speed over constants.
+
+## After the core work (not started)
+
+- CI (GitHub Action), once the core is done: regression and timing tests for the speed-up work
+  (e.g. the base search's `n!` orderings per fibre), so that small pull requests can be checked
+  automatically; and a check that fails on any new axiom, open-gap hypothesis, `sorry`,
+  `partial` or `unsafe` (today's `check.sh` scans, run on every push).
 
 ## Open gaps (2026-12-16)
 

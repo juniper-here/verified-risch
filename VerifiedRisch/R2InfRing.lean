@@ -54,4 +54,46 @@ lemma mul_unit_mem_iff {f g : E} (hg0 : g ≠ 0) (hg : g ∈ infRing K E) (hg' :
     simpa [mul_assoc, mul_inv_cancel₀ hg0] using (infRing K E).mul_mem h hg'
   · exact fun h ↦ (infRing K E).mul_mem h hg
 
+/-! ### Closure of `IntInf` -/
+
+lemma intInf_of_isIntegral {x : E} (h : IsIntegral K[X] (toInf x)) : IntInf K E x :=
+  ⟨1, by simp, by rw [map_one, one_mul]; exact h⟩
+
+lemma intInf_zero : IntInf K E 0 := intInf_of_isIntegral (x := (0 : E)) isIntegral_zero
+
+lemma intInf_add {x y : E} (hx : IntInf K E x) (hy : IntInf K E y) : IntInf K E (x + y) := by
+  obtain ⟨s, hs, hx⟩ := hx
+  obtain ⟨s', hs', hy⟩ := hy
+  refine ⟨s * s', coeff_zero_mul_ne hs hs', ?_⟩
+  have h1 : IsIntegral K[X] (toInf (zMap K E s * x)) := hx
+  have h2 : IsIntegral K[X] (toInf (zMap K E s' * y)) := hy
+  have h := ((isIntegral_algebraMap (x := s')).mul h1).add ((isIntegral_algebraMap (x := s)).mul h2)
+  have e : algebraMap K[X] (AtInf E) s' * toInf (zMap K E s * x) +
+      algebraMap K[X] (AtInf E) s * toInf (zMap K E s' * y) = toInf (zMap K E (s * s') * (x + y)) := by
+    show zMap K E s' * (zMap K E s * x) + zMap K E s * (zMap K E s' * y) = zMap K E (s * s') * (x + y)
+    rw [map_mul]; ring
+  rw [e] at h
+  exact h
+
+lemma intInf_mul {f x : E} (hf : f ∈ infRing K E) (hx : IntInf K E x) : IntInf K E (f * x) := by
+  obtain ⟨a, b, hb, hf⟩ := hf
+  obtain ⟨s, hs, hx⟩ := hx
+  refine ⟨b * s, coeff_zero_mul_ne hb hs, ?_⟩
+  have h1 : IsIntegral K[X] (toInf (zMap K E s * x)) := hx
+  have h := (isIntegral_algebraMap (x := a)).mul h1
+  have e : algebraMap K[X] (AtInf E) a * toInf (zMap K E s * x) = toInf (zMap K E (b * s) * (f * x)) := by
+    show zMap K E a * (zMap K E s * x) = zMap K E (b * s) * (f * x)
+    rw [map_mul, ← hf]; ring
+  rw [e] at h
+  exact h
+
+lemma intInf_sum {ι : Type*} (s : Finset ι) (x : ι → E) (h : ∀ i ∈ s, IntInf K E (x i)) :
+    IntInf K E (∑ i ∈ s, x i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using intInf_zero
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi]
+    exact intInf_add (h i (Finset.mem_insert_self _ _)) (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+
 end VerifiedRisch.R2

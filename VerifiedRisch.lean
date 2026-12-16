@@ -246,4 +246,5 @@ import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv
 import VerifiedRisch.R2CheckSpec
+import VerifiedRisch.R2Places
 import VerifiedRisch.R2Bridge

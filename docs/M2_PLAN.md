@@ -205,6 +205,15 @@ proved Puiseux layer that the mixed case needs anyway.
          search `m_p`, then a second prime. Halting needs "all but finitely many primes are good"
          for our data: first decide whether RTB's existence theorems transport to our format, or
          whether to re-prove it (each check is "finitely many fixed elements are `p`-units").
+         Checked (2026-12-16): they transport. `ev_primeCheck`, `evG_goodPl` and `prime_side` say
+         that RTB's reduced certificates pass at all large primes, for any data in its formats over
+         a number field `NF M` (curve coefficients in `NF M` allowed); `exists_torsOKP_of_base`
+         gives a non-torsion witness from admissible base fibres (`hbase`). So T3 searches primes
+         `2, 3, 5, …` with `redPrimeCert` and halts by `ev_primeCheck`. Still ours: the problem in
+         RTB's `CurveProb` format (step 2's `certsOf` already produces it), base fibres with
+         coordinates in the field (RTB proves this only for curves over `ℚ`, `NonTorsFinal`, by
+         adjoining the fibre coordinates; the field can grow by a degree up to `n^g`), and the
+         bridge T2.
        - T4. Tower levels (step 8): the constants of the curve are a function field `k` over a
          number field. Specialize the transcendentals of `k` one at a time at integers, over the
          DVR `K[[u]]` (Henselian, residue characteristic 0). Every integer is a unit there, so

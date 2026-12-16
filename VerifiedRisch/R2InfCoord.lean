@@ -33,6 +33,16 @@ lemma infRing_map {c : F} (hc : c ∈ infRing K F) : algebraMap F L c ∈ infRin
   rw [← zMap_tower (F := F) b, ← zMap_tower (F := F) a, ← map_mul, h]
 
 include S hsp in
+/-- The basis at infinity is independent over `K(t)`. -/
+lemma vInf_li {o : Ord α} {Ob : Subalgebra K[X] (AtInf L)} (I : Inv M (etaInf K θ (mInf fs)) k o Ob)
+    (g : Fin (k + 1) → F)
+    (h : ∑ j, algebraMap F L (g j) * vInf (M := M) (θ := θ) (k := k) (fs := fs) o j = 0)
+    (j : Fin (k + 1)) : g j = 0 :=
+  Fintype.linearIndependent_iff.1 (fbasisOf (AtInf F) (setupInf M F S) (span_inf M F S hsp) I).linearIndependent
+    (fun j ↦ toInf (g j)) (Eq.trans (Finset.sum_congr rfl fun j _ ↦ by
+      rw [Algebra.smul_def, algebraMap_atInf_tower, fbasisOf_apply, obasis_apply]; rfl) h) j
+
+include S hsp in
 /-- **Coordinates at infinity**: integral at infinity iff every coordinate has no pole there. -/
 theorem intInf_coord_iff {o : Ord α} {Ob : Subalgebra K[X] (AtInf L)}
     (I : Inv M (etaInf K θ (mInf fs)) k o Ob) (hP : PMax Ob X) (c : Fin (k + 1) → F) :

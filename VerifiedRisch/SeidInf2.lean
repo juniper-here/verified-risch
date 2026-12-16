@@ -102,7 +102,8 @@ theorem place_step [CharZero K] [IsDedekindDomain BI] [Module.Finite K[X] BI]
   · rintro _ ⟨a, rfl⟩
     exact ⟨algebraMap K BI a, rfl⟩
   · rintro _ ⟨a, rfl⟩
-    exact ⟨a′, (deriv_algebraMap a).symm⟩
+    rw [deriv_algebraMap]
+    exact v.valuation_le_one (K := AtInf L) (algebraMap K BI a′)
   · obtain ⟨h, hh⟩ := hgen b
     exact ⟨_, hK0 h, _, hh, by rw [hev, ← map_add, add_sub_cancel]⟩
 

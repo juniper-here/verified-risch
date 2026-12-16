@@ -108,6 +108,57 @@ theorem finiteDim_res [Algebra k A] [IsScalarTower k A B] [Module.Finite A B] (v
       exact v.mul_mem_right _ hc
     rw [this]; exact Submodule.smul_mem _ c hg
 
+/-- A residue field `B/v` is finite over `k` when `B` is finite over `A` and `A` acts on `B/v`
+through the `k`-span of finitely many elements `T`. -/
+theorem finiteDim_res' [Algebra k A] [IsScalarTower k A B] [Module.Finite A B] (v : Ideal B)
+    (T : Finset A) (hA : ∀ a : A, ∃ c : A → k,
+      algebraMap A B a - ∑ t ∈ T, algebraMap k B (c t) * algebraMap A B t ∈ v) :
+    Module.Finite k (B ⧸ v) := by
+  classical
+  have key : ∀ (x : B) (c : A → k) (y : A → B),
+      x - ∑ t ∈ T, algebraMap k B (c t) * y t ∈ v →
+      Ideal.Quotient.mk v x = ∑ t ∈ T, c t • Ideal.Quotient.mk v (y t) := fun x c y h ↦ by
+    rw [← sub_eq_zero]
+    have h1 := (Ideal.Quotient.eq_zero_iff_mem).mpr h
+    rw [map_sub, map_sum] at h1
+    simp only [← Algebra.smul_def] at h1
+    convert h1 using 2
+    refine Finset.sum_congr rfl fun t _ ↦ ?_
+    rw [← Ideal.Quotient.mkₐ_eq_mk k, map_smul]
+  have hmul : ∀ (a : A) (g : B), ∃ c : A → k, algebraMap A B a * g -
+      ∑ t ∈ T, algebraMap k B (c t) * (algebraMap A B t * g) ∈ v := fun a g ↦ by
+    obtain ⟨c, hc⟩ := hA a
+    refine ⟨c, ?_⟩
+    have := v.mul_mem_right g hc
+    convert this using 1
+    rw [sub_mul, Finset.sum_mul]
+    congr 1
+    exact Finset.sum_congr rfl fun t _ ↦ by ring
+  obtain ⟨s, hs⟩ := Module.Finite.fg_top (R := A) (M := B)
+  refine ⟨⟨(T ×ˢ s).image fun x ↦ Ideal.Quotient.mk v (algebraMap A B x.1 * x.2), ?_⟩⟩
+  rw [eq_top_iff]
+  rintro y -
+  obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
+  have hb : b ∈ Submodule.span A (s : Set B) := hs ▸ Submodule.mem_top
+  have hgen : ∀ g ∈ s, ∀ a : A, Ideal.Quotient.mk v (algebraMap A B a * g) ∈
+      Submodule.span k ((T ×ˢ s).image fun x ↦ Ideal.Quotient.mk v (algebraMap A B x.1 * x.2) :
+        Set (B ⧸ v)) := fun g hg a ↦ by
+    obtain ⟨c, hc⟩ := hmul a g
+    rw [key _ c _ hc]
+    exact Submodule.sum_mem _ fun t ht ↦ Submodule.smul_mem _ _ (Submodule.subset_span
+      (by simp only [Finset.coe_image]; exact ⟨(t, g), by simp [ht, hg], rfl⟩))
+  suffices h : ∀ a : A, Ideal.Quotient.mk v (algebraMap A B a * b) ∈ Submodule.span k
+      ((T ×ˢ s).image fun x ↦ Ideal.Quotient.mk v (algebraMap A B x.1 * x.2) : Set (B ⧸ v)) by
+    simpa using h 1
+  induction hb using Submodule.span_induction with
+  | mem g hg => exact hgen g hg
+  | zero => simp
+  | add b c _ _ hb hc => intro a; rw [mul_add, map_add]; exact add_mem (hb a) (hc a)
+  | smul a' g _ hg =>
+    intro a
+    rw [Algebra.smul_def, ← mul_assoc, ← map_mul]
+    exact hg _
+
 /-- **A generator of the residue field.** -/
 theorem exists_res_gen [CharZero k] (v : Ideal B) [v.IsMaximal] [Module.Finite k (B ⧸ v)] :
     ∃ α : B, ∃ g : k[X], aeval α g ∈ v ∧ aeval α (derivative g) ∉ v ∧

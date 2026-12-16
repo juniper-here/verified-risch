@@ -92,6 +92,24 @@ proved Puiseux layer that the mixed case needs anyway.
        divisor of degree 0 still needs the bridge to valuations (6e).
    6d. Residues (Trager's resultant) and the divisor of each residue coordinate as an ideal
        `(D, A − c D′)`, with the analogue at infinity.
+       Sub-plan (2026-12-16, from Trager's thesis ch. 5 §§2–4), for `ω = (G/D) dx`, `G` integral
+       (coordinates in the basis `w`), `D ∈ K[x]` squarefree, simple poles only:
+       - the residue polynomial `R(Z) = res_x(det(Z D′ I − M_G), D)`, with `M_G` the matrix of
+         multiplication by `G` in the basis `w` (entries in K[x], from the table): its roots are
+         the values of `G/D′` at the places over the roots of `D`; the residue at a place is that
+         value times the branch index there (Trager's Theorem 2, p. 57);
+       - for a root `r`, the ideal `(G − r D′) Ō + rad(D Ō)` is the product of the places where
+         `G/D′ = r`; `rad(D Ō)` comes from Round 2's radical (`R2Rad`). Ramified places are split
+         off by branch index with ideal operations (`D Ō + rad^e`, then quotients), so no change
+         of model (Trager's `x + m y`, p. 63) is needed;
+       - a Q-basis of the residues (linear algebra over Q on coordinates in a basis of the
+         splitting field), the divisor of each basis vector as a product and quotient of the
+         ideals above (6b), and the smallest principal multiple (6c, 6e);
+       - poles at infinity: first the curve case over K(x), where a change of variable
+         `x = a + 1/u` with `D(a) ≠ 0` moves infinity to an ordinary point, so every residue
+         divisor is finite; the tower case (step 8) needs ideals at infinity.
+       A log part found this way is checked by differentiation, so it is sound with no further
+       proof. Proving that none exists (the "not elementary" answer) needs the bridge of 6e.
    6e. Torsion: a bound on the order of a torsion divisor, or a proof that it has none. Over a
        number field, by reduction at two primes (RTB proves the two-primes bound in its branch
        model, `torsion_bound_unram`); over a function field, by specialization first. Open: the

@@ -22,7 +22,8 @@ split `R̄`; this file handles the others.
   When `R̄` is not reduced (ramification at infinity), no primitive element is found and
   nothing is returned: `R2InfRam` handles that case.
 
-No proofs yet.
+`constPrde` meets the oracle spec (`R2InfOracleSpec.constPrde_spec`); `curvePrde` has no proofs
+yet.
 -/
 
 namespace VerifiedRisch.R2

@@ -3,8 +3,8 @@ import RischTragerBronstein.Mixed.RdeBounds
 /-!
 # The local pole bound for `Z′ + A Z = G`, any `A`
 
-In `K⸨T⸩`, if `Z′ + A Z = G`, `G` has no coefficient below `Tᵇ`, and the residue of `A` is not a
-natural number above `m`, then `Z` has no coefficient below `T^{min(0, b+1, −m)}`. If `Z` started
+In `K⸨T⸩`, if `Z′ + A Z = G`, `G` has no coefficient below `Tᵇ`, and (when `A` has at most a
+simple pole) the residue of `A` is not a natural number above `m`, then `Z` has no coefficient below `T^{min(0, b+1, −m)}`. If `Z` started
 at `T^o` lower than that: when `A` has at most a simple pole, the coefficient of `T^{o−1}` gives
 `(o + res A) z_o = 0`, so `res A = −o > m`; otherwise `A Z` dominates at `T^{ord A + o}`.
 -/
@@ -17,7 +17,8 @@ variable {K : Type*} [Field K]
 
 theorem rde_local_gen (Z A G : LaurentSeries K)
     (hE : LaurentSeries.derivation Z + A * Z = G) (b : ℤ) (hG : LowerBd G b) (m : ℕ)
-    (hres : ∀ k : ℕ, A.coeff (-1) = k → k ≤ m) : LowerBd Z (min (min 0 (b + 1)) (-m)) := by
+    (hres : LowerBd A (-1) → ∀ k : ℕ, A.coeff (-1) = k → k ≤ m) :
+    LowerBd Z (min (min 0 (b + 1)) (-m)) := by
   by_contra hZ
   have hex : ∃ k, k < min (min 0 (b + 1)) (-m) ∧ Z.coeff k ≠ 0 := by
     unfold LowerBd at hZ; push Not at hZ; exact hZ
@@ -46,7 +47,7 @@ theorem rde_local_gen (Z A G : LaurentSeries K)
       rw [← Int.cast_natCast, hnn]
       push_cast
       linear_combination this
-    have := hres _ hA1
+    have := hres hA _ hA1
     omega
   · -- a pole of order at least two: `A Z` dominates
     have hA0 : A ≠ 0 := by rintro rfl; exact hA (fun k _ ↦ by simp)
@@ -77,7 +78,8 @@ lemma rde_branch_gen (S : CurveData C L) (hC : ∀ c : C, c′ = 0) (hx : S.x′
     (Y : LaurentSeries K) (hY : (S.F.map g).eval Y = 0) (z a w : C⟮S.x⟯⟮S.y⟯)
     (hE : (z : L)′ + (a : L) * z = w) (b : ℤ)
     (hw : LowerBd (S.embG g hg Y hY w * LaurentSeries.derivation Xh) b) (m : ℕ)
-    (hres : ∀ k : ℕ, (S.embG g hg Y hY a * LaurentSeries.derivation Xh).coeff (-1) = k → k ≤ m) :
+    (hres : LowerBd (S.embG g hg Y hY a * LaurentSeries.derivation Xh) (-1) →
+      ∀ k : ℕ, (S.embG g hg Y hY a * LaurentSeries.derivation Xh).coeff (-1) = k → k ≤ m) :
     LowerBd (S.embG g hg Y hY z) (min (min 0 (b + 1)) (-m)) := by
   set φ := S.embG g hg Y hY
   have hz := S.embG_derivG Xh hX g hg hgX hC hx Y hY z z.2

@@ -30,6 +30,7 @@ include S hsp in
 integral closure of `K[t]` in `L`, and it is normal at infinity with the exponents it returns. -/
 theorem normBasis_spec : ∃ o es, normBasis O (k + 1) fs = some (o, es) ∧
     toPoly M o.1 ≠ 0 ∧ es.length = k + 1 ∧
+    (o.2.length = k + 1 ∧ ∀ r ∈ o.2, rsem M r ∈ supp (k + 1)) ∧
     (∀ x, x ∈ ordOf M θ k o ↔ IsIntegral K[X] x) ∧
     LinearIndependent K[X] (fun i : Fin (k + 1) ↦ wv M θ k o i) ∧
     ∀ y : Fin (k + 1) → F, IntInf K L (∑ i, algebraMap F L (y i) * wv M θ k o i) ↔
@@ -49,10 +50,10 @@ theorem normBasis_spec : ∃ o es, normBasis O (k + 1) fs = some (o, es) ∧
     convert this using 1
     funext i
     exact (obasis_apply S GW _ hO' i).symm
-  obtain ⟨o, es, ho, ho1, hlen, hspan, hli, hnorm⟩ := normLat_spec (fs := fs) F oW oI GW.d0
+  obtain ⟨o, es, ho, ho1, hlen, hrows, hspan, hli, hnorm⟩ := normLat_spec (fs := fs) F oW oI GW.d0
     II.good.d0 hliW (fun g h j ↦ vInf_li F S hsp II g h j) (IntInf K L)
     (intInf_coord_iff F S hsp II hPI)
-  refine ⟨o, es, ?_, by rw [ho1]; exact GW.d0, hlen, fun x ↦ ?_, hli, hnorm⟩
+  refine ⟨o, es, ?_, by rw [ho1]; exact GW.d0, hlen, hrows, fun x ↦ ?_, hli, hnorm⟩
   · simp only [normBasis, hW, hI, Option.bind_eq_bind, Option.bind_some]
     exact ho
   · rw [hspan]; exact hOW x

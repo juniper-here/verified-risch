@@ -55,7 +55,7 @@ theorem rrLat_spec {oI : Ord α} (hI : infBasis O (k + 1) fs = some oI) {I : Idl
   subst hI'
   have hWd : toPoly M (idLat O (k + 1) oW I).1 ≠ 0 := by
     simp only [idLat, toPoly_mul]; exact mul_ne_zero hd G.d0
-  obtain ⟨o, es, ho, -, hlen, hspan, hli, hnorm⟩ := normLat_spec (fs := fs) F
+  obtain ⟨o, es, ho, -, hlen, -, hspan, hli, hnorm⟩ := normLat_spec (fs := fs) F
     (idLat O (k + 1) oW I) oI hWd II.good.d0 (li_idLat S G Ob hO hIr hd hq)
     (fun g h j ↦ vInf_li F S hsp II g h j) (IntInf K L) (intInf_coord_iff F S hsp II hPI)
   have hsp' : ordOf M θ k o = fracI M S G Ob hO I := by rw [hspan, ordOf_idLat S G Ob hO I hl]

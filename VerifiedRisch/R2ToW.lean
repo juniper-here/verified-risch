@@ -122,8 +122,9 @@ lemma det_ne_zero_of_good {o : Ord α} (G : Good M k o) : (matOf M (k + 1) o.2).
   · intro i j hij
     exact (isTri_getD M G.tri i (by rw [hl]; exact i.2)).1 j (by simpa using hij)
 
-/-- **`toW` gives the coordinates in the basis `w`**: `e · D = Σᵢ Aᵢ wᵢ`, `D ≠ 0`. -/
-theorem toW_spec {o : Ord α} (G : Good M k o) (e : El α) (he : ElOk M k e) :
+/-- `toW` for an order whose rows have non-zero determinant. -/
+theorem toW_spec' {o : Ord α} (hl : o.2.length = k + 1) (hs : ∀ r ∈ o.2, rsem M r ∈ supp (k + 1))
+    (hd : toPoly M o.1 ≠ 0) (hdet : (matOf M (k + 1) o.2).det ≠ 0) (e : El α) (he : ElOk M k e) :
     toPoly M (toW O (k + 1) o e).1 ≠ 0 ∧
       esem M θ k e * algebraMap K[X] L (toPoly M (toW O (k + 1) o e).1) =
         ∑ i ∈ Finset.range (k + 1),
@@ -133,9 +134,7 @@ theorem toW_spec {o : Ord α} (G : Good M k o) (e : El α) (he : ElOk M k e) :
     rcases mul_eq_zero.1 h with h | h
     · exact Or.inl ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
     · exact Or.inr h⟩
-  have hl := G.length
   set A := matOf M (k + 1) o.2
-  have hdet : A.det ≠ 0 := det_ne_zero_of_good M G
   set q0 : GPoly α × Row α := (GPoly.mul O (detL O (k + 1) o.2) e.1,
     rSmul O o.1 (lcomb O e.2 (adjL O (k + 1) o.2))) with hq0d
   have hq0 : toPoly M q0.1 = A.det * toPoly M e.1 := by
@@ -148,9 +147,9 @@ theorem toW_spec {o : Ord α} (G : Good M k o) (e : El α) (he : ElOk M k e) :
     simp [adjL]
   have hraw : esem M θ k e * algebraMap K[X] L (toPoly M q0.1) =
       ∑ i ∈ Finset.range (k + 1), algebraMap K[X] L (rsem M q0.2 i) * wv M θ k o i := by
-    have hw := d_mul_sum_wv (M := M) (θ := θ) (k := k) o G.d0 (fun i ↦ ∑ l ∈ Finset.range (k + 1),
+    have hw := d_mul_sum_wv (M := M) (θ := θ) (k := k) o hd (fun i ↦ ∑ l ∈ Finset.range (k + 1),
       rsem M e.2 l * rsem M ((adjL O (k + 1) o.2).getD l []) i)
-    rw [← det_smul_eq M o.2 hl G.supp he.2] at hw
+    rw [← det_smul_eq M o.2 hl hs he.2] at hw
     simp only [Algebra.smul_def] at hw
     simp_rw [hB, map_mul, mul_assoc, ← Finset.mul_sum, hw]
     have hev : evF θ k (algebraMap K[X] (ℕ → K[X]) A.det * rsem M e.2) =
@@ -167,5 +166,53 @@ theorem toW_spec {o : Ord α} (G : Good M k o) (e : El α) (he : ElOk M k e) :
   rw [Finset.sum_mul, mul_assoc, ← map_mul, hg1, hraw]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [mul_right_comm, ← map_mul, hg2]
+
+/-- **`toW` gives the coordinates in the basis `w`**: `e · D = Σᵢ Aᵢ wᵢ`, `D ≠ 0`. -/
+theorem toW_spec {o : Ord α} (G : Good M k o) (e : El α) (he : ElOk M k e) :
+    toPoly M (toW O (k + 1) o e).1 ≠ 0 ∧
+      esem M θ k e * algebraMap K[X] L (toPoly M (toW O (k + 1) o e).1) =
+        ∑ i ∈ Finset.range (k + 1),
+          algebraMap K[X] L (rsem M (toW O (k + 1) o e).2 i) * wv M θ k o i :=
+  toW_spec' M G.length G.supp G.d0 (det_ne_zero_of_good M G) e he
+
+/-- Independent basis vectors: the rows have non-zero determinant. -/
+lemma det_ne_zero_of_li {o : Ord α} (hl : o.2.length = k + 1)
+    (hs : ∀ r ∈ o.2, rsem M r ∈ supp (k + 1)) (hd : toPoly M o.1 ≠ 0)
+    (hli : LinearIndependent K[X] fun i : Fin (k + 1) ↦ wv M θ k o i) :
+    (matOf M (k + 1) o.2).det ≠ 0 := by
+  have : NoZeroSMulDivisors K[X] L := ⟨fun {c x} h ↦ by
+    rw [Algebra.smul_def] at h
+    rcases mul_eq_zero.1 h with h | h
+    · exact Or.inl ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
+    · exact Or.inr h⟩
+  classical
+  intro h0
+  obtain ⟨v, hv0, hv⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
+  have hmem : ∀ i : ℕ, i < k + 1 → o.2.getD i [] ∈ o.2 := fun i hi ↦ by
+    rw [List.getD_eq_getElem _ _ (by rw [hl]; exact hi)]; exact List.getElem_mem _
+  set c : ℕ → K[X] := fun i ↦ if h : i < k + 1 then v ⟨i, h⟩ else 0
+  have hsum : ∑ i ∈ Finset.range (k + 1), c i • rsem M (o.2.getD i []) = 0 := by
+    funext j
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+    rcases lt_or_ge j (k + 1) with hj | hj
+    · have := congrFun hv ⟨j, hj⟩
+      simp only [Matrix.vecMul, dotProduct, Pi.zero_apply] at this
+      rw [← this, ← Fin.sum_univ_eq_sum_range (fun i ↦ c i * rsem M (o.2.getD i []) j)]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp only [c, i.2, ↓reduceDIte]; rfl
+    · exact Finset.sum_eq_zero fun i hi ↦ by
+        rw [hs _ (hmem i (Finset.mem_range.1 hi)) j hj, mul_zero]
+  have hw := d_mul_sum_wv (M := M) (θ := θ) (k := k) o hd c
+  rw [hsum] at hw
+  have hz : ∑ i : Fin (k + 1), v i • wv M θ k o i = 0 := by
+    have hb : algebraMap K[X] L (toPoly M o.1) ≠ 0 := alg_ne_zero hd
+    have h1 : ∑ i ∈ Finset.range (k + 1), c i • wv M θ k o i = 0 := by
+      have : evF θ k (0 : ℕ → K[X]) = 0 := by simp [evF]
+      rw [this] at hw
+      exact (mul_eq_zero.1 hw).resolve_left hb
+    rw [← Fin.sum_univ_eq_sum_range (fun i ↦ c i • wv M θ k o i)] at h1
+    refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans h1
+    simp only [c, i.2, ↓reduceDIte]
+  exact hv0 (funext fun i ↦ Fintype.linearIndependent_iff.1 hli v hz i)
 
 end VerifiedRisch.R2

@@ -301,6 +301,10 @@ import VerifiedRisch.T3GlobalMap
 import VerifiedRisch.T3PrimeMap
 import VerifiedRisch.T3RedAgree
 import VerifiedRisch.T3Transport
+import VerifiedRisch.T3NsSolve
+import VerifiedRisch.T3BaseSearch
+import VerifiedRisch.T3BaseExt
+import VerifiedRisch.T3BaseHalts
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

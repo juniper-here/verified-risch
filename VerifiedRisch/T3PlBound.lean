@@ -3,11 +3,11 @@ import VerifiedRisch.T3PlOK
 /-!
 # T3b (6): the precision margin, a priori
 
-The margin `N (2 D + 3) ≤ prec` of `Fits.locOf_OK` needs a bound on `D = dmax`, the largest
+The margin `N (2 D + 3 + tx) ≤ prec` of `Fits.locOf_OK` needs a bound on `D = dmax`, the largest
 order of `∂_Y G(a + Tᴺ, ·)` along the roots, before the branch certificate is computed. A Bézout
 identity `R = A G + B ∂_Y G` with `R ∈ F[x]` nonzero gives `R(a + Tᴺ) = B(yₖ) ∂_Y G(yₖ)` along
 every root, so **`Fits.dmax_le_muD`**: `D ≤ muD R a N`, the order of `R(a + Tᴺ)`, computable from
-`R` alone. A certificate computed with `pmin N = N (2 muD R a N + 3)` has the margin
+`R` alone. A certificate computed with `pmin N = N (2 muD R a N + 3 + tx)` has the margin
 (`Fits.margin`).
 -/
 
@@ -99,13 +99,13 @@ theorem Fits.dmax_le_muD {Rc : CPoly F} (hR : toPoly Rc ≠ 0) {A B : F[X][X]}
       Φ.dser ⟨k, hk'⟩ := PowerSeries.X_pow_dvd_iff.mpr h0
   exact PowerSeries.X_pow_dvd_iff.mp (dvd_mul_of_dvd_right hX _) i hi
 
-/-- **The margin** holds for a certificate computed with `pmin N = N (2 muD R a N + 3)`. -/
+/-- **The margin** holds for a certificate computed with `pmin N = N (2 muD R a N + 3 + tx)`. -/
 theorem Fits.margin {Rc : CPoly F} (hR : toPoly Rc ≠ 0) {A B : F[X][X]}
-    (hAB : Polynomial.C (toPoly Rc) = A * toB Fc + B * derivative (toB Fc))
-    (hp : c.N * (2 * muD Rc Φ.a c.N + 3) < c.prec) :
-    c.N * (2 * PlComp.dmax Fc n Φ.a c + 3) ≤ c.prec := by
+    (hAB : Polynomial.C (toPoly Rc) = A * toB Fc + B * derivative (toB Fc)) (tx : ℕ)
+    (hp : c.N * (2 * muD Rc Φ.a c.N + 3 + tx) < c.prec) :
+    c.N * (2 * PlComp.dmax Fc n Φ.a c + 3 + tx) ≤ c.prec := by
   have := hF.dmax_le_muD hR hAB
-  have : c.N * (2 * PlComp.dmax Fc n Φ.a c + 3) ≤ c.N * (2 * muD Rc Φ.a c.N + 3) :=
+  have : c.N * (2 * PlComp.dmax Fc n Φ.a c + 3 + tx) ≤ c.N * (2 * muD Rc Φ.a c.N + 3 + tx) :=
     Nat.mul_le_mul_left _ (by omega)
   omega
 

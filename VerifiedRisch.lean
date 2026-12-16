@@ -280,6 +280,8 @@ import VerifiedRisch.T3PlEq
 import VerifiedRisch.T3PlLoc
 import VerifiedRisch.T3PlOK
 import VerifiedRisch.T3PlBound
+import VerifiedRisch.T3PlRes
+import VerifiedRisch.T3PlGam
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

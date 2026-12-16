@@ -359,6 +359,18 @@ and with `comDen` now taking a least common multiple instead of a product, `∫ 
 answers "not elementary" in about a minute. Step 7 is still needed for curves over `K(t)` (towers),
 not for speed over constants.
 
+## Open gaps (2026-12-16)
+
+Hypotheses that theorems may assume for now are tagged `OpenGap "name" P`
+(`VerifiedRisch/OpenGap.lean`) and recorded in `scripts/open_gaps.txt`; `check.sh` lists every
+declaration that uses one and fails on an unrecorded gap.
+
+- **Abhyankar** (the user's decision, 2026-12-16: a hypothesis until revisited, not an axiom):
+  some `t = s^E` with `E` dividing `lcm(1, …, n)` makes the residue algebra at infinity reduced,
+  so `xOracle` finds `E`.
+- **Seidenberg** is to be proved now, not assumed: differentiating creates no pole at infinity,
+  so the derivation matrix in the basis `w̃` has no pole there (`hM` in `iStep_complete`).
+
 ## Survey of RTB (step 1)
 
 - **The automatic pipeline is not proved to succeed.** `puiseuxAt`, `branchCert`,

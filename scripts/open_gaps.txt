@@ -1,0 +1,5 @@
+# Open gaps: hypotheses that some theorems still assume (VerifiedRisch.OpenGap).
+# One line per gap: name: what it assumes, and where it is to be proved.
+# scripts/OpenGaps.lean (run by check.sh) lists every declaration that uses one and fails on a
+# gap that is not listed here.
+Abhyankar: at infinity, some t = s^E with E dividing lcm(1, ..., n) makes the residue algebra reduced, so the oracle at infinity (R2InfRam.xOracle) finds E. To be proved (milestone 2, step 7).

@@ -278,3 +278,6 @@ import VerifiedRisch.R2InfSer
 import VerifiedRisch.WDeg
 import VerifiedRisch.R2InfTop
 import VerifiedRisch.R2InfLen
+import VerifiedRisch.OpenGap
+import VerifiedRisch.R2InfStepInv
+import VerifiedRisch.R2InfStep

@@ -32,7 +32,9 @@ RischTragerBronstein: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 
 - `./check.sh` builds the library, fails on `sorry`/`admit`, and prints the axioms of every
-  theorem. It needs the Mathlib cache (`lake exe cache get`).
+  theorem. It also lists every theorem or definition that still assumes an open gap (a
+  hypothesis tagged `OpenGap`, still to be proved), and fails if a gap is not recorded in
+  `scripts/open_gaps.txt`. It needs the Mathlib cache (`lake exe cache get`).
 - `.github/workflows/audit-rtb.yml` rebuilds RischTragerBronstein at a pinned commit and audits
   its headline theorems (manual trigger).
 

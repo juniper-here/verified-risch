@@ -268,6 +268,8 @@ import VerifiedRisch.T3BasisInf
 import VerifiedRisch.T3InfR2
 import VerifiedRisch.T3Const
 import VerifiedRisch.T3Norm
+import VerifiedRisch.T3NormGen
+import VerifiedRisch.T3NormR2
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

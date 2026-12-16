@@ -273,3 +273,4 @@ import VerifiedRisch.R2AnsNorm
 import VerifiedRisch.CurveR2Setup
 import VerifiedRisch.CurvePrdeR2
 import VerifiedRisch.R2DerivMat
+import VerifiedRisch.R2InfLoopSound

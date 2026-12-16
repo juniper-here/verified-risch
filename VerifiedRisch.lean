@@ -236,3 +236,4 @@ import VerifiedRisch.R2IdealInv
 import VerifiedRisch.R2IdealLat
 import VerifiedRisch.R2InfDeg
 import VerifiedRisch.R2RRSpace
+import VerifiedRisch.R2Princ

@@ -84,7 +84,7 @@ theorem rde_poleFin_gen (hC : ∀ c : C, c′ = 0) (hx : S.x′ = 1) (z w : C⟮
       rw [dvd_iff_isRoot, IsRoot, Polynomial.map_map]; exact hroot
     have hb := rde_branch_gen S hC hx _ (CurveData.hX_fin N hN' c) (branchSub N c)
       (branchSub_injective N hN' c) (fun P ↦ by rw [SuperData.branchSub_eq_subst]) (r k)
-      (S.root_of_split _ r hsplit k) z a w hE _ (hwb.mul hD) (N * Mr) (fun k' hk' ↦ by
+      (S.root_of_split _ r hsplit k) z a w hE _ (hwb.mul hD) (N * Mr) (fun _ k' hk' ↦ by
         rcases hres with h0 | ⟨-, r', hr', N₀, hN₀, heq⟩
         · rw [LaurentSeries.res] at h0
           have : (k' : K) = 0 := by rw [← hk']; exact h0
@@ -103,7 +103,7 @@ theorem rde_poleFin_gen (hC : ∀ c : C, c′ = 0) (hx : S.x′ = 1) (z w : C⟮
       exact (pow_rootMultiplicity_dvd _ _).trans (dvd_mul_right _ _)
     have hb := rde_branch_gen S hC hx _ (CurveData.hX_fin N hN' c) (branchSub N c)
       (branchSub_injective N hN' c) (fun P ↦ by rw [SuperData.branchSub_eq_subst]) (r k)
-      (S.root_of_split _ r hsplit k) z a w hE _ (hwb.mul hD) 0 (fun k' hk' ↦ by
+      (S.root_of_split _ r hsplit k) z a w hE _ (hwb.mul hD) 0 (fun _ k' hk' ↦ by
         rcases hres with h0 | ⟨h1, -⟩
         · rw [LaurentSeries.res] at h0
           have : (k' : K) = 0 := by rw [← hk']; exact h0
@@ -135,7 +135,7 @@ theorem rde_poleInf_gen (hC : ∀ c : C, c′ = 0) (hx : S.x′ = 1) (z w : C⟮
   obtain ⟨r', hr', N₀, hN₀, heq⟩ := res_branch_inf S P ψ₀ hSF hV a ha N hN (List.ofFn r) hl (r k) hx'
   have hb := rde_branch_gen S hC hx _ (CurveData.hX_inf N hN') (infSub N) (infSub_injective N hN')
     (fun P ↦ by rw [SuperData.infSub_eq_subst]) (r k) (S.root_of_split _ r hsplit k) z a w hE _
-    (hwb.mul hD) (N * Mr) (fun k' hk' ↦ nat_le_of_scaled _ _ N N₀ Mr hN₀ hN' heq (hMr r' hr') k' hk')
+    (hwb.mul hD) (N * Mr) (fun _ k' hk' ↦ nat_le_of_scaled _ _ N N₀ Mr hN₀ hN' heq (hMr r' hr') k' hk')
   refine hb.mono ?_
   have h0 : (0 : ℤ) ≤ (N : ℤ) := by positivity
   rcases le_total (DW + 1) Q.natDegree with hle | hle

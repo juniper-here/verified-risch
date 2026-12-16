@@ -38,7 +38,8 @@ theorem normLat_spec (oW oI : Ord α) (hWd : toPoly M oW.1 ≠ 0) (hd : toPoly M
       Q (∑ j, algebraMap F L (c j) * vInf (M := M) (θ := θ) (k := k) (fs := fs) oI j) ↔
         ∀ j, c j ∈ infRing K F) :
     ∃ o es, normLat O (k + 1) (mInf fs) oW oI = some (o, es) ∧ o.1 = oW.1 ∧
-      es.length = k + 1 ∧ ordOf M θ k o = ordOf M θ k oW ∧
+      es.length = k + 1 ∧ (o.2.length = k + 1 ∧ ∀ r ∈ o.2, rsem M r ∈ supp (k + 1)) ∧
+      ordOf M θ k o = ordOf M θ k oW ∧
       LinearIndependent K[X] (fun i : Fin (k + 1) ↦ wv M θ k o i) ∧
       ∀ y : Fin (k + 1) → F, Q (∑ i, algebraMap F L (y i) * wv M θ k o i) ↔
         ∀ i : Fin (k + 1), y i * tE K F ^ (-es.getD i 0) ∈ infRing K F := by
@@ -63,11 +64,15 @@ theorem normLat_spec (oW oI : Ord α) (hWd : toPoly M oW.1 ≠ 0) (hd : toPoly M
       wv M θ k (oW.1, rows.map fun r ↦ mkRow (k + 1) fun l ↦ ent (k + 1 + l) r) i =
         ∑ k', U i k' • wv M θ k oW k' := wv_rel hlen U hUrel oW.1
   refine ⟨(oW.1, rows.map fun r ↦ mkRow (k + 1) fun l ↦ ent (k + 1 + l) r),
-    rows.map fun r ↦ -(((rlen O r (k + 1) - 1 : ℕ) : ℤ) + g), ?_, rfl, by simp [hlen], ?_, ?_, ?_⟩
+    rows.map fun r ↦ -(((rlen O r (k + 1) - 1 : ℕ) : ℤ) + g), ?_, rfl, by simp [hlen],
+    ⟨by simp [hlen], ?_⟩, ?_, ?_, ?_⟩
   · simp only [normLat, Option.bind_eq_bind]
     rw [show nrmT O (k + 1) (augRows O (k + 1) oW.2 (pRows O (mInf fs) (k + 1)
       (mInf fs * (k + 1) + (oI.2.map mInf).sum) oI.2)) = some rows from hrows]
     rfl
+  · simp only [List.mem_map]
+    rintro _ ⟨r, -, rfl⟩ j hj
+    rw [rsem_mkRow]; simp [show ¬ j < k + 1 by omega]
   · exact span_eq_of_unimod U hU hrel
   · exact li_of_unimod U hU hrel hliW
   -- normality

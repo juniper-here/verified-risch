@@ -12,8 +12,8 @@ exponent is negative, so the ideal has no nonzero element without a pole at infi
 
 The residues of `dx/(x y) = (y / (x (x³ + 1))) dx` are found by `resPoly`: `R(Z) = 729 Z⁶ (Z² − 1)`,
 so `±1` at the two places over `x = 0` (and `0` at the branch places). The ideal
-`J_r = (y − r D′) Ō + rad(D Ō)` of the residue `r = 1` is `𝔭`, and that of `r = −1` is `𝔮`
-(checked by hand on the rows; `3 (J₁ − J₋₁)` is principal below). So the log
+`J_r = (y − r D′)² Ō + D Ō` of the residue `r = 1` is `𝔭`, and that of `r = −1` is `𝔮`
+(`3 (J₁ − J₋₁)` is principal below, `J₁ − J₋₁` is not). So the log
 part is `(1/3) log g` with `g` the generator of `3(P − Q)`; indeed
 `d/dx (1/3) log((y − 1)/(y + 1)) = 1/(x y)`.
 
@@ -54,18 +54,20 @@ private def D0 : GPoly ℚ := [0, 1, 0, 0, 1]
 theorem resPoly_dx_xy : resPoly Qc 2 T D0 [[], [1]] = [0, 0, 0, 0, 0, 0, -729, 0, 729] := by
   native_decide
 
-/-- `rad(D Ō)`, from Round 2's radical rows. -/
-private def radD : Idl ℚ := ([1], hnf Qc 2 (kerMod Qc 2 2 (traceM Qc 2 T) fun _ ↦ D0))
-
-/-- `(y − r D′) Ō + rad(D Ō)`. -/
-private def Jr (r : ℚ) : Idl ℚ :=
-  idAdd Qc 2 (idGen Qc 2 T [1] [[GPoly.smul Qc (-r) (GPoly.derivX Qc D0), [1]]]) radD
+/-- The residue ideal `J_r = (y − r D′)² Ō + D Ō` (`resIdeal`). -/
+private def Jr (r : ℚ) : Idl ℚ := resIdeal Qc 2 T D0 [[], [1]] r 2
 
 /-- Built from the residue ideals alone, `3 (J₁ − J₋₁)` is principal: the log part of
 `dx/(x y)`. -/
 theorem residue_divisor_principal :
     (rrLat Qc 2 fs oW oI (idMul Qc 2 T (idPow Qc 2 T (Jr 1) 3)
       (idPow Qc 2 T (idInv Qc 2 T (Jr (-1))) 3))).map (fun r ↦ r.2.any (· == 0)) = some true := by
+  native_decide
+
+/-- `J₁ − J₋₁` itself is not principal. -/
+theorem residue_divisor_one_not :
+    (rrLat Qc 2 fs oW oI (idMul Qc 2 T (Jr 1) (idInv Qc 2 T (Jr (-1))))).map
+      (fun r ↦ r.2.all (· < 0)) = some true := by
   native_decide
 
 end VerifiedRisch.Examples.Torsion

@@ -16,8 +16,8 @@ a `K`-space of dimension `n d` with basis `x^j w_i` (`i < n`, `j < d`): over a r
 needs only linear algebra over `K`.
 
 `resPoly` returns `R(Z)` (a polynomial over `K`), from its values at `n d + 1` points (each a
-determinant over `K` by elimination, `detK`) by Lagrange interpolation (`interp`). Proofs are not
-written yet.
+determinant over `K` by elimination, `detK`) by Lagrange interpolation (`interp`).
+`detK` and `interp` are proved correct in `R2LinAlgSpec`; `resPoly` itself is not yet.
 -/
 
 namespace VerifiedRisch.R2

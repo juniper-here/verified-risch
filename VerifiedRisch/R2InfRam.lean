@@ -154,14 +154,20 @@ def ramData (exp : Bool) (η : α) (o : Ord α) (e : List ℤ) (E : ℕ) : Optio
   pure ⟨fsS, oS, eS, iotaM O n o e oS eS E,
     derivLevels O n fsS oS eS E m (dPs O m w) thp, if exp then ηE else O.zero⟩
 
+/-- The candidates for `E`: the divisors `> 1` of `lcm(1, …, n)`, ascending (every
+ramification index at infinity is at most `n`, so `lcm(1, …, n)` always works). -/
+def eCands (n : ℕ) : List ℕ :=
+  let L := (List.range n).foldl (fun a i ↦ Nat.lcm a (i + 1)) 1
+  (List.range (L + 1)).filter fun E ↦ 1 < E && L % E == 0
+
 variable {β : Type*} (Pi : RischOps β) (O : COps (GFrac β))
 
 /-- **The oracle at infinity for `K = k(x)`** (`x′ = ηx` or `ηx x`): `curvePrde` when `R̄` has a
-primitive element, otherwise `ramPrde` on `s = t^(1/E)` with `curvePrde` for `R̄ₛ`; `mkR` the
-oracle one level down. -/
+primitive element, otherwise `ramPrde` on `s = t^(1/E)` with `curvePrde` for `R̄ₛ`, for the first
+`E` in `eCands n` whose `R̄ₛ` has one; `mkR` the oracle one level down. -/
 def xOracle (exp : Bool) (η : GFrac β) (expx : Bool) (ηx : β)
     (mkR : ℕ → Row β → Ord β → List ℤ → β → List (List β) → List (List β) × List (List β))
-    (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) (E : ℕ) :
+    (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) :
     GFrac β → List (List (GFrac β)) → List (List (GFrac β)) × List (List (GFrac β)) :=
   let cand (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) :=
     (List.range (n - 1)).map fun i ↦ resTheta n O o e (i + 1)
@@ -169,10 +175,13 @@ def xOracle (exp : Bool) (η : GFrac β) (expx : Bool) (ηx : β)
   match primEltC n O c (cand fs o e) n with
   | some _ =>
     curvePrde n Pi O expx ηx mkR c (resOne O n o e) (inner n Pi O c (cand fs o e) n)
-  | none => match ramData O n fs exp η o e E with
-    | none => fun _ _ ↦ ([], [])
-    | some r =>
+  | none =>
+    let try1 (E : ℕ) := (ramData O n fs exp η o e E).bind fun r ↦
       let cS := resTable O n r.fsS r.oS r.eS
+      (primEltC n O cS (cand r.fsS r.oS r.eS) n).map fun _ ↦ (E, r, cS)
+    match (eCands n).findSome? try1 with
+    | none => fun _ _ ↦ ([], [])
+    | some (E, r, cS) =>
       ramPrde O n (curvePrde n Pi O expx ηx mkR cS (resOne O n r.oS r.eS)
         (inner n Pi O cS (cand r.fsS r.oS r.eS) n)) E r.w1E r.iota r.C
 

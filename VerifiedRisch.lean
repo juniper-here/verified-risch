@@ -274,6 +274,11 @@ import VerifiedRisch.T3LeftInv
 import VerifiedRisch.T3IBCert
 import VerifiedRisch.T3NormDet
 import VerifiedRisch.T3IBR2
+import VerifiedRisch.T3PlFib
+import VerifiedRisch.T3PlComp
+import VerifiedRisch.T3PlEq
+import VerifiedRisch.T3PlLoc
+import VerifiedRisch.T3PlOK
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

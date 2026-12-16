@@ -156,7 +156,6 @@ variable {C E : Type*} [Field C] [CharZero C] [Field E] [CharZero E] [Algebra C 
   (h : PtsOK P ζf) (hζf : ZetaOK ζf)
 include hSF h hζf
 
-
 lemma sP_lift : sP (liftP P t) ζf j₀ = sP P ζf j₀ := by
   unfold sP
   simp only [liftP, List.map_map]
@@ -212,6 +211,41 @@ theorem cert_lift :
   unfold cert
   rw [cΓ_lift ζf j₀ t hV S hSF h hζf]
   exact assemble_refines (locs_lift ζf j₀ t hV S hSF h hζf) _
+
+/-- **Larger lifts refine smaller ones.** -/
+theorem locs_lift2 {t t' : ℕ} (htt : t ≤ t') :
+    List.Forall₂ LocRef (locs (liftP P t') ζf j₀) (locs (liftP P t) ζf j₀) := by
+  unfold locs locP
+  rw [sP_lift ζf j₀ t hV S hSF h hζf, sP_lift ζf j₀ t' hV S hSF h hζf]
+  simp only [liftP, List.map_map]
+  rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
+  intro ac hac
+  obtain ⟨Φ, ha, hF, hF1, hz, -, h1, hz1⟩ := lift_data ζf t hV h hζf hac
+  have hF2 := hF.lifted (L := ac.2.prec + ac.2.N * t') (Nat.le_add_right _ _)
+  have h2 := (lift_data ζf t' hV h hζf hac).choose_spec
+  obtain ⟨-, -, -, -, -, h2, hz2⟩ := h2
+  simp only [Function.comp_apply, hz1, hz2]
+  obtain ⟨a, c⟩ := ac
+  simp only at ha
+  subst ha
+  exact hF1.locR_ref2 hF2 hz _ _ S P hSF rfl hV h1 h2 j₀ _
+    (Nat.add_le_add_left (Nat.mul_le_mul_left _ htt) _)
+
+/-- **The lifted place certificates form a refining family.** -/
+theorem cert_lift2 {t t' : ℕ} (htt : t ≤ t') :
+    (cert (liftP P t') ζf j₀).fib = (cert (liftP P t) ζf j₀).fib ∧
+      (cert (liftP P t') ζf j₀).rt = (cert (liftP P t) ζf j₀).rt ∧
+      (cert (liftP P t') ζf j₀).Γp = (cert (liftP P t) ζf j₀).Γp ∧
+      (cert (liftP P t') ζf j₀).cΓ = (cert (liftP P t) ζf j₀).cΓ ∧
+      (cert (liftP P t') ζf j₀).pl.length = (cert (liftP P t) ζf j₀).pl.length ∧
+      ∀ π < (cert (liftP P t) ζf j₀).pl.length,
+        (cert (liftP P t') ζf j₀).pj π = (cert (liftP P t) ζf j₀).pj π ∧
+        (cert (liftP P t') ζf j₀).pe π = (cert (liftP P t) ζf j₀).pe π ∧
+        (cert (liftP P t) ζf j₀).pp π ≤ (cert (liftP P t') ζf j₀).pp π ∧
+        (cert (liftP P t) ζf j₀).py π <+: (cert (liftP P t') ζf j₀).py π := by
+  unfold cert
+  rw [cΓ_lift ζf j₀ t hV S hSF h hζf, cΓ_lift ζf j₀ t' hV S hSF h hζf]
+  exact assemble_refines (locs_lift2 ζf j₀ hV S hSF h hζf htt) _
 
 end Ref
 

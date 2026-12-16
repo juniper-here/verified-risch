@@ -200,6 +200,24 @@ proved Puiseux layer that the mixed case needs anyway.
        - T2. Finish the bridge: principality of our ideal codes ⇔ RTB's `princTest` on branches
          (orders `n_β`, `rr_eq_zero`, `principal_iff_test`). Only the easy direction of
          Cor. 1.4.12(c) is needed.
+         Sub-plan (2026-12-16 evening), avoiding Dedekind-domain theory:
+         (a) `princGen` is complete: if the ideal is `u Ō` with `u` of order 0 above infinity, it
+         returns a generator (`princGen_complete`, done: else `wᵢ/u` and `t wᵢ/u` have no pole,
+         so `t` would be algebraic over `K`);
+         (b) an ideal of the form `(Ō : Z)` is cut out by orders: `x ∈ (Ō : Z)` iff
+         `ord_β x ≥ −ord_β Z` on every finite branch (`mem_idInv_iff`, done), and orders of a
+         product add (`ordIs_mul`, done). So `logPart` will test `(Ō : Z)` with
+         `Z = Πᵢ (J_{rᵢ} or (Ō : J_{rᵢ}))^{k|aᵢ|}` (the signs swapped), a small code change;
+         (c) `ord_β J_r` is `ord_β D` at the branches above roots of `D` where `G/D′ = r` and `0`
+         elsewhere (the generators `D`, `(G − r D′)ᵏ`, `1`); needs `w₀ = 1` (or a constant) for
+         Round 2's basis;
+         (d) `ord_β (Ō : J_r) = −ord_β J_r`: an element `Hᵏ/D` with `H = D′^d Q(G/D′)`,
+         `Q = resPoly/(Z − r)^m`, using (e);
+         (e) every value `G/D′` at a branch above a root of `D` is a root of `resPoly` (the
+         evaluation at the branch is an eigen-covector of `Z D′ − G` on `Ō/DŌ`); the final
+         theorem needs this anyway (the residues found are all the residues);
+         (f) run the same code with constants in `K̄` (`CField` along the embedding), so a
+         torsion witness `u` over `K̄` needs no Galois descent.
        - T3. Constants a number field: reduce our `Setup`, basis and place representatives modulo
          `p`, check them with RTB's `primeCheck`/`PlaceCert.primeCheck` (`hstep_places_of_prime`),
          search `m_p`, then a second prime. Halting needs "all but finitely many primes are good"

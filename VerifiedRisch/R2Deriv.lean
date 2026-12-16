@@ -6,7 +6,8 @@ import VerifiedRisch.R2LogCode
 `L = F(θ)`, `F(t, θ) = θⁿ + Σ_{j<n} c_j θʲ = 0` (`fs = [c₀, …, c_{n−1}]`), `t′ = w`. An element
 `(h, c)` (`El`) stands for `(1/h) Σ_j c_j θʲ`, `c_j, h ∈ K[t]`.
 
-* `elMul`, `elAdd`, `elNeg`: arithmetic (`pmul` reduces modulo `F`);
+* `elMul`, `elAdd`, `elNeg`: arithmetic (`pmul` reduces modulo `F`; `elNorm` cancels the gcd
+  and makes the denominator monic);
 * `elInv`: the inverse, from the first row of the adjugate of the matrix of multiplication;
 * `thetaD`: `θ′ = −F^D(θ) / F_Y(θ)` (`F^D`: the coefficients differentiated);
 * `elDeriv`: `((1/h) c(θ))′ = (c^D(θ) + c_Y(θ) θ′)/h − h′ c(θ)/h²`;
@@ -31,12 +32,19 @@ def eRow (i : ℕ) : Row α := mkRow n fun j ↦ if j = i then [O.one] else []
 /-- A polynomial in `t` as an element. -/
 def elPoly (p : GPoly α) : El α := ([O.one], mkRow n fun j ↦ if j = 0 then p else [])
 
+/-- Divide by the gcd of the denominator and the numerators, and make the denominator monic. -/
+def elNorm (a : El α) : El α :=
+  let g := a.2.foldl (fun g p ↦ GPoly.gcd O g p) a.1
+  let h := GPoly.trim O (GPoly.div O a.1 g)
+  let l := O.inv (h.getLastD O.one)
+  (GPoly.smul O l h, a.2.map fun p ↦ GPoly.trim O (GPoly.smul O l (GPoly.div O p g)))
+
 /-- The product. -/
-def elMul (a b : El α) : El α := (GPoly.mul O a.1 b.1, pmul O n fs a.2 b.2)
+def elMul (a b : El α) : El α := elNorm O (GPoly.mul O a.1 b.1, pmul O n fs a.2 b.2)
 
 /-- The sum. -/
 def elAdd (a b : El α) : El α :=
-  (GPoly.mul O a.1 b.1, (rAdd O (rSmul O b.1 a.2) (rSmul O a.1 b.2)).map (GPoly.trim O))
+  elNorm O (GPoly.mul O a.1 b.1, (rAdd O (rSmul O b.1 a.2) (rSmul O a.1 b.2)).map (GPoly.trim O))
 
 /-- The negative. -/
 def elNeg (a : El α) : El α := (a.1, rNeg O a.2)

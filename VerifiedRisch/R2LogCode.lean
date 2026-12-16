@@ -69,6 +69,15 @@ def qCast (q : ℚ) : α :=
   let a := O.natCast q.num.natAbs
   O.mul (if q.num < 0 then O.neg a else a) (O.inv (O.natCast q.den))
 
+/-- A generator up to a constant factor: the gcd cancelled, the denominator and the first
+nonzero numerator coefficient made monic. -/
+def logNorm (u : GPoly α × Row α) : GPoly α × Row α :=
+  let g := u.2.foldl (fun g p ↦ GPoly.gcd O g p) u.1
+  let h := GPoly.trim O (GPoly.div O u.1 g)
+  let c := u.2.map fun p ↦ GPoly.trim O (GPoly.div O p g)
+  let lc := ((c.find? fun p ↦ !GPoly.isZero O p).getD [O.one]).getLastD O.one
+  (GPoly.smul O (O.inv (h.getLastD O.one)) h, c.map (GPoly.smul O (O.inv lc)))
+
 /-- **The log part**: a list of `(c, (h, g))` standing for `c log (g(θ)/h)`. -/
 def logPart (cr : List α → List α) (fs : Row α) (oW oI : Ord α) (T : List (List (Row α)))
     (D : GPoly α) (G : Row α) (B : ℕ) : Option (List (α × GPoly α × Row α)) :=
@@ -81,6 +90,6 @@ def logPart (cr : List α → List α) (fs : Row α) (oW oI : Ord α) (T : List 
     let d := denL col
     let I := idProdZ O n T Js (col.map fun q ↦ (q * (d : ℚ)).num)
     (firstPrinc O n fs oW oI T I B).map fun (k, g) ↦
-      (O.mul (bs.getD j O.zero) (qCast O (1 / ((d * k : ℕ) : ℚ))), g)
+      (O.mul (bs.getD j O.zero) (qCast O (1 / ((d * k : ℕ) : ℚ))), logNorm O g)
 
 end VerifiedRisch.R2

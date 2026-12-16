@@ -126,6 +126,13 @@ proved Puiseux layer that the mixed case needs anyway.
        `(1/18) log u`, in seconds. Still open in 6d: residues outside `K` (an extension field),
        poles at infinity, and the differentiation check, which needs the derivative of the
        basis (`wᵢ′ = Σ (Pᵢⱼ/S) wⱼ`), the first piece of step 5.
+       Then (same day): `logCheck` (the differentiation check, `R2Deriv`), and poles at infinity
+       by `x = a + 1/u` (`R2Moeb`). `curveInt` puts steps 5 and 6d together for a curve over
+       `K(x)` with constant `K`: move infinity to `x = a`, Hermite, log part, test that the
+       remainder is zero, map back; `curveCheck` checks the answer on the original curve. On
+       y² = x³ + 1 it integrates `3x²/(2y)`, `1/(x y)` and `(y/x)′ + 1/(x y)`, and returns
+       `none` for `1/y` and the four-residue integrand. Residues outside `K` still need an
+       extension field.
    6e. Torsion: a bound on the order of a torsion divisor, or a proof that it has none. Over a
        number field, by reduction at two primes (RTB proves the two-primes bound in its branch
        model, `torsion_bound_unram`); over a function field, by specialization first. Open: the

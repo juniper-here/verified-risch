@@ -290,6 +290,8 @@ import VerifiedRisch.T3LiftStep
 import VerifiedRisch.T3LiftCert
 import VerifiedRisch.T3PlRef
 import VerifiedRisch.T3LiftFam
+import VerifiedRisch.T3LiftFacts
+import VerifiedRisch.T3PrimeSide
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

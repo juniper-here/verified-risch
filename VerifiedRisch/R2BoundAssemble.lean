@@ -60,7 +60,8 @@ theorem val_QZ_le_one (η : K) (exp : Bool)
       fun q ↦ (hcomap q).trans (dvd_iff_of_dvd_X hp hX q)
     have hη : ∀ (j : ℤ) (y : K), j ≠ 0 → y ≠ 0 → logDeriv y ≠ j * η := by
       simpa using (noNewConst_exp_iff η).1 (by simpa using hW)
-    have h := val_mul_le_one_at_t η (by simpa using hD) hη v hcX hcop hfq hH res (hres rfl) hZG
+    have h := val_mul_le_one_at_t η (by simpa using hD) hη v hcX
+      (fun h h' ↦ irreducible_X.not_isUnit (hcop.isUnit_of_dvd' h' h)) hfq hH res (hres rfl) hZG
       (hHG v) μ (hμ1 rfl) (hμ2 rfl)
     rw [show (if true = true then X ^ μ else 1 : K[X]) = X ^ μ from rfl,
       map_mul (algebraMap K[X] L), mul_assoc (alg (D * F ^ Bi)), Valuation.map_mul]

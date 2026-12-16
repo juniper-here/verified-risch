@@ -230,3 +230,4 @@ import VerifiedRisch.R2NormRel
 import VerifiedRisch.R2NormFinal
 import VerifiedRisch.R2NormLat
 import VerifiedRisch.R2LatInf
+import VerifiedRisch.R2IdealCode

@@ -307,3 +307,5 @@ import VerifiedRisch.R2BoundDen
 import VerifiedRisch.R2BoundAuto
 import VerifiedRisch.R2BoundInf
 import VerifiedRisch.R2BoundInfExp
+import VerifiedRisch.R2BoundInfG
+import VerifiedRisch.R2BoundCoord

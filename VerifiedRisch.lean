@@ -301,3 +301,4 @@ import VerifiedRisch.R2BoundQ0
 import VerifiedRisch.R2BoundSpecial
 import VerifiedRisch.ResDeriv
 import VerifiedRisch.R2ResPlace
+import VerifiedRisch.R2BoundT

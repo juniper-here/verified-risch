@@ -297,6 +297,10 @@ import VerifiedRisch.T3PlRef
 import VerifiedRisch.T3LiftFam
 import VerifiedRisch.T3LiftFacts
 import VerifiedRisch.T3PrimeSide
+import VerifiedRisch.T3GlobalMap
+import VerifiedRisch.T3PrimeMap
+import VerifiedRisch.T3RedAgree
+import VerifiedRisch.T3Transport
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec
 import VerifiedRisch.R2ElDeriv

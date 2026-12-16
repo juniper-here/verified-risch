@@ -305,6 +305,19 @@ proved Puiseux layer that the mixed case needs anyway.
      `Q Z` is integral and of weighted degree `≤ N + deg Q`, hence in the span of `hs`;
      (4) `elRows` is exactly the condition `Σ λₖ colₖ = 0`. The general levels (`rdeAuto`, the
      loop at infinity and its oracles) come after, on the same bounds.
+   - Done 2026-12-16 (proofs): `prdeAns_spec` (`R2AnsSpec`), `PRDESpec` for `prdeAns` on a
+     curve over the constants, with `a = fr.1 / fr.2`, assuming the integral basis is normal at
+     infinity (the conclusions of `normBasis_spec`) and the constants of `L` are `K`. Axioms:
+     `propext`, `Classical.choice`, `Quot.sound`. Pieces: `R2AnsFin`/`R2AnsInf`/`R2AnsOrd`
+     (orders at the finite and infinite branches), `R2AnsBi` and `R2AnsCode` (the code's bounds
+     bound the rational residues), `R2AnsAsm` (`Q Z` integral and of bounded order at infinity),
+     `R2AnsSpan`/`R2AnsHs` (hence in the span of the ansatz), `R2AnsCols` (the rows), and
+     `R2AnsExists`. Over the constants `κ(a) = a`, so the bound at infinity now uses the complete
+     rational-root test (`ansBounds`) in place of `rdeBounds`' `primK`.
+     Left: plugging it into milestone 1's tower in place of `prdeCurve` (a bridge from
+     `curveField` to this representation). Open at general levels: `primK` takes `κ(a)` from
+     `prde 0 [a, η]`, which misses `κ(a)` when the constant part of the solution is not in `k`;
+     this needs a fix before `rdeBounds` can be proved at primitive levels.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

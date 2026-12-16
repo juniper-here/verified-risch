@@ -267,3 +267,5 @@ import VerifiedRisch.R2AnsCode
 import VerifiedRisch.R2AnsHs
 import VerifiedRisch.R2AnsAsm
 import VerifiedRisch.R2AnsCols
+import VerifiedRisch.R2AnsExists
+import VerifiedRisch.R2AnsSpec

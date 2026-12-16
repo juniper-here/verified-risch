@@ -34,9 +34,24 @@ def mulWn (T : List (List (Row α))) (i : ℕ) (g : Row α) : Row α :=
 def mulC (T : List (List (Row α))) (x y : Row α) : Row α :=
   mkRow n fun j ↦ sumN O (fun i ↦ GPoly.mul O (ent i x) (ent j (mulW O n T i y))) n
 
-/-- The nonzero rows of an echelon form. -/
+/-- The column of the first entry that does not test as zero. -/
+def pivCol (r : Row α) : ℕ := (r.findIdx? fun p ↦ !GPoly.isZero O p).getD 0
+
+/-- `r − q s` (entries trimmed), `q` the quotient of the entries of `r` and `s` at the pivot
+of `s`: reduces `r` modulo `s` in that column. -/
+def redBy (s r : Row α) : Row α :=
+  let c := pivCol O s
+  (rAdd O r (rNeg O (rSmul O (GPoly.divMod O (ent c r) (ent c s)).1 s))).map (GPoly.trim O)
+
+/-- Reduce every earlier row by each row in turn. -/
+def redAll : List (Row α) → List (Row α) → List (Row α)
+  | acc, [] => acc
+  | acc, s :: rest => redAll (acc.map (redBy O s) ++ [s]) rest
+
+/-- The nonzero rows of an echelon form, entries trimmed and reduced above the pivots. -/
 def hnf (rows : List (Row α)) : List (Row α) :=
-  (ech O n rows).filter fun r ↦ !(r.all (GPoly.isZero O))
+  redAll O [] (((ech O n rows).filter fun r ↦ !(r.all (GPoly.isZero O))).map
+    fun r ↦ r.map (GPoly.trim O))
 
 /-- The order itself. -/
 def idOne : Idl α := ([O.one], (List.range n).map fun i ↦ mkRow n fun j ↦ if j = i then [O.one] else [])

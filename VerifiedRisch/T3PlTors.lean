@@ -64,7 +64,9 @@ theorem cert_torsRes (h : PtsOK P ζf) (T : GlobalCert F) (hT1 : T.Fc = P.Fc) (h
         PlComp.dmax P.Fc P.n P.pts[j].1 P.pts[j].2 + 1 + txP P P.pts[j] := by
       rw [hD, cert, assemble_tp _ j hjL, hLj]; rfl
     refine ⟨⟨?_, ?_⟩, fun k hk ↦ ?_⟩
-    · rw [hfα, hfN, htp, txP]; omega
+    · have := txP_ge P (N_pos P hV hmem) (h.M _ hmem)
+      have := N_pos P hV hmem
+      rw [hfα, hfN, htp]; omega
     · rw [hfα, hfN]; exact (hV.prec _ hmem).2.2.2
     · -- the residue equation at the root `k`
       rw [hT2] at hk
@@ -73,7 +75,7 @@ theorem cert_torsRes (h : PtsOK P ζf) (T : GlobalCert F) (hT1 : T.Fc = P.Fc) (h
       set L := locP P ζf j₀ P.pts[j] with hL
       have hok : L.OK P.Fc P.n := by
         rw [hL, locP, PlComp.locR, ← ha]
-        exact hF.locOf_OK hz _ _ (by rw [ha]; exact h.M _ hmem)
+        exact hF.locOf_OK hz _ _ (by rw [ha]; exact txP_M P (N_pos P hV hmem) (h.M _ hmem))
       have hkL : k < L.rts.length := by rw [hok.rtsLen]; exact hk
       have hidx : L.idx k < (Ls.getD j locDef).pls.length := by rw [hLj]; exact (hok.rts k hk).1
       have hrs : D.rs j k = L.s k := by
@@ -95,7 +97,9 @@ theorem cert_torsRes (h : PtsOK P ζf) (T : GlobalCert F) (hT1 : T.Fc = P.Fc) (h
         rw [eLs, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map]
       rw [hfα, hfc, hapx, hrs, hΓp, heL, hfN]
       have e := hF.locR_eq hz (txP P P.pts[j]) j₀ (sP P ζf j₀) S P hSF rfl hV
-        (by rw [ha]; exact h.M _ hmem) (by rw [ha, txP]; omega)
+        (by rw [ha]; exact txP_M P (N_pos P hV hmem) (h.M _ hmem))
+        (by rw [ha]; have := txP_ge P (N_pos P hV hmem) (h.M _ hmem); have := N_pos P hV hmem
+            omega)
         (by rw [ha]; exact (hV.prec _ hmem).2.2.2) (by rw [ha]; exact denOf_dvd_sP P ζf j₀ hmem)
         k hk
       simp only [ha] at e

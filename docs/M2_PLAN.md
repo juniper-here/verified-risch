@@ -110,6 +110,15 @@ proved Puiseux layer that the mixed case needs anyway.
          divisor is finite; the tower case (step 8) needs ideals at infinity.
        A log part found this way is checked by differentiation, so it is sound with no further
        proof. Proving that none exists (the "not elementary" answer) needs the bridge of 6e.
+       Done 2026-12-16 (code, no proofs): `resPoly` (values of `det(Z D′ − G)` on `Ō/DŌ` at
+       `n d + 1` points by elimination, then interpolation), `resIdeal` (`(G − r D′)ᵏ Ō + D Ō`, see
+       6e: no radical and no ramification split), `logPart` (ℚ-basis among the residues, one
+       ideal per basis vector, least principal power up to a bound). `hnf` now trims and reduces
+       above the pivots (span re-proved), which keeps ideal products small. Examples: `dx/(x y)`
+       gives `(1/3) log u`; `(y/(x(x − 2)(x³ + 1))) dx` (residues `±1/2`, `±1/6`) gives
+       `(1/18) log u`, in seconds. Still open in 6d: residues outside `K` (an extension field),
+       poles at infinity, and the differentiation check, which needs the derivative of the
+       basis (`wᵢ′ = Σ (Pᵢⱼ/S) wⱼ`), the first piece of step 5.
    6e. Torsion: a bound on the order of a torsion divisor, or a proof that it has none. Over a
        number field, by reduction at two primes (RTB proves the two-primes bound in its branch
        model, `torsion_bound_unram`); over a function field, by specialization first. Open: the

@@ -82,7 +82,10 @@ private def divs (m : ℕ) : List ℕ :=
 private def crQ (p : List ℚ) : List ℚ :=
   let p := ((p.reverse.dropWhile (· == 0)).reverse).dropWhile (· == 0)
   let den := p.foldl (fun a q ↦ Nat.lcm a q.den) 1
-  let z : List ℤ := p.map fun q ↦ (q * (den : ℚ)).num
+  let z0 : List ℤ := p.map fun q ↦ (q * (den : ℚ)).num
+  let g := z0.foldl (fun g a ↦ Nat.gcd g a.natAbs) 0
+  let z : List ℤ := z0.map (· / (g : ℤ))
+  if p.length ≤ 1 then [0] else
   let c := (divs (z.headD 0).natAbs).flatMap fun a ↦ (divs (z.getLastD 0).natAbs).flatMap
     fun d ↦ [(a : ℚ) / d, -((a : ℚ) / d)]
   0 :: c.filter fun q ↦ VerifiedRisch.evalList p q = 0

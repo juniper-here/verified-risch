@@ -55,7 +55,8 @@ local notation "alg" => algebraMap K[X] L
 local notation "tp" => GPoly.toPoly R.M
 
 /-- **`rdeAuto`'s bound at infinity at a primitive level**, assuming the open gap `PrimInf`. -/
-theorem rdeAuto_intInf_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L)) (η : α) (o : Ord α)
+theorem rdeAuto_intInf_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L))
+    (halg : Algebra.IsAlgebraic K[X] L) (η : α) (o : Ord α)
     (e : List ℤ) (fr : GPoly α × GPoly α) (gs : List (El α))
     (hD : ∀ p : K[X], (alg p)′ = alg (implicitDeriv (C (R.M.sem η)) p))
     (hW : NoNewConst (C (R.M.sem η)))
@@ -74,7 +75,7 @@ theorem rdeAuto_intInf_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L)) (η : 
     | some r => ⌈-r⌉
     | none => 0 with hcc
   have hN : (rdeBounds (k + 1) P false η o e fr gs).1 = max (wg + 1) cc := rfl
-  refine intInf_prim hgap (R.M.sem η) hD hη hq wg.toNat _ (by rw [hN]; omega)
+  refine intInf_prim hgap halg (R.M.sem η) hD hη hq wg.toNat _ (by rw [hN]; omega)
     (fun r v hrv ↦ ?_) hZ (intInf_rhs R.M o e hw hl hs hd hdet gs hgs c wg.toNat
       (Int.self_le_toNat _))
   rw [← sem_coefM1_inf R.M _ _ hq, ← ha] at hrv
@@ -182,7 +183,8 @@ theorem rdeAuto_complete_prim (hgap : OpenGap "PrimInf" (PrimInfBound K L)) (fs 
   rw [tp_ktW] at hD' hW'
   simp only [↓reduceIte, Bool.false_eq_true] at hD' hW'
   exact rdeAuto_complete_of R F fs prdeR false η o e fr gs hfs hθ hD hW (fun h ↦ absurd h (by simp))
-    hinv hl hs hd hli hint hnorm hgs hfr hM hO he Z c hc' hZ (rdeAuto_intInf_prim R hgap η o e fr
-      gs hD' hW' (intInf_basis F o R.M e hnorm) hl hs hd hdet hgs c hZ')
+    hinv hl hs hd hli hint hnorm hgs hfr hM hO he Z c hc' hZ (rdeAuto_intInf_prim R hgap
+      (isAlgebraic_of_isFractionRing K L) η o e fr gs hD' hW' (intInf_basis F o R.M e hnorm) hl hs
+      hd hdet hgs c hZ')
 
 end VerifiedRisch.R2

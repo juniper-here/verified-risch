@@ -321,6 +321,9 @@ proved Puiseux layer that the mixed case needs anyway.
      way. `primK` fixed: it took `κ(a)` from rational null vectors only, and missed it when `v`
      needs irrational constants (`Examples/PrimKappa`, `a = 1/x − √2` over `ℚ(√2)(x)`); it now
      uses `constNull` over all the constants and reads `c` off as a rational root.
+     Measured in the interpreter: `∫ log(x)·√(x³ + 1)` ("not elementary") takes about 1 s of
+     work with `prdeCurveR2` against about 60 s with `prdeCurve` (`lake env lean` run time 6.5 s
+     against 65 s, about 5 s of which is loading).
      Next: the proofs of `rdeBounds` and `rdeAuto` at general levels.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.

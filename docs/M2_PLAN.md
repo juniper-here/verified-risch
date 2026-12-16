@@ -224,6 +224,19 @@ proved Puiseux layer that the mixed case needs anyway.
      commutes with the derivation and is `L`-linear.
    - `R̄` is a product of fields, found without factoring: work in `k[Y]/(m)` with `m`
      squarefree and split by a gcd whenever a zero divisor appears (dynamic evaluation).
+   - Done 2026-12-16 (code, examples, no proofs): `R2InfRes` (`resTable`, `resDeriv`,
+     `resOne`: the table, derivation and unit of `R̄`, from `normBasis` and `derivMat`) and
+     `R2InfPrim` (`primElt`: `R̄ = K[Z]/(m)` with `m` squarefree, `none` when `R̄` is not
+     reduced; `toPowers`). Checked on `y² = x³ + 1` (ramified, `none`), `θ² = t² + 1`
+     (`m = Z(Z − 2)`) and `θ² = x t² + 1` over `ℚ(x)` (`m = (Z − 1)² − x`, `δ(Y) = Y/(2x)`).
+   - Left for step 7: (i) the Laurent expansion at infinity in the basis `w̃` (coefficients in
+     `R̄`); (ii) the top-down loop, shaped like `PolyPrde` with coefficients in `R̄`, calling a
+     parametric Risch solver on `R̄` (for `k = C(x)`, milestone 1's `prdeCurve` after converting
+     codes; deeper levels recurse), with the final conditions read in the basis `w`;
+     (iii) the degree bound. In the exp case at most one degree `N` cancels (if `f + Nη′` and
+     `f + N′η′` were both log-derivatives in `R̄`, `η′` would be one too, up to `1/(N − N′)`,
+     and `t` would be algebraic over `k`), and finding it is the parametric log-derivative
+     problem on `R̄`, which on a curve needs principal divisors. So 6e comes before (iii).
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

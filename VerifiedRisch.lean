@@ -295,3 +295,4 @@ import VerifiedRisch.R2RdeTEq
 import VerifiedRisch.R2RdeTComplete
 import VerifiedRisch.SeidFin
 import VerifiedRisch.R2BoundPlace
+import VerifiedRisch.R2Normal

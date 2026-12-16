@@ -16,14 +16,14 @@ solutions of the conditions, `c` and the coordinates of `Y` (coefficients in `t`
 * `Y′ + Y = c (1 + 4t²)θ`: `c = 1`, `Y = (1 + t²)θ`, and no constant (`e⁻ˣ ∉ L`).
 
 `rdeAuto` adds the denominators and the bounds: for `Z′ + f Z = c g` it records the bounds
-(weighted degree of `Z` at infinity, order at `t`), the denominator `Q` and the solutions
-`Z = (Σ yᵢ wᵢ)/Q`:
+(weighted degree of `Z` at infinity, order at `t`, bound at the poles of `f`), the denominator
+`Q` and the solutions `Z = (Σ yᵢ wᵢ)/Q`:
 
-* `Z′ = c (θ/(t − 1))′`: bounds `(0, 0)`, `Q = 196(1 − t)`, and `c = 1`, `Z = −1 + θ/(t − 1)`,
+* `Z′ = c (θ/(t − 1))′`: bounds `(0, 0, 0)`, `Q = 196(1 − t)`, and `c = 1`, `Z = −1 + θ/(t − 1)`,
   and `c = 0`, `Z = −1/196`;
-* `Z′ = c (θ/t)′`: bounds `(0, 1)`, `Q = −t`, and `c = ∓1/2`, `Z = −1/2 ∓ θ/(2t)`;
+* `Z′ = c (θ/t)′`: bounds `(0, 1, 0)`, `Q = −t`, and `c = ∓1/2`, `Z = −1/2 ∓ θ/(2t)`;
 * `Z′ + Z = c θ`: `ℚ(x)`'s log-derivative test finds `−1 = −t′/t`, so the order at `t` may be
-  `2`: bounds `(1, 2)`, `Q = t²`, and only `c = 0`, `Z = 1/t = e⁻ˣ`.
+  `2`: bounds `(1, 2, 0)`, `Q = t²`, and only `c = 0`, `Z = 1/t = e⁻ˣ`.
 
 These are computations checked with `native_decide`.
 -/
@@ -92,7 +92,7 @@ private def dEl (z : El (GFrac ℚ)) : El (GFrac ℚ) :=
 
 /-- The bounds, the denominator, the number of parameters and the solutions. -/
 private structure RSols where
-  B : ℤ × ℕ
+  B : ℤ × ℕ × ℕ
   Q : GPoly (GFrac ℚ)
   np : ℕ
   sols : List Sol
@@ -100,27 +100,28 @@ deriving DecidableEq
 
 private def rde (f : GFrac ℚ) (g : El (GFrac ℚ)) : Option RSols :=
   (normBasis X0.O 2 fs).map fun (o, e) ↦
-    let B := rdeBounds 2 X0 true (xc [1]) o e f [g]
-    let r := rdeAuto 2 fs X0 (splitPrde X0.O 2 X0.prde Pm Qm) true (xc [1]) o e f [g]
+    let B := rdeBounds 2 X0 true (xc [1]) o e ([f], [xc [1]]) [g]
+    let r := rdeAuto 2 fs X0 (splitPrde X0.O 2 X0.prde Pm Qm) true (xc [1]) o e
+      ([f], [xc [1]]) [g]
     ⟨B, r.1, r.2.np, (X0.ratNull r.2.np r.2.rows).map fun v ↦
       ⟨v.take 1, r.2.ys.map fun y ↦ y.map fun f ↦ evF f v⟩⟩
 
 theorem rde_pole :
     rde (xc []) (dEl ([xc [-1], xc [1]], [[], [xc [1]]])) =
-      some ⟨(0, 0), [xc [196], xc [-196]], 2,
+      some ⟨(0, 0, 0), [xc [196], xc [-196]], 2,
         [⟨[1], [[xc [-196], xc [196]], [xc [-196]]]⟩, ⟨[0], [[xc [-1], xc [1]], [xc []]]⟩]⟩ := by
   native_decide
 
 theorem rde_pole_t :
     rde (xc []) (dEl ([xc [], xc [1]], [[], [xc [1]]])) =
-      some ⟨(0, 1), [xc [], xc [-1]], 3,
+      some ⟨(0, 1, 0), [xc [], xc [-1]], 3,
         [⟨[-1 / 2], [[xc [], xc [1 / 2]], [xc [1 / 2]]]⟩,
           ⟨[1 / 2], [[xc [], xc [1 / 2]], [xc [-1 / 2]]]⟩]⟩ := by
   native_decide
 
 theorem rde_exp :
     rde (xc [1]) ([xc [1]], [[], [xc [1]]]) =
-      some ⟨(1, 2), [xc [], xc [], xc [1]], 3,
+      some ⟨(1, 2, 0), [xc [], xc [], xc [1]], 3,
         [⟨[0], [[xc [], xc [1], xc [], xc []], [xc [], xc [], xc []]]⟩]⟩ := by
   native_decide
 

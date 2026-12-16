@@ -114,6 +114,34 @@ proved Puiseux layer that the mixed case needs anyway.
        number field, by reduction at two primes (RTB proves the two-primes bound in its branch
        model, `torsion_bound_unram`); over a function field, by specialization first. Open: the
        bridge from ideals to valuations at places, which the negative answers need.
+       Survey (2026-12-16). The negative answer has two separate parts.
+       - The bridge, through RTB's branches (generic over the constant field `C`, with `K ⊇ C`
+         algebraically closed of characteristic 0): `branches_at` (Newton–Puiseux, `x ↦ a + Tᴺ`),
+         `integral_of_regular` (no pole on any finite branch ⇒ integral over `C[x]`),
+         `algebraic_of_regular` (no pole anywhere ⇒ constant) and `res_liouvilleG` (the residue of
+         `v′ + Σ cᵢ uᵢ′/uᵢ` on a branch is `Σ cᵢ ord uᵢ`). Mathlib has Dedekind factorization but no
+         derivations on completions and no Puiseux, so that route would rebuild what RTB has.
+         For an ideal code `I`, let `n_β(I)` be the least order of a generator on the branch `β`.
+         Then `n_β(IJ) = n_β(I) + n_β(J)` and `n_β(I + J) = min` are immediate, and when
+         `I · I⁻¹ = Ō` (checked or proved), `n_β(I⁻¹) = −n_β(I)` and
+         `fracI I = {x : ord_β x ≥ n_β(I) for every finite β}` (write `1 = Σ aₖ bₖ`; each `x bₖ` has
+         no finite pole, so it is in `Ō` by `integral_of_regular`). With `rr_eq_zero`, an `L(D)`
+         found to be `0` then excludes any `U` with exactly those orders.
+       - Simpler residue ideals than 6d's sub-plan: `J_r = (G − r D′)ᵏ Ō + D Ō` with `k ≥ n`
+         (`n = deg_Y F`) has order `min(k·ord_β(G − r D′), ord_β D)`, which is `ord_β D` at the
+         branches where `G/D′ = r` and `0` elsewhere. On RTB's branches `x = a + Tᴺ` the residue
+         of `(G/D) dx` is `N·(G/D′)(β)` and `ord_β D = N`, so `Π_r J_r^{m λ(r)}` has exactly the
+         orders of `U = Π uᵢ^{nᵢ}` (the Liouville logands combined along a ℚ-linear form `λ`): no
+         radical and no split by ramification. Computing `(G − r D′)ᵏ` modulo `D` is cheap. The
+         one fact to prove is `k·ord_β z ≥ N` for `z` integral with `ord_β z > 0`, i.e. Puiseux
+         denominators at most `n` (RTB's `IntBasisAnn` proves a version of this).
+       - The torsion bound is the large part: which multiples of the residue divisor to test.
+         RTB's `torsion_bound_unram` combines two "prime steps" (reduction modulo `p`), proved
+         only for unramified divisors with points in `C`, in its own formats. A general bound needs
+         the reduction of our ideal codes modulo a prime (number fields), or specialization of the
+         constants first (tower levels). Until then the curve case keeps `decideEnumKW` for the
+         negative answer, and positive answers come from 6d and are checked by differentiation.
+       Absolute irreducibility of the curve is assumed, as in milestone 1 (`AbsIrr`) and in Trager.
 7. The Risch equation on a curve over K(t) (Bronstein 1990, pp. 161–170).
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.
 

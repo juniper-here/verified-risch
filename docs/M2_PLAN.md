@@ -315,9 +315,13 @@ proved Puiseux layer that the mixed case needs anyway.
      `R2AnsExists`. Over the constants `κ(a) = a`, so the bound at infinity now uses the complete
      rational-root test (`ansBounds`) in place of `rdeBounds`' `primK`.
      Left: plugging it into milestone 1's tower in place of `prdeCurve` (a bridge from
-     `curveField` to this representation). Open at general levels: `primK` takes `κ(a)` from
-     `prde 0 [a, η]`, which misses `κ(a)` when the constant part of the solution is not in `k`;
-     this needs a fix before `rdeBounds` can be proved at primitive levels.
+     `curveField` to this representation).
+   - Done 2026-12-16: milestone 1's curve now uses it (`prdeCurveR2`, `CurvePrdeR2`): when `a`
+     lies in `ℚ(θ)(x)` and the inverse check passes, `prdeNB`, else `prdeCurve`; proved either
+     way. `primK` fixed: it took `κ(a)` from rational null vectors only, and missed it when `v`
+     needs irrational constants (`Examples/PrimKappa`, `a = 1/x − √2` over `ℚ(√2)(x)`); it now
+     uses `constNull` over all the constants and reads `c` off as a rational root.
+     Next: the proofs of `rdeBounds` and `rdeAuto` at general levels.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

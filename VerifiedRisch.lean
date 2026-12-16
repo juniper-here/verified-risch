@@ -220,3 +220,9 @@ import VerifiedRisch.R2InfLocal
 import VerifiedRisch.R2InfRing
 import VerifiedRisch.R2InfCoord
 import VerifiedRisch.R2InfNormal
+import VerifiedRisch.R2NormCodeB
+import VerifiedRisch.R2NormSemP
+import VerifiedRisch.R2NormSemL
+import VerifiedRisch.R2NormDet
+import VerifiedRisch.R2NormGamma
+import VerifiedRisch.R2Unimod

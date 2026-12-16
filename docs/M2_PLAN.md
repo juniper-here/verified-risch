@@ -240,10 +240,14 @@ proved Puiseux layer that the mixed case needs anyway.
      2, and a minute instead of a second, on the examples). `Examples/CurveInfLoop.lean`: on
      `θ² = e²ˣ + 1` over `ℚ(x)` it finds `((1 + t²)θ)′ = 3t²θ`, that `Y′ = cθ` forces `c = 0`,
      and `Y′ + Y = (1 + 4t²)θ` with no constant solution.
+   - Done 2026-12-16: `R2InfRde.rdeT`, the whole equation `Z′ + f Z = Σ cₘ gₘ` (`f ∈ k`):
+     common denominator `H` of the `gₘ`, `Z = Y/Q` with `Q = gcd(H₀, ∂H₀) t^μ`, then `infPrde`.
+     Examples: `(θ/(t − 1))′` and `(θ/t)′` (with `μ = 1`) on `θ² = e²ˣ + 1`.
    - Left for step 7: (i) an oracle for a residue algebra that does not split over `k` (for
      `k = C(x)`, milestone 1's `prdeCurve` after converting codes; deeper levels recurse), and
-     ramification at infinity (`t = sᵉ`); (ii) the denominator at finite places and the
-     reduction to `a Y′ + b Y = Σ cₘ Gₘ`; (iii) the degree bound `N`. In the exp case at most one degree `N` cancels (if `f + Nη′` and
+     ramification at infinity (`t = sᵉ`); (ii) the order `μ` at `t` (exp levels: the same
+     residue-algebra machinery at `t = 0`, i.e. at infinity for `1/t = exp(−η)`); (iii) the
+     degree bound `N`. In the exp case at most one degree `N` cancels (if `f + Nη′` and
      `f + N′η′` were both log-derivatives in `R̄`, `η′` would be one too, up to `1/(N − N′)`,
      and `t` would be algebraic over `k`), and finding it is the parametric log-derivative
      problem on `R̄`, which on a curve needs principal divisors. So 6e comes before (iii).

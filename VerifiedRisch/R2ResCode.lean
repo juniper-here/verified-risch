@@ -15,8 +15,9 @@ a `K`-space of dimension `n d` with basis `x^j w_i` (`i < n`, `j < d`): over a r
 `Z D′ − G` has determinant `Π_P (Z D′(a) − G(P))^(e_P)`. Unlike Trager's double resultant, this
 needs only linear algebra over `K`.
 
-`resPoly` returns `R(Z)` (a polynomial over `K`, by `detL`: cofactor expansion, fine for small
-`n d`). Proofs are not written yet.
+`resPoly` returns `R(Z)` (a polynomial over `K`), from its values at `n d + 1` points (each a
+determinant over `K` by elimination, `detK`) by Lagrange interpolation (`interp`). Proofs are not
+written yet.
 -/
 
 namespace VerifiedRisch.R2
@@ -45,9 +46,39 @@ def resRows (T : List (List (Row α))) (D : GPoly α) (G : Row α) : List (Row �
     let δ := flatMod O n D d (mkRow n fun l ↦ if l = i then GPoly.mul O xj D' else [])
     (List.range (n * d)).map fun m ↦ [O.neg (g.getD m O.zero), δ.getD m O.zero]
 
-/-- **The residue polynomial** `R(Z) = det(Z D′ − G)` on `Ō / D Ō`. -/
+/-- The determinant of an `m × m` matrix over `K` by Gaussian elimination. -/
+def detK : ℕ → List (List α) → α
+  | 0, _ => O.one
+  | m + 1, rows =>
+    match rows.findIdx? (fun r ↦ !O.isZero (r.getD 0 O.zero)) with
+    | none => O.zero
+    | some i =>
+      let p := rows.getD i []
+      let a := p.getD 0 O.zero
+      let rest := (rows.eraseIdx i).map fun r ↦
+        let c := O.mul (r.getD 0 O.zero) (O.inv a)
+        (List.range m).map fun j ↦ O.add (r.getD (j + 1) O.zero) (O.neg (O.mul c (p.getD (j + 1) O.zero)))
+      O.mul (if i % 2 = 0 then a else O.neg a) (detK m rest)
+
+/-- The polynomial of degree `≤ N` through `(k, v_k)`, `k = 0, …, N` (Lagrange). -/
+def interp (vs : List α) : GPoly α :=
+  let N := vs.length
+  (List.range N).foldl (fun acc k ↦
+    let num := (List.range N).foldl (fun p l ↦
+      if l = k then p else GPoly.mul O p [O.neg (O.natCast l), O.one]) [O.one]
+    let den := (List.range N).foldl (fun d l ↦
+      if l = k then d else
+        O.mul d (if l < k then O.natCast (k - l) else O.neg (O.natCast (l - k)))) O.one
+    GPoly.add O acc (GPoly.smul O (O.mul (vs.getD k O.zero) (O.inv den)) num)) []
+
+/-- **The residue polynomial** `R(Z) = det(Z D′ − G)` on `Ō / D Ō`: its values at
+`Z = 0, …, n d` by elimination, then interpolation. -/
 def resPoly (T : List (List (Row α))) (D : GPoly α) (G : Row α) : GPoly α :=
-  detL O (n * (D.length - 1)) (resRows O n T D G)
+  let m := n * (D.length - 1)
+  let rows := resRows O n T D G
+  interp O ((List.range (m + 1)).map fun z ↦
+    detK O m (rows.map fun r ↦ r.map fun e ↦
+      O.add (e.getD 0 O.zero) (O.mul (O.natCast z) (e.getD 1 O.zero))))
 
 /-- `c mod D`, coordinatewise. -/
 def rowMod (D : GPoly α) (c : Row α) : Row α :=

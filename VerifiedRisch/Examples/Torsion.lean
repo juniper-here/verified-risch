@@ -1,5 +1,5 @@
-import VerifiedRisch.R2Princ
-import VerifiedRisch.R2ResCode
+import VerifiedRisch.R2LogCode
+import VerifiedRisch.Base
 
 /-!
 # The principality test on `y² = x³ + 1` over `ℚ`
@@ -68,6 +68,38 @@ theorem residue_divisor_principal :
 theorem residue_divisor_one_not :
     (rrLat Qc 2 fs oW oI (idMul Qc 2 T (Jr 1) (idInv Qc 2 T (Jr (-1))))).map
       (fun r ↦ r.2.all (· < 0)) = some true := by
+  native_decide
+
+/-- The divisors of `m`, by trial division up to `√m`. -/
+private def divs (m : ℕ) : List ℕ :=
+  let s := (List.range (Nat.sqrt m + 1)).filter fun d ↦ d ≠ 0 ∧ m % d = 0
+  s ++ s.map (m / ·)
+
+/-- Rational roots: the candidates of the rational root test, kept when they are roots. -/
+private def crQ (p : List ℚ) : List ℚ :=
+  let p := ((p.reverse.dropWhile (· == 0)).reverse).dropWhile (· == 0)
+  let den := p.foldl (fun a q ↦ Nat.lcm a q.den) 1
+  let z : List ℤ := p.map fun q ↦ (q * (den : ℚ)).num
+  let c := (divs (z.headD 0).natAbs).flatMap fun a ↦ (divs (z.getLastD 0).natAbs).flatMap
+    fun d ↦ [(a : ℚ) / d, -((a : ℚ) / d)]
+  0 :: c.filter fun q ↦ VerifiedRisch.evalList p q = 0
+
+/-- `logPart` on `dx/(x y)`: one term, `(1/3) log u`. -/
+theorem logPart_dx_xy :
+    (logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D0 [[], [1]] 10).map
+      (·.map (·.1)) = some [1 / 3] := by
+  native_decide
+
+/-- `x (x − 2) (x³ + 1)`. -/
+private def D1 : GPoly ℚ := [0, -2, 1, 0, -2, 1]
+
+/-- `(y / (x (x − 2) (x³ + 1))) dx` has residues `±1/2` over `x = 0` and `±1/6` over `x = 2`
+(the points `(2, ±3)`). The residue divisor is `(1/6)` times a divisor whose third multiple is
+principal, so `logPart` returns one term `(1/18) log u`, whose residues are those of the
+integrand. -/
+theorem logPart_four :
+    (logPart Qc 2 VerifiedRisch.ratOps.ratNull crQ fs oW oI T D1 [[], [1]] 10).map
+      (·.map (·.1)) = some [1 / 18] := by
   native_decide
 
 end VerifiedRisch.Examples.Torsion

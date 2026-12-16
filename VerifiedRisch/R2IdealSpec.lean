@@ -9,7 +9,7 @@ import VerifiedRisch.R2Ker
 The code `(h, C)` of `R2IdealCode` stands for the `K[t]`-module `fracI (h, C)` of `L` spanned by
 the elements `(1/h) Σ_k c_k w_k`, `c` a row of `C`, with `w` the basis of the order `Ō`.
 
-* `spanR_hnf`: dropping zero rows of an echelon form keeps the span;
+* `spanR_hnf`: dropping zero rows of an echelon form, trimming and reducing keep the span;
 * `elt_mulC`: `mulC` multiplies coordinates;
 * `fracI_idAdd`: `idAdd` codes `I + J`;
 * `fracI_idMul`: `idMul` codes `I J`.
@@ -47,10 +47,53 @@ lemma spanR_filter_nz (L : List (Row α)) :
 lemma rsem_mem_spanR {L : List (Row α)} {r : Row α} (hr : r ∈ L) : rsem M r ∈ spanR M L :=
   (spanR_le_iff M L _).1 le_rfl r hr
 
+lemma rsem_map_trim (r : Row α) : rsem M (r.map (GPoly.trim O)) = rsem M r := by
+  funext j
+  simp only [rsem, ent]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
+  cases r[j]? with
+  | none => simp
+  | some p => exact toPoly_trim M p
+
+lemma spanR_map_trim (L : List (Row α)) : spanR M (L.map fun r ↦ r.map (GPoly.trim O)) = spanR M L := by
+  induction L with
+  | nil => rfl
+  | cons r L ih => simp only [List.map_cons, spanR, rsem_map_trim, ih]
+
+lemma rsem_redBy (s r : Row α) : ∃ q : K[X], rsem M (redBy O s r) = rsem M r - q • rsem M s := by
+  refine ⟨toPoly M (GPoly.divMod O (ent (pivCol O s) r) (ent (pivCol O s) s)).1, ?_⟩
+  rw [redBy, rsem_map_trim, rsem_rAdd, rsem_rNeg, rsem_rSmul, sub_eq_add_neg]
+
+lemma spanR_redBy (s : Row α) (acc : List (Row α)) :
+    spanR M (acc.map (redBy O s) ++ [s]) = spanR M (acc ++ [s]) := by
+  have hs : ∀ L : List (Row α), rsem M s ∈ spanR M (L ++ [s]) := fun L ↦
+    rsem_mem_spanR M (List.mem_append_right _ (List.mem_singleton_self _))
+  refine le_antisymm ((spanR_le_iff M _ _).2 fun r hr ↦ ?_) ((spanR_le_iff M _ _).2 fun r hr ↦ ?_)
+  · rcases List.mem_append.1 hr with hr | hr
+    · obtain ⟨r0, hr0, rfl⟩ := List.mem_map.1 hr
+      obtain ⟨q, hq⟩ := rsem_redBy M s r0
+      rw [hq]
+      exact sub_mem (rsem_mem_spanR M (List.mem_append_left _ hr0)) (smul_mem _ _ (hs acc))
+    · rw [List.mem_singleton.1 hr]; exact hs acc
+  · rcases List.mem_append.1 hr with hr | hr
+    · obtain ⟨q, hq⟩ := rsem_redBy M s r
+      have : rsem M r = rsem M (redBy O s r) + q • rsem M s := by rw [hq]; abel
+      rw [this]
+      exact add_mem (rsem_mem_spanR M (List.mem_append_left _ (List.mem_map_of_mem hr)))
+        (smul_mem _ _ (hs _))
+    · rw [List.mem_singleton.1 hr]; exact hs _
+
+lemma spanR_redAll (acc rest : List (Row α)) : spanR M (redAll O acc rest) = spanR M (acc ++ rest) := by
+  induction rest generalizing acc with
+  | nil => simp [redAll]
+  | cons s rest ih =>
+    rw [redAll, ih, spanR_append, spanR_redBy, ← spanR_append, List.append_assoc,
+      List.singleton_append]
+
 /-- **`hnf` keeps the span.** -/
 lemma spanR_hnf (n : ℕ) (rows : List (Row α)) (h : ∀ r ∈ rows, rsem M r ∈ supp n) :
     spanR M (hnf O n rows) = spanR M rows := by
-  rw [hnf, spanR_filter_nz, spanR_ech M n rows h]
+  rw [hnf, spanR_redAll, List.nil_append, spanR_map_trim, spanR_filter_nz, spanR_ech M n rows h]
 
 lemma hnf_supp (n : ℕ) (rows : List (Row α)) (h : ∀ r ∈ rows, rsem M r ∈ supp n) :
     ∀ r ∈ hnf O n rows, rsem M r ∈ supp n := fun _ hr ↦

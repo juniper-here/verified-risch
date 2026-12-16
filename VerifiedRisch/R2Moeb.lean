@@ -84,26 +84,36 @@ def unMoebEl (a : α) (m : ℕ) (g : El α) : El α :=
     let c := GPoly.trim O (ent j g.2)
     if c.length = 0 then [] else GPoly.mul O (revBack O a c) (xaPow O a (N - e j + dh)))
 
-variable (rn : ℕ → List (List α) → List (List ℚ)) (cr : List α → List α)
-
-/-- **The curve integrator** (constants only): `some (rational part, log terms)` with
-`f = g′ + Σ c u′/u`, or `none` when the remainder is not zero or no principal power is found
-up to `B`. `a` must not be a pole of `f`. -/
-def curveInt (fs : Row α) (a : α) (B : ℕ) (f : El α) : Option (El α × List (α × El α)) :=
+/-- **The curve after `x = a + 1/u`**, reduced by Hermite: `(m, F̃, Ō's basis, the basis at
+infinity, the multiplication table, Hermite's rational part, D′, A′)`, the remainder being
+`(1/D′) Σ A′ⱼ wⱼ` with `D′` squarefree. -/
+def curvePrep (fs : Row α) (a : α) (f : El α) :
+    Option (ℕ × Row α × Ord α × Ord α × List (List (Row α)) × El α × GPoly α × Row α) :=
   let (m, fs') := moebCurve O n a fs
   match intBasisT O n fs', infBasis O n fs' with
   | some oW, some oI =>
     let T := table O n fs' oW
     let (D, A) := toW O n oW (moebEl O n a m f)
     let (gs, (A', D')) := hermite O n fs' [O.one] oW A D
-    let g := gs.foldl (fun acc q ↦ elAdd O acc (ofW O oW q)) (elPoly O n [])
-    match logPart O n rn cr fs' oW oI T D' A' B with
-    | none => none
-    | some ts =>
+    some (m, fs', oW, oI, T, gs.foldl (fun acc q ↦ elAdd O acc (ofW O oW q)) (elPoly O n []),
+      D', A')
+  | _, _ => none
+
+/-- The residue polynomial of the remainder after Hermite reduction (`resPoly`). -/
+def curveRes (fs : Row α) (a : α) (f : El α) : Option (GPoly α) :=
+  (curvePrep O n fs a f).map fun (_, _, _, _, T, _, D, A) ↦ resPoly O n T D A
+
+variable (rn : ℕ → List (List α) → List (List ℚ)) (cr : List α → List α)
+
+/-- **The curve integrator** (constants only): `some (rational part, log terms)` with
+`f = g′ + Σ c u′/u`, or `none` when the remainder is not zero or no principal power is found
+up to `B`. `a` must not be a pole of `f`. -/
+def curveInt (fs : Row α) (a : α) (B : ℕ) (f : El α) : Option (El α × List (α × El α)) :=
+  (curvePrep O n fs a f).bind fun (m, fs', oW, oI, T, g, D', A') ↦
+    (logPart O n rn cr fs' oW oI T D' A' B).bind fun ts ↦
       if logCheck O n fs' [O.one] oW D' A' ts then
         some (unMoebEl O n a m g, ts.map fun (c, u) ↦ (c, unMoebEl O n a m u))
       else none
-  | _, _ => none
 
 /-- **The check** on the original curve: `f = g′ + Σ c u′/u`. -/
 def curveCheck (fs : Row α) (f : El α) (r : El α × List (α × El α)) : Bool :=

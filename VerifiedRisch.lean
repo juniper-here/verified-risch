@@ -269,3 +269,5 @@ import VerifiedRisch.R2AnsAsm
 import VerifiedRisch.R2AnsCols
 import VerifiedRisch.R2AnsExists
 import VerifiedRisch.R2AnsSpec
+import VerifiedRisch.R2AnsNorm
+import VerifiedRisch.CurveR2Setup

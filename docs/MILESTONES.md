@@ -226,7 +226,9 @@ parallel with 1.5–1.8.
   needs: whether factoring is needed, whether full zero testing is needed, and whether it extends
   to fields such as algebraic periods or exponential periods (with weaker zero testing), dual
   numbers or split-complex numbers. No work on it before the main algorithm is done.
-  Running note, one line per step, of the operations on the constants each step uses:
+  Running note, one line per step, of the operations on the constants each step uses. These
+  are what the final theorem asks of the constant field; we can then go through them one by one
+  and see which can be weakened:
   - Step 4 (integral basis normal at infinity, `normBasis`): field arithmetic and zero tests,
     gcds, determinants; no factoring (radicals by gcd).
   - Step 7 over the constants (`prdeAns`): gcds and lcms, exact division, positive rational
@@ -235,5 +237,7 @@ parallel with 1.5–1.8.
 - **Before the next speed or profiling pass: a benchmark corpus of hard integrals.** Collect
   integrals people actually ask about: Rubi's test suite, published lists of hard integrals (such
   as the ones that found the FriCAS bug), and top-rated integration questions on MathOverflow and
-  Math Stack Exchange. Check each source's license before copying any test data into the repo.
+  Math Stack Exchange. A single integral is a math fact, so we type individual ones in as our
+  own test cases with a source credit each. Only whole suite files (such as Rubi's) carry a
+  license to respect; a script downloads those at test time instead of copying them into the repo.
   This gives the profiling more coverage and tunes the tool to integrals people care about.

@@ -284,6 +284,27 @@ proved Puiseux layer that the mixed case needs anyway.
      at `t₁ = ∞` (about 45 s per example).
    - Left for step 7: the speed of `normBasis` over `ℚ(x)` (only if it gets in the way). Then
      proofs.
+   - Proof plan (2026-12-16), curves over the constants first. There the unknowns are constants,
+     so with the bounds the equation is linear algebra: `prdeAns` (`R2RdeAns`, code and
+     examples done) takes `Z = Σ pᵢ wᵢ / Q`, `Q = gcd(H, H′) fq^Bi`, `deg pᵢ ≤ N + deg Q + eᵢ`,
+     and returns the conditions on the coefficients. It answers in about a second on
+     `y² = x³ + 1`, where milestone 1's `prdeCurve` (whose ansatz carries the discriminant and a
+     much larger degree bound) takes about 2 minutes per call; once proved it replaces
+     `prdeCurve`, which is what makes `∫ log(x) √(x³ + 1)` slow. The proof reuses:
+     * milestone 1's local bound along a branch, `rde_branch_gen` (`RdeLocalGen`: `ord z ≥
+       min(0, b + 1, −m)` for `z′ + a z = w`, `b` a bound on `w dX/dT`, `m` on the natural
+       residues of `a dX/dT`), at finite branches (`X = c + Tᴺ`) and at infinite ones
+       (`X = T^(−N)`);
+     * integral over `C[x]` ⇔ order `≥ 0` at every finite branch (`isIntegral_iff_regAll`,
+       `Setup.esem_isIntegral_iff`), and its analogue at infinity (to prove, from RTB's
+       `InfOrd` / `RegularInf` and our `IntInf`);
+     * `normBasis_spec` (integral basis, normal at infinity).
+     Steps: (1) the orders of `gₘ` from `H` and the weighted degree; (2) the residues of
+     `f dX/dT` at branches: at a simple pole `N res_c(f)`, a root of the indicial norm up to the
+     factor `N` (bounded by `Bi`); at infinity `−N a`, `a = coefM1` (bounded by `primK`); (3) so
+     `Q Z` is integral and of weighted degree `≤ N + deg Q`, hence in the span of `hs`;
+     (4) `elRows` is exactly the condition `Σ λₖ colₖ = 0`. The general levels (`rdeAuto`, the
+     loop at infinity and its oracles) come after, on the same bounds.
    Over constants none of this is needed: Trager's method (steps 5–6) integrates without a Risch
    equation, and milestone 1's `prdeCurve` (proved) covers exp levels over a curve.
 8. Curves over exp and log levels as levels of the tower; the milestone theorem extended.

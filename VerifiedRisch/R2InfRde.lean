@@ -23,9 +23,8 @@ For `t` a primitive (`t′ = η`) or an exponential (`t′ = η t`) over `K`, `f
 
 The bounds (`rdeBounds`): let `w(g)` be the weighted degree at infinity of the `gₘ` (`wdegEl`).
 * Primitive `t` (Prop. 3.5): either `w(Z) ≤ max(0, w(g) + 1)` or `w(Z) = −c` for
-  `a = v′ + c η`, `a` the coefficient of `t⁻¹` in `f` at infinity (`coefM1`). Only `a = 0` or
-  `a` constant (`c = a/η` rational, `ratRoots`) is handled: true when `f ∈ K` (outer levels,
-  `a = 0`) and when `K` is the constants (the curves of step 7's residue algebras).
+  `a = c η − v′`, `a` the coefficient of `t⁻¹` in `f` at infinity (`coefM1`); `c` from `K`'s
+  `prde 0 [a, η]` (`primK`).
 * Exponential `t` (Prop. 3.4): at infinity, either `w(Z) ≤ max(0, w(g))` or the leading
   coefficient `c` of `Z` solves `c′ + (s η + f(∞)) c = 0`, `s` the order. Taking norms from
   the residue field down to `K`, `n (−f(∞)) = v′/v + n s η` for some `v ∈ K`, `n ≠ 0`. `K`'s

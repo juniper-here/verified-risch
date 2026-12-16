@@ -210,3 +210,6 @@ import VerifiedRisch.R2SqfPart
 import VerifiedRisch.R2Frac
 import VerifiedRisch.R2Final
 import VerifiedRisch.R2Bound
+import VerifiedRisch.R2NormCode
+import VerifiedRisch.R2NormLead
+import VerifiedRisch.R2NormStep

@@ -13,7 +13,8 @@ pole. So on the new curve every pole of `f dx` is finite.
   `f dx = −(f/u²) du`;
 * `unMoebEl`: back, with `u = 1/(x − a)`, `η = Y/(x − a)^m`;
 * `curveInt`: Hermite reduction, the log part and the test that nothing is left, on the new curve,
-  mapped back; `curveCheck` checks the answer by differentiation on the original curve.
+  mapped back; `curveCheck` checks the answer by differentiation on the original curve, and
+  `curveCheckS` adds the tests that `curveCheckS_sound` needs (`R2CheckSpec`).
 
 Constants only (`x′ = 1`, `K′ = 0`). No proofs yet.
 -/
@@ -122,5 +123,11 @@ def curveCheck (fs : Row α) (f : El α) (r : El α × List (α × El α)) : Boo
     elAdd O acc (elMul O n fs (elPoly O n [c]) (elMul O n fs (elDeriv O n fs [O.one] thp u)
       (elInv O n fs u)))) (elDeriv O n fs [O.one] thp r.1)
   elIsZero O (elAdd O f (elNeg O rhs))
+
+/-- **The check, with the tests its proof needs**: every element has a nonzero denominator and
+at most `n` coordinates, `F_Y(θ)` and every `u` are invertible (`invOk`), and `curveCheck`. -/
+def curveCheckS (fs : Row α) (f : El α) (r : El α × List (α × El α)) : Bool :=
+  okEl O n f && okEl O n r.1 && invOk O n fs ([O.one], fYRow O n fs) &&
+    r.2.all (fun t ↦ okEl O n t.2 && invOk O n fs t.2) && curveCheck O n fs f r
 
 end VerifiedRisch.R2

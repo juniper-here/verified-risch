@@ -249,6 +249,7 @@ import VerifiedRisch.R2InfCurve
 import VerifiedRisch.R2InfRam
 import VerifiedRisch.R2RdeAns
 import VerifiedRisch.R2RdeAnsRows
+import VerifiedRisch.R2ToW
 import VerifiedRisch.R2Moeb
 import VerifiedRisch.R2Ext
 import VerifiedRisch.R2ElSpec

@@ -218,3 +218,5 @@ import VerifiedRisch.R2InfCode
 import VerifiedRisch.R2InfSetup
 import VerifiedRisch.R2InfLocal
 import VerifiedRisch.R2InfRing
+import VerifiedRisch.R2InfCoord
+import VerifiedRisch.R2InfNormal

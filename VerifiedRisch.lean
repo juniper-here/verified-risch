@@ -271,3 +271,4 @@ import VerifiedRisch.R2AnsExists
 import VerifiedRisch.R2AnsSpec
 import VerifiedRisch.R2AnsNorm
 import VerifiedRisch.CurveR2Setup
+import VerifiedRisch.CurvePrdeR2

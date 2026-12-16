@@ -1,4 +1,5 @@
-import VerifiedRisch.CurveLevel
+import VerifiedRisch.CurveLdr
+import VerifiedRisch.AlgConst
 import VerifiedRisch.R2AnsNorm
 
 /-!
@@ -7,7 +8,7 @@ import VerifiedRisch.R2AnsNorm
 The curve field `L = ℚ(θ)(x)[y]/(F)` of milestone 1 (`LC`), seen through milestone 2's
 representation: `L` is an algebra over `ℚ(θ)[x]` with `θ = y` a root of
 `F = yⁿ + Σ fⱼ yʲ` (`fsRow`), so `lc_setup` makes it a `Setup`. Also: `L / ℚ(θ)(x)` is finite
-and separable, `p′ = ∂p/∂x` on `ℚ(θ)[x]` (`lc_hD`), the constants are `ℚ(θ)` (`lc_hK`) and the
+and separable, `p′ = ∂p/∂x` on `ℚ(θ)[x]` (`lc_hD`), the constants are `ℚ(θ)` (`const_LC`) and the
 powers of `θ` span `L` (`lc_powers`). These are the hypotheses of `prdeNB_spec`.
 -/
 
@@ -50,15 +51,6 @@ lemma lc_hD (p : (NFK.NF f)[X]) : (algebraMap (NFK.NF f)[X] (LC f C0) p)′ =
   congr 1
   rw [ratFuncOfDeriv_algebraMap, vx_eq, implicitDeriv_one_of_const (nf_deriv f)]
 
-lemma lc_hK [Fact (Irreducible (FbarX f C0))] [Fact (FbarX f C0).Monic] (y : LC f C0)
-    (hy : y′ = 0) :
-    ∃ c : NFK.NF f, y = algebraMap (NFK.NF f) (LC f C0) c := by
-  obtain ⟨r, rfl⟩ := curve_hconst f C0 y hy
-  rw [deriv_algebraMap] at hy
-  replace hy := (map_eq_zero_iff _ (algebraMap (RatFunc (NFK.NF f)) (LC f C0)).injective).1 hy
-  obtain ⟨c, rfl⟩ := ratFunc_const_nf r hy
-  exact ⟨c, (IsScalarTower.algebraMap_apply _ _ _ c).symm⟩
-
 /-- The curve's equation as a row over `ℚ(θ)[x]`: the coefficients of `F` below the leading one. -/
 def fsRow (C0 : Curves.CurveProb (NFC.NF f)) : Row (NFK.NF f) :=
   (C0.Fc.take C0.n).map (·.map (nfcToNfk f))
@@ -95,7 +87,7 @@ lemma fx_coeff_L (j : ℕ) (hj : j < C0.n - 1 + 1) :
     algebraMap (RatFunc (NFK.NF f)) (LC f C0) ((FX f C0).coeff j) =
       algebraMap (NFK.NF f)[X] (LC f C0) (rsem (nfRischField f).M (fsRow C0) j) := by
   have hn := (CurveNF.shapeFacts C0 hS).1
-  rw [fx_coeff, rsem_fsRow, if_pos (by omega),
+  rw [fx_coeff, rsem_fsRow, ite_eq_left (by omega),
     ← IsScalarTower.algebraMap_apply (NFK.NF f)[X] (RatFunc (NFK.NF f)) (LC f C0)]
 
 /-- The powers `θʲ`, `j < n`, are a basis of `L` over `ℚ(θ)(x)`. -/
@@ -116,7 +108,7 @@ lemma lc_powers : LinearIndependent (RatFunc (NFK.NF f))
 
 /-- **The curve field is an R2 `Setup`.** -/
 theorem lc_setup : Setup (nfRischField f).M (θL (C0 := C0)) (C0.n - 1) (fsRow C0) where
-  hfs j hj := by rw [rsem_fsRow, if_neg (by have := (CurveNF.shapeFacts C0 hS).1; omega)]
+  hfs j hj := by rw [rsem_fsRow, ite_eq_right (by have := (CurveNF.shapeFacts C0 hS).1; omega)]
   hθ := by
     have hn := (CurveNF.shapeFacts C0 hS).1
     have h0 := congrArg (aeval (θL (C0 := C0))) (Fact.out : (FX f C0).Monic).as_sum

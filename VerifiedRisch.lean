@@ -417,3 +417,11 @@ import VerifiedRisch.R2RedFac
 import VerifiedRisch.R2RedInst
 import VerifiedRisch.R2RedProj
 import VerifiedRisch.R2RedInfD
+import VerifiedRisch.R2AbhLcm
+import VerifiedRisch.R2AbhRot
+import VerifiedRisch.R2AbhOrbit
+import VerifiedRisch.R2AbhExpand
+import VerifiedRisch.LcmUpTo
+import VerifiedRisch.PuiseuxLcm
+import VerifiedRisch.R2DivGE
+import VerifiedRisch.R2RedDiscr

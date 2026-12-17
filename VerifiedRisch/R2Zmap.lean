@@ -80,7 +80,7 @@ lemma zMap_injective : Function.Injective (zMap K E) := by
   · have := (FaithfulSMul.algebraMap_injective K[X] E) (h'.trans (map_zero _).symm)
     have h2 := congrArg (reflect f.natDegree) this
     rwa [reflect_reflect, reflect_zero] at h2
-  · sorry
+  · exact h
 
 lemma zMap_ne_zero {f : K[X]} (hf : f ≠ 0) : zMap K E f ≠ 0 :=
   fun h ↦ hf (zMap_injective (h.trans (map_zero _).symm))

@@ -69,6 +69,13 @@ Invariance check done, no code. Findings (details in `PROGRESS.md`):
 So fixing the first root of each fibre is sound; the completeness proof for the new candidate list
 (300–800 lines) was not started.
 
+## B4 (added at the end of the round)
+`xOracle_spec` (`R2InfXSpec`): `hab` is now `OpenGap "Abhyankar" (1 ≤ k → AbhyankarProp …)`. For
+`k = 0` the `none` branch is closed directly: `isReduced_of_basis_one` (a `K`-algebra with a
+one-element basis is reduced, 25 lines) and `primEltC_isSome` on the `t`-curve's own table
+(`hR.table`). The gap is still `Abhyankar`, still one declaration assuming it; about 40 lines
+changed, no design choice. The gap's meaning in `scripts/open_gaps.txt` was not edited.
+
 ## Environment notes
 - `env_setup.sh` as given does not build `verified-risch` (it `cd`s to `/opt/lean-dl` first, so
   `[ -d verified-risch ]` is false). I ran the last two commands by hand. Also `lake build

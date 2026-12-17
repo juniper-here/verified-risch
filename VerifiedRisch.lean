@@ -401,3 +401,4 @@ import VerifiedRisch.T3Tors
 import VerifiedRisch.T3BaseHalts2
 import VerifiedRisch.ExtZeta
 import VerifiedRisch.ExtLoopN
+import VerifiedRisch.R2AbsIrrK

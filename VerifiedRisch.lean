@@ -428,4 +428,5 @@ import VerifiedRisch.R2RedDiscr
 import VerifiedRisch.R2RedBounds
 import VerifiedRisch.R2RedInf
 import VerifiedRisch.R2RedMBound
+import VerifiedRisch.R2InvOk
 import VerifiedRisch.R2AutoCompleteRed

@@ -96,7 +96,9 @@ lemma single_neg_zpow (N : ℕ) (m : ℤ) :
 
 lemma Setup.wv_mem (S : Setup M θ k fs) (o : Ord α) (i : ℕ) :
     wv M θ k o i ∈ K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯ := by
-  rw [wv_eq_inv, inv_mul_eq_div]; exact S.esem_mem fs (o.1, o.2.getD i [])
+  have := S.esem_mem fs (o.1, o.2.getD i [])
+  rw [esem_eq_div] at this
+  rwa [wv_eq_inv, inv_mul_eq_div]
 
 /-- The `i`-th basis element, in the function field. -/
 noncomputable def Setup.wvF (S : Setup M θ k fs) (o : Ord α) (i : ℕ) :

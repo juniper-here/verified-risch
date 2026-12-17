@@ -18,7 +18,8 @@ namespace VerifiedRisch.R2
 open GPoly Ech Differential
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O)
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Differential L] (θ : L)
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
+  [Differential L] (θ : L)
   (k : ℕ) (w : GPoly α)
   (hD : ∀ p : K[X], (algebraMap K[X] L p)′ =
     algebraMap K[X] L (Differential.implicitDeriv (toPoly M w) p))
@@ -70,10 +71,21 @@ lemma ev_deriv (r : Row α) (hr : rsem M r ∈ supp (k + 1)) :
   · rw [← Finset.sum_mul, ← hA, Finset.sum_mul]
     refine Finset.sum_congr rfl fun j _ ↦ by ring
 
+omit [FaithfulSMul K[X] L] [NzUnit K L] in
+/-- The derivative of the inverse of a unit. -/
+lemma deriv_ringInverse {R : Type*} [CommRing R] [Differential R] {u : R} (hu : IsUnit u) :
+    (Ring.inverse u)′ = -(Ring.inverse u ^ 2 * u′) := by
+  have h1 := Ring.mul_inverse_cancel u hu
+  have h2 : Ring.inverse u * u′ + u * (Ring.inverse u)′ = 0 := by
+    have := congrArg Differential.deriv h1
+    simp only [Derivation.leibniz, smul_eq_mul, map_one] at this
+    rw [add_comm]; simpa using this
+  linear_combination (Ring.inverse u) * h2 - ((Ring.inverse u)′) * h1
+
 lemma one_ok (r : Row α) (hr : rsem M r ∈ supp (k + 1)) :
     ElOk M k (([O.one], r) : El α) ∧ esem M θ k (([O.one], r) : El α) = ev M θ (k + 1) r := by
   have h1 : toPoly M [O.one] = 1 := by simp [M.sem_one]
-  exact ⟨⟨by rw [h1]; exact one_ne_zero, hr⟩, by rw [esem, h1, map_one, div_one]⟩
+  exact ⟨⟨by rw [h1]; exact one_ne_zero, hr⟩, by rw [esem, h1, map_one, Ring.inverse_one, mul_one]⟩
 
 variable (fs : Row α) (hfs : rsem M fs ∈ supp (k + 1))
   (hθ : θ ^ (k + 1) = -∑ j ∈ Finset.range (k + 1), algebraMap K[X] L (rsem M fs j) * θ ^ j)
@@ -103,16 +115,12 @@ theorem elDeriv_spec (thp a : El α) (ht : ElOk M k thp) (hθ' : esem M θ k thp
   show esem M θ k (elAdd O (GPoly.mul O num.1 a.1, num.2)
     (GPoly.mul O a.1 a.1, rNeg O (rSmul O (GPoly.derivT O w a.1) a.2))) = _
   rw [r2]
-  have hN : esem M θ k num = ev M θ (k + 1) num.2 / algebraMap K[X] L (toPoly M num.1) := rfl
-  have hH := alg_ne_zero (L := L) ha.1
-  have hM1 := alg_ne_zero (L := L) n1.1
+  have hH := NzUnit.isUnit_algebraMap (K := K) (L := L) ha.1
+  have hM1 := NzUnit.isUnit_algebraMap (K := K) (L := L) n1.1
   have hDH : algebraMap K[X] L (toPoly M (GPoly.derivT O w a.1)) =
       (algebraMap K[X] L (toPoly M a.1))′ := by rw [toPoly_derivT, hD]
   rw [esem, esem, esem, ev_rNeg, ev_rSmul, hDH]
-  simp only [toPoly_mul, map_mul]
-  rw [hN] at hnum
-  rw [Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul, ← hnum]
-  field_simp
+  simp only [toPoly_mul, map_mul, Ring.mul_inverse_rev]
+  rw [esem] at hnum
+  rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, deriv_ringInverse hH, ← hnum]
   ring
-
-end VerifiedRisch.R2

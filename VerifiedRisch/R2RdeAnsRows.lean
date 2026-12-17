@@ -21,7 +21,8 @@ namespace VerifiedRisch.R2
 open GPoly Ech
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O)
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
+  {θ : L} {k : ℕ}
 
 local notation "tp" => GPoly.toPoly M
 
@@ -101,26 +102,32 @@ theorem elRows_iff (S : Setup M θ k fs) (cols : List (El α)) (hc : ∀ c ∈ c
     GPoly.div_mul_of_dvd M Dn _ (hc _ (hmem j hj)).1 (hdv _ (hmem j hj))
   set P : ℕ → K[X] := fun i ↦
     ∑ j ∈ Finset.range cols.length, C (κ j) * (rsem M (cj j).2 i * tp (q j)) with hP
-  have hsum : ∑ j ∈ Finset.range cols.length, algebraMap K[X] L (C (κ j)) * esem M θ k (cj j) =
-      evF θ k P / algebraMap K[X] L (tp Dn) := by
-    rw [eq_div_iff (alg_ne_zero hD0), Finset.sum_mul]
+  have hDnU := NzUnit.isUnit_algebraMap (K := K) (L := L) hD0
+  have hsum' : (∑ j ∈ Finset.range cols.length, algebraMap K[X] L (C (κ j)) * esem M θ k (cj j)) *
+      algebraMap K[X] L (tp Dn) = evF θ k P := by
+    rw [Finset.sum_mul]
     have e : ∀ j ∈ Finset.range cols.length,
         algebraMap K[X] L (C (κ j)) * esem M θ k (cj j) * algebraMap K[X] L (tp Dn) =
           algebraMap K[X] L (C (κ j)) * algebraMap K[X] L (tp (q j)) * ev M θ (k + 1) (cj j).2 := by
       intro j hj
       have hj' := Finset.mem_range.1 hj
-      have h0 := alg_ne_zero (L := L) (hc _ (hmem j hj')).1
+      have hu := Ring.mul_inverse_cancel _
+        (NzUnit.isUnit_algebraMap (K := K) (L := L) (hc _ (hmem j hj')).1)
       rw [esem, hq j hj', map_mul]
-      field_simp
+      linear_combination (algebraMap K[X] L (C (κ j)) * algebraMap K[X] L (tp (q j)) *
+        ev M θ (k + 1) (cj j).2) * hu
     rw [Finset.sum_congr rfl e]
     simp only [evF, hP, ev, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
+  have hsum : ∑ j ∈ Finset.range cols.length, algebraMap K[X] L (C (κ j)) * esem M θ k (cj j) =
+      evF θ k P * Ring.inverse (algebraMap K[X] L (tp Dn)) := by
+    rw [← hsum', mul_assoc, Ring.mul_inverse_cancel _ hDnU, mul_one]
   have hPs : P ∈ supp (k + 1) := fun i hi ↦ Finset.sum_eq_zero fun j hj ↦ by
     rw [(hc _ (hmem j (Finset.mem_range.1 hj))).2 i hi]; simp
   have key : (∑ j ∈ Finset.range cols.length,
       algebraMap K[X] L (C (κ j)) * esem M θ k (cj j) = 0) ↔ P = 0 := by
-    rw [hsum, div_eq_zero_iff, or_iff_left (alg_ne_zero hD0)]
+    rw [hsum, hDnU.ringInverse.mul_left_eq_zero]
     exact ⟨S.evF_eq_zero hPs, fun h ↦ by simp [h, evF]⟩
   rw [key]
   set nums := cols.map fun c ↦ (List.range (k + 1)).map fun i ↦

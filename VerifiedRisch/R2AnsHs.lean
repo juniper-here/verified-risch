@@ -40,7 +40,7 @@ lemma esem_ofW (o : Ord α) (hl : o.2.length = k + 1) (q : GPoly α) (c : Row α
       (algebraMap K[X] L (tp o.1))⁻¹ * ∑ m ∈ Finset.range (k + 1),
         algebraMap K[X] L (rsem M c m) * ev M θ (k + 1) (o.2.getD m []) := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by rw [wv_eq_inv]; ring
-  rw [hR, esem, ofW, GPoly.toPoly_mul, map_mul, ev_lcomb, hl]
+  rw [hR, esem_eq_div, ofW, GPoly.toPoly_mul, map_mul, ev_lcomb, hl]
   field_simp
 
 /-- The coordinates of the unit row `xʲ eᵢ`. -/

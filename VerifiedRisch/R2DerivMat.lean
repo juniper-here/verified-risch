@@ -19,7 +19,8 @@ namespace VerifiedRisch.R2
 open GPoly Ech Differential
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O)
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Differential L] (θ : L)
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
+  [Differential L] (θ : L)
   (k : ℕ) (w : GPoly α)
 variable (fs : Row α) (hfs : rsem M fs ∈ supp (k + 1))
   (hθ : θ ^ (k + 1) = -∑ j ∈ Finset.range (k + 1), algebraMap K[X] L (rsem M fs j) * θ ^ j)
@@ -68,7 +69,7 @@ theorem thetaD_spec_w (h : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) = tr
 
 omit hfs hθ hD in
 lemma wv_eq_esem (o : Ord α) (i : ℕ) : wv M θ k o i = esem M θ k (o.1, o.2.getD i []) := by
-  rw [wv_eq_inv, esem, div_eq_inv_mul]
+  rw [wv, esem, mul_comm]
 
 /-- **The derivation matrix**: `E wᵢ′ = Σⱼ Mᵢⱼ wⱼ` with `E ≠ 0`, for `(E, M) = derivMat w o`. -/
 theorem derivMat_spec (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) = true)

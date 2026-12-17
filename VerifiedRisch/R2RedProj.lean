@@ -1,4 +1,5 @@
 import VerifiedRisch.R2RedInst
+import VerifiedRisch.R2Zmap
 import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 import Mathlib.RingTheory.Trace.Basic
 
@@ -31,6 +32,77 @@ theorem isIntegral_iff_forall_factor (x : R) :
   change Fac.mk J _ = 0
   rw [Polynomial.hom_eval₂, Polynomial.eval₂_finsetProd]
   exact Finset.prod_eq_zero (Finset.mem_univ J) (hpx J)
+
+/-- **Ring-hom form**: `x` is integral over `ι` iff its image in every factor is. -/
+theorem isIntegralElem_iff_forall_factor {B : Type*} [CommRing B] (ι : B →+* R) (x : R) :
+    ι.IsIntegralElem x ↔
+      ∀ I : MaximalSpectrum R, ((Fac.mk I).comp ι).IsIntegralElem (Fac.mk I x) := by
+  classical
+  refine ⟨fun ⟨p, hp, h⟩ I ↦ ⟨p, hp, ?_⟩, fun h ↦ ?_⟩
+  · rw [← Polynomial.hom_eval₂, h, map_zero]
+  · choose p hp hpx using h
+    refine ⟨∏ I, p I, monic_prod_of_monic _ _ fun I _ ↦ hp I, ?_⟩
+    refine eq_of_forall_mk _ _ fun J ↦ ?_
+    rw [map_zero]
+    change Fac.mk J _ = 0
+    rw [Polynomial.eval₂_finsetProd, map_prod]
+    refine Finset.prod_eq_zero (Finset.mem_univ J) ?_
+    rw [Polynomial.hom_eval₂]
+    exact hpx J
+
+section InfFactor
+
+variable {K : Type*} [Field K]
+
+/-- A ring map over `K[X]` carries `zMap` to `zMap` when `t` is a unit. -/
+lemma zMap_map {E E' : Type*} [CommRing E] [CommRing E'] [Algebra K[X] E] [Algebra K[X] E']
+    (f : E →+* E') (hf : ∀ p, f (algebraMap K[X] E p) = algebraMap K[X] E' p)
+    (hu : IsUnit (tE K E)) (p : K[X]) : f (zMap K E p) = zMap K E' p := by
+  have ht : f (tE K E) = tE K E' := hf X
+  have i1 := hu.nonempty_invertible.some
+  have i2 : Invertible (f (tE K E)) := i1.map f
+  rw [zMap, coe_eval₂RingHom, Polynomial.hom_eval₂, Ring.inverse_invertible, map_invOf,
+    ← Ring.inverse_invertible, ht, zMap, coe_eval₂RingHom]
+  congr 1
+  ext a
+  simp [hf]
+
+variable [Algebra K[X] R] [FaithfulSMul K[X] R] [NzUnit K R]
+
+lemma zMap_mk (I : MaximalSpectrum R) (p : K[X]) :
+    Fac.mk I (zMap K R p) = zMap K (Fac R I) p :=
+  zMap_map (Fac.mk I) (fun _ ↦ rfl) tE_isUnit p
+
+lemma zMap_comp_mk (I : MaximalSpectrum R) :
+    (Fac.mk I).comp (zMap K R) = zMap K (Fac R I) :=
+  RingHom.ext (zMap_mk I)
+
+/-- **Integrality at infinity is checked factor by factor.** -/
+theorem intInf_iff_forall_factor (x : R) :
+    IntInf K R x ↔ ∀ I : MaximalSpectrum R, IntInf K (Fac R I) (Fac.mk I x) := by
+  classical
+  constructor
+  · rintro ⟨s, hs, h⟩ I
+    refine ⟨s, hs, ?_⟩
+    have := (isIntegralElem_iff_forall_factor _ _).1 h I
+    rwa [map_mul, zMap_mk, zMap_comp_mk] at this
+  · intro H
+    choose s hs h using H
+    refine ⟨∏ I, s I, ?_, ?_⟩
+    · rw [coeff_zero_eq_eval_zero, eval_prod]
+      exact Finset.prod_ne_zero_iff.2 fun I _ ↦ by
+        have := hs I
+        rwa [coeff_zero_eq_eval_zero] at this
+    · rw [isIntegralElem_iff_forall_factor]
+      intro J
+      rw [zMap_comp_mk, map_mul, zMap_mk,
+        ← Finset.mul_prod_erase _ _ (Finset.mem_univ J), map_mul]
+      have := RingHom.IsIntegralElem.mul (zMap K (Fac R J))
+        ((zMap K (Fac R J)).isIntegralElem_map (x := ∏ I ∈ Finset.univ.erase J, s I)) (h J)
+      convert this using 1
+      ring
+
+end InfFactor
 
 section Trace
 

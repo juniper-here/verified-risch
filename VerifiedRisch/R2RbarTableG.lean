@@ -47,7 +47,7 @@ theorem resTableG_isTable (S : Setup M θ k fs) {o : Ord α} (es : List ℤ)
   set q := toW O (k + 1) o (elMul O (k + 1) fs (o.1, o.2.getD i []) (o.1, o.2.getD j []))
     with hqdef
   have hwe : ∀ m : ℕ, esem M θ k (o.1, o.2.getD m []) = wv M θ k o m := fun m ↦ by
-    rw [wv_eq_inv, esem, div_eq_inv_mul]
+    rw [wv_eq_inv, esem_eq_div, div_eq_inv_mul]
   rw [hesem, hwe, hwe, Finset.sum_range] at hq
   have hh' := alg_ne_zero (L := L) hh
   have hprod : wv M θ k o i * wv M θ k o j =

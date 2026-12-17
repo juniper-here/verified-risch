@@ -23,14 +23,15 @@ namespace VerifiedRisch.R2
 open GPoly Ech
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O)
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Differential L] (θ : L)
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
+  [Differential L] (θ : L)
   (k : ℕ) (fs : Row α)
 
 local notation "tp" => GPoly.toPoly M
 local notation "alg" => algebraMap K[X] L
 
 /-- **`rdeT` is complete** for every solution within its bounds. -/
-theorem rdeT_complete (prdeR : α → List (List α) → List (List α) × List (List α)) (exp : Bool)
+theorem rdeT_complete_red (prdeR : α → List (List α) → List (List α) × List (List α)) (exp : Bool)
     (η : α) (o : Ord α) (e : List ℤ) (fr : GPoly α × GPoly α) (gs : List (El α)) (N : ℤ)
     (μ Bi : ℕ) (hfs : rsem M fs ∈ supp (k + 1))
     (hθ : θ ^ (k + 1) = -∑ j ∈ Finset.range (k + 1), alg (rsem M fs j) * θ ^ j)
@@ -46,7 +47,7 @@ theorem rdeT_complete (prdeR : α → List (List α) → List (List α) × List 
       (tp (derivMat O (k + 1) fs (ktW O exp η) o).1)
       (fun i j ↦ tp (mat (derivMat O (k + 1) fs (ktW O exp η) o).2 i j)) e))
     (he : e.length = k + 1) (Z : L) (c : ℕ → K) (hc' : ∀ m < gs.length, (c m)′ = 0)
-    (hZ : Z′ + alg (tp fr.1) / alg (tp fr.2) * Z =
+    (hZ : Z′ + alg (tp fr.1) * Ring.inverse (alg (tp fr.2)) * Z =
       ∑ m ∈ Finset.range gs.length, alg (C (c m)) * esem M θ k (gs.getD m ([], [])))
     (y : ℕ → K[X])
     (hY : alg (tp (rdeT O (k + 1) fs prdeR exp η o e fr gs N μ Bi).1) * Z =
@@ -133,7 +134,7 @@ theorem rdeT_complete (prdeR : α → List (List α) → List (List α) × List 
     ring
   -- the equation in `L`
   have hinj := FaithfulSMul.algebraMap_injective K[X] L
-  have hr2 : alg (tp fr.2) ≠ 0 := (map_ne_zero_iff _ hinj).mpr hfr
+  have hr2U : IsUnit (alg (tp fr.2)) := NzUnit.isUnit_algebraMap hfr
   have hcross : tp fa * tp fr.2 = tp fr.1 * tp fq := by
     have hφ := IsFractionRing.injective K[X] (RatFunc K)
     have h1 : algebraMap K[X] (RatFunc K) (tp fq) ≠ 0 := (map_ne_zero_iff _ hφ).mpr hfq0
@@ -144,8 +145,11 @@ theorem rdeT_complete (prdeR : α → List (List α) → List (List α) × List 
     exact hφ h3
   have hZfa : alg (tp fq) * Z′ + alg (tp fa) * Z = alg (tp fq) *
       ∑ m ∈ Finset.range gs.length, alg (C (c m)) * esem M θ k (gs.getD m ([], [])) := by
-    have hfa' : alg (tp fa) = alg (tp fq) * (alg (tp fr.1) / alg (tp fr.2)) := by
-      rw [mul_div_assoc', eq_div_iff hr2, ← map_mul, ← map_mul, hcross, mul_comm]
+    have hfa' : alg (tp fa) = alg (tp fq) * (alg (tp fr.1) * Ring.inverse (alg (tp fr.2))) := by
+      have hX : alg (tp fa) * alg (tp fr.2) = alg (tp fr.1) * alg (tp fq) := by
+        rw [← map_mul, ← map_mul, hcross]
+      have hu := Ring.mul_inverse_cancel _ hr2U
+      linear_combination (-(alg (tp fa))) * hu + Ring.inverse (alg (tp fr.2)) * hX
     rw [hfa', ← hZ]; ring
   have hY' : alg (tp Q) * Z = ∑ i ∈ Finset.range (k + 1), alg (y i) * wv M θ k o i := hY
   have hlen : Gs.length = gs.length := by simp [hGs, hAs, hqs]
@@ -189,5 +193,47 @@ theorem rdeT_complete (prdeR : α → List (List α) → List (List α) × List 
     (ktW1 O exp η) EM e (GPoly.trim O Hq) (GPoly.trim O b) Gs hD' (wv M θ k o) hW hli y c hYL
     hE hM ha (trim_last M b) hO (N + degZ O Q) (fun m hm ↦ hc' m (hlen ▸ hm)) he hN
   exact ⟨π, h1, fun m hm ↦ h2 m (by rw [hlen]; exact hm), h3, h4⟩
+
+section FieldCase
+
+variable {L' : Type*} [Field L'] [Algebra K[X] L'] [FaithfulSMul K[X] L'] [Differential L']
+  (θ' : L') (k : ℕ) (fs : Row α)
+
+local notation "alg'" => algebraMap K[X] L'
+
+/-- **`rdeT` is complete** for every solution within its bounds, over a field. -/
+theorem rdeT_complete (prdeR : α → List (List α) → List (List α) × List (List α)) (exp : Bool)
+    (η : α) (o : Ord α) (e : List ℤ) (fr : GPoly α × GPoly α) (gs : List (El α)) (N : ℤ)
+    (μ Bi : ℕ) (hfs : rsem M fs ∈ supp (k + 1))
+    (hθ : θ' ^ (k + 1) = -∑ j ∈ Finset.range (k + 1), alg' (rsem M fs j) * θ' ^ j)
+    (hD : ∀ p : K[X], (alg' p)′ = alg' (implicitDeriv (tp (ktW O exp η)) p))
+    (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) = true)
+    (hl : o.2.length = k + 1) (hs : ∀ r ∈ o.2, rsem M r ∈ supp (k + 1)) (hd : tp o.1 ≠ 0)
+    (hli : LinearIndependent K[X] fun i : Fin (k + 1) ↦ wv M θ' k o i)
+    (hgs : ∀ g ∈ gs, ElOk M k g) (hfr : tp fr.2 ≠ 0)
+    (hM : ∀ i < k + 1, ∀ j < k + 1,
+      DegLe (tp (mat (derivMat O (k + 1) fs (ktW O exp η) o).2 i j))
+        ((tp (derivMat O (k + 1) fs (ktW O exp η) o).1).natDegree + e.getD j 0 - e.getD i 0))
+    (hO : OSpec M (k + 1) prdeR (dTop (M.sem (ktW1 O exp η))
+      (tp (derivMat O (k + 1) fs (ktW O exp η) o).1)
+      (fun i j ↦ tp (mat (derivMat O (k + 1) fs (ktW O exp η) o).2 i j)) e))
+    (he : e.length = k + 1) (Z : L') (c : ℕ → K) (hc' : ∀ m < gs.length, (c m)′ = 0)
+    (hZ : Z′ + alg' (tp fr.1) / alg' (tp fr.2) * Z =
+      ∑ m ∈ Finset.range gs.length, alg' (C (c m)) * esem M θ' k (gs.getD m ([], [])))
+    (y : ℕ → K[X])
+    (hY : alg' (tp (rdeT O (k + 1) fs prdeR exp η o e fr gs N μ Bi).1) * Z =
+      ∑ i ∈ Finset.range (k + 1), alg' (y i) * wv M θ' k o i)
+    (hN : ∀ i < k + 1,
+      DegLe (y i) (N + degZ O (rdeT O (k + 1) fs prdeR exp η o e fr gs N μ Bi).1 + e.getD i 0)) :
+    ∃ π : ℕ → K, (∀ p, (π p)′ = 0) ∧ (∀ m < gs.length, π m = c m) ∧
+      (∀ i < k + 1, y i =
+        polyOf M ((rdeT O (k + 1) fs prdeR exp η o e fr gs N μ Bi).2.ys.getD i []) π) ∧
+      ∀ ρ ∈ (rdeT O (k + 1) fs prdeR exp η o e fr gs N μ Bi).2.rows,
+        VerifiedRisch.ev M ρ π = 0 := by
+  refine rdeT_complete_red M θ' k fs prdeR exp η o e fr gs N μ Bi hfs hθ hD hinv hl hs hd hli hgs
+    hfr hM hO he Z c hc' ?_ y hY hN
+  simpa only [div_eq_mul_inv, Ring.inverse_eq_inv'] using hZ
+
+end FieldCase
 
 end VerifiedRisch.R2

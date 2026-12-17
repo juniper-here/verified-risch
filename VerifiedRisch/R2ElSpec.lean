@@ -51,10 +51,31 @@ lemma rsem_map (φ : GPoly α → GPoly α) (h0 : toPoly M (φ []) = 0) (r : Row
       List.getD_eq_getElem _ _ hj]
   · rw [List.getD_eq_default _ _ (by simpa using hj), List.getD_eq_default _ _ hj, h0]; simp
 
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] (θ : L) (k : ℕ)
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] (θ : L)
+  (k : ℕ)
+
+omit [FaithfulSMul K[X] L] [NzUnit K L] in
+/-- Cross-multiplying quotients by units. -/
+lemma mul_inverse_eq_iff {R : Type*} [CommRing R] {a b u v : R} (hu : IsUnit u) (hv : IsUnit v) :
+    a * Ring.inverse u = b * Ring.inverse v ↔ a * v = b * u := by
+  have hu1 := Ring.mul_inverse_cancel u hu
+  have hv1 := Ring.mul_inverse_cancel v hv
+  constructor
+  · intro h
+    linear_combination (u * v) * h - (a * v) * hu1 + (b * u) * hv1
+  · intro h
+    linear_combination (Ring.inverse u * Ring.inverse v) * h - (a * Ring.inverse u) * hv1 +
+      (b * Ring.inverse v) * hu1
 
 /-- **The element an `El` denotes**: `(Σ_{j ≤ k} cⱼ θʲ) / h`. -/
-noncomputable def esem (a : El α) : L := ev M θ (k + 1) a.2 / algebraMap K[X] L (toPoly M a.1)
+noncomputable def esem (a : El α) : L :=
+  ev M θ (k + 1) a.2 * Ring.inverse (algebraMap K[X] L (toPoly M a.1))
+
+omit [FaithfulSMul K[X] L] [NzUnit K L] in
+/-- Over a field `esem` is the quotient. -/
+lemma esem_eq_div {L : Type*} [Field L] [Algebra K[X] L] (θ : L) (k : ℕ) (a : El α) :
+    esem M θ k a = ev M θ (k + 1) a.2 / algebraMap K[X] L (toPoly M a.1) := by
+  rw [esem, Ring.inverse_eq_inv', div_eq_mul_inv]
 
 /-- A nonzero denominator and a reduced numerator. -/
 def ElOk (a : El α) : Prop := toPoly M a.1 ≠ 0 ∧ rsem M a.2 ∈ supp (k + 1)
@@ -121,12 +142,10 @@ theorem elNorm_spec (a : El α) (ha : ElOk M k a) :
     have hden0 := alg_ne_zero (L := L) (by rw [hD]; exact mul_ne_zero hCl hh0 :
       toPoly M (elNorm O a).1 ≠ 0)
     have hCl' := alg_ne_zero (L := L) hCl
-    rw [esem, esem, div_eq_div_iff hden0 (alg_ne_zero hh), hD, hA, map_mul, map_mul]
-    rw [hD] at hden0
-    have : ev M θ (k + 1) (elNorm O a).2 =
-        algebraMap K[X] L (C (M.sem l)) * ev M θ (k + 1) a.2 / algebraMap K[X] L (toPoly M g) := by
-      rw [eq_div_iff hG, hnum]
-    rw [this]; field_simp
+    have hU1 : IsUnit (algebraMap K[X] L (toPoly M (elNorm O a).1)) :=
+      NzUnit.isUnit_algebraMap (by rw [hD]; exact mul_ne_zero hCl hh0)
+    rw [esem, esem, mul_inverse_eq_iff hU1 (NzUnit.isUnit_algebraMap hh), hD, hA, map_mul, map_mul]
+    linear_combination (algebraMap K[X] L (toPoly M h)) * hnum
 
 lemma ev_map_trim (n : ℕ) (r : Row α) : ev M θ n (r.map (GPoly.trim O)) = ev M θ n r := by
   simp only [ev, rsem_map_trim]
@@ -136,7 +155,7 @@ theorem elNeg_spec (a : El α) (ha : ElOk M k a) :
     ElOk M k (elNeg O a) ∧ esem M θ k (elNeg O a) = -esem M θ k a := by
   refine ⟨⟨ha.1, ?_⟩, ?_⟩
   · show rsem M (rNeg O a.2) ∈ _; rw [rsem_rNeg]; exact neg_mem ha.2
-  · simp only [esem, elNeg, ev_rNeg, neg_div]
+  · simp only [esem, elNeg, ev_rNeg, neg_mul]
 
 /-- `elAdd` adds. -/
 theorem elAdd_spec (a b : El α) (ha : ElOk M k a) (hb : ElOk M k b) :
@@ -150,10 +169,13 @@ theorem elAdd_spec (a b : El α) (ha : ElOk M k a) (hb : ElOk M k b) :
   obtain ⟨n1, n2⟩ := elNorm_spec M θ k _ hok
   refine ⟨n1, ?_⟩
   rw [elAdd, n2, esem, esem, esem, ev_map_trim, ev_rAdd, ev_rSmul, ev_rSmul]
-  have hA := alg_ne_zero (L := L) ha.1
-  have hB := alg_ne_zero (L := L) hb.1
-  simp only [toPoly_mul, map_mul]
-  field_simp
+  have hA := NzUnit.isUnit_algebraMap (K := K) (L := L) ha.1
+  have hB := NzUnit.isUnit_algebraMap (K := K) (L := L) hb.1
+  simp only [toPoly_mul, map_mul, Ring.mul_inverse_rev]
+  have hA1 := Ring.mul_inverse_cancel _ hA
+  have hB1 := Ring.mul_inverse_cancel _ hB
+  linear_combination (ev M θ (k + 1) a.2 * Ring.inverse (algebraMap K[X] L (toPoly M a.1))) * hB1 +
+    (ev M θ (k + 1) b.2 * Ring.inverse (algebraMap K[X] L (toPoly M b.1))) * hA1
 
 /-- `elPoly p` is `p`. -/
 theorem elPoly_spec (p : GPoly α) :
@@ -168,7 +190,7 @@ theorem elPoly_spec (p : GPoly α) :
       simp; omega
   have h1 : toPoly M (elPoly O (k + 1) p).1 = 1 := by simp [elPoly, M.sem_one]
   refine ⟨⟨by rw [h1]; exact one_ne_zero, fun j hj ↦ by rw [hr]; simp; omega⟩, ?_⟩
-  rw [esem, h1, map_one, div_one, ev, Finset.sum_eq_single 0]
+  rw [esem, h1, map_one, Ring.inverse_one, mul_one, ev, Finset.sum_eq_single 0]
   · simp [hr]
   · intro j _ hj; simp [hr, hj]
   · simp
@@ -198,7 +220,7 @@ theorem elMul_spec (a b : El α) (ha : ElOk M k a) (hb : ElOk M k b) :
   obtain ⟨n1, n2⟩ := elNorm_spec M θ k _ hok
   refine ⟨n1, ?_⟩
   rw [elMul, n2, esem, esem, esem, h2, horner_eq_ev M θ a.2 ha.2]
-  simp only [toPoly_mul, map_mul]
-  rw [mul_div_mul_comm]
+  simp only [toPoly_mul, map_mul, Ring.mul_inverse_rev]
+  ring
 
 end VerifiedRisch.R2

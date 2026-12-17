@@ -106,7 +106,7 @@ lemma polyOf_resid (w0 w1 : α) (EM : GPoly α × List (Row α)) (a b : GPoly α
   simp only [neg_mul]
   ring
 
-variable {L : Type*} [Field L] [Algebra K[X] L] [Differential L]
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [NzUnit K L] [Differential L]
 
 local notation "alg" => algebraMap K[X] L
 
@@ -209,8 +209,7 @@ theorem infPrde_sound [FaithfulSMul K[X] L]
       alg (polyOf M ((resid O n w0 w1 EM a b Gs st.ys).getD j []) π) * W j = 0 :=
     Finset.sum_eq_zero fun j hj ↦ by rw [h0 j (Finset.mem_range.1 hj), map_zero, zero_mul]
   rw [hz] at h
-  have hE' : alg (tp EM.1) ≠ 0 :=
-    (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).2 hE
-  exact sub_eq_zero.1 ((mul_eq_zero.1 h).resolve_left hE')
+  have hE' : IsUnit (alg (tp EM.1)) := NzUnit.isUnit_algebraMap hE
+  exact sub_eq_zero.1 (hE'.mul_right_eq_zero.1 h)
 
 end VerifiedRisch.R2

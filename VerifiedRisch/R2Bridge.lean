@@ -97,6 +97,7 @@ lemma Setup.theta_mem : θ ∈ K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯ :=
 
 /-- **Every `El` denotes an element of the function field `K(x)(θ)`.** -/
 lemma Setup.esem_mem (a : El α) : esem M θ k a ∈ K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯ := by
+  rw [esem_eq_div]
   refine div_mem (sum_mem fun j _ ↦ mul_mem (S.alg_mem fs _) (pow_mem (S.theta_mem fs) _))
     (S.alg_mem fs _)
 

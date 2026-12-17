@@ -425,3 +425,4 @@ import VerifiedRisch.LcmUpTo
 import VerifiedRisch.PuiseuxLcm
 import VerifiedRisch.R2DivGE
 import VerifiedRisch.R2RedDiscr
+import VerifiedRisch.R2RedBounds

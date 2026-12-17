@@ -397,3 +397,5 @@ import VerifiedRisch.R2RbarMat
 import VerifiedRisch.R2RbarRes
 import VerifiedRisch.R2RbarTableG
 import VerifiedRisch.R2ResAlg
+import VerifiedRisch.T3Tors
+import VerifiedRisch.T3BaseHalts2

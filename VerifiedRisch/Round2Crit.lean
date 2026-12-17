@@ -20,7 +20,7 @@ open Polynomial
 
 namespace VerifiedRisch.Round2
 
-variable {A L : Type*} [CommRing A] [Field L] [Algebra A L]
+variable {A L : Type*} [CommRing A] [CommRing L] [Algebra A L]
 
 /-- The radical of `p O` in `O`. -/
 def rad (O : Subalgebra A L) (p : A) : Ideal O := (Ideal.span {algebraMap A O p}).radical

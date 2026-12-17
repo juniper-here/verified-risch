@@ -23,10 +23,19 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L]
 variable {fs : Row α}
+
+include F in
+lemma algebraMap_inv_tower {p : K[X]} (hp : p ≠ 0) :
+    algebraMap F L (algebraMap K[X] F p)⁻¹ = Ring.inverse (algebraMap K[X] L p) := by
+  have i1 := (isUnit_iff_ne_zero.2 fun h ↦ hp (IsFractionRing.injective K[X] F
+    (h.trans (map_zero _).symm)) : IsUnit (algebraMap K[X] F p)).nonempty_invertible.some
+  have i2 : Invertible (algebraMap F L (algebraMap K[X] F p)) := i1.map (algebraMap F L)
+  rw [← Ring.inverse_eq_inv', Ring.inverse_invertible, map_invOf, ← Ring.inverse_invertible,
+    ← IsScalarTower.algebraMap_apply]
 
 /-- **A lattice normal at infinity.** -/
 theorem normLat_spec (oW oI : Ord α) (hWd : toPoly M oW.1 ≠ 0) (hd : toPoly M oI.1 ≠ 0)
@@ -43,11 +52,7 @@ theorem normLat_spec (oW oI : Ord α) (hWd : toPoly M oW.1 ≠ 0) (hd : toPoly M
       LinearIndependent K[X] (fun i : Fin (k + 1) ↦ wv M θ k o i) ∧
       ∀ y : Fin (k + 1) → F, Q (∑ i, algebraMap F L (y i) * wv M θ k o i) ↔
         ∀ i : Fin (k + 1), y i * tE K F ^ (-es.getD i 0) ∈ infRing K F := by
-  have : NoZeroSMulDivisors K[X] L := ⟨fun {c x} h ↦ by
-    rw [Algebra.smul_def] at h
-    rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
-    · exact Or.inr h⟩
+  have : NoZeroSMulDivisors K[X] L := NzUnit.noZeroSMulDivisors (K := K)
   have hP := pMat_det_ne_of (fs := fs) F hd hli
   have hR := rMat_det_ne oI oW hd hWd hP hliW
   set Pl := pRows O (mInf fs) (k + 1) (bigE fs k oI.2) oI.2
@@ -76,20 +81,19 @@ theorem normLat_spec (oW oI : Ord α) (hWd : toPoly M oW.1 ≠ 0) (hd : toPoly M
   · exact span_eq_of_unimod U hU hrel
   · exact li_of_unimod U hU hrel hliW
   -- normality
-  have hDL : algebraMap K[X] L D ≠ 0 :=
-    fun h ↦ hD ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
+  have hDL : IsUnit (algebraMap K[X] L D) := NzUnit.isUnit_algebraMap hD
   set γ : F := zMap K F (toPoly M oI.1) * tE K F ^ bigE fs k oI.2 / algebraMap K[X] F D
   set R' : Matrix (Fin (k + 1)) (Fin (k + 1)) K[X] := Matrix.of fun i j ↦ rsem M (rows.getD i []) j
-  have hwk : ∀ k' : Fin (k + 1), wv M θ k oW k' = (algebraMap K[X] L D)⁻¹ *
+  have hwk : ∀ k' : Fin (k + 1), wv M θ k oW k' = Ring.inverse (algebraMap K[X] L D) *
       (cL M (fs := fs) (k := k) oI * ∑ j, algebraMap K[X] L
         ((matOf M (k + 1) oW.2 * (pMat M fs k oI.2).adjugate) k' j) *
           vInf (M := M) (θ := θ) (k := k) (fs := fs) oI j) := fun k' ↦ by
-    rw [← w_eq oI oW hd hWd k', ← mul_assoc, inv_mul_cancel₀ hDL, one_mul]
+    rw [← w_eq oI oW hd hWd k', ← mul_assoc, Ring.inverse_mul_cancel _ hDL, one_mul]
   have hγL : ∀ r : K[X], algebraMap F L (γ * algebraMap K[X] F r) =
-      (algebraMap K[X] L D)⁻¹ * cL M (fs := fs) (k := k) oI * algebraMap K[X] L r := by
+      Ring.inverse (algebraMap K[X] L D) * cL M (fs := fs) (k := k) oI * algebraMap K[X] L r := by
     intro r
-    simp only [γ, cL, map_mul, map_div₀, zMap_tower, map_pow, tE_tower,
-      ← IsScalarTower.algebraMap_apply]
+    simp only [γ, cL, div_eq_mul_inv, map_mul, zMap_tower, map_pow, tE_tower,
+      algebraMap_inv_tower F hD, ← IsScalarTower.algebraMap_apply]
     ring
   have hw' : ∀ i : Fin (k + 1),
       wv M θ k (oW.1, rows.map fun r ↦ mkRow (k + 1) fun l ↦ ent (k + 1 + l) r) i =

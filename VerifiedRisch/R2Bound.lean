@@ -1,4 +1,5 @@
 import VerifiedRisch.R2Final
+import VerifiedRisch.R2RedDiscr
 
 /-!
 # Round 2 halts within an explicit fuel (milestone 2, step 4)
@@ -19,7 +20,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L]
 variable {fs : Row α} (S : Setup M θ k fs)
@@ -56,8 +57,10 @@ include hsp in
 lemma discr_ne_zero {o : Ord α} {Ob : Subalgebra K[X] L} (I : Inv M θ k o Ob) :
     Algebra.discr K[X] (obasis S I.good Ob I.span) ≠ 0 := by
   have := Module.Finite.of_basis (fbasis F S hsp)
+  have := IsArtinianRing.of_finite F L
+  have : CharZero F := charZero_of_injective_algebraMap (IsFractionRing.injective K[X] F)
   intro h0
-  apply Algebra.discr_not_zero_of_basis F (fbasisOf F S hsp I)
+  apply discr_ne_zero_red (fbasisOf F S hsp I)
   rw [discr_coe _ _ (fbasisOf_apply F S hsp I), h0, map_zero]
 
 include hsp in

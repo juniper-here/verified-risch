@@ -411,3 +411,9 @@ import VerifiedRisch.T3BaseHalts2
 import VerifiedRisch.ExtZeta
 import VerifiedRisch.ExtLoopN
 import VerifiedRisch.R2AbsIrrK
+import VerifiedRisch.R2CurveAlg
+import VerifiedRisch.R2CurvePres
+import VerifiedRisch.R2RedFac
+import VerifiedRisch.R2RedInst
+import VerifiedRisch.R2RedProj
+import VerifiedRisch.R2RedInfD

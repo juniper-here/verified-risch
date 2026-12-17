@@ -22,7 +22,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 
 variable (M θ k) in
 /-- The invariant of Round 2. -/
@@ -56,7 +56,7 @@ theorem inv_step {o o' : Ord α} {Ob : Subalgebra K[X] L} (I : Inv M θ k o Ob)
   have := Inv.finite S I
   obtain ⟨G', hO'⟩ := step_eq_some_spec S I.good Ob I.span p hp pc hpc I.hθ h
   refine ⟨⟨G', hO', le_mult Ob p I.hθ, fun x hx ↦
-    isIntegral_of_mem_mult Ob (algebraMap_ne_zero hp) hx⟩, lt_of_le_of_ne (le_mult Ob p) ?_⟩
+    isIntegral_of_mem_mult Ob (algebraMap_isUnit hp) hx⟩, lt_of_le_of_ne (le_mult Ob p) ?_⟩
   intro heq
   have := (step_eq_none_iff_le S I.good Ob I.span p hp pc hpc).2 heq.ge
   rw [this] at h

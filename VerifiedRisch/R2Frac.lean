@@ -20,7 +20,7 @@ namespace VerifiedRisch.R2
 
 section General
 
-variable {A F L : Type*} [CommRing A] [Field F] [Field L] [Algebra A F] [Algebra A L]
+variable {A F L : Type*} [CommRing A] [Field F] [CommRing L] [Algebra A F] [Algebra A L]
   [Algebra F L] [IsScalarTower A F L]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Ob : Subalgebra A L} (b : Module.Basis ι A Ob)
   (B : Module.Basis ι F L) (hB : ∀ i, B i = (b i : L))
@@ -52,7 +52,7 @@ end General
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 variable {fs : Row α} (S : Setup M θ k fs)
 
 /-- The basis `1, θ, …, θ^(n-1)` of `K[t][θ]`. -/

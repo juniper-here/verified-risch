@@ -16,7 +16,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 variable {fs : Row α} (S : Setup M θ k fs) {o : Ord α} (G : Good M k o)
   (Ob : Subalgebra K[X] L) (hO : ∀ x, x ∈ Ob ↔ x ∈ ordOf M θ k o)
 
@@ -27,9 +27,9 @@ lemma comb_supp (c : ℕ → K[X]) : comb M (k + 1) o.2 c ∈ supp (k + 1) := by
 
 include G in
 lemma coe_elt_eq (c : ℕ → K[X]) :
-    (elt S G Ob hO c : L) = (algebraMap K[X] L (toPoly M o.1))⁻¹ * evF θ k (comb M (k + 1) o.2 c) := by
-  have hd' := algebraMap_ne_zero (L := L) G.d0
-  rw [coe_elt, comb_apply, ← d_mul_sum_wv o G.d0 c, ← mul_assoc, inv_mul_cancel₀ hd', one_mul]
+    (elt S G Ob hO c : L) = Ring.inverse (algebraMap K[X] L (toPoly M o.1)) * evF θ k (comb M (k + 1) o.2 c) := by
+  have hd' := algebraMap_isUnit (L := L) G.d0
+  rw [coe_elt, comb_apply, ← d_mul_sum_wv o G.d0 c, ← mul_assoc, Ring.inverse_mul_cancel _ hd', one_mul]
 
 lemma evF_single (i : ℕ) (hi : i < k + 1) (a : K[X]) :
     evF θ k (fun j ↦ if j = i then a else 0) = algebraMap K[X] L a * θ ^ i := by
@@ -54,17 +54,19 @@ theorem step_eq_some_spec (hθ : θ ∈ Ob) {o' : Ord α} (h : step O (k + 1) fs
   have hd : toPoly M o'.1 = p * toPoly M o.1 := by simp [o', hpc]
   have hd0 : toPoly M o'.1 ≠ 0 := by rw [hd]; exact mul_ne_zero hp G.d0
   have hmem : ∀ x, x ∈ mult Ob p ↔
-      ∃ v ∈ spanR M o'.2, x = (algebraMap K[X] L (toPoly M o'.1))⁻¹ * evF θ k v := by
+      ∃ v ∈ spanR M o'.2, x = Ring.inverse (algebraMap K[X] L (toPoly M o'.1)) * evF θ k v := by
     intro x
     rw [mem_mult_iff S G Ob hO p hp pc hpc, hspan]
     simp only [Submodule.mem_map]
     constructor
     · rintro ⟨c, hc, rfl⟩
       refine ⟨_, ⟨c, hc, rfl⟩, ?_⟩
-      rw [coe_elt_eq S G Ob hO, hd, map_mul, mul_inv, mul_assoc]
+      rw [coe_elt_eq S G Ob hO, hd, map_mul, Ring.mul_inverse_rev]
+      ring
     · rintro ⟨_, ⟨c, hc, rfl⟩, rfl⟩
       refine ⟨c, hc, ?_⟩
-      rw [coe_elt_eq S G Ob hO, hd, map_mul, mul_inv, mul_assoc]
+      rw [coe_elt_eq S G Ob hO, hd, map_mul, Ring.mul_inverse_rev]
+      ring
   have hS : spanR M o'.2 ≤ supp (k + 1) := by
     rw [hspan]; rintro _ ⟨c, -, rfl⟩; exact comb_supp G c
   have G' : Good M k o' := by
@@ -73,11 +75,11 @@ theorem step_eq_some_spec (hθ : θ ∈ Ob) {o' : Ord α} (h : step O (k + 1) fs
     have hθi : θ ^ i ∈ mult Ob p := le_mult Ob p (Ob.pow_mem hθ i)
     obtain ⟨v, hv, e⟩ := (hmem _).1 hθi
     set a := toPoly M o'.1
-    have ha' := algebraMap_ne_zero (L := L) hd0
+    have ha' := algebraMap_isUnit (L := L) hd0
     have hv' : v = fun j ↦ if j = i then a else 0 := by
       rw [← sub_eq_zero]
       apply S.evF_eq_zero (sub_mem (hS hv) fun j hj ↦ by simp [show j ≠ i by omega])
-      rw [evF_sub, evF_single i hi, e, ← mul_assoc, mul_inv_cancel₀ ha', one_mul, sub_self]
+      rw [evF_sub, evF_single i hi, e, ← mul_assoc, Ring.mul_inverse_cancel _ ha', one_mul, sub_self]
     refine ⟨v, hv, fun j hj ↦ by simp [hv', show j ≠ i by omega], by simpa [hv'] using hd0⟩
   refine ⟨G', fun x ↦ ?_⟩
   rw [hmem, mem_ordOf_iff_spanR hd0 G'.length]

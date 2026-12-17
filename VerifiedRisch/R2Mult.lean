@@ -39,7 +39,7 @@ lemma ent_flatMap {β : Type*} (w : ℕ) (f : β → Row α) (hf : ∀ g, (f g).
       rw [show w * (t + 1) + s - w = w * t + s by rw [Nat.mul_succ]; omega]
       exact ih (by simpa using ht)
 
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 variable {fs : Row α} (S : Setup M θ k fs) {o : Ord α} (G : Good M k o)
   (Ob : Subalgebra K[X] L) (hO : ∀ x, x ∈ Ob ↔ x ∈ ordOf M θ k o)
 

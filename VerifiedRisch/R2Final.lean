@@ -1,4 +1,5 @@
 import VerifiedRisch.R2Frac
+import VerifiedRisch.R2RedDiscr
 import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 
 /-!
@@ -22,7 +23,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L]
 variable {fs : Row α} (S : Setup M θ k fs)
@@ -51,8 +52,10 @@ variable [Algebra.IsSeparable F L]
 include S hsp in
 lemma disc_ne_zero : toPoly M (disc O (k + 1) fs) ≠ 0 := by
   have := Module.Finite.of_basis (fbasis F S hsp)
+  have := IsArtinianRing.of_finite F L
+  have : CharZero F := charZero_of_injective_algebraMap (IsFractionRing.injective K[X] F)
   intro h0
-  apply Algebra.discr_not_zero_of_basis F (fbasis F S hsp)
+  apply discr_ne_zero_red (fbasis F S hsp)
   rw [discr_fbasis, h0, map_zero]
 
 include S hsp in
@@ -60,9 +63,11 @@ include S hsp in
 lemma disc_mul_mem {x : L} (hx : IsIntegral K[X] x) :
     algebraMap K[X] L (toPoly M (disc O (k + 1) fs)) * x ∈ Algebra.adjoin K[X] {θ} := by
   have := Module.Finite.of_basis (fbasis F S hsp)
+  have := IsArtinianRing.of_finite F L
+  have : CharZero F := charZero_of_injective_algebraMap (IsFractionRing.injective K[X] F)
   have hint : IsIntegral K[X] (fpb F S hsp).gen := (inv_ord0 S).int θ (inv_ord0 S).hθ
   have h : Algebra.discr F (fbasis F S hsp) • x ∈ Algebra.adjoin K[X] {θ} :=
-    Algebra.discr_mul_isIntegral_mem_adjoin (R := K[X]) (K := F) hint hx
+    discr_mul_isIntegral_mem_adjoin_red (R := K[X]) (F := F) hint hx
   rw [discr_fbasis, algebraMap_smul, Algebra.smul_def] at h
   exact h
 
@@ -82,8 +87,13 @@ theorem intBasis_halts : ∃ fuel o, intBasis O (k + 1) fs fuel = some o := by
   obtain ⟨hp0, hsq, -⟩ := sqf_spec M _ (disc_ne_zero F S hsp)
   have := isReduced_quot hsq
   have := Module.Finite.of_basis (fbasis F S hsp)
+  have := IsArtinianRing.of_finite F L
+  have : CharZero F := charZero_of_injective_algebraMap (IsFractionRing.injective K[X] F)
   have : IsNoetherian K[X] (integralClosure K[X] L) :=
-    IsIntegralClosure.isNoetherian K[X] F L (integralClosure K[X] L)
+    isNoetherian_integralClosure_red ((inv_ord0 S).int θ (inv_ord0 S).hθ)
+      (d := toPoly M (disc O (k + 1) fs))
+      (NzUnit.isUnit_algebraMap (disc_ne_zero F S hsp))
+      fun x hx ↦ disc_mul_mem F S hsp hx
   exact loop_halts S _ hp0 (discRad O (k + 1) fs) rfl (inv_ord0 S)
 
 end VerifiedRisch.R2

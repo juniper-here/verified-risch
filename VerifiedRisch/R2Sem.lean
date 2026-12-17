@@ -15,10 +15,35 @@ set_option linter.unusedSectionVars false
 
 namespace VerifiedRisch.R2
 
+/-- Nonzero polynomials act as units on `L` (true for a field with `K[X]` acting faithfully, and
+for a reduced finite algebra over `Frac K[X]`). -/
+class NzUnit (K : Type*) [Field K] (L : Type*) [CommRing L] [Algebra K[X] L] : Prop where
+  isUnit : ∀ p : K[X], p ≠ 0 → IsUnit (algebraMap K[X] L p)
+
+lemma NzUnit.isUnit_algebraMap {K : Type*} [Field K] {L : Type*} [CommRing L] [Algebra K[X] L]
+    [NzUnit K L] {p : K[X]} (hp : p ≠ 0) :
+    IsUnit (algebraMap K[X] L p) := NzUnit.isUnit p hp
+
+instance (priority := 100) {K : Type*} [Field K] {L : Type*} [Field L] [Algebra K[X] L]
+    [FaithfulSMul K[X] L] : NzUnit K L :=
+  ⟨fun _ hp ↦ isUnit_iff_ne_zero.2 fun h ↦
+    hp ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)⟩
+
+lemma NzUnit.noZeroSMulDivisors {K : Type*} [Field K] {L : Type*} [CommRing L]
+    [Algebra K[X] L] [NzUnit K L] : NoZeroSMulDivisors K[X] L :=
+  ⟨fun {c x} h ↦ by
+    by_cases hc : c = 0
+    · exact Or.inl hc
+    · right
+      rw [Algebra.smul_def] at h
+      exact (NzUnit.isUnit_algebraMap (K := K) hc).mul_right_eq_zero.1 h⟩
+
 open GPoly Ech
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O)
-variable {L : Type*} [Field L] [Algebra K[X] L] (θ : L) (k : ℕ)
+variable {L : Type*} [CommRing L] [Algebra K[X] L] (θ : L) (k : ℕ)
+
+
 
 /-- `Σ_{j<n} f_j θ^j` for a vector `f`. -/
 noncomputable def evF (f : ℕ → K[X]) : L :=
@@ -53,7 +78,12 @@ variable (M θ k)
 
 /-- The basis vector `w_i` of an order. -/
 noncomputable def wv (o : Ord α) (i : ℕ) : L :=
-  (algebraMap K[X] L (toPoly M o.1))⁻¹ * ev M θ (k + 1) (o.2.getD i [])
+  Ring.inverse (algebraMap K[X] L (toPoly M o.1)) * ev M θ (k + 1) (o.2.getD i [])
+
+/-- Over a field, `wv` is the usual `d⁻¹ Σ_j N_ij θ^j`. -/
+lemma wv_eq_inv {L : Type*} [Field L] [Algebra K[X] L] (θ : L) (o : Ord α) (i : ℕ) :
+    wv M θ k o i = (algebraMap K[X] L (toPoly M o.1))⁻¹ * ev M θ (k + 1) (o.2.getD i []) := by
+  rw [wv, Ring.inverse_eq_inv']
 
 /-- The order an `(d, N)` denotes, as a `K[t]`-module. -/
 noncomputable def ordOf (o : Ord α) : Submodule K[X] L :=
@@ -92,20 +122,19 @@ lemma ev_eq_evF (n : ℕ) (r : Row α) : ev M θ n r = ∑ j ∈ Finset.range n,
     algebraMap K[X] L (rsem M r j) * θ ^ j := rfl
 
 /-- `d Σ c_i w_i` is `Σ_j (Σ_i c_i N_ij) θ^j`. -/
-lemma d_mul_sum_wv (o : Ord α) (hd : toPoly M o.1 ≠ 0) [NoZeroSMulDivisors K[X] L]
+lemma d_mul_sum_wv (o : Ord α) (hd : toPoly M o.1 ≠ 0) [NzUnit K L]
     (c : ℕ → K[X]) :
     algebraMap K[X] L (toPoly M o.1) * ∑ i ∈ Finset.range (k + 1), c i • wv M θ k o i =
       evF θ k (∑ i ∈ Finset.range (k + 1), c i • rsem M (o.2.getD i [])) := by
-  have hd' : algebraMap K[X] L (toPoly M o.1) ≠ 0 :=
-    fun h ↦ hd ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
+  have hd' : IsUnit (algebraMap K[X] L (toPoly M o.1)) := NzUnit.isUnit_algebraMap hd
   rw [evF_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [wv, Algebra.smul_def, ← mul_assoc, mul_comm _ (algebraMap _ _ (c i)), mul_assoc,
-    ← mul_assoc _ _⁻¹, mul_inv_cancel₀ hd', one_mul]
+    ← mul_assoc _ (Ring.inverse _), Ring.mul_inverse_cancel _ hd', one_mul]
   rfl
 
 /-- **The `w_i` are independent.** -/
-theorem wv_indep [NoZeroSMulDivisors K[X] L] {fs : Row α} (S : Setup M θ k fs) {o : Ord α}
+theorem wv_indep [NzUnit K L] {fs : Row α} (S : Setup M θ k fs) {o : Ord α}
     (G : Good M k o) (c : ℕ → K[X]) (h : ∑ i ∈ Finset.range (k + 1), c i • wv M θ k o i = 0) :
     ∀ i < k + 1, c i = 0 := by
   have h1 := d_mul_sum_wv (M := M) (θ := θ) (k := k) o G.d0 c

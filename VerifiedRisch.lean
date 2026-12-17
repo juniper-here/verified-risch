@@ -387,3 +387,12 @@ import VerifiedRisch.ParseTop
 import VerifiedRisch.R2AutoCompleteNB
 import VerifiedRisch.R2MapSem
 import VerifiedRisch.R2ConstField
+import VerifiedRisch.R2InfVal
+import VerifiedRisch.R2RbarDef
+import VerifiedRisch.R2RbarBasis
+import VerifiedRisch.R2RbarTable
+import VerifiedRisch.R2RbarVal
+import VerifiedRisch.R2RbarDeriv
+import VerifiedRisch.R2RbarMat
+import VerifiedRisch.R2RbarRes
+import VerifiedRisch.R2RbarTableG

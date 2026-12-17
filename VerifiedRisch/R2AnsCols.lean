@@ -46,7 +46,7 @@ lemma fracEl_ok (a d : GPoly α) (hd : tp d ≠ 0) : ElOk M k (d, [a]) := by
 
 lemma esem_fracEl (a d : GPoly α) :
     esem M θ k (d, [a]) = algebraMap K[X] L (tp a) / algebraMap K[X] L (tp d) := by
-  rw [esem, ev, Finset.sum_eq_single 0]
+  rw [esem_eq_div, ev, Finset.sum_eq_single 0]
   · simp [rsem, ent]
   · intro j _ hj
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj

@@ -111,7 +111,8 @@ lemma isTri_getD {n j : ℕ} {L : List (Row α)} (h : IsTri M n j L) (m : ℕ) (
       refine ⟨fun i hi ↦ this.1 i (by omega), ?_⟩
       rw [show j + (m + 1) = j + 1 + m by omega]; exact this.2
 
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
+  {θ : L} {k : ℕ}
 
 /-- The matrix of a good order is invertible (triangular, non-zero diagonal). -/
 lemma det_ne_zero_of_good {o : Ord α} (G : Good M k o) : (matOf M (k + 1) o.2).det ≠ 0 := by
@@ -129,11 +130,7 @@ theorem toW_spec' {o : Ord α} (hl : o.2.length = k + 1) (hs : ∀ r ∈ o.2, rs
       esem M θ k e * algebraMap K[X] L (toPoly M (toW O (k + 1) o e).1) =
         ∑ i ∈ Finset.range (k + 1),
           algebraMap K[X] L (rsem M (toW O (k + 1) o e).2 i) * wv M θ k o i := by
-  have : NoZeroSMulDivisors K[X] L := ⟨fun {c x} h ↦ by
-    rw [Algebra.smul_def] at h
-    rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
-    · exact Or.inr h⟩
+  have : NoZeroSMulDivisors K[X] L := NzUnit.noZeroSMulDivisors (K := K)
   set A := matOf M (k + 1) o.2
   set q0 : GPoly α × Row α := (GPoly.mul O (detL O (k + 1) o.2) e.1,
     rSmul O o.1 (lcomb O e.2 (adjL O (k + 1) o.2))) with hq0d
@@ -156,13 +153,14 @@ theorem toW_spec' {o : Ord α} (hl : o.2.length = k + 1) (hs : ∀ r ∈ o.2, rs
         algebraMap K[X] L A.det * ev M θ (k + 1) e.2 := by
       simp [evF, ev_eq_evF, Finset.mul_sum, mul_assoc, A]
     rw [hev, esem, hq0, map_mul]
-    field_simp [alg_ne_zero (L := L) he.1]
+    have hu := Ring.mul_inverse_cancel _ (NzUnit.isUnit_algebraMap (K := K) (L := L) he.1)
+    linear_combination (algebraMap K[X] L A.det * ev M θ (k + 1) e.2) * hu
   obtain ⟨g, hg0, hg1, hg2⟩ := normQ_spec M q0 hq00
   have htoW : toW O (k + 1) o e = normQ O q0 := rfl
   rw [htoW]
   refine ⟨fun h0 ↦ hq00 (by rw [← hg1, h0, zero_mul]), ?_⟩
-  have hG := alg_ne_zero (L := L) hg0
-  apply mul_right_cancel₀ hG
+  have hG := NzUnit.isUnit_algebraMap (K := K) (L := L) hg0
+  refine hG.mul_left_inj.1 ?_
   rw [Finset.sum_mul, mul_assoc, ← map_mul, hg1, hraw]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [mul_right_comm, ← map_mul, hg2]
@@ -180,11 +178,7 @@ lemma det_ne_zero_of_li {o : Ord α} (hl : o.2.length = k + 1)
     (hs : ∀ r ∈ o.2, rsem M r ∈ supp (k + 1)) (hd : toPoly M o.1 ≠ 0)
     (hli : LinearIndependent K[X] fun i : Fin (k + 1) ↦ wv M θ k o i) :
     (matOf M (k + 1) o.2).det ≠ 0 := by
-  have : NoZeroSMulDivisors K[X] L := ⟨fun {c x} h ↦ by
-    rw [Algebra.smul_def] at h
-    rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
-    · exact Or.inr h⟩
+  have : NoZeroSMulDivisors K[X] L := NzUnit.noZeroSMulDivisors (K := K)
   classical
   intro h0
   obtain ⟨v, hv0, hv⟩ := Matrix.exists_vecMul_eq_zero_iff.2 h0
@@ -205,11 +199,11 @@ lemma det_ne_zero_of_li {o : Ord α} (hl : o.2.length = k + 1)
   have hw := d_mul_sum_wv (M := M) (θ := θ) (k := k) o hd c
   rw [hsum] at hw
   have hz : ∑ i : Fin (k + 1), v i • wv M θ k o i = 0 := by
-    have hb : algebraMap K[X] L (toPoly M o.1) ≠ 0 := alg_ne_zero hd
+    have hb := NzUnit.isUnit_algebraMap (K := K) (L := L) hd
     have h1 : ∑ i ∈ Finset.range (k + 1), c i • wv M θ k o i = 0 := by
       have : evF θ k (0 : ℕ → K[X]) = 0 := by simp [evF]
       rw [this] at hw
-      exact (mul_eq_zero.1 hw).resolve_left hb
+      exact hb.mul_right_eq_zero.1 hw
     rw [← Fin.sum_univ_eq_sum_range (fun i ↦ c i • wv M θ k o i)] at h1
     refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans h1
     simp only [c, i.2, ↓reduceDIte]

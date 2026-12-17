@@ -21,7 +21,8 @@ namespace VerifiedRisch.R2
 open GPoly Ech Differential
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O)
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Differential L] (θ : L)
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
+  [Differential L] (θ : L)
   (k : ℕ)
 
 lemma mkRow_supp (f : ℕ → GPoly α) : rsem M (mkRow (k + 1) f) ∈ supp (k + 1) := fun j hj ↦ by
@@ -117,7 +118,7 @@ theorem thetaD_spec (h : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) = true
     θ′ * i2
 
 /-- **The sum of the log terms**, as `curveCheck` folds it. -/
-theorem fold_spec (thp : El α) (ht : ElOk M k thp) (hθ' : esem M θ k thp = θ′)
+theorem fold_spec_red (thp : El α) (ht : ElOk M k thp) (hθ' : esem M θ k thp = θ′)
     (l : List (α × El α))
     (hl : ∀ t ∈ l, okEl O (k + 1) t.2 = true ∧ invOk O (k + 1) fs t.2 = true)
     (acc : El α) (hacc : ElOk M k acc) :
@@ -126,8 +127,8 @@ theorem fold_spec (thp : El α) (ht : ElOk M k thp) (hθ' : esem M θ k thp = θ
       esem M θ k (l.foldl (fun acc (c, u) ↦ elAdd O acc (elMul O (k + 1) fs
         (elPoly O (k + 1) [c]) (elMul O (k + 1) fs (elDeriv O (k + 1) fs [O.one] thp u)
           (elInv O (k + 1) fs u)))) acc) = esem M θ k acc +
-        (l.map fun t ↦ algebraMap K[X] L (C (M.sem t.1)) * (esem M θ k t.2)′ /
-          esem M θ k t.2).sum := by
+        (l.map fun t ↦ algebraMap K[X] L (C (M.sem t.1)) * (esem M θ k t.2)′ *
+          Ring.inverse (esem M θ k t.2)).sum := by
   induction l generalizing acc with
   | nil => exact ⟨hacc, by simp⟩
   | cons t l ih =>
@@ -144,31 +145,50 @@ theorem fold_spec (thp : El α) (ht : ElOk M k thp) (hθ' : esem M θ k thp = θ
     simp only [List.foldl_cons]
     refine ⟨i1, ?_⟩
     rw [i2, s2, r2, q2, p2, e2, List.map_cons, List.sum_cons]
-    have hu0 : esem M θ k u ≠ 0 := left_ne_zero_of_mul_eq_one v2
-    have hv : esem M θ k (elInv O (k + 1) fs u) = (esem M θ k u)⁻¹ :=
-      (eq_inv_of_mul_eq_one_right v2)
+    have hu0 : IsUnit (esem M θ k u) := IsUnit.of_mul_eq_one _ v2
+    have hv : esem M θ k (elInv O (k + 1) fs u) = Ring.inverse (esem M θ k u) := by
+      simpa using ((Ring.inverse_mul_eq_iff_eq_mul _ 1 _ hu0).2 v2.symm).symm
     rw [hv]
     simp only [toPoly_cons, toPoly_nil, mul_zero, add_zero]
-    field_simp
     ring
 
 /-- **A passing check is a correct answer**: `f = g′ + Σ cᵢ uᵢ′/uᵢ`. -/
-theorem curveCheckS_sound (f : El α) (r : El α × List (α × El α))
+theorem curveCheckS_sound_red (f : El α) (r : El α × List (α × El α))
     (h : curveCheckS O (k + 1) fs f r = true) :
     esem M θ k f = (esem M θ k r.1)′ +
-      (r.2.map fun t ↦ algebraMap K[X] L (C (M.sem t.1)) * (esem M θ k t.2)′ /
-        esem M θ k t.2).sum := by
+      (r.2.map fun t ↦ algebraMap K[X] L (C (M.sem t.1)) * (esem M θ k t.2)′ *
+        Ring.inverse (esem M θ k t.2)).sum := by
   simp only [curveCheckS, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨hf, hg⟩, hY⟩, hl⟩, hc⟩ := h
   have hf' := okEl_spec M k f hf
   have hg' := okEl_spec M k r.1 hg
   obtain ⟨t1, t2⟩ := thetaD_spec M θ k fs hfs hθ hD hY
   obtain ⟨e1, e2⟩ := elDeriv_spec M θ k [O.one] hD fs hfs hθ _ r.1 t1 t2 hg'
-  obtain ⟨l1, l2⟩ := fold_spec M θ k fs hfs hθ hD _ t1 t2 r.2 hl _ e1
+  obtain ⟨l1, l2⟩ := fold_spec_red M θ k fs hfs hθ hD _ t1 t2 r.2 hl _ e1
   obtain ⟨n1, n2⟩ := elNeg_spec M θ k _ l1
   obtain ⟨-, a2⟩ := elAdd_spec M θ k _ _ hf' n1
   have := elIsZero_spec M θ k _ hc
   rw [a2, n2, l2, e2] at this
   linear_combination this
+
+section FieldCase
+
+variable {L' : Type*} [Field L'] [Algebra K[X] L'] [FaithfulSMul K[X] L'] [Differential L']
+  (θ' : L') (fs' : Row α) (hfs' : rsem M fs' ∈ supp (k + 1))
+  (hθ'' : θ' ^ (k + 1) = -∑ j ∈ Finset.range (k + 1), algebraMap K[X] L' (rsem M fs' j) * θ' ^ j)
+  (hD' : ∀ p : K[X], (algebraMap K[X] L' p)′ =
+    algebraMap K[X] L' (Differential.implicitDeriv (toPoly M [O.one]) p))
+
+include hfs' hθ'' hD' in
+/-- **A passing check is a correct answer**, over a field: `f = g′ + Σ cᵢ uᵢ′/uᵢ`. -/
+theorem curveCheckS_sound (f : El α) (r : El α × List (α × El α))
+    (h : curveCheckS O (k + 1) fs' f r = true) :
+    esem M θ' k f = (esem M θ' k r.1)′ +
+      (r.2.map fun t ↦ algebraMap K[X] L' (C (M.sem t.1)) * (esem M θ' k t.2)′ /
+        esem M θ' k t.2).sum := by
+  have := curveCheckS_sound_red M θ' k fs' hfs' hθ'' hD' f r h
+  simpa only [Ring.inverse_eq_inv', div_eq_mul_inv] using this
+
+end FieldCase
 
 end VerifiedRisch.R2

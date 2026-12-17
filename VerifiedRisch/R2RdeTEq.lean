@@ -31,7 +31,7 @@ lemma Q_deriv (δ : Derivation ℤ K[X] K[X]) (H fq F D hd ff P : K[X]) (Bi : �
     simp only [Nat.add_sub_cancel, pow_succ]
     push_cast; ring
 
-variable {L : Type*} [Field L] [Algebra K[X] L] [Differential L]
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [Differential L]
 
 local notation "alg" => algebraMap K[X] L
 

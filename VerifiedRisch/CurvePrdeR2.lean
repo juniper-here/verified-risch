@@ -34,7 +34,8 @@ lemma algL_div (p d : (NFK.NF f)[X]) :
 lemma sem_decL (hS : C0.shapeOK = true) (h : El (NFK.NF f)) :
     (ML f C0).sem (decL C0.n h) = esem (nfRischField f).M (θL (C0 := C0)) (C0.n - 1) h := by
   have hn := (CurveNF.shapeFacts C0 hS).1
-  rw [ML_sem, GPoly.toPoly_eq_sum_range _ _ ([], h.1), map_sum, esem, ev_eq_evF, Finset.sum_div]
+  rw [ML_sem, GPoly.toPoly_eq_sum_range _ _ ([], h.1), map_sum, esem_eq_div,
+    ev_eq_evF, Finset.sum_div]
   have hlen : (decL C0.n h).length ≤ C0.n - 1 + 1 := by simp [decL]; omega
   have hterm : ∀ j < C0.n - 1 + 1, AdjoinRoot.mk (FX f C0)
       (C ((MX f).sem ((decL C0.n h).getD j ([], h.1))) * X ^ j) =
@@ -121,7 +122,7 @@ lemma esem_encL (hS : C0.shapeOK = true) (a : GPoly (GFrac (NFK.NF f))) :
     rw [degree_eq_natDegree h0] at this
     have h2 : (GPoly.toPoly (MX f) r).natDegree < C0.n := by exact_mod_cast this
     omega
-  rw [hr, ML_sem, as_sum_range' (GPoly.toPoly (MX f) r) _ hdeg, map_sum, esem, ev_eq_evF,
+  rw [hr, ML_sem, as_sum_range' (GPoly.toPoly (MX f) r) _ hdeg, map_sum, esem_eq_div, ev_eq_evF,
     Finset.sum_div]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, AdjoinRoot.mk_C, AdjoinRoot.mk_X,

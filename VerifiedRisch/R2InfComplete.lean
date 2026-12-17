@@ -19,7 +19,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O) (n : ℕ)
-variable {L : Type*} [Field L] [Algebra K[X] L] [Differential L]
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [Differential L]
 
 local notation "tp" => GPoly.toPoly M
 local notation "alg" => algebraMap K[X] L

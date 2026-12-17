@@ -41,6 +41,19 @@ lemma dvd_foldl_lcm {F : Type*} (pts : List (F × BranchCert F)) :
 lemma dvd_nLcm {F : Type*} {pts : List (F × BranchCert F)} {ac : F × BranchCert F}
     (h : ac ∈ pts) : ac.2.N ∣ nLcm pts := (dvd_foldl_lcm pts 1).2 ac h
 
+lemma nLcm_dvd {F : Type*} {pts : List (F × BranchCert F)} {L : ℕ}
+    (h : ∀ ac ∈ pts, ac.2.N ∣ L) : nLcm pts ∣ L := by
+  have key : ∀ (pts : List (F × BranchCert F)) (a : ℕ), a ∣ L → (∀ ac ∈ pts, ac.2.N ∣ L) →
+      pts.foldl (fun a ac ↦ Nat.lcm a ac.2.N) a ∣ L := by
+    intro pts
+    induction pts with
+    | nil => intro a ha _; exact ha
+    | cons b l ih =>
+      intro a ha hb
+      exact ih _ (Nat.lcm_dvd ha (hb b (List.mem_cons_self ..)))
+        (fun ac hac ↦ hb ac (List.mem_cons_of_mem _ hac))
+  exact key pts 1 (one_dvd _) h
+
 section Loop
 
 variable (f : CPoly ℚ) [Fact (Irreducible (toPoly f))]
@@ -125,6 +138,38 @@ theorem extLoopN_valid (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
       · split at h
         · cases h
         · exact extLoopN_valid P0 hS fuel _ _ _ a h
+
+/-- **The ramification lcm is bounded**: for every answer, `nLcm` divides `lcm(1, …, n)`, `n` the
+degree of the curve (the branch search tries only such ramification indices). -/
+theorem extLoopN_nLcm_dvd (P0 : CurveProb (NF f)) (hS : P0.shapeOK = true) :
+    ∀ (fuel : ℕ) (M : CPoly ℚ) (hM : Kron.irredQ M = true) (r : NF M) (a : ExtAnsN),
+      extLoopN f P0 hS fuel M hM r = some a →
+      nLcm a.2.2.2.1 ∣ VerifiedRisch.R2.lcmUpTo P0.n
+  | 0, _, _, _, _, h => by cases h
+  | fuel + 1, M, hM, r, a, h => by
+    have : Fact (Irreducible (toPoly M)) := ⟨Kron.irredQ_sound M hM⟩
+    unfold extLoopN at h
+    split_ifs at h with hr
+    split at h
+    · rename_i pts inf hc
+      split at h
+      · cases h
+      · rename_i Q hQ
+        split at h
+        · rename_i ζ l hl
+          split_ifs at h with hpos
+          obtain rfl := (Option.some.inj h).symm
+          exact nLcm_dvd (certsOf_N_dvd (rmNF_spec M) hc).1
+        · split at h
+          · cases h
+          · split at h
+            · cases h
+            · exact extLoopN_nLcm_dvd P0 hS fuel _ _ _ a h
+    · split at h
+      · cases h
+      · split at h
+        · cases h
+        · exact extLoopN_nLcm_dvd P0 hS fuel _ _ _ a h
 
 end Loop
 

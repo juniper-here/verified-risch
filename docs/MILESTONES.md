@@ -13,8 +13,8 @@ Rules for every step:
   only for general theorems), and small `#eval` examples run.
 - **Computable:** algorithms are executable functions on explicit data, with a theorem that they
   agree with Mathlib's mathematics (D1).
-- **RTB:** used only behind our interfaces, as a lake dependency pinned to `abeb546`, importing the
-  modules a step needs. No RTB code is copied into this repository, since RTB has no license yet.
+- **RTB:** used only behind our interfaces, as a lake dependency pinned to `133e4b9`, importing the
+  modules a step needs. No RTB code is copied into this repository (RTB is Apache-2.0 since its commit `680e258`).
   Each step says what it takes from RTB.
 
 ## Dependencies and the two guards
@@ -24,7 +24,7 @@ change our architecture. Dependencies are pinned in `lakefile.toml`:
 
 | library | pinned at | license | what we take |
 |---|---|---|---|
-| RischTragerBronstein (RTB) | `abeb546` | none yet | the specification, Liouville, computable fields and polynomials, Kronecker factorization, null spaces, curves |
+| RischTragerBronstein (RTB) | `133e4b9` | Apache-2.0 | the specification, Liouville, computable fields and polynomials, Kronecker factorization, null spaces, curves |
 | CompPoly (Verified-zkEVM) | `572f997`, its last commit on Lean/Mathlib v4.34.0 | Apache-2.0 | polynomials with a ring isomorphism to Mathlib's, gcd, dense kernels |
 
 Mathlib and Batteries have nothing computable here: Mathlib's `Polynomial`, `resultant`,

@@ -7,7 +7,7 @@
   sorry/admit, and audits axioms of every theorem (`scripts/PrintAxioms.lean`). CI runs it.
 - Prior art: docs/PRIOR_ART.md. RischTragerBronstein (RTB) already claims M1, M2 and much of M3.
   Plan changed to: verify RTB (audit workflow `audit-rtb.yml`), then differential testing, then
-  extend RTB (needs a license from its author).
+  extend RTB (RTB is Apache-2.0 since 680e258).
 
 ## Environment notes
 - cache.mathlib.org is allowed since 2026-12-13 (`lake exe cache get` works; local check.sh
@@ -19,9 +19,7 @@
 - Milestone 1 step 1.1 (below). The old skeleton theorem was removed.
 
 ## Open decisions for the user
-- License for RTB: requested by the user on 2026-12-13 in murbard/RischTragerBronstein issue #1
-  (https://github.com/murbard/RischTragerBronstein/issues/1). No answer yet. Don't copy or
-  modify its code until it has a license.
+- License for RTB: resolved. RTB is Apache-2.0 since its commit 680e258 (pin moved to 133e4b9 on 2026-12-17).
 
 ## CI
 - `check` workflow: passed on main (M0 gate met, 2026-12-13).
@@ -68,7 +66,7 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 - **Chart:** the coverage chart was redrawn to show only that core, with the extensions in a separate panel.
 
 ### Comparison finished (2026-12-14)
-- **Write-up:** docs/COMPARISON.md. Per-item Rubi results are in compare/results/. RTB's own test results are not committed, because that repository has no license yet.
+- **Write-up:** docs/COMPARISON.md. Per-item Rubi results are in compare/results/. RTB's own test results are not committed, (RTB is Apache-2.0 since 680e258; the results can be committed if wanted).
 - **rtb:** no wrong answers.
 - **SymPy:** 12 wrong "non-elementary" claims.
 - **FriCAS:** 2 wrong unevaluated integrals, both in the mixed case.
@@ -351,3 +349,18 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   integral takes about 7 minutes, not yet profiled.
 - Next: per the user (2026-12-15), the front end waits; milestone 2 is next, starting with a
   proof that the built certificates always succeed so the enumeration can be deleted.
+
+## Open questions from round 3 (2026-12-17)
+- N5 (`extLoopN_halts`): the fixed bound `nLcm pts ∣ lcm(1..n)` does not follow from the search
+  as written. `certAt` takes the least `k` in the order of `Nat.unpair`, not the least
+  ramification `N`, and `certCheck` accepts every multiple of the true index; a multiple `N'`
+  can pass at a smaller `k` than the true `N` (smaller `j`, since the `j` that suffices is only
+  an upper bound). Fix, if wanted: make the search try only `N ∣ lcm(1..n)` (changes `pAt`,
+  `stopAt_unif` and the lemmas above them), or prove that the least passing `k` has `N` equal
+  to the true index.
+- N6: RTB's `principal_iff_test` is stated through `DivGE` (`PrincipalG`): orders of `γ` along
+  the branches, in `LaurentSeries K`, through `embG`, `infSub` and `branchSub`. Our `OrdIs`
+  works with `Br`. The bridge needs the identification of the two kinds of branch data; it is
+  not started.
+- N7 depends on N6; N8 is not started (needs invariance of `irrAt`, `detCheck`, `nsCheck`
+  under reordering the roots of a fibre).

@@ -128,6 +128,11 @@ Part B total: 350–600 lines, once its prerequisite exists: `normBasis_spec` an
 the `s`-curve (`B = AdjoinRoot F(s^E, ·)` over `K(s)`, separable since its discriminant is
 `disc(F)(s^E) ≠ 0`).
 
+Both prerequisites are planned here: the reduced-algebra `normBasis_spec` is part of the
+reducible-curve work (`hcurve`), and the `s`-curve model is the first step of the `s`-curve
+semantics (`hSsem`), which comes after it. So whoever takes Abhyankar can start with part A now,
+and part B should find its prerequisites in place.
+
 ## Riskiest lemma
 
 A1b, the orbit lemma. The mathematics is elementary, but it needs the rotation ring hom on

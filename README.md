@@ -41,8 +41,8 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 ## Milestone 2: what is left
 
 Milestone 2 is an algebraic curve over an exp or log level
-(plan: [docs/M2_PLAN.md](docs/M2_PLAN.md)). Three pieces remain. Two are being worked on;
-the third is open, and anyone is welcome to take it.
+(plan: [docs/M2_PLAN.md](docs/M2_PLAN.md)). Four pieces remain. Two are being worked on,
+one is planned next, and one is open for anyone to take.
 
 - **In progress: the certificate builder (N5–N8).** Halting of the extension loop with the
   branch search limited to ramification indices dividing `lcm(1, …, n)` (N5), the bridge between
@@ -53,6 +53,12 @@ the third is open, and anyone is welcome to take it.
   is complete on the residue algebra at infinity. That algebra is reduced but often a product of
   fields, while the completeness proofs assume a field. Being generalized on a separate branch,
   not on `main` yet.
+- **Planned next, after `hcurve`: the semantics of the `s`-curve (`hSsem`).** `xOracle_spec`
+  also assumes the semantics of the `s`-curve of a ramified `E` (`t = s^E`): its residue algebra
+  with the derivation, and how the residue algebra of the `t`-curve sits inside it. That curve is
+  often reducible, so this builds on the reduced-algebra work above: first a model of the
+  `s`-curve as a reduced algebra (also the first step of Abhyankar's part B), then the proof of
+  `hSsem`.
 - **Open, and welcome to take: Abhyankar.** The one recorded open gap
   (`scripts/open_gaps.txt`): some `t = s^E` with `E` dividing `lcm(1, …, n)` makes the residue
   algebra at infinity reduced, so the oracle at infinity finds its `E`. Nobody here is working on

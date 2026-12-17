@@ -431,3 +431,4 @@ import VerifiedRisch.R2RedMBound
 import VerifiedRisch.R2InvOk
 import VerifiedRisch.R2CurveSem
 import VerifiedRisch.R2AutoCompleteRed
+import VerifiedRisch.R2CurveFix

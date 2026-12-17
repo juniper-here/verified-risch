@@ -379,3 +379,8 @@ import VerifiedRisch.R2PrimEltAlg
 import VerifiedRisch.R2PrimEltSpec
 import VerifiedRisch.R2InfOracleSpec
 import VerifiedRisch.T4Glue
+import VerifiedRisch.ParseDef
+import VerifiedRisch.ParseRound
+import VerifiedRisch.ParseLex
+import VerifiedRisch.ParseLexRound
+import VerifiedRisch.ParseTop

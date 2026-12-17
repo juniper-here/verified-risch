@@ -54,7 +54,9 @@ variable {fs : Row α} (S : Setup M θ k fs) {o : Ord α} (G : Good M k o)
 variable (p : K[X]) [IsReduced (K[X] ⧸ Ideal.span {p})] [Algebra ℚ (K[X] ⧸ Ideal.span {p})]
 
 lemma inv_mul_mem_mult_iff (hp : p ≠ 0) (y : Ob) :
-    Ring.inverse (algebraMap K[X] L p) * (y : L) ∈ mult Ob p ↔ ∀ x ∈ rad Ob p, y * x ∈ pRad Ob p := by
+    Ring.inverse (algebraMap K[X] L p) * (y : L) ∈ mult Ob p ↔
+      ∀ x ∈ rad Ob p, y * x ∈ pRad Ob p :=
+        by
   have hp' := algebraMap_isUnit (L := L) hp
   show (∀ i ∈ rad Ob p, ∃ u ∈ rad Ob p, (u : L) = _ * i) ↔ _
   constructor
@@ -107,7 +109,8 @@ theorem step_eq_none_iff_le : step O (k + 1) fs pc o = none ↔ mult Ob p ≤ Ob
     obtain ⟨c, hc, rfl⟩ := (mem_mult_iff S G Ob hO p hp pc hpc z).1 hz
     choose c' hc' using h c hc
     have : c = p • c' := funext fun j ↦ hc' j
-    rw [this, elt_smul, SetLike.val_smul, Algebra.smul_def, ← mul_assoc, Ring.inverse_mul_cancel _ hp',
+    rw [this, elt_smul, SetLike.val_smul, Algebra.smul_def, ← mul_assoc,
+        Ring.inverse_mul_cancel _ hp',
       one_mul]
     exact (elt S G Ob hO c').2
   · intro h v hv j

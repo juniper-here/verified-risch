@@ -18,7 +18,8 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] {θ : L} {k : ℕ} {fs : Row α}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
+  {θ : L} {k : ℕ} {fs : Row α}
 
 /-- `E = m n + Σ_j mInf(N∞_j)`. -/
 def bigE (fs : Row α) (k : ℕ) (NI : List (Row α)) : ℕ := mInf fs * (k + 1) + (NI.map mInf).sum
@@ -30,17 +31,20 @@ noncomputable abbrev pMat (fs : Row α) (k : ℕ) (NI : List (Row α)) : Matrix 
 
 lemma zMap_mul_pow (N : ℕ) (f : K[X]) (hf : f.natDegree ≤ N) :
     zMap K L f * tE K L ^ N = algebraMap K[X] L (reflect N f) := by
-  rw [← reflect_zMap N f hf, mul_assoc, ← mul_pow, Ring.inverse_mul_cancel _ tE_isUnit, one_pow, mul_one]
+  rw [← reflect_zMap N f hf, mul_assoc, ← mul_pow, Ring.inverse_mul_cancel _ tE_isUnit, one_pow,
+      mul_one]
 
 /-- **`c v_j = Σ_l P_jl θ^l`.** -/
 lemma v_eq (oI : Ord α) (hd : toPoly M oI.1 ≠ 0) (j : Fin (k + 1)) :
     zMap K L (toPoly M oI.1) * tE K L ^ bigE fs k oI.2 * vInf (M := M) (θ := θ) (k := k) (fs := fs) oI j =
       ∑ l : Fin (k + 1), algebraMap K[X] L (pMat M fs k oI.2 j l) * θ ^ (l : ℕ) := by
-  have hv : vInf (M := M) (θ := θ) (k := k) (fs := fs) oI j = Ring.inverse (zMap K L (toPoly M oI.1)) *
+  have hv : vInf (M := M) (θ := θ) (k := k) (fs := fs) oI j = Ring.inverse (zMap K L
+      (toPoly M oI.1)) *
       ∑ l ∈ Finset.range (k + 1), zMap K L (rsem M (oI.2.getD j []) l) *
         ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ l := rfl
   have hz : IsUnit (zMap K L (toPoly M oI.1)) := zMap_isUnit hd
-  rw [hv, ← mul_assoc, mul_comm _ (Ring.inverse (zMap K L _)), ← mul_assoc, Ring.inverse_mul_cancel _ hz, one_mul,
+  rw [hv, ← mul_assoc, mul_comm _ (Ring.inverse (zMap K L _)), ← mul_assoc,
+      Ring.inverse_mul_cancel _ hz, one_mul,
     Finset.mul_sum, ← Fin.sum_univ_eq_sum_range
       (fun l ↦ tE K L ^ bigE fs k oI.2 * (zMap K L (rsem M (oI.2.getD j []) l) *
         ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ l))]
@@ -82,7 +86,8 @@ lemma w_eq (oI oW : Ord α) (hd : toPoly M oI.1 ≠ 0) (hW : toPoly M oW.1 ≠ 0
   have hw : wv M θ k oW i = Ring.inverse (algebraMap K[X] L (toPoly M oW.1)) *
       ∑ l ∈ Finset.range (k + 1), algebraMap K[X] L (rsem M (oW.2.getD i []) l) * θ ^ l := rfl
   have hz : IsUnit (algebraMap K[X] L (toPoly M oW.1)) := NzUnit.isUnit_algebraMap hW
-  rw [hw, map_mul, mul_assoc, mul_left_comm, ← mul_assoc _ (Ring.inverse (algebraMap K[X] L (toPoly M oW.1))),
+  rw [hw, map_mul, mul_assoc, mul_left_comm, ← mul_assoc _ (Ring.inverse (algebraMap K[X] L
+      (toPoly M oW.1))),
     Ring.mul_inverse_cancel _ hz, one_mul, ← Fin.sum_univ_eq_sum_range
       (fun l ↦ algebraMap K[X] L (rsem M (oW.2.getD i []) l) * θ ^ l), Finset.mul_sum]
   simp_rw [mul_left_comm (algebraMap K[X] L (pMat M fs k oI.2).det), theta_eq oI hd,

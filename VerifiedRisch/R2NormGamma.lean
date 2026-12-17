@@ -48,7 +48,8 @@ lemma gamma_eq (E a : ℕ) (q D : K[X]) (hD : D ≠ 0) :
   have ht : tE K F ≠ 0 := tE_ne_zero
   have hr : zMap K F (reflect D.natDegree D) ≠ 0 :=
     zMap_ne_zero (fun h ↦ hD (by simpa using congrArg (reflect D.natDegree) h))
-  rw [← zMap_reflect D.natDegree D le_rfl, map_mul, map_pow, zMap_X, Ring.inverse_eq_inv', zpow_sub₀ ht, zpow_sub₀ ht,
+  rw [← zMap_reflect D.natDegree D le_rfl, map_mul, map_pow, zMap_X, Ring.inverse_eq_inv',
+      zpow_sub₀ ht, zpow_sub₀ ht,
     zpow_natCast, zpow_natCast, zpow_natCast, inv_pow]
   field_simp
 

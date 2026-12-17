@@ -27,9 +27,11 @@ lemma comb_supp (c : ℕ → K[X]) : comb M (k + 1) o.2 c ∈ supp (k + 1) := by
 
 include G in
 lemma coe_elt_eq (c : ℕ → K[X]) :
-    (elt S G Ob hO c : L) = Ring.inverse (algebraMap K[X] L (toPoly M o.1)) * evF θ k (comb M (k + 1) o.2 c) := by
+    (elt S G Ob hO c : L) = Ring.inverse (algebraMap K[X] L (toPoly M o.1)) * evF θ k (comb M (k +
+        1) o.2 c) := by
   have hd' := algebraMap_isUnit (L := L) G.d0
-  rw [coe_elt, comb_apply, ← d_mul_sum_wv o G.d0 c, ← mul_assoc, Ring.inverse_mul_cancel _ hd', one_mul]
+  rw [coe_elt, comb_apply, ← d_mul_sum_wv o G.d0 c, ← mul_assoc, Ring.inverse_mul_cancel _ hd',
+      one_mul]
 
 lemma evF_single (i : ℕ) (hi : i < k + 1) (a : K[X]) :
     evF θ k (fun j ↦ if j = i then a else 0) = algebraMap K[X] L a * θ ^ i := by
@@ -79,7 +81,8 @@ theorem step_eq_some_spec (hθ : θ ∈ Ob) {o' : Ord α} (h : step O (k + 1) fs
     have hv' : v = fun j ↦ if j = i then a else 0 := by
       rw [← sub_eq_zero]
       apply S.evF_eq_zero (sub_mem (hS hv) fun j hj ↦ by simp [show j ≠ i by omega])
-      rw [evF_sub, evF_single i hi, e, ← mul_assoc, Ring.mul_inverse_cancel _ ha', one_mul, sub_self]
+      rw [evF_sub, evF_single i hi, e, ← mul_assoc, Ring.mul_inverse_cancel _ ha', one_mul,
+          sub_self]
     refine ⟨v, hv, fun j hj ↦ by simp [hv', show j ≠ i by omega], by simpa [hv'] using hd0⟩
   refine ⟨G', fun x ↦ ?_⟩
   rw [hmem, mem_ordOf_iff_spanR hd0 G'.length]

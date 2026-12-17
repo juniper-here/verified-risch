@@ -42,7 +42,7 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 
 Milestone 2 is an algebraic curve over an exp or log level
 (plan: [docs/M2_PLAN.md](docs/M2_PLAN.md)). Three pieces remain. Two are being worked on;
-the third is open and not being worked on here.
+the third is open, and anyone is welcome to take it.
 
 - **In progress: the certificate builder (N5–N8).** Halting of the extension loop with the
   branch search limited to ramification indices dividing `lcm(1, …, n)` (N5), the bridge between
@@ -53,10 +53,12 @@ the third is open and not being worked on here.
   is complete on the residue algebra at infinity. That algebra is reduced but often a product of
   fields, while the completeness proofs assume a field. Being generalized on a separate branch,
   not on `main` yet.
-- **Open, not being worked on: Abhyankar.** The one recorded open gap
-  (`scripts/open_gaps.txt`, `R2InfXSpec.AbhyankarProp`): some `t = s^E` with `E` dividing
-  `lcm(1, …, n)` makes the residue algebra at infinity reduced, so the oracle at infinity finds
-  its `E`. Plan, proof route, sizes and draft statements:
+- **Open, and welcome to take: Abhyankar.** The one recorded open gap
+  (`scripts/open_gaps.txt`): some `t = s^E` with `E` dividing `lcm(1, …, n)` makes the residue
+  algebra at infinity reduced, so the oracle at infinity finds its `E`. Nobody here is working on
+  it. If you take it, we will integrate it with the rest, build the bridge to RTB's definitions,
+  and propose the result to RTB, adding curves over a transcendental level (exp or log) there.
+  Exact Lean statement (`R2InfXSpec.AbhyankarProp`), proof route, sizes and draft statements:
   [docs/ABHYANKAR_PLAN.md](docs/ABHYANKAR_PLAN.md).
 
 ## License

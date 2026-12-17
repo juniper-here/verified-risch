@@ -384,3 +384,6 @@ import VerifiedRisch.ParseRound
 import VerifiedRisch.ParseLex
 import VerifiedRisch.ParseLexRound
 import VerifiedRisch.ParseTop
+import VerifiedRisch.R2AutoCompleteNB
+import VerifiedRisch.R2MapSem
+import VerifiedRisch.R2ConstField

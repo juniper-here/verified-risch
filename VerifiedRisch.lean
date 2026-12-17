@@ -378,6 +378,8 @@ import VerifiedRisch.R2LinAlgSpec
 import VerifiedRisch.R2PrimEltAlg
 import VerifiedRisch.R2PrimEltSpec
 import VerifiedRisch.R2InfOracleSpec
+import VerifiedRisch.R2InfOne
+import VerifiedRisch.R2InfXSpec
 import VerifiedRisch.R2RamPivot
 import VerifiedRisch.R2RamPivotSpec
 import VerifiedRisch.R2RamCramer

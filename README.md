@@ -38,6 +38,27 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 - `.github/workflows/audit-rtb.yml` rebuilds RischTragerBronstein at a pinned commit and audits
   its headline theorems (manual trigger).
 
+## Milestone 2: what is left
+
+Milestone 2 is an algebraic curve over an exp or log level
+(plan: [docs/M2_PLAN.md](docs/M2_PLAN.md)). Three pieces remain. Two are being worked on;
+the third is open and not being worked on here.
+
+- **In progress: the certificate builder (N5–N8).** Halting of the extension loop with the
+  branch search limited to ramification indices dividing `lcm(1, …, n)` (N5), the bridge between
+  RTB's principality test and the ideal code here (N6), the torsion order and its
+  specification (N7), and an optional speed-up of the base search (N8). On a separate branch,
+  not on `main` yet.
+- **In progress: reducible inner curves (`hcurve`).** `xOracle_spec` assumes that `curvePrde`
+  is complete on the residue algebra at infinity. That algebra is reduced but often a product of
+  fields, while the completeness proofs assume a field. Being generalized on a separate branch,
+  not on `main` yet.
+- **Open, not being worked on: Abhyankar.** The one recorded open gap
+  (`scripts/open_gaps.txt`, `R2InfXSpec.AbhyankarProp`): some `t = s^E` with `E` dividing
+  `lcm(1, …, n)` makes the residue algebra at infinity reduced, so the oracle at infinity finds
+  its `E`. Plan, proof route, sizes and draft statements:
+  [docs/ABHYANKAR_PLAN.md](docs/ABHYANKAR_PLAN.md).
+
 ## License
 
 Apache License 2.0, the same license as Mathlib (see `LICENSE`).

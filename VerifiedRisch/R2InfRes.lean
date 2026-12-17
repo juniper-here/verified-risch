@@ -1,5 +1,6 @@
 import VerifiedRisch.R2HermCode
 import VerifiedRisch.R2NormCodeB
+import VerifiedRisch.R2ToW
 
 /-!
 # The residue algebra at infinity (milestone 2, step 7): the code
@@ -47,17 +48,26 @@ def resTable (o : Ord α) (e : List ℤ) : List (List (List α)) :=
   (List.range n).map fun i ↦ (List.range n).map fun j ↦ (List.range n).map fun l ↦
     valInf O (ent l (tab T i j)) [O.one] (e.getD i 0 + e.getD j 0 - e.getD l 0)
 
+/-- The multiplication table of `R̄` for any basis with nonzero determinant: the coordinates of
+`wᵢ wⱼ` are found by `toW` (adjugate), not by `solve`, so the rows need not be in echelon form.
+`resTable` is only correct for echelon orders. -/
+def resTableG (o : Ord α) (e : List ℤ) : List (List (List α)) :=
+  (List.range n).map fun i ↦ (List.range n).map fun j ↦
+    let q := toW O n o (elMul O n fs (o.1, o.2.getD i []) (o.1, o.2.getD j []))
+    (List.range n).map fun l ↦ valInf O (ent l q.2) q.1 (e.getD i 0 + e.getD j 0 - e.getD l 0)
+
 /-- An integer in `α`. -/
 def intC (a : ℤ) : α := if 0 ≤ a then O.natCast a.toNat else O.neg (O.natCast (-a).toNat)
 
-/-- Whether every entry of the table and of the derivation matrix has no pole at infinity. -/
+/-- Whether every entry of the table (`resTableG`'s coordinates) and of the derivation matrix has no
+pole at infinity. -/
 def infOk (w : GPoly α) (o : Ord α) (e : List ℤ) : Bool :=
-  let T := table O n fs o
   let EM := derivMat O n fs w o
   (List.range n).all fun i ↦ (List.range n).all fun j ↦
+    let q := toW O n o (elMul O n fs (o.1, o.2.getD i []) (o.1, o.2.getD j []))
     noPoleInf O (mat EM.2 i j) EM.1 (e.getD i 0 - e.getD j 0) &&
     (List.range n).all fun l ↦
-      noPoleInf O (ent l (tab T i j)) [O.one] (e.getD i 0 + e.getD j 0 - e.getD l 0)
+      noPoleInf O (ent l q.2) q.1 (e.getD i 0 + e.getD j 0 - e.getD l 0)
 
 /-- The coordinates in `w̄` of an element `c w⃗ / h` integral at infinity (`c` in the basis `w`):
 the values at infinity of `cᵢ t^(−eᵢ) / h`. -/

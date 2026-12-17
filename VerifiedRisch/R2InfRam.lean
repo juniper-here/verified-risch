@@ -173,13 +173,13 @@ def xOracle (exp : Bool) (η : GFrac β) (expx : Bool) (ηx : β)
     GFrac β → List (List (GFrac β)) → List (List (GFrac β)) × List (List (GFrac β)) :=
   let cand (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) :=
     (List.range (n - 1)).map fun i ↦ resTheta n O o e (i + 1)
-  let c := resTable O n fs o e
+  let c := resTableG O n fs o e
   match primEltC n O c (cand fs o e) (n ^ 3) with
   | some _ =>
     curvePrde n Pi O expx ηx mkR c (resOne O n o e) (inner n Pi O c (cand fs o e) (n ^ 3))
   | none =>
     let try1 (E : ℕ) := (ramData O n fs exp η o e E).bind fun r ↦
-      let cS := resTable O n r.fsS r.oS r.eS
+      let cS := resTableG O n r.fsS r.oS r.eS
       (primEltC n O cS (cand r.fsS r.oS r.eS) (n ^ 3)).map fun _ ↦ (E, r, cS)
     match (eCands n).findSome? try1 with
     | none => fun _ _ ↦ ([], [])

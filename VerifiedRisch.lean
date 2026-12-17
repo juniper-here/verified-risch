@@ -411,3 +411,10 @@ import VerifiedRisch.T3BaseHalts2
 import VerifiedRisch.ExtZeta
 import VerifiedRisch.ExtLoopN
 import VerifiedRisch.R2AbsIrrK
+import VerifiedRisch.R2AbhLcm
+import VerifiedRisch.R2AbhRot
+import VerifiedRisch.R2AbhOrbit
+import VerifiedRisch.R2AbhExpand
+import VerifiedRisch.LcmUpTo
+import VerifiedRisch.PuiseuxLcm
+import VerifiedRisch.R2DivGE

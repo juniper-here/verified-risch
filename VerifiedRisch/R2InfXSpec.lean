@@ -11,7 +11,9 @@ import VerifiedRisch.OpenGap
 * `hcurve` (`CurveSpec`): `curvePrde` meets `OSpec` on any residue algebra with a primitive
   element found (this is `curvePrde_spec`, not proved yet; it needs `IsResAlg` only, and a
   found primitive element instead of `IsReduced`, whose converse is not in the library);
-* `hab`: the Abhyankar gap (`AbhyankarProp`);
+* `hab`: the Abhyankar gap (`AbhyankarProp`), for `1 ≤ k` only: for `n = k + 1 = 1`, `eCands 1` is
+  empty, but `R̄` is one-dimensional, hence reduced, so the primitive element of the `t`-curve
+  itself is found (`isReduced_of_basis_one`);
 * `hSsem` (`RamSem`): the semantics of the `s`-curve of a found ramified `E`, which for a
   reducible `s`-curve needs the `Setup` of the `s`-curve (not available).
 
@@ -49,6 +51,37 @@ def AbhyankarProp (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) (exp
   ∃ E ∈ eCands n, ∃ r, ramData O n fs exp η o e E = some r ∧
     ∃ (A : Type u) (_ : CommRing A) (_ : Algebra K A) (b : Module.Basis (Fin n) K A),
       IsTable M n b (resTableG O n r.fsS r.oS r.eS) ∧ IsReduced A
+
+omit [Differential K] in
+/-- A `K`-algebra with a basis of one element is reduced (it is `K`). -/
+lemma isReduced_of_basis_one {A : Type*} [CommRing A] [Algebra K A] (b : Module.Basis (Fin 1) K A) :
+    IsReduced A := by
+  have hnt : Nontrivial A := by
+    by_contra h
+    rw [not_nontrivial_iff_subsingleton] at h
+    exact b.linearIndependent.ne_zero 0 (Subsingleton.elim _ _)
+  have hsurj : Function.Surjective (algebraMap K A) := by
+    intro x
+    have h1 : (1 : A) = b.repr 1 0 • b 0 := by
+      conv_lhs => rw [← b.sum_repr 1]
+      simp
+    have hx : x = b.repr x 0 • b 0 := by
+      conv_lhs => rw [← b.sum_repr x]
+      simp
+    have hc : b.repr 1 0 ≠ 0 := fun h0 ↦ one_ne_zero (h1.trans (by rw [h0, zero_smul]))
+    generalize b.repr 1 0 = c at h1 hc
+    generalize b.repr x 0 = a at hx
+    refine ⟨a * c⁻¹, ?_⟩
+    rw [Algebra.algebraMap_eq_smul_one]
+    conv_lhs => rw [h1]
+    rw [smul_smul, mul_assoc, inv_mul_cancel₀ hc, mul_one]
+    exact hx.symm
+  refine ⟨fun x ⟨m, hm⟩ ↦ ?_⟩
+  obtain ⟨c, rfl⟩ := hsurj x
+  rw [← map_pow] at hm
+  have := (map_eq_zero_iff _ (algebraMap K A).injective).1 hm
+  rw [pow_eq_zero_iff'] at this
+  rw [this.1, map_zero]
 
 /-- The level-`0` matrix of the derivation's levels. -/
 def levelZero (C : List (List (List (GFrac β)))) : List (List (GFrac β)) :=
@@ -94,7 +127,7 @@ theorem xOracle_spec (expx : Bool) (ηx : β)
       algebraMap K[X] L (implicitDeriv (tp (ktW O exp η)) p))
     (hw : (tp (ktW O exp η)).natDegree ≤ 1)
     (hcurve : CurveSpec (K := K) Pi M (k + 1) expx ηx mkR)
-    (hab : OpenGap "Abhyankar" (AbhyankarProp (K := K) M (k + 1) fs o e exp η))
+    (hab : OpenGap "Abhyankar" (1 ≤ k → AbhyankarProp (K := K) M (k + 1) fs o e exp η))
     (hSsem : ∀ E ∈ eCands (k + 1), ∀ r, ramData O (k + 1) fs exp η o e E = some r →
       (primEltC (k + 1) O (resTableG O (k + 1) r.fsS r.oS r.eS)
         ((List.range (k + 1 - 1)).map fun i ↦ resTheta (k + 1) O r.oS r.eS (i + 1))
@@ -110,13 +143,22 @@ theorem xOracle_spec (expx : Bool) (ηx : β)
   rcases hp : primEltC (k + 1) O (resTableG O (k + 1) fs o' es)
     ((List.range (k + 1 - 1)).map fun i ↦ resTheta (k + 1) O o' es (i + 1)) ((k + 1) ^ 3)
     with _ | v
-  · rcases hf : (eCands (k + 1)).findSome? fun E ↦ (ramData O (k + 1) fs exp η o' es E).bind
+  · by_cases hk0 : k = 0
+    · exfalso
+      subst hk0
+      have : IsReduced (RBar K L) := isReduced_of_basis_one N.rbarBasis
+      have : Module.Finite K (RBar K L) := Module.Finite.of_basis N.rbarBasis
+      have hs := primEltC_isSome M (0 + 1) N.rbarBasis _ hR.table
+        ((List.range (0 + 1 - 1)).map fun i ↦ resTheta (0 + 1) O o' es (i + 1))
+      rw [hp] at hs
+      exact absurd hs (by simp)
+    rcases hf : (eCands (k + 1)).findSome? fun E ↦ (ramData O (k + 1) fs exp η o' es E).bind
         fun r ↦ (primEltC (k + 1) O (resTableG O (k + 1) r.fsS r.oS r.eS)
           ((List.range (k + 1 - 1)).map fun i ↦ resTheta (k + 1) O r.oS r.eS (i + 1))
           ((k + 1) ^ 3)).map fun _ ↦ (E, r, resTableG O (k + 1) r.fsS r.oS r.eS)
       with _ | ⟨E, r0, cS0⟩
     · exfalso
-      obtain ⟨E, hE, r, hr, A, _, _, b, hT, hred⟩ := hab
+      obtain ⟨E, hE, r, hr, A, _, _, b, hT, hred⟩ := hab (Nat.one_le_iff_ne_zero.2 hk0)
       have : Module.Finite K A := Module.Finite.of_basis b
       have hs := primEltC_isSome M (k + 1) b _ hT
         ((List.range (k + 1 - 1)).map fun i ↦ resTheta (k + 1) O r.oS r.eS (i + 1))

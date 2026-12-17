@@ -1,19 +1,22 @@
 import VerifiedRisch.PuiseuxCert
 import RischTragerBronstein.Torsion.ValidBase
+import VerifiedRisch.PuiseuxLcm
 
 /-!
 # A branch certificate at a point, built
 
-`certAt rm Fc n a pmin h`: the first `(N, j)` (in the order of `Nat.unpair`) where `brE` on
+`certAt rm Fc n a pmin h`: the first `(N, j)` (in the order of `Nat.unpair`, `N` running through
+the divisors of `lcm(1, …, n)`: `N = gcd (i + 1, lcm(1, …, n))`) where `brE` on
 `G(a + Tᴺ, Y)` at depth `pmin N + 2j + 1` either reports a polynomial that does not split over `F`
 or gives branches passing `certCheck` at precision `pmin N + j + 1`. The search stops
 (`stopAt_exists`, the argument `h`) for a monic separable curve: at the ramification of the
 Newton–Puiseux theorem and `j` beyond the bound of `certCheck_of_trunc`.
 
-* `certAt_ok`: a returned certificate passes `certCheck`, with precision above `pmin N`.
+* `certAt_ok`: a returned certificate passes `certCheck`, with precision above `pmin N`, and its
+  ramification index divides `lcm(1, …, n)`.
 -/
 
-open Polynomial
+open Polynomial VerifiedRisch.R2
 
 namespace Puis
 
@@ -38,29 +41,39 @@ lemma map_atPt {K : Type*} [Field K] (ψ : F →+* K) (Fc : BPoly F) (a : F) (N 
     coe_mapRingHom, map_comp]
   simp
 
-/-- The ramification, the precision and the depth tried at step `k`. -/
-def pAt (pmin : ℕ → ℕ) (k : ℕ) : ℕ × ℕ × ℕ :=
-  (k.unpair.1 + 1, pmin (k.unpair.1 + 1) + k.unpair.2 + 1, pmin (k.unpair.1 + 1) + 2 * k.unpair.2 + 1)
+/-- The ramification, the precision and the depth tried at step `k`: the ramification is
+`gcd (i + 1, lcm(1, …, n))`, so it divides `lcm(1, …, n)` (every ramification index of a degree
+`n` curve is `≤ n`, so `N = lcm(1, …, n)` always works: `exists_roots_lcm`). -/
+def pAt (n : ℕ) (pmin : ℕ → ℕ) (k : ℕ) : ℕ × ℕ × ℕ :=
+  (Nat.gcd (k.unpair.1 + 1) (lcmUpTo n),
+    pmin (Nat.gcd (k.unpair.1 + 1) (lcmUpTo n)) + k.unpair.2 + 1,
+    pmin (Nat.gcd (k.unpair.1 + 1) (lcmUpTo n)) + 2 * k.unpair.2 + 1)
+
+lemma pAt_pos (n : ℕ) (pmin : ℕ → ℕ) (k : ℕ) : 0 < (pAt n pmin k).1 :=
+  Nat.gcd_pos_of_pos_right _ (lcmUpTo_pos n)
+
+lemma pAt_dvd (n : ℕ) (pmin : ℕ → ℕ) (k : ℕ) : (pAt n pmin k).1 ∣ lcmUpTo n :=
+  Nat.gcd_dvd_right _ _
 
 /-- Stop at a missing root or at a certificate. -/
 def stopAt (rm : RootsM F) (Fc : BPoly F) (n : ℕ) (a : F) (pmin : ℕ → ℕ) (k : ℕ) : Bool :=
-  match brE rm (pAt pmin k).2.2 (atPt Fc a (pAt pmin k).1) with
+  match brE rm (pAt n pmin k).2.2 (atPt Fc a (pAt n pmin k).1) with
   | .error (some _) => true
   | .error none => false
-  | .ok ys => certCheck Fc n a ⟨(pAt pmin k).1, ys, (pAt pmin k).2.1⟩
+  | .ok ys => certCheck Fc n a ⟨(pAt n pmin k).1, ys, (pAt n pmin k).2.1⟩
 
 /-- **The branch certificate at `a`**, or a polynomial with a root missing from `F`. -/
 def certAt (rm : RootsM F) (Fc : BPoly F) (n : ℕ) (a : F) (pmin : ℕ → ℕ)
     (h : ∃ k, stopAt rm Fc n a pmin k = true) : Except (CPoly F) (BranchCert F) :=
-  match brE rm (pAt pmin (Nat.find h)).2.2 (atPt Fc a (pAt pmin (Nat.find h)).1) with
+  match brE rm (pAt n pmin (Nat.find h)).2.2 (atPt Fc a (pAt n pmin (Nat.find h)).1) with
   | .error (some g) => .error g
   | .error none => .error []
-  | .ok ys => .ok ⟨(pAt pmin (Nat.find h)).1, ys, (pAt pmin (Nat.find h)).2.1⟩
+  | .ok ys => .ok ⟨(pAt n pmin (Nat.find h)).1, ys, (pAt n pmin (Nat.find h)).2.1⟩
 
 theorem certAt_ok {rm : RootsM F} {Fc : BPoly F} {n : ℕ} {a : F} {pmin : ℕ → ℕ}
     {h : ∃ k, stopAt rm Fc n a pmin k = true} {c : BranchCert F}
     (hc : certAt rm Fc n a pmin h = .ok c) :
-    certCheck Fc n a c = true ∧ pmin c.N < c.prec ∧ 0 < c.N := by
+    certCheck Fc n a c = true ∧ pmin c.N < c.prec ∧ 0 < c.N ∧ c.N ∣ lcmUpTo n := by
   have hs := Nat.find_spec h
   unfold certAt at hc
   generalize Nat.find h = k at hc hs
@@ -71,7 +84,8 @@ theorem certAt_ok {rm : RootsM F} {Fc : BPoly F} {n : ℕ} {a : F} {pmin : ℕ �
   · rename_i ys e
     rw [e] at hs
     cases hc
-    exact ⟨hs, by simp [pAt], by simp [pAt]⟩
+    have h1 : pmin (pAt n pmin k).1 < (pAt n pmin k).2.1 := by simp only [pAt]; omega
+    exact ⟨hs, h1, pAt_pos n pmin k, pAt_dvd n pmin k⟩
 
 section Stop
 
@@ -123,7 +137,10 @@ theorem stopAt_unif {K : Type*} [Field K] [IsAlgClosed K] [CharZero K] (G : K[X]
       ∀ (Fc : BPoly F) (a : F), (toB Fc).map (mapRingHom ψ) = G → ψ a = z →
         stopAt rm Fc n a pmin k = true := by
   classical
-  obtain ⟨N, hN, l, hl, hsplit⟩ := exists_roots G hmon n hdeg z
+  obtain ⟨l, hl, hsplit⟩ := exists_roots_lcm G hmon n hdeg z
+  obtain ⟨N, hNdef⟩ : ∃ N, N = lcmUpTo n := ⟨_, rfl⟩
+  have hN : N ≠ 0 := hNdef ▸ (lcmUpTo_pos n).ne'
+  rw [← hNdef] at hsplit
   have hder : ∀ r ∈ l, (derivative (G.map (psSubR N z))).eval r ≠ 0 := by
     intro r hr h0
     have e := congrArg (fun P ↦ (P.map (psSubR N z)).eval r) hAB
@@ -141,9 +158,10 @@ theorem stopAt_unif {K : Type*} [Field K] [IsAlgClosed K] [CharZero K] (G : K[X]
     (fun r hr ↦ by rw [hrep]; exact hder r hr) B0 (by rw [hrep]; exact hB0)
   have hinv : Inv ψ (atPt Fc a N) (↑l) := ⟨1, good_one, by
     rw [map_atPt, hrep, hsplit, one_mul, Multiset.map_coe, Multiset.prod_coe]⟩
-  have hk : pAt pmin (Nat.pair (N - 1) B0) =
+  have hk : pAt n pmin (Nat.pair (N - 1) B0) =
       (N, pmin N + B0 + 1, pmin N + 2 * B0 + 1) := by
-    simp only [pAt, Nat.unpair_pair, Nat.sub_add_cancel (Nat.pos_of_ne_zero hN)]
+    simp only [pAt, Nat.unpair_pair, Nat.sub_add_cancel (Nat.pos_of_ne_zero hN), ← hNdef,
+      Nat.gcd_self]
   unfold stopAt
   rw [hk]
   cases hb : brE rm (pmin N + 2 * B0 + 1) (atPt Fc a N) with

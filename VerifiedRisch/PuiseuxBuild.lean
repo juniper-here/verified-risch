@@ -106,7 +106,7 @@ theorem certsOf_valid {P : CurveProb F} {hS : P.shapeOK = true} (hrm : RMSpec rm
     rcases hi : certAt rm (invB P.Fc P.k (P.k * P.n)) P.n 0 (pminInf P) (hexInf P hS hrm) with
       e' | inf' <;> simp only [hp, hi] at h <;> try cases h
   obtain ⟨hpf, hpok⟩ := ptsOf_ok _ _ _ hp
-  obtain ⟨hic, hip, hiN⟩ := certAt_ok hi
+  obtain ⟨hic, hip, hiN, -⟩ := certAt_ok hi
   obtain ⟨-, -, -, hR0, hQ0⟩ := CurveNF.shapeFacts P hS
   have hD0 : toPoly P.D ≠ 0 := by
     rw [CPoly.toPoly_mul] at hQ0; exact left_ne_zero_of_mul hQ0
@@ -120,7 +120,7 @@ theorem certsOf_valid {P : CurveProb F} {hS : P.shapeOK = true} (hrm : RMSpec rm
   · -- the orders at the points
     intro ac hac
     have hpr := (certAt_ok (hpok ac hac)).2.1
-    have hN := (certAt_ok (hpok ac hac)).2.2
+    have hN := (certAt_ok (hpok ac hac)).2.2.1
     simp only [pminFin] at hpr
     refine ⟨by show P.muFin _ _ < _; omega, by show P.mufFin _ _ < _; omega, ?_, ?_⟩
     · exact ordC_lt_length _ (by
@@ -136,6 +136,23 @@ theorem certsOf_valid {P : CurveProb F} {hS : P.shapeOK = true} (hrm : RMSpec rm
     show -(-((inf.N * P.DWb : ℕ) : ℤ) + ((inf.N * degT P.R0 : ℕ) : ℤ)) ≤ (inf.prec : ℤ) ∧
       (inf.N : ℤ) - (-((inf.N * P.DA : ℕ) : ℤ) + ((inf.N * degT P.D : ℕ) : ℤ)) < inf.prec
     constructor <;> omega
+
+/-- **Every ramification index of the built branch data divides `lcm(1, …, n)`** (the search tries
+only such `N`). -/
+theorem certsOf_N_dvd {P : CurveProb F} {hS : P.shapeOK = true} (hrm : RMSpec rm)
+    {pts : List (F × BranchCert F)} {inf : BranchCert F}
+    (h : certsOf rm P hS hrm = .ok (pts, inf)) :
+    (∀ ac ∈ pts, ac.2.N ∣ VerifiedRisch.R2.lcmUpTo P.n) ∧
+      inf.N ∣ VerifiedRisch.R2.lcmUpTo P.n := by
+  unfold certsOf at h
+  rcases hL : rm (mul P.D (discRC P.Fc P.n P.k)) with _ | L <;> simp only [hL] at h
+  · cases h
+  rcases hp : ptsOf (fun a ↦ certAt rm P.Fc P.n a (pminFin P a) (hexFin P hS hrm a))
+      (L.map Prod.fst) with e | pts' <;>
+    rcases hi : certAt rm (invB P.Fc P.k (P.k * P.n)) P.n 0 (pminInf P) (hexInf P hS hrm) with
+      e' | inf' <;> simp only [hp, hi] at h <;> try cases h
+  obtain ⟨-, hpok⟩ := ptsOf_ok _ _ _ hp
+  exact ⟨fun ac hac ↦ (certAt_ok (hpok ac hac)).2.2.2, (certAt_ok hi).2.2.2⟩
 
 end Build
 

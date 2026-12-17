@@ -364,3 +364,46 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   not started.
 - N7 depends on N6; N8 is not started (needs invariance of `irrAt`, `detCheck`, `nsCheck`
   under reordering the roots of a fibre).
+
+## Round 4 (2026-12-17): Abhyankar part A (lemmas 1–4), N5 search change, N6 forward bridge
+- Abhyankar part A, lemmas 1–4 (`LcmUpTo`, `R2AbhLcm`, `R2AbhRot`, `R2AbhOrbit`, `R2AbhExpand`):
+  `lcmUpTo`, the rotation `rot`, the orbit lemma `root_support_dvd` (roots of a monic polynomial over
+  `K'((T))` whose coefficients are supported on multiples of `N · lcm(1..n)` are supported on
+  multiples of `N`) and its corollary `spread_root_dvd`, and `expandL` (`T ↦ T^N`). The hypothesis
+  `0 < natDegree` of the handoff is not needed and was dropped. Lemmas 5–7 are not started.
+- N5: the branch search tries only `N = gcd(i + 1, lcm(1..n))` (`pAt n pmin k`). `exists_roots_lcm`
+  (`PuiseuxLcm`): for a monic `G` of degree `n` over `K[x][Y]`, `G(a + T^{lcm(1..n)}, Y)` splits
+  over `K⟦T⟧`; it is RTB's `exists_roots` plus the orbit lemma. `stopAt_unif` uses it.
+  `certAt_ok` now also says `N ∣ lcm(1..n)`; `certsOf_N_dvd`; `extLoopN_nLcm_dvd`:
+  `nLcm pts ∣ lcmUpTo P0.n`. **`extLoopN_halts` itself is not proved.**
+- N6, forward direction: `R2DivGE` — `Br.ofSystem` (RTB's branch systems are our `Br`), `divGE_iff_br`
+  (`DivGE` is the three clauses on `Br.ord`/`IBr.emb`, by `Iff.rfl`), `Setup.divGE_of_mem_ideal`
+  and `Setup.princTest_of_gen` (a nonzero `u` in an ideal with the right orders makes RTB's
+  `princTest` hold).
+
+### Open questions from round 4
+- **N5, halting.** What remains of `extLoopN_halts`: the roots of every reported polynomial lie in
+  one finite set (the `ExtBound` argument, which now has the new `pAt`) and the primitive
+  `nLcm pts`-th root of unity: `nLcm pts ∣ L := lcm(1..n)` for every field, so a primitive `L`-th
+  root of unity is enough. Not started.
+- **N6, converse.** `DivGE γ` gives `γ ∈ I` for an ideal `I` known through its orders along *all*
+  finite branches only after (a) reparametrisation of `OrdIs` (`β' = (a, N m, r(T^m))` has
+  `OrdIs β' I (m c)` when `β` has `c`), (b) every `Br` is the reparametrisation of a branch of a
+  split system (RTB's `hasBranches`), (c) RTB's `divGE_exact` for the exact divisor, and (d) the
+  normalisation at infinity: `princGen_complete` wants `u` of order `0` at every branch above
+  infinity, while `DivGE` gives order `≥ −N c`; how the residue divisor `Γ − cΓ ∞ₓ` relates to the
+  ideal code (a factor `x^c`? the finite part of the divisor of `u`?) is not pinned down in the
+  repo, and `IsPrincOver` is not yet a definition. None of this is proved.
+- **N7** (`torsOrd`, `torsOrd_spec`): not started. The `none` direction needs the N6 converse
+  and `extLoopN_halts` (so that `none` does not come from running out of fuel).
+- **N8**: the check was done, nothing else. Invariance holds in the needed sense, with one
+  caveat. In `primeCheck` the conjuncts that read `P.ys` are: length, `Nodup` and the per-root
+  tests (invariant under any permutation of a fibre); `detCheck` (`detMat i k j`: a permutation of
+  the roots permutes the rows, so the determinant changes sign; the witness `Ls` must be
+  permuted, and `lsOf` is complete); `nsCheck` (**not** invariant under a permutation that moves
+  the root `k = 0`: `nsRow … i0 0 …` is the distinguished one; invariant under permutations of
+  `k ≥ 1` in each fibre when the witness `lam`, indexed by `i * n + k`, is permuted too, and
+  `lamOf` is complete); `irrAt` (reads the whole first fibre, through all subsets `L` with
+  `2 |L| ≤ n`; invariant under every permutation, but the proof needs a spec lemma for
+  `prodSubB` and the enumeration `subsetsL`). So fixing the first root of each fibre is sound; the
+  proof of completeness for the new candidate list was not started.

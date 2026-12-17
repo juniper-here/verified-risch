@@ -9,7 +9,8 @@ import VerifiedRisch.R2PrimEltSpec
 
 * `constPrde_spec`: the oracle over the constants (`K`'s derivation zero) meets it.
 
-`curvePrde`, `ramPrde` and `splitPrde` have no proofs yet.
+`ramPrde_spec` (`R2RamSpec`) is the ramified case in coordinates. `curvePrde` and
+`splitPrde` have no proofs yet.
 -/
 
 namespace VerifiedRisch.R2

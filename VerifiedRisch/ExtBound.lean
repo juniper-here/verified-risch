@@ -25,12 +25,15 @@ set_option linter.unusedSectionVars false
 
 variable {F : Type*} [Field F] [DecidableEq F]
 
-lemma pAt_congr {p p' : ℕ → ℕ} (h : ∀ N, 0 < N → p N = p' N) (k : ℕ) : pAt p k = pAt p' k := by
-  simp only [pAt, h _ (Nat.succ_pos _)]
+lemma pAt_congr (n : ℕ) {p p' : ℕ → ℕ} (h : ∀ N, 0 < N → p N = p' N) (k : ℕ) :
+    pAt n p k = pAt n p' k := by
+  have hp := h _ (pAt_pos n p k)
+  simp only [pAt] at hp ⊢
+  rw [hp]
 
 lemma stopAt_congr {rm : RootsM F} {Fc : BPoly F} {n : ℕ} {a : F} {p p' : ℕ → ℕ}
     (h : ∀ N, 0 < N → p N = p' N) (k : ℕ) : stopAt rm Fc n a p k = stopAt rm Fc n a p' k := by
-  simp only [stopAt, pAt_congr h k]
+  simp only [stopAt, pAt_congr n h k]
 
 lemma ptsOf_err {E B : Type*} (f : F → Except E B) : ∀ (as : List F) (e : E),
     ptsOf f as = .error e → ∃ a ∈ as, f a = .error e
@@ -106,9 +109,9 @@ theorem err_bound {K : Type} [Field K] [IsAlgClosed K] [CharZero K] (n c : ℕ) 
   choose kf hkf using fun z ↦ stopAt_unif G n hmon hdeg R hR A B hAB z (pminK R0K DK z)
   obtain ⟨ki, hki⟩ := stopAt_unif Gi n hmonI hdegI RI hRI AI BI hABI 0 (fun N ↦ N * c)
   let T : K → ℕ → Set K[X] := fun z k ↦
-    errSet (pAt (pminK R0K DK z) k).2.2 (G.map (psSubR (pAt (pminK R0K DK z) k).1 z))
+    errSet (pAt n (pminK R0K DK z) k).2.2 (G.map (psSubR (pAt n (pminK R0K DK z) k).1 z))
   let Ti : ℕ → Set K[X] := fun k ↦
-    errSet (pAt (fun N ↦ N * c) k).2.2 (Gi.map (psSubR (pAt (fun N ↦ N * c) k).1 0))
+    errSet (pAt n (fun N ↦ N * c) k).2.2 (Gi.map (psSubR (pAt n (fun N ↦ N * c) k).1 0))
   set Ω : Set K := {z | Δ.IsRoot z} ∪
     (⋃ z ∈ {z | Δ.IsRoot z}, ⋃ k ∈ Set.Iic (kf z), rootsOf (T z k)) ∪
     ⋃ k ∈ Set.Iic ki, rootsOf (Ti k) with hΩ
@@ -138,7 +141,7 @@ theorem err_bound {K : Type} [Field K] [IsAlgClosed K] [CharZero K] (n c : ℕ) 
       rw [pminFin_eq ψ P hS a hN, hR0, hD]
     have hkk : k ≤ kf (ψ a) :=
       hk _ (by rw [stopAt_congr hpm]; exact hkf (ψ a) ψ rm hrm P.Fc a hG rfl)
-    rw [pAt_congr hpm, repEq, hG] at hmem
+    rw [pAt_congr _ hpm, repEq, hG] at hmem
     have hne := errSet_ne _ _ (map_cc_ne G hmon _ _) _ hmem
     refine ⟨fun h0 ↦ hne (by rw [h0, Polynomial.map_zero]), fun z hz ↦ Or.inl (Or.inr ?_)⟩
     exact Set.mem_biUnion (x := ψ a) hz0 (Set.mem_biUnion (x := k) hkk (mem_rootsOf hmem hne hz))

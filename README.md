@@ -38,6 +38,40 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 - `.github/workflows/audit-rtb.yml` rebuilds RischTragerBronstein at a pinned commit and audits
   its headline theorems (manual trigger).
 
+## Milestone 2: what is left
+
+Milestone 2 is an algebraic curve over an exp or log level
+(plan: [docs/M2_PLAN.md](docs/M2_PLAN.md)). Four pieces remain. Two are being worked on,
+one is planned next, and one is open for anyone to take.
+
+- **In progress: the certificate builder (N5–N8).** Halting of the extension loop with the
+  branch search limited to ramification indices dividing `lcm(1, …, n)` (N5), the bridge between
+  RTB's principality test and the ideal code here (N6), the torsion order and its
+  specification (N7), and an optional speed-up of the base search (N8). On `main` now: for N5,
+  the restricted search and the bound `nLcm pts ∣ lcm(1, …, n)`, but not the halting theorem
+  `extLoopN_halts`; for N6, the direction from an ideal generator to RTB's `princTest`, but not
+  the converse. N7 waits on both of those; N8 is not built. Details:
+  [docs/sonnet_round4_report.md](docs/sonnet_round4_report.md).
+- **In progress: reducible inner curves (`hcurve`).** `xOracle_spec` assumes that `curvePrde`
+  is complete on the residue algebra at infinity. That algebra is reduced but often a product of
+  fields, while the completeness proofs assume a field. Being generalized on a separate branch,
+  not on `main` yet.
+- **Planned next, after `hcurve`: the semantics of the `s`-curve (`hSsem`).** `xOracle_spec`
+  also assumes the semantics of the `s`-curve of a ramified `E` (`t = s^E`): its residue algebra
+  with the derivation, and how the residue algebra of the `t`-curve sits inside it. That curve is
+  often reducible, so this builds on the reduced-algebra work above: first a model of the
+  `s`-curve as a reduced algebra (also the first step of Abhyankar's part B), then the proof of
+  `hSsem`.
+- **Open, and welcome to take: Abhyankar.** The one recorded open gap
+  (`scripts/open_gaps.txt`): for a curve of degree `n ≥ 2`, some `t = s^E` with `E` dividing
+  `lcm(1, …, n)` makes the residue algebra at infinity reduced, so the oracle at infinity finds
+  its `E`. The case `n = 1` is now proved directly, and the field-only lemmas A0–A2 of part A
+  (`lcmUpTo`, the rotation `rot`, the orbit lemma, `expandL`) are on `main`. Nobody here is
+  working on the rest. If you take it, we will integrate it with the rest, build the bridge to RTB's definitions,
+  and propose the result to RTB, adding curves over a transcendental level (exp or log) there.
+  Exact Lean statement (`R2InfXSpec.AbhyankarProp`), proof route, sizes and draft statements:
+  [docs/ABHYANKAR_PLAN.md](docs/ABHYANKAR_PLAN.md).
+
 ## License
 
 Apache License 2.0, the same license as Mathlib (see `LICENSE`).

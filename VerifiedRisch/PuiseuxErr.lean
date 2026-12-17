@@ -138,7 +138,7 @@ theorem certAt_err {rm : RootsM F} (hrm : RMSpec rm) (hg : RMGood rm) {Fc : BPol
     {a : F} {pmin : ℕ → ℕ} {h : ∃ k, stopAt rm Fc n a pmin k = true} {g : CPoly F}
     (he : certAt rm Fc n a pmin h = .error g) :
     ∃ k, (∀ k', stopAt rm Fc n a pmin k' = true → k ≤ k') ∧
-      (toPoly g).map ψ ∈ errSet (pAt pmin k).2.2 (repEq ψ Fc a (pAt pmin k).1) := by
+      (toPoly g).map ψ ∈ errSet (pAt n pmin k).2.2 (repEq ψ Fc a (pAt n pmin k).1) := by
   refine ⟨Nat.find h, fun k' hk' ↦ Nat.find_min' h hk', ?_⟩
   have hs := Nat.find_spec h
   unfold certAt at he

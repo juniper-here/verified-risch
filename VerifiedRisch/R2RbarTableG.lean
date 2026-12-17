@@ -20,17 +20,6 @@ namespace VerifiedRisch.R2
 
 open GPoly Ech Round2
 
-section Def
-
-variable {α : Type*} (O : COps α)
-
-/-- `w̄ᵢ w̄ⱼ = Σₗ c_ijl w̄ₗ`, with the coordinates of `wᵢ wⱼ` found by `toW`. -/
-def resTableG (n : ℕ) (fs : Row α) (o : Ord α) (e : List ℤ) : List (List (List α)) :=
-  (List.range n).map fun i ↦ (List.range n).map fun j ↦
-    let q := toW O n o (elMul O n fs (o.1, o.2.getD i []) (o.1, o.2.getD j []))
-    (List.range n).map fun l ↦ valInf O (ent l q.2) q.1 (e.getD i 0 + e.getD j 0 - e.getD l 0)
-
-end Def
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} {M : CField α K O}
 

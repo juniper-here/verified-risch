@@ -1,11 +1,47 @@
 # Abhyankar: plan and draft
 
-Status (2026-12-17): **open, and not being worked on here at the moment.** It is the one open gap
-recorded in `scripts/open_gaps.txt`. This note says what has to be proved, where it plugs in, a
-proof route that avoids general ramification theory, the pieces with rough sizes, and draft Lean
-statements. Sizes are estimates in lines of new or changed Lean.
+Status (2026-12-17): **open, and nobody here is working on it; anyone is welcome to take it.**
+Contributions would be integrated here, then bridged to RischTragerBronstein's definitions along
+with the rest of milestone 2. It is the one open gap recorded in `scripts/open_gaps.txt`. This
+note gives the exact Lean statement, where it plugs in, a proof route that avoids general
+ramification theory, the pieces with rough sizes, and draft Lean statements for the pieces.
+Sizes are estimates in lines of new or changed Lean.
 
-## The statement
+## The exact Lean statement
+
+On `main`, in `VerifiedRisch/R2InfXSpec.lean` (namespace `VerifiedRisch.R2`):
+
+```lean
+variable {β : Type*} {K : Type u} [Field K] [Differential K]
+  {O : COps (GFrac β)} (M : CField (GFrac β) K O) (n : ℕ)
+
+/-- **The Abhyankar property**: some `E ∈ eCands n` has an `s`-curve whose residue algebra is
+reduced. -/
+def AbhyankarProp (fs : Row (GFrac β)) (o : Ord (GFrac β)) (e : List ℤ) (exp : Bool)
+    (η : GFrac β) : Prop :=
+  ∃ E ∈ eCands n, ∃ r, ramData O n fs exp η o e E = some r ∧
+    ∃ (A : Type u) (_ : CommRing A) (_ : Algebra K A) (b : Module.Basis (Fin n) K A),
+      IsTable M n b (resTableG O n r.fsS r.oS r.eS) ∧ IsReduced A
+```
+
+`xOracle_spec` (same file) assumes it, for the curve's degree `n = k + 1`, as
+
+```lean
+    (hab : OpenGap "Abhyankar" (AbhyankarProp (K := K) M (k + 1) fs o e exp η))
+```
+
+The goal is a theorem that discharges `hab` under `xOracle_spec`'s other hypotheses (a `Setup`
+for the curve, `normBasis O (k + 1) fs = some (o, e)`, …), for example
+
+```lean
+theorem abhyankar (S : Setup M θ k fs) (hnb : normBasis O (k + 1) fs = some (o, e))
+    (hk : 1 ≤ k) … : AbhyankarProp (K := K) M (k + 1) fs o e exp η
+```
+
+after which `hab` and the line in `scripts/open_gaps.txt` are deleted. The field-only core, which
+needs none of the normal-basis machinery, is `abhyankar_field` below (draft).
+
+## The statement in words
 
 Let `F(t, θ) = 0` be the curve of a level of the tower, monic of degree `n` in `θ`, over `K(t)`
 with `K` of characteristic 0. Put `t = s^E` and let `R̄ₛ = O_∞ / (1/s) O_∞` be the residue
@@ -18,10 +54,6 @@ In fact `E = lcm(1, …, n)` always works: every ramification index over `t = �
 so it divides `E`, and by Abhyankar's lemma the `s`-curve is then unramified over `s = ∞`. In
 characteristic 0 everything is tame. The route below proves the unramified property directly
 from Puiseux series, without places or Abhyankar's lemma itself.
-
-In Lean the property is `R2InfXSpec.AbhyankarProp`: some `E ∈ eCands n` for which `ramData`
-succeeds and the table `resTableG` of the `s`-curve's normal basis is the multiplication table of
-a reduced `K`-algebra.
 
 ## Where it sits
 
@@ -120,9 +152,9 @@ On `main`:
   `Setup.ord_nonneg_of_intInf` (`R2AnsOrd.lean`), `Setup.intInf_of_regInf` (`R2InfBridge.lean`).
 - From RTB: `CurveData`, `split_inf` / `hasBranchesInf`, `Differential.infSub`.
 
-Not on `main` yet: lemmas A0–A2 (`lcmUpTo`, `rot`, the orbit lemma, `expandL`) are also needed by
-the certificate builder's halting proof (N5), which reuses the orbit lemma at finite points, and
-are being written as part of that work. Once that lands, A3–A6 and part B remain.
+Written but not on `main` yet: lemmas A0–A2 (`lcmUpTo`, `rot`, the orbit lemma, `expandL`), as
+part of the certificate builder's halting proof (N5), which reuses the orbit lemma at finite
+points. They land on `main` with N5. After that, A3–A6 and part B remain.
 
 ## Draft statements
 
@@ -143,7 +175,7 @@ lemma rot_infSub (M : ℕ) (hM : ζ ^ M = 1) (p : C[X]) :
 
 -- A1b
 theorem root_support_dvd [IsAlgClosed K'] [CharZero K']
-    (P : (LaurentSeries K')[X]) (hP : P.Monic) (hn : 0 < P.natDegree) (N : ℕ) (hN : 0 < N)
+    (P : (LaurentSeries K')[X]) (hP : P.Monic) (N : ℕ) (hN : 0 < N)
     (hc : ∀ i, ∀ k ∈ (P.coeff i).support, ((N * lcmUpTo P.natDegree : ℕ) : ℤ) ∣ k)
     (r : LaurentSeries K') (hr : P.eval r = 0) : ∀ k ∈ r.support, (N : ℤ) ∣ k
 

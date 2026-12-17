@@ -1,0 +1,50 @@
+name: deps-cache
+# Builds the RischTragerBronstein/CompPoly modules we import at the revisions pinned in
+# lake-manifest.json and publishes their .lake directories as an asset of the `deps-cache`
+# release, for cloud sessions (scripts/cloud_setup.sh). See docs/DEPS_CACHE.md.
+# Manual trigger only. If the asset for the current pins already exists, the run does nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Also build the whole RTB and CompPoly libraries (several hours)
+        type: boolean
+        default: false
+concurrency:
+  group: deps-cache
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Asset already published?
+        id: have
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name=$(bash scripts/deps_cache.sh name)
+          echo "asset: $name"
+          if gh api "repos/${{ github.repository }}/releases/tags/deps-cache" \
+               --jq '.assets[].name' 2>/dev/null | grep -qxF "$name"; then
+            echo "already published"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install elan
+        if: steps.have.outputs.skip != '1'
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and pack
+        if: steps.have.outputs.skip != '1'
+        env:
+          FULL: ${{ inputs.full && '1' || '0' }}
+        run: bash scripts/deps_cache.sh pack 2>&1 | grep -vE 'warning:|^Note:|^$' | tail -40
+      - name: Publish
+        if: steps.have.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VR_GH_REPO: ${{ github.repository }}
+        run: bash scripts/deps_cache.sh publish

@@ -35,7 +35,7 @@ lemma zO_deriv : ((zO K L : oInf K L) : L)′ =
   have htL : tE K L ≠ 0 := tE_ne_zero
   have h1 : ((zO K L : oInf K L) : L) = tE K L ^ (-(1 : ℤ)) := by
     show zMap K L X = _
-    rw [zMap_X, zpow_neg_one]
+    rw [zMap_X, Ring.inverse_eq_inv', zpow_neg_one]
   rw [h1, deriv_zpow htL, tE_deriv w hD]
   push_cast
   field_simp

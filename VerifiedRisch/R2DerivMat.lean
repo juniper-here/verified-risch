@@ -68,7 +68,7 @@ theorem thetaD_spec_w (h : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) = tr
 
 omit hfs hθ hD in
 lemma wv_eq_esem (o : Ord α) (i : ℕ) : wv M θ k o i = esem M θ k (o.1, o.2.getD i []) := by
-  rw [wv, esem, div_eq_inv_mul]
+  rw [wv_eq_inv, esem, div_eq_inv_mul]
 
 /-- **The derivation matrix**: `E wᵢ′ = Σⱼ Mᵢⱼ wⱼ` with `E ≠ 0`, for `(E, M) = derivMat w o`. -/
 theorem derivMat_spec (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) = true)

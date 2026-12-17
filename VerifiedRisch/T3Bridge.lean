@@ -37,7 +37,7 @@ lemma Setup.evXY_rowB (r : Row α) : (S.curve fs).evXY (rowB M k r) = ev M θ (k
 
 lemma Setup.coe_fnWQ_rowB (o : Ord α) (i : ℕ) :
     ((S.curve fs).fnWQ (rowB M k (o.2.getD i [])) (toPoly M o.1) : L) = wv M θ k o i := by
-  rw [CurveData.coe_fnWQ, S.evXY_rowB, Setup.curve_x, aeval_t, wv, mul_comm]
+  rw [CurveData.coe_fnWQ, S.evXY_rowB, Setup.curve_x, aeval_t, wv_eq_inv, mul_comm]
 
 variable [CharZero K] [CharZero L]
 

@@ -95,11 +95,11 @@ lemma infVal_eq_zero_iff {f : E} (hf : f ∈ infRing K E) :
     refine ⟨zMap K E a' * (zMap K E b)⁻¹, ⟨a', b, hb, ?_⟩, ?_⟩
     · rw [mul_assoc, inv_mul_cancel₀ (zMap_ne_zero (ne_zero_of_coeff hb)), mul_one]
     · have hb0 := zMap_ne_zero (K := K) (E := E) (ne_zero_of_coeff hb)
-      rw [map_mul, zMap_X] at h
+      rw [map_mul, zMap_X, Ring.inverse_eq_inv'] at h
       field_simp
       linear_combination h
   · rintro ⟨g, hg, rfl⟩
-    rw [← zMap_X, infVal_mul (zMap_mem_infRing X) hg, infVal_zMap]
+    rw [← Ring.inverse_eq_inv', ← zMap_X, infVal_mul (zMap_mem_infRing X) hg, infVal_zMap]
     simp
 
 /-- **The value at infinity of `p t^(-N)`** is the coefficient of `t^N` in `p`. -/
@@ -108,8 +108,8 @@ lemma infVal_poly_mul {p : K[X]} {N : ℕ} (hp : p.natDegree ≤ N) :
   have h := reflect_zMap (E := E) N (reflect N p)
     (natDegree_reflect_le.trans (max_le le_rfl hp))
   rw [reflect_reflect] at h
-  rw [zpow_neg, zpow_natCast, ← inv_pow, h, infVal_zMap, coeff_reflect, revAt_le (Nat.zero_le _),
-    Nat.sub_zero]
+  rw [zpow_neg, zpow_natCast, ← inv_pow, ← Ring.inverse_eq_inv', h, infVal_zMap,
+    coeff_reflect, revAt_le (Nat.zero_le _), Nat.sub_zero]
 
 lemma const_mem_infRing (c : K) : algebraMap K[X] E (C c) ∈ infRing K E := by
   rw [← zMap_C]; exact zMap_mem_infRing _

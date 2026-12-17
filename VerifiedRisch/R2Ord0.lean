@@ -17,7 +17,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 
 variable (M) in
 lemma toPoly_one : toPoly M [O.one] = 1 := by simp [M.sem_one]

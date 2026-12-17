@@ -15,7 +15,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [NoZeroSMulDivisors K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 
 lemma getD_map_of_nil {β : Type*} (f : β → β) (l : List β) (d : β) (hf : f d = d) (i : ℕ) :
     (l.map f).getD i d = f (l.getD i d) := by
@@ -50,13 +50,17 @@ lemma wv_mul_wv {fs : Row α} (S : Setup M θ k fs) {o : Ord α} (G : Good M k o
     algebraMap K[X] L (toPoly M o.1) * (algebraMap K[X] L (toPoly M o.1) *
       (wv M θ k o i * wv M θ k o l)) =
       evF θ k (rsem M (pmul O (k + 1) fs (o.2.getD i []) (o.2.getD l []))) := by
-  have hd' : algebraMap K[X] L (toPoly M o.1) ≠ 0 :=
-    fun h ↦ G.d0 ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
+  have hd' : IsUnit (algebraMap K[X] L (toPoly M o.1)) := NzUnit.isUnit_algebraMap G.d0
   have := (pmul_spec M k fs S.hfs S.hθ (o.2.getD i []) (o.2.getD l []) (rsem_getD_supp G l)).2
   rw [horner_eq_ev M θ _ (rsem_getD_supp G i)] at this
   change _ = ev M θ (k + 1) _
   rw [this, wv, wv]
-  field_simp
+  have h := Ring.mul_inverse_cancel _ hd'
+  generalize Ring.inverse (algebraMap K[X] L (toPoly M o.1)) = u at h ⊢
+  generalize algebraMap K[X] L (toPoly M o.1) = d at h ⊢
+  generalize ev M θ (k + 1) (o.2.getD i []) = a
+  generalize ev M θ (k + 1) (o.2.getD l []) = b
+  linear_combination (a * b * (d * u + 1)) * h
 
 /-- **The table**: `w_i w_l = Σ_m tab(i, l)_m w_m` when the order is closed under products. -/
 theorem table_spec {fs : Row α} (S : Setup M θ k fs) {o : Ord α} (G : Good M k o) {i l : ℕ}

@@ -16,7 +16,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [NzUnit K L] {θ : L} {k : ℕ}
 
 lemma getD_map_lt {β γ : Type*} (l : List β) (f : β → γ) (d : γ) (d' : β) {i : ℕ} (hi : i < l.length) :
     (l.map f).getD i d = f (l.getD i d') := by
@@ -40,7 +40,7 @@ include hlen hU in
 lemma wv_rel (dW : GPoly α) (i : Fin (k + 1)) :
     wv M θ k (dW, rows.map fun r ↦ mkRow (k + 1) fun l ↦ ent (k + 1 + l) r) i =
       ∑ k', U i k' • wv M θ k (dW, NW) k' := by
-  have hw : ∀ (o : Ord α) (i : ℕ), wv M θ k o i = (algebraMap K[X] L (toPoly M o.1))⁻¹ *
+  have hw : ∀ (o : Ord α) (i : ℕ), wv M θ k o i = Ring.inverse (algebraMap K[X] L (toPoly M o.1)) *
       ∑ l ∈ Finset.range (k + 1), algebraMap K[X] L (rsem M (o.2.getD i []) l) * θ ^ l :=
     fun _ _ ↦ rfl
   simp_rw [hw, Algebra.smul_def, ← mul_assoc, mul_comm (algebraMap K[X] L (U i _)), mul_assoc,

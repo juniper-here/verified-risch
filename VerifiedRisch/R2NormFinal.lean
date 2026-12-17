@@ -19,7 +19,7 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} {M : CField α K O}
-variable {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra.IsSeparable F L]
 variable {fs : Row α} (S : Setup M θ k fs)
@@ -35,11 +35,8 @@ theorem normBasis_spec : ∃ o es, normBasis O (k + 1) fs = some (o, es) ∧
     LinearIndependent K[X] (fun i : Fin (k + 1) ↦ wv M θ k o i) ∧
     ∀ y : Fin (k + 1) → F, IntInf K L (∑ i, algebraMap F L (y i) * wv M θ k o i) ↔
       ∀ i : Fin (k + 1), y i * tE K F ^ (-es.getD i 0) ∈ infRing K F := by
-  have : NoZeroSMulDivisors K[X] L := ⟨fun {c x} h ↦ by
-    rw [Algebra.smul_def] at h
-    rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h)
-    · exact Or.inr h⟩
+  have := nzUnit_of_tower (K := K) (L := L) F
+  have : NoZeroSMulDivisors K[X] L := NzUnit.noZeroSMulDivisors (K := K)
   obtain ⟨oW, hW, GW, hOW⟩ := intBasisT_spec F S hsp
   obtain ⟨oI, hI, ObI, II, hPI⟩ := infBasis_spec M F S hsp
   have hO' : ∀ x, x ∈ integralClosure K[X] L ↔ x ∈ ordOf M θ k oW := fun x ↦ by

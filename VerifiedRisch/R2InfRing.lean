@@ -13,7 +13,7 @@ set_option linter.unusedSectionVars false
 
 namespace VerifiedRisch.R2
 
-variable {K : Type*} [Field K] {E : Type*} [Field E] [Algebra K[X] E] [FaithfulSMul K[X] E]
+variable {K : Type*} [Field K] {E : Type*} [CommRing E] [Algebra K[X] E] [FaithfulSMul K[X] E]
 
 lemma coeff_zero_mul_ne {a b : K[X]} (ha : a.coeff 0 ≠ 0) (hb : b.coeff 0 ≠ 0) :
     (a * b).coeff 0 ≠ 0 := by
@@ -43,11 +43,12 @@ lemma mem_infRing {f : E} : f ∈ infRing K E ↔ InfInt K E f := Iff.rfl
 
 lemma zMap_mem_infRing (a : K[X]) : zMap K E a ∈ infRing K E := ⟨a, 1, by simp, by simp⟩
 
-lemma inv_zMap_mem_infRing {b : K[X]} (hb : b.coeff 0 ≠ 0) : (zMap K E b)⁻¹ ∈ infRing K E :=
+lemma inv_zMap_mem_infRing {E : Type*} [Field E] [Algebra K[X] E] [FaithfulSMul K[X] E]
+    {b : K[X]} (hb : b.coeff 0 ≠ 0) : (zMap K E b)⁻¹ ∈ infRing K E :=
   ⟨1, b, hb, by rw [map_one, inv_mul_cancel₀ (zMap_ne_zero (ne_zero_of_coeff hb))]⟩
 
 /-- Multiplying by a unit of `infRing` changes nothing. -/
-lemma mul_unit_mem_iff {f g : E} (hg0 : g ≠ 0) (hg : g ∈ infRing K E) (hg' : g⁻¹ ∈ infRing K E) :
+lemma mul_unit_mem_iff {E : Type*} [Field E] [Algebra K[X] E] [FaithfulSMul K[X] E] {f g : E} (hg0 : g ≠ 0) (hg : g ∈ infRing K E) (hg' : g⁻¹ ∈ infRing K E) :
     f * g ∈ infRing K E ↔ f ∈ infRing K E := by
   constructor
   · intro h

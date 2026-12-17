@@ -67,22 +67,25 @@ lemma rsem_infFs (n : ℕ) (fs : Row α) {j : ℕ} (hj : j < n) :
 
 section Curve
 
-variable {L : Type*} [Field L] [Algebra K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L]
 
 include F in
-lemma faithful_of_tower : FaithfulSMul K[X] L := by
-  rw [faithfulSMul_iff_algebraMap_injective, IsScalarTower.algebraMap_eq K[X] F L]
-  exact (algebraMap F L).injective.comp (IsFractionRing.injective K[X] F)
+lemma nzUnit_of_tower : NzUnit K L :=
+  ⟨fun p hp ↦ by
+    rw [IsScalarTower.algebraMap_apply K[X] F L]
+    exact (isUnit_iff_ne_zero.2 fun h ↦ hp (IsFractionRing.injective K[X] F
+      (h.trans (map_zero _).symm))).map _⟩
 
 variable (K) in
 /-- `η = θ / t^m`, in `L` with `K[X]` acting through `1/t`. -/
-noncomputable def etaInf (θ : L) (m : ℕ) : AtInf L := toInf ((tE K L)⁻¹ ^ m * θ)
+noncomputable def etaInf (θ : L) (m : ℕ) : AtInf L := toInf ((Ring.inverse (tE K L)) ^ m * θ)
 
-lemma zMap_reflect' [FaithfulSMul K[X] L] (N : ℕ) (f : K[X]) (hf : f.natDegree ≤ N) :
-    zMap K L (reflect N f) = algebraMap K[X] L f * (tE K L)⁻¹ ^ N := by
-  rw [← zMap_reflect N f hf, inv_pow, mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ tE_ne_zero), mul_one]
+lemma zMap_reflect' [FaithfulSMul K[X] L] [NzUnit K L] (N : ℕ) (f : K[X]) (hf : f.natDegree ≤ N) :
+    zMap K L (reflect N f) = algebraMap K[X] L f * (Ring.inverse (tE K L)) ^ N := by
+  rw [← zMap_reflect N f hf, mul_assoc, ← mul_pow, Ring.mul_inverse_cancel _ tE_isUnit, one_pow,
+    mul_one]
 
 variable {fs : Row α} (S : Setup M θ k fs)
 
@@ -91,13 +94,13 @@ include F S in
 theorem setupInf : Setup M (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) where
   hfs j hj := by rw [infFs, rsem_mkRow]; simp [show ¬j < k + 1 by omega]
   hθ := by
-    have := faithful_of_tower (K := K) (L := L) F
+    have := nzUnit_of_tower (K := K) (L := L) F
     set m := mInf fs
-    show ((tE K L)⁻¹ ^ m * θ) ^ (k + 1) = -∑ j ∈ Finset.range (k + 1),
-      zMap K L (rsem M (infFs O (k + 1) fs) j) * ((tE K L)⁻¹ ^ m * θ) ^ j
+    show ((Ring.inverse (tE K L)) ^ m * θ) ^ (k + 1) = -∑ j ∈ Finset.range (k + 1),
+      zMap K L (rsem M (infFs O (k + 1) fs) j) * ((Ring.inverse (tE K L)) ^ m * θ) ^ j
     have key : ∀ j ∈ Finset.range (k + 1), zMap K L (rsem M (infFs O (k + 1) fs) j) *
-        ((tE K L)⁻¹ ^ m * θ) ^ j =
-        (tE K L)⁻¹ ^ (m * (k + 1)) * (algebraMap K[X] L (rsem M fs j) * θ ^ j) := by
+        ((Ring.inverse (tE K L)) ^ m * θ) ^ j =
+        (Ring.inverse (tE K L)) ^ (m * (k + 1)) * (algebraMap K[X] L (rsem M fs j) * θ ^ j) := by
       intro j hj
       have hj := Finset.mem_range.1 hj
       rw [rsem_infFs M _ fs hj, zMap_reflect' _ _
@@ -112,14 +115,14 @@ theorem setupInf : Setup M (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) where
     have hz : (tE K F)⁻¹ ≠ 0 := inv_ne_zero tE_ne_zero
     have h1 := hF.units_smul fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mInf fs * j)) (pow_ne_zero _ hz)
     have h2 : ((fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mInf fs * j)) (pow_ne_zero _ hz)) •
-        fun j : Fin (k + 1) ↦ θ ^ (j : ℕ)) = fun j : Fin (k + 1) ↦ ((tE K L)⁻¹ ^ mInf fs * θ) ^ (j : ℕ) := by
+        fun j : Fin (k + 1) ↦ θ ^ (j : ℕ)) = fun j : Fin (k + 1) ↦ ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ (j : ℕ) := by
       funext j
-      rw [Pi.smul_apply', Units.smul_def, Units.val_mk0, Algebra.smul_def, map_pow, map_inv₀, tE_tower, mul_pow, pow_mul]
+      rw [Pi.smul_apply', Units.smul_def, Units.val_mk0, Algebra.smul_def, map_pow, tE_inv_tower, mul_pow, pow_mul]
     rw [h2] at h1
     have h3 : LinearIndependent (AtInf F) (fun j : Fin (k + 1) ↦ (etaInf K θ (mInf fs)) ^ (j : ℕ)) := h1
     exact h3.restrict_scalars' K[X]
 
-variable [FaithfulSMul K[X] L]
+variable [NzUnit K L]
 
 include S in
 lemma span_inf (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ))) :
@@ -137,9 +140,9 @@ lemma span_inf (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) �
     have hmem : (etaInf K θ (mInf fs)) ^ (i : ℕ) ∈ P := Submodule.subset_span ⟨i, rfl⟩
     have := P.smul_mem (show AtInf F from tE K F ^ (mInf fs * i)) hmem
     convert this using 1
-    show toInf (θ ^ (i : ℕ)) = toInf ((tE K F ^ (mInf fs * i)) • ((tE K L)⁻¹ ^ mInf fs * θ) ^ (i : ℕ))
+    show toInf (θ ^ (i : ℕ)) = toInf ((tE K F ^ (mInf fs * i)) • ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ (i : ℕ))
     congr 1
-    rw [Algebra.smul_def, map_pow, tE_tower, mul_pow, ← pow_mul, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ tE_ne_zero,
+    rw [Algebra.smul_def, map_pow, tE_tower, mul_pow, ← pow_mul, ← mul_assoc, ← mul_pow, Ring.mul_inverse_cancel _ tE_isUnit,
       one_pow, one_mul]
   | zero => exact P.zero_mem
   | add y z _ _ hy hz => exact P.add_mem hy hz
@@ -152,6 +155,7 @@ include S in
 theorem infBasis_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ))) :
     ∃ o, infBasis O (k + 1) fs = some o ∧ ∃ Ob : Subalgebra K[X] (AtInf L),
       Inv M (etaInf K θ (mInf fs)) k o Ob ∧ PMax Ob X := by
+  have := nzUnit_of_tower (K := K) (L := L) F
   have S' := setupInf M F S
   have hsp' := span_inf M F S hsp
   have hD := disc_ne_zero (AtInf F) S' hsp'

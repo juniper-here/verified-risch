@@ -57,9 +57,9 @@ lemma wv_idLat (I : Idl α) (i : ℕ) :
     intro c
     rw [ev_mkRow_ent, ev_lcomb, coe_eltSum, Finset.mul_sum, G.length]
     refine Finset.sum_congr rfl fun m _ ↦ ?_
-    rw [wv]
+    rw [wv_eq_inv]
     field_simp
-  rw [wv, fsem_apply, idLat]
+  rw [wv_eq_inv, fsem_apply, idLat]
   dsimp only
   rw [toPoly_mul, map_mul, List.getD_eq_getElem?_getD, List.getElem?_map,
     List.getD_eq_getElem?_getD]

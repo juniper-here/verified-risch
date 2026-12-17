@@ -70,8 +70,9 @@ lemma zInf_deriv (hw : w.natDegree ≤ 1) : (zMap K L X)′ =
     rw [tE, hD, implicitDeriv_X]
     conv_lhs => rw [eq_X_add_C_of_natDegree_le_one hw]
     rw [map_add, map_mul]
-  rw [zMap_X, Derivation.leibniz_inv, htd, map_neg, map_add, map_mul, zMap_C, zMap_C, zMap_X,
+  rw [zMap_X, Ring.inverse_eq_inv', Derivation.leibniz_inv, htd, map_neg, map_add, map_mul, zMap_C, zMap_C, zMap_X,
     smul_eq_mul]
+  simp only [Ring.inverse_eq_inv']
   field_simp
 
 end VerifiedRisch.R2

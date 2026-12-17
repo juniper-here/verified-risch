@@ -41,7 +41,7 @@ lemma vecMul_infRing_iff {n : ℕ} (B : Matrix (Fin n) (Fin n) K[X]) (hB : B.det
   · intro h j
     exact Subring.sum_mem _ fun i _ ↦ Subring.mul_mem _ (h i) (zMap_mem_infRing _)
 
-variable {L : Type*} [Field L] [Algebra K[X] L] [Algebra F L] [IsScalarTower K[X] F L]
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [NzUnit K L] [Algebra F L] [IsScalarTower K[X] F L]
 
 /-- **Trager's normality criterion at infinity**, for any predicate `Q` (integral at infinity, or
 in a lattice at infinity) that holds on `Σ c_j v_j` exactly when no `c_j` has a pole there. -/

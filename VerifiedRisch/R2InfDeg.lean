@@ -19,7 +19,8 @@ variable {K : Type*} [Field K] {E : Type*} [Field E] [Algebra K[X] E] [FaithfulS
 
 lemma zMap_mul_tE_pow (N : ℕ) (f : K[X]) (hf : f.natDegree ≤ N) :
     zMap K E f * tE K E ^ N = algebraMap K[X] E (reflect N f) := by
-  rw [← reflect_zMap N f hf, mul_assoc, ← mul_pow, inv_mul_cancel₀ tE_ne_zero, one_pow, mul_one]
+  rw [← reflect_zMap N f hf, mul_assoc, ← mul_pow, Ring.inverse_mul_cancel _ tE_isUnit, one_pow,
+    mul_one]
 
 lemma tE_pow_not_mem {n : ℕ} (hn : 0 < n) : tE K E ^ n ∉ infRing K E := by
   rintro ⟨a, b, hb, h⟩
@@ -44,7 +45,7 @@ lemma tE_zpow_mem_infRing_iff (m : ℤ) : tE K E ^ m ∈ infRing K E ↔ m ≤ 0
     exact tE_pow_not_mem (n := n) (by omega) (by simpa using h)
   · intro hm
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, m = -n := ⟨(-m).toNat, by omega⟩
-    rw [zpow_neg, zpow_natCast, ← inv_pow, ← zMap_X]
+    rw [zpow_neg, zpow_natCast, ← inv_pow, ← Ring.inverse_eq_inv', ← zMap_X]
     exact (infRing K E).pow_mem (zMap_mem_infRing X) n
 
 /-- **A polynomial times `t^(-e)` has no pole at infinity** exactly when it is `0` or has degree

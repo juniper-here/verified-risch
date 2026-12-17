@@ -67,7 +67,8 @@ lemma rsem_infFs (n : ℕ) (fs : Row α) {j : ℕ} (hj : j < n) :
 
 section Curve
 
-variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L} {k : ℕ}
+variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K[X] L] {θ : L}
+  {k : ℕ}
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L]
 
@@ -115,9 +116,11 @@ theorem setupInf : Setup M (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) where
     have hz : (tE K F)⁻¹ ≠ 0 := inv_ne_zero tE_ne_zero
     have h1 := hF.units_smul fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mInf fs * j)) (pow_ne_zero _ hz)
     have h2 : ((fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mInf fs * j)) (pow_ne_zero _ hz)) •
-        fun j : Fin (k + 1) ↦ θ ^ (j : ℕ)) = fun j : Fin (k + 1) ↦ ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ (j : ℕ) := by
+        fun j : Fin (k + 1) ↦ θ ^ (j : ℕ)) = fun j : Fin (k + 1) ↦ ((Ring.inverse
+            (tE K L)) ^ mInf fs * θ) ^ (j : ℕ) := by
       funext j
-      rw [Pi.smul_apply', Units.smul_def, Units.val_mk0, Algebra.smul_def, map_pow, tE_inv_tower, mul_pow, pow_mul]
+      rw [Pi.smul_apply', Units.smul_def, Units.val_mk0, Algebra.smul_def, map_pow, tE_inv_tower,
+          mul_pow, pow_mul]
     rw [h2] at h1
     have h3 : LinearIndependent (AtInf F) (fun j : Fin (k + 1) ↦ (etaInf K θ (mInf fs)) ^ (j : ℕ)) := h1
     exact h3.restrict_scalars' K[X]
@@ -140,9 +143,11 @@ lemma span_inf (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) �
     have hmem : (etaInf K θ (mInf fs)) ^ (i : ℕ) ∈ P := Submodule.subset_span ⟨i, rfl⟩
     have := P.smul_mem (show AtInf F from tE K F ^ (mInf fs * i)) hmem
     convert this using 1
-    show toInf (θ ^ (i : ℕ)) = toInf ((tE K F ^ (mInf fs * i)) • ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ (i : ℕ))
+    show toInf (θ ^ (i : ℕ)) =
+      toInf ((tE K F ^ (mInf fs * i)) • ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ (i : ℕ))
     congr 1
-    rw [Algebra.smul_def, map_pow, tE_tower, mul_pow, ← pow_mul, ← mul_assoc, ← mul_pow, Ring.mul_inverse_cancel _ tE_isUnit,
+    rw [Algebra.smul_def, map_pow, tE_tower, mul_pow, ← pow_mul, ← mul_assoc, ← mul_pow,
+        Ring.mul_inverse_cancel _ tE_isUnit,
       one_pow, one_mul]
   | zero => exact P.zero_mem
   | add y z _ _ hy hz => exact P.add_mem hy hz

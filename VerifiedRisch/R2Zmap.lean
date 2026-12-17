@@ -25,7 +25,8 @@ variable (K : Type*) [Field K] (E : Type*) [CommRing E] [Algebra K[X] E]
 noncomputable def tE : E := algebraMap K[X] E X
 
 /-- `K[X] → E`, `X ↦ 1/t`. -/
-noncomputable def zMap : K[X] →+* E := eval₂RingHom ((algebraMap K[X] E).comp C) (Ring.inverse (tE K E))
+noncomputable def zMap : K[X] →+* E := eval₂RingHom ((algebraMap K[X] E).comp C) (Ring.inverse
+    (tE K E))
 
 /-- `f` has no pole at infinity: `f = a(1/t)/b(1/t)` with `b(0) ≠ 0`. -/
 def InfInt (f : E) : Prop := ∃ a b : K[X], b.coeff 0 ≠ 0 ∧ f * zMap K E b = zMap K E a

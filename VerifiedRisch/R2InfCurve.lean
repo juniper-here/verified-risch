@@ -49,12 +49,16 @@ def constR (exp : Bool) (η : α) (fs : Row α) (o : Ord α) (e : List ℤ) :
 
 variable {β : Type*} (Pi : RischOps β) (O : COps (GFrac β))
 
+/-- A fraction with a zero denominator (which denotes `0`) becomes `0 / 1`. -/
+def fixDen (x : GFrac β) : GFrac β := if GPoly.isZero Pi.O x.2 then ([], [Pi.O.one]) else x
+
 /-- `Σ uₖ Zᵏ` as an element of the curve `θ = L Z`: `(D, [cₖ])` for `(1/D) Σ cₖ θᵏ`. -/
 def toInner (L : GPoly β) (u : List (GFrac β)) : El β :=
-  let ds := (List.range n).map fun k ↦ GPoly.mul Pi.O (u.getD k O.zero).2 (gpow Pi.O L k)
+  let ds := (List.range n).map fun k ↦
+    GPoly.mul Pi.O (fixDen Pi (u.getD k O.zero)).2 (gpow Pi.O L k)
   let D := ds.foldl (lcmP Pi.O) [Pi.O.one]
   (D, (List.range n).map fun k ↦
-    GPoly.mul Pi.O (u.getD k O.zero).1 (GPoly.div Pi.O D (ds.getD k [Pi.O.one])))
+    GPoly.mul Pi.O (fixDen Pi (u.getD k O.zero)).1 (GPoly.div Pi.O D (ds.getD k [Pi.O.one])))
 
 /-- The coordinates `uₖ` (`Σ uₖ Zᵏ`) of `(1/d) Σ cₖ θᵏ`, `θ = L Z`. -/
 def ofInner (L : GPoly β) (z : El β) : List (GFrac β) :=
@@ -91,9 +95,11 @@ structure Inner (β : Type*) where
 def inner (c : List (List (List (GFrac β)))) (cands : List (List (GFrac β))) (M : ℕ) :
     Option (Inner β) := do
   let (v, m) ← primEltC n O c cands M
-  let L := (List.range n).foldl (fun l i ↦ lcmP Pi.O l (m.getD i O.zero).2) [Pi.O.one]
+  let L := (List.range n).foldl (fun l i ↦ lcmP Pi.O l (fixDen Pi (m.getD i O.zero)).2)
+    [Pi.O.one]
   let fs := (List.range n).map fun i ↦ GPoly.trim Pi.O (GPoly.mul Pi.O (GPoly.mul Pi.O
-    (m.getD i O.zero).1 (GPoly.div Pi.O L (m.getD i O.zero).2)) (gpow Pi.O L (n - i - 1)))
+    (fixDen Pi (m.getD i O.zero)).1 (GPoly.div Pi.O L (fixDen Pi (m.getD i O.zero)).2))
+    (gpow Pi.O L (n - i - 1)))
   let (o, e) ← normBasis Pi.O n fs
   pure ⟨v, L, fs, o, e⟩
 

@@ -115,7 +115,9 @@ lemma mk_eq_toR {y : oInf K L} {c : Fin n → F} (hc : ∀ i, c i ∈ infRing K 
   have h := hcg i
   generalize infVal K (c i) = a at h ⊢
   rw [h]
-  rw [map_add, map_mul, map_inv₀, tE_tower, ← algebraMap_C_eq (K := K) (F := F) (L := L), zMap_X]
+  rw [map_add, map_mul, map_inv₀, tE_tower, ← algebraMap_C_eq (K := K) (F := F) (L := L),
+    zMap_X,
+    Ring.inverse_eq_inv']
   ring
 
 lemma toR_surjective : Function.Surjective N.toR := by
@@ -138,7 +140,7 @@ lemma toR_injective : Function.Injective N.toR := by
     simp only [algebraMap_C_eq (K := K) (F := F) (L := L)]
     rw [← this]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_mul, map_inv₀, tE_tower, zMap_X]; ring
+    rw [map_mul, map_inv₀, tE_tower, zMap_X, Ring.inverse_eq_inv']; ring
   have h2 := congrFun (N.coords_unique h1)
   funext i
   by_contra hne

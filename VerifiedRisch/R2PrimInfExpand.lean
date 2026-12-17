@@ -61,7 +61,7 @@ omit [Differential K] [Differential L] in
 lemma toInf_alg (N : ℕ) (p : K[X]) (hp : p.natDegree ≤ N) :
     toInf (alg p) = algI (reflect N p) * (algI X)⁻¹ ^ N := by
   show alg p = zMap K L (reflect N p) * (zMap K L X)⁻¹ ^ N
-  rw [zMap_X, inv_inv, zMap_reflect N p hp]
+  rw [zMap_X, Ring.inverse_eq_inv', inv_inv, zMap_reflect N p hp]
 
 omit [Differential K] [Differential L] in
 /-- **The proper part of `fa/fq` at infinity is `a z + O(z²)`.** -/
@@ -92,7 +92,7 @@ lemma val_proper_sub (v : HeightOneSpectrum BI) (hv : AtZ v) {fa fq : K[X]} (hfq
     rw [X_dvd_iff, coeff_sub, coeff_C_mul, hRr0, hFr0, mul_one, sub_self]
   have hz0 : algI X ≠ 0 := by
     show zMap K L X ≠ 0
-    rw [zMap_X]; exact inv_ne_zero tE_ne_zero
+    rw [zMap_X, Ring.inverse_eq_inv']; exact inv_ne_zero tE_ne_zero
   have hFv := val_algI_unit v hv (q := Fr) (by rw [hFr0]; exact one_ne_zero)
   have hF0 : algI Fr ≠ 0 := fun h ↦ by rw [h, map_zero] at hFv; exact zero_ne_one hFv
   have he : toInf (alg R / alg fq) - algI (C (coefM1Inf K fa fq) * X) =
@@ -115,7 +115,7 @@ lemma val_proper_sub (v : HeightOneSpectrum BI) (hv : AtZ v) {fa fq : K[X]} (hfq
 omit [Differential K] [Differential L] in
 lemma algI_X_ne_zero : algI X ≠ 0 := by
   show zMap K L X ≠ 0
-  rw [zMap_X]; exact inv_ne_zero tE_ne_zero
+  rw [zMap_X, Ring.inverse_eq_inv']; exact inv_ne_zero tE_ne_zero
 
 omit [Differential K] [Differential L] in
 lemma val_X_lt_one (v : HeightOneSpectrum BI) (hv : AtZ v) :

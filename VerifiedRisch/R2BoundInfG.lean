@@ -60,7 +60,8 @@ lemma intInf_esem (o : Ord α) (es : List ℤ)
   have hi' := Finset.mem_range.1 hi
   set e := es.getD i 0
   have key : tE K L ^ (-((w : ℤ) + e + d)) * tE K L ^ d * tE K L ^ e = zMap K L X ^ w := by
-    rw [zMap_X, ← zpow_natCast (tE K L) d, ← zpow_add₀ h0, ← zpow_add₀ h0, inv_pow,
+    rw [zMap_X, Ring.inverse_eq_inv', ← zpow_natCast (tE K L) d, ← zpow_add₀ h0,
+      ← zpow_add₀ h0, inv_pow,
       ← zpow_natCast, ← zpow_neg]
     congr 1; ring
   have heq : zMap K L X ^ w * (alg (rsem M q.2 i) / alg (tp q.1) * wv M θ k o i) =
@@ -104,7 +105,8 @@ lemma intInf_rhs (o : Ord α) (es : List ℤ)
 /-- `t^{-d} Q` has no pole at infinity for `deg Q ≤ d`. -/
 lemma zpow_mul_mem_infRing (Q : K[X]) :
     zMap K L X ^ Q.natDegree * alg Q ∈ infRing K L := by
-  rw [← zMap_reflect Q.natDegree Q le_rfl, zMap_X, mul_comm, mul_assoc, ← mul_pow,
+  rw [← zMap_reflect Q.natDegree Q le_rfl, zMap_X, Ring.inverse_eq_inv', mul_comm,
+    mul_assoc, ← mul_pow,
     mul_inv_cancel₀ tE_ne_zero, one_pow, mul_one]
   exact zMap_mem_infRing _
 
@@ -123,8 +125,9 @@ lemma degLe_of_intInf (F : Type*) [Field F] [Algebra K[X] F] [Algebra F L]
     rw [Finset.mul_sum, ← Fin.sum_univ_eq_sum_range (fun i ↦ zMap K L X ^ D * (alg (y i) *
       wv M θ k o i))]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_mul, map_zpow₀, tE_tower, ← IsScalarTower.algebraMap_apply, zMap_X, zpow_neg,
-      zpow_natCast, inv_pow]
+    rw [map_mul, map_zpow₀, tE_tower, ← IsScalarTower.algebraMap_apply,
+      zMap_X, Ring.inverse_eq_inv',
+      zpow_neg, zpow_natCast, inv_pow]
     ring)
   intro i hi
   have := hs ⟨i, hi⟩

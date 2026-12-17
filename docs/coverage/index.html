@@ -204,7 +204,7 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}
   </div>
   <div class="sub">
     <h3>How far to trust the tool statuses</h3>
-    <p class="small">Statuses are as of 14 December 2026. RTB is RischTragerBronstein at commit <code>abeb546</code>; its headline theorems build with standard axioms only. A first review of the statements (docs/RTB_SPEC_REVIEW.md) found that the headline theorems verify the yes/no answer (antiderivatives are verified on some separate routes), and that the tower and curve theorems hold for any field realizing the tower, while the step from a typed formula to that field is not proved. RTB's marks for the inner steps of the differential-equation solver are inferred from the decision theorems that use them. Maxima, Mathematica and Maple are not assessed. Rubi is a rule-based integrator, not a decision procedure, and serves only as a source of test problems. SymPy is rated on <code>risch_integrate</code>, not on the heuristics its everyday <code>integrate()</code> also tries.</p>
+    <p class="small">The "Proved here" marks are as of 17 December 2026 (commit <code>8d0237b</code>); the other tools' statuses are as of 14 December 2026. RTB is RischTragerBronstein at commit <code>abeb546</code>; its headline theorems build with standard axioms only. A first review of the statements (docs/RTB_SPEC_REVIEW.md) found that the headline theorems verify the yes/no answer (antiderivatives are verified on some separate routes), and that the tower and curve theorems hold for any field realizing the tower, while the step from a typed formula to that field is not proved. RTB's marks for the inner steps of the differential-equation solver are inferred from the decision theorems that use them. Maxima, Mathematica and Maple are not assessed. Rubi is a rule-based integrator, not a decision procedure, and serves only as a source of test problems. SymPy is rated on <code>risch_integrate</code>, not on the heuristics its everyday <code>integrate()</code> also tries.</p>
   </div>
   </div>
   <div class="panel">
@@ -495,7 +495,7 @@ const LATER = [
 // Gaps for the minimal core, assuming RTB's code can be reused (docs/GAPS.md).
 // G3 and G7 sit on the later nodes.
 const GAPS = {
- "0": [["G3", "Link to the actual function: no theorem that the formula's function gives a model of RTB's hypotheses; parser unverified. Size L."]],
+ "0": [["G3", "Link to the actual function: no theorem that the formula's function gives a model of RTB's hypotheses. The parser is proved to read back what it prints (parse_print), not what a formula means. Size L."]],
  "1": [["G3", "The rewrites trig → exp(iu) and inverse trig → log are unverified code. Size L."]],
  "6": [["G6", "Several total theorems on overlapping classes, each returning a Bool; antiderivatives only on separate routes. Size M once the others are done."]],
  "2a": [["G5", "Tower reduction is proved only for some dependent nodes (exp(kb), roots of one radicand); a verified structure-theorem step for every input is missing. Size M."]],
@@ -535,6 +535,7 @@ const SIMPLE = {
 
 // What this repository proves so far, per step (Lean, checked by ./check.sh).
 const OURS = {
+ "0": ["p", "Formula syntax, tokenizer and precedence parser, proved to read back every printed formula (parse_print). What a formula means as a function is milestone 3."],
  "2": ["v", "Milestone 1's class (InClass): ℚ(x), ℚ(θ)(x) or an absolutely irreducible curve over ℚ(θ)(x) at the bottom, then any number of genuine exp and log levels (Level.ext?, Level.curve?). Roots above an exp or log are milestone 2."],
  "2a": ["p", "Decided, both directions: a new log or exp is a genuine level iff the Risch equation or log-derivative test one level down says so (newLevelOk_iff, Level.ext?). Rewriting a refused log or exp is not written yet."],
  "2b": ["v", "ℚ or one number field ℚ(θ), its minimal polynomial certified irreducible (RTB's Kronecker factorization). Fields needed for residues and branches are built during integration (RTB's extStep)."],
@@ -554,7 +555,7 @@ const OURS = {
  "A4": ["v", "Residues from the branches; the log witnesses are checked. Building them with proofs is the next step of milestone 2."],
  "A5": ["v", "Torsion witnesses are checked; for now the search finds them."],
  "A6": ["v", "As A5."],
- "A7": ["p", "Milestone 2. Done: an integral basis over K[t] that is normal at infinity, computed with gcds only (Trager's Round 2 at the discriminant and at 1/t, then a row reduction), proved to always return a basis of the integral closure (intBasisT_spec, normBasis_spec). Next: log and torsion witnesses on it, then Hermite reduction, residues and torsion over a function field, the RDE on a curve (docs/M2_PLAN.md, steps 5–8)."],
+ "A7": ["p", "Milestone 2. Done: an integral basis over K[t] that is normal at infinity, computed with gcds only (Trager's Round 2 at the discriminant and at 1/t, then a row reduction), proved to always return a basis of the integral closure (intBasisT_spec, normBasis_spec). The RDE on a curve over K(t) is proved complete with that basis at exp and log levels (rdeAuto_complete_nb); the degree bound at infinity at log levels is proved (intInf_prim). The certificates of RTB's torsion test are computed and pass its checks: the integral basis, the places of the residue divisor (PlCert.cert_check), and the data at a prime, found by a search proved sound, complete and halting (baseSearch_complete, baseSearch_halts). The field loop also adjoins a primitive N-th root of unity (extLoopN_valid), and irreducibility of the curve carries over to algebraic constants (irreducible_map_of_constants). Hermite reduction and residues are written and checked on examples. One open hypothesis remains (Abhyankar, at infinity); 0 declarations assume it. Next: the oracle at infinity (residue algebra, ramification), halting of the root-of-unity loop, the torsion decision, then the milestone theorem for curves over exp and log levels (docs/M2_PLAN.md, steps 5–8)."],
  "4": ["v", "Only in parametric form (prdeKt_spec): sound and complete over K(t) when K(t) has no new constants. On a curve over ℚ(θ)(x): solved over the algebraic closure, then brought down (prdeCurve), with a residue bound now computed by the proved field-extension loop (brBound)."],
  "4a": ["v", "Not a separate step: the coefficient is put in lowest terms."],
  "4b": ["v", "Denominator bound (den_prim, den_exp), from RTB's sys_den_bound and the indicial norm."],

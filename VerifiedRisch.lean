@@ -396,3 +396,4 @@ import VerifiedRisch.R2RbarDeriv
 import VerifiedRisch.R2RbarMat
 import VerifiedRisch.R2RbarRes
 import VerifiedRisch.R2RbarTableG
+import VerifiedRisch.R2ResAlg

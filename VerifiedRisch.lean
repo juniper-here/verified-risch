@@ -417,3 +417,4 @@ import VerifiedRisch.R2AbhOrbit
 import VerifiedRisch.R2AbhExpand
 import VerifiedRisch.LcmUpTo
 import VerifiedRisch.PuiseuxLcm
+import VerifiedRisch.R2DivGE

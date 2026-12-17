@@ -24,7 +24,8 @@ multiple of every ramification index, e.g. `lcm(1, …, n)`):
 
 The derivation on the `s`-curve: `D(c) = c^∂ + s′ ∂ₛc` for `c ∈ K[s]`, with `s′ = (η/E) s` or
 `(η/E) s^(1−E)`; `elDerivM` computes `m D(a)` for `m = 1` or `s^(E−1)`, which is polynomial.
-No proofs yet.
+`R2RamSpec.ramPrde_spec`: in coordinates (the embedding and the level derivation as hypotheses,
+`RamFacts`), `ramPrde` meets the oracle specification. No other proofs yet.
 -/
 
 namespace VerifiedRisch.R2
@@ -89,41 +90,55 @@ def derivLevels (oS : Ord α) (eS : List ℤ) (E : ℕ) (m : GPoly α) (dP : GPo
     let lv := levels O n oS eS E (GPoly.mul O d.1 m, d.2)
     (List.range n).map fun l ↦ (List.range E).map fun k ↦ lv.getD (k * n + l) O.zero
 
+/-- One row of the elimination: reduce `r` by the earlier pivot rows, and if some column
+`< N` is left, add it (normalized) with that column as pivot. -/
+def pivStep (N : ℕ) (acc : List (ℕ × List α)) (r : List α) : List (ℕ × List α) :=
+  let r' := acc.foldl (fun r p ↦ fAdd O r (fSmul O (O.neg (r.getD p.1 O.zero)) p.2)) r
+  match (List.range N).find? (fun a ↦ !O.isZero (r'.getD a O.zero)) with
+  | none => acc
+  | some a => acc ++ [(a, fSmul O (O.inv (r'.getD a O.zero)) r')]
+
 /-- The pivot columns of `rows` (`N` columns), by Gaussian elimination. -/
 def pivots (rows : List (List α)) (N : ℕ) : List ℕ :=
-  (rows.foldl (fun (acc : List (ℕ × List α)) r ↦
-    let r' := acc.foldl (fun r p ↦ fAdd O r (fSmul O (O.neg (r.getD p.1 O.zero)) p.2)) r
-    match (List.range N).find? (fun a ↦ !O.isZero (r'.getD a O.zero)) with
-    | none => acc
-    | some a => acc ++ [(a, fSmul O (O.inv (r'.getD a O.zero)) r')]) []).map (·.1)
+  (rows.foldl (pivStep O N) []).map (·.1)
 
 /-- `a` with `Σ aₖ Pₖ = u` (`P` invertible, Cramer's rule). -/
 def cramer (P : List (List α)) (u : List α) : List α :=
   let d := O.inv (detK O n P)
   (List.range n).map fun k ↦ O.mul (detK O n (P.set k u)) d
 
-/-- **The oracle for a residue algebra with nilpotents**: `prdeS` the oracle of `R̄ₛ`, `w1E`
-the shift `s′/s` per level (`η/E` or `0`), `iota` the embedding, `C` the derivation's levels. -/
-def ramPrde (prdeS : α → List (List α) → List (List α) × List (List α)) (E : ℕ) (w1E : α)
-    (iota : List (List α)) (C : List (List (List α))) (f : α) (hs : List (List α)) :
-    List (List α) × List (List α) :=
-  let N := n * E
-  let k0 := hs.length
-  let Hs := hs.map fun h ↦ (List.range N).map fun a ↦
+/-- `Hs`: the right-hand sides `Σ hₚ ι` as vectors of the `n E` coordinates. -/
+def ramHs (E : ℕ) (iota hs : List (List α)) : List (List α) :=
+  hs.map fun h ↦ (List.range (n * E)).map fun a ↦
     sumA O (fun i ↦ O.mul (h.getD i O.zero) ((iota.getD i []).getD a O.zero)) n
-  let step (st : List (List α) × List (List α)) (k : ℕ) : List (List α) × List (List α) :=
-    let Xs := st.1
-    let np := Xs.length
-    let rhs := (List.range np).map fun π ↦ (List.range n).map fun l ↦
-      O.add (if π < k0 then (Hs.getD π []).getD (k * n + l) O.zero else O.zero)
-        (O.neg (sumA O (fun lv ↦ if lv < k then sumA O (fun j ↦
-          O.mul ((Xs.getD π []).getD (lv * n + j) O.zero)
-            (((C.getD j []).getD l []).getD (k - lv) O.zero)) n else O.zero) E))
-    let r := prdeS (O.add f (O.neg (O.mul (O.natCast k) w1E))) rhs
-    (Xs ++ r.1.map (fun b ↦ (List.range N).map fun a ↦
-        if a / n = k then b.getD (a % n) O.zero else O.zero),
-      st.2 ++ r.2.map (·.take (np + r.1.length)))
-  let st := (List.range E).foldl step (List.replicate k0 (List.replicate N O.zero), [])
+
+/-- The right-hand sides of level `k` for each solution found so far (`Xs`): the level `k` of
+`Σ hₚ ι` (for the first `k0` slots), minus what the levels `< k` of `Xs` give. -/
+def ramRhs (C : List (List (List α))) (Hs : List (List α)) (k0 E : ℕ) (Xs : List (List α))
+    (k : ℕ) : List (List α) :=
+  (List.range Xs.length).map fun π ↦ (List.range n).map fun l ↦
+    O.add (if π < k0 then (Hs.getD π []).getD (k * n + l) O.zero else O.zero)
+      (O.neg (sumA O (fun lv ↦ if lv < k then sumA O (fun j ↦
+        O.mul ((Xs.getD π []).getD (lv * n + j) O.zero)
+          (((C.getD j []).getD l []).getD (k - lv) O.zero)) n else O.zero) E))
+
+/-- A solution of level `k` as a vector of `N` coordinates. -/
+def ramNew (N k : ℕ) (b : List α) : List α :=
+  (List.range N).map fun a ↦ if a / n = k then b.getD (a % n) O.zero else O.zero
+
+/-- **Level `k`** of the triangular solve: the state is the solutions found so far (vectors of
+`N = n E` coordinates, the first `k0` are the unused slots of the parameters `πₚ`) and the
+conditions; `prdeS` solves level `k` with `f − k w1E`. -/
+def ramStep (prdeS : α → List (List α) → List (List α) × List (List α)) (N : ℕ) (w1E : α)
+    (C : List (List (List α))) (f : α) (Hs : List (List α)) (k0 E : ℕ)
+    (st : List (List α) × List (List α)) (k : ℕ) : List (List α) × List (List α) :=
+  let r := prdeS (O.add f (O.neg (O.mul (O.natCast k) w1E))) (ramRhs O n C Hs k0 E st.1 k)
+  (st.1 ++ r.1.map (ramNew O n N k), st.2 ++ r.2.map (·.take (st.1.length + r.1.length)))
+
+/-- The result: the solutions in `R̄`-coordinates by Cramer's rule on the pivot columns, and the
+conditions that the coordinates off the pivots follow. -/
+def ramFinal (N : ℕ) (iota : List (List α)) (k0 : ℕ) (st : List (List α) × List (List α)) :
+    List (List α) × List (List α) :=
   let P := pivots O iota N
   let iP := iota.map fun row ↦ P.map fun a ↦ row.getD a O.zero
   let vOf : List α → List α := fun X ↦ cramer O n iP (P.map fun a ↦ X.getD a O.zero)
@@ -131,6 +146,15 @@ def ramPrde (prdeS : α → List (List α) → List (List α) × List (List α))
     st.2 ++ ((List.range N).filter (· ∉ P)).map fun a ↦ st.1.map fun X ↦
       O.add (X.getD a O.zero) (O.neg (sumA O (fun i ↦
         O.mul ((vOf X).getD i O.zero) ((iota.getD i []).getD a O.zero)) n)))
+
+/-- **The oracle for a residue algebra with nilpotents**: `prdeS` the oracle of `R̄ₛ`, `w1E`
+the shift `s′/s` per level (`η/E` or `0`), `iota` the embedding, `C` the derivation's levels. -/
+def ramPrde (prdeS : α → List (List α) → List (List α) × List (List α)) (E : ℕ) (w1E : α)
+    (iota : List (List α)) (C : List (List (List α))) (f : α) (hs : List (List α)) :
+    List (List α) × List (List α) :=
+  ramFinal O n (n * E) iota hs.length
+    ((List.range E).foldl (ramStep O n prdeS (n * E) w1E C f (ramHs O n E iota hs) hs.length E)
+      (List.replicate hs.length (List.replicate (n * E) O.zero), []))
 
 /-- The data of the `s`-curve: its basis normal at infinity, `R̄`'s embedding, the derivation's
 levels and the shift, for `t′ = η t` (`exp`) or `η`. -/

@@ -55,6 +55,13 @@ lemma alg_g0 (c : K) :
   have h2 : (zMap K 𝔹 X * tE K 𝔹) ^ (E - 1) = 1 := by rw [h1, one_pow]
   linear_combination (-G) * h2 + zMap K 𝔹 X ^ (E - 1) * e1
 
+lemma prim_cmp (hsep : (sPoly K k E P).Separable) (c : K) :
+    IntInf K 𝔹 (algebraMap (RatFunc K) 𝔹 (algebraMap K[X] (RatFunc K) (C c) /
+      algebraMap K[X] (RatFunc K) (X ^ (E - 1)) - algebraMap K[X] (RatFunc K) (C c))) := by
+  let _ := SB.diff (0 : RatFunc K) hsep
+  rw [map_sub, alg_g0, ← IsScalarTower.algebraMap_apply]
+  exact sub_mem (mul_mem (const_mem c) (pow_mem eps_mem _)) (const_mem c)
+
 /-- `prim`: `g = c / s^(E−1)`. -/
 theorem derivData_prim (hE : 0 < E) (hsep : (sPoly K k E P).Separable) (c : K) :
     letI := SB.diff (algebraMap K[X] (RatFunc K) (C c) /

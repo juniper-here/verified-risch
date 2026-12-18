@@ -174,7 +174,8 @@ lemma sEv_fYRow (hfs : rsem M fs ∈ supp (k + 1)) :
 
 end FY
 
-lemma SB.aeval_derivative_sPoly {p : ℕ → K[X]} : aeval (SB.Y : SB K k E p) (derivative (sPoly K k E p)) =
+lemma SB.aeval_derivative_sPoly {p : ℕ → K[X]} :
+    aeval (SB.Y : SB K k E p) (derivative (sPoly K k E p)) =
     ∑ j ∈ Finset.range (k + 1), algebraMap K[X] (SB K k E p) (expand K E (p j)) *
       ((j : SB K k E p) * SB.Y ^ (j - 1)) + ((k + 1 : ℕ) : SB K k E p) * SB.Y ^ k := by
   have hd : derivative (sPoly K k E p) = C ((k + 1 : ℕ) : RatFunc K) * X ^ k +

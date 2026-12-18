@@ -453,3 +453,8 @@ import VerifiedRisch.R2SLev0
 import VerifiedRisch.R2SCmp
 import VerifiedRisch.R2SIota
 import VerifiedRisch.R2SDvd
+import VerifiedRisch.R2SLevK
+import VerifiedRisch.R2SLevS
+import VerifiedRisch.R2SExp
+import VerifiedRisch.R2SDesc
+import VerifiedRisch.R2SEmb

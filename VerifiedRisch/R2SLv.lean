@@ -39,8 +39,8 @@ lemma crd_sum {ι : Type*} (s : Finset ι) (x : ι → B) (l : Fin n) :
 
 lemma crd_wt (j l : Fin n) : Ns.crd (Ns.wt j) l = if j = l then 1 else 0 := by
   classical
-  have h : Ns.wt j = ∑ i, algebraMap (RatFunc K) B ((Pi.single j (1 : RatFunc K) : Fin n → RatFunc K) i) *
-        Ns.wt i := by
+  have h : Ns.wt j = ∑ i, algebraMap (RatFunc K) B
+      ((Pi.single j (1 : RatFunc K) : Fin n → RatFunc K) i) * Ns.wt i := by
     simp [Pi.single_apply]
   rw [Ns.crd_eq h l]
   simp [Pi.single_apply, eq_comm]

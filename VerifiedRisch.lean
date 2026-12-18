@@ -469,3 +469,6 @@ import VerifiedRisch.R2SLevD
 import VerifiedRisch.R2SEmbD
 import VerifiedRisch.R2SLevAll
 import VerifiedRisch.R2SInter
+import VerifiedRisch.R2SDerivData
+import VerifiedRisch.R2SD0Inst
+import VerifiedRisch.R2SRep

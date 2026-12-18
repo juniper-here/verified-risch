@@ -135,4 +135,91 @@ lemma conv_tl (P : ℕ → ℕ → B) (hP : ∀ a b, P a b ∈ oInf K B) :
     refine Finset.sum_congr rfl fun a ha ↦ ?_
     rw [Nat.add_sub_cancel' (by have := Finset.mem_range.1 ha; omega)]
 
+/-- The cross term of the Leibniz rule, modulo `εᴱ`. -/
+lemma cross_deriv {w : K} (h : DerivData (B := B) E w) (Xc : ℕ → Fin n → K) :
+    ∃ t, Tl (K := K) E t ∧ ∑ l, ∑ k ∈ Finset.range E,
+        algebraMap K[X] B (C (Xc k l)) * zMap K B (X ^ k) * (Ns.wt l)′ =
+      ∑ j, ∑ k ∈ Finset.range E, algebraMap K[X] B (C (∑ a ∈ Finset.range (k + 1),
+        ∑ l, Xc a l * lvl Ns (Ns.wt l)′ (k - a) j)) * zMap K B (X ^ k) * Ns.wt j + t := by
+  choose zl hzl hwl using fun l : Fin n ↦ lvl_decomp Ns (h.hD _ (Ns.wt_mem l)) E
+  set cc : Fin n → ℕ → Fin n → K := fun l m j ↦ lvl Ns (Ns.wt l)′ m j with hcc
+  set P : Fin n → ℕ → ℕ → B := fun j a b ↦
+    ∑ l, algebraMap K[X] B (C (Xc a l * cc l b j)) * Ns.wt j with hP
+  have hPm : ∀ j a b, P j a b ∈ oInf K B := fun j a b ↦
+    sum_mem fun l _ ↦ mul_mem (const_mem _) (Ns.wt_mem j)
+  choose uj huj hconv using fun j ↦ conv_tl (K := K) (E := E) (P j) (hPm j)
+  have h2 : ∀ l, ∀ k, algebraMap K[X] B (C (Xc k l)) * zMap K B (X ^ k) * (Ns.wt l)′ =
+      ∑ j, ∑ m ∈ Finset.range E, algebraMap K[X] B (C (Xc k l * cc l m j)) * Ns.wt j *
+        zMap K B (X ^ (k + m)) +
+        zMap K B (X ^ E) * (algebraMap K[X] B (C (Xc k l)) * zMap K B (X ^ k) * zl l) := by
+    intro l k
+    rw [hwl l, mul_add, Finset.mul_sum]
+    congr 1
+    · refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun m _ ↦ ?_
+      simp only [hcc, zMap_pow_B, pow_add, map_mul]
+      ring
+    · ring
+  have hQ : ∑ l, ∑ k ∈ Finset.range E, ∑ j, ∑ m ∈ Finset.range E,
+      algebraMap K[X] B (C (Xc k l * cc l m j)) * Ns.wt j * zMap K B (X ^ (k + m)) =
+      ∑ j, ∑ a ∈ Finset.range E, ∑ b ∈ Finset.range E, P j a b * zMap K B (X ^ (a + b)) := by
+    simp only [hP, Finset.sum_mul]
+    calc _ = ∑ l, ∑ j, ∑ k ∈ Finset.range E, ∑ m ∈ Finset.range E, _ :=
+          Finset.sum_congr rfl fun l _ ↦ Finset.sum_comm
+      _ = ∑ j, ∑ l, ∑ k ∈ Finset.range E, ∑ m ∈ Finset.range E, _ := Finset.sum_comm
+      _ = ∑ j, ∑ k ∈ Finset.range E, ∑ l, ∑ m ∈ Finset.range E, _ :=
+          Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm
+      _ = _ := Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦
+          Finset.sum_comm
+  refine ⟨∑ j, uj j + ∑ l, ∑ k ∈ Finset.range E, zMap K B (X ^ E) *
+      (algebraMap K[X] B (C (Xc k l)) * zMap K B (X ^ k) * zl l),
+    (Tl.sum _ fun j _ ↦ huj j).add (Tl.sum _ fun l _ ↦ Tl.sum _ fun k _ ↦
+      ⟨_, mul_mem (mul_mem (const_mem _) (by rw [zMap_pow_B]; exact pow_mem eps_mem _))
+        (hzl l), rfl⟩), ?_⟩
+  simp only [h2, Finset.sum_add_distrib]
+  rw [hQ]
+  have h3 : ∀ j, ∑ a ∈ Finset.range E, ∑ b ∈ Finset.range E, P j a b * zMap K B (X ^ (a + b)) =
+      ∑ k ∈ Finset.range E, algebraMap K[X] B (C (∑ a ∈ Finset.range (k + 1),
+        ∑ l, Xc a l * cc l (k - a) j)) * zMap K B (X ^ k) * Ns.wt j + uj j := fun j ↦ by
+    rw [hconv j]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    simp only [hP, map_sum, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring
+  simp only [h3, Finset.sum_add_distrib]
+  ring
+
+/-- **The levels of `x′`**: the level derivation of the levels of `x`. -/
+theorem lvl_deriv {w : K} (h : DerivData (B := B) E w) {x : B} (hx : x ∈ oInf K B) :
+    ∃ t, Tl (K := K) E t ∧ x′ = ∑ j, ∑ k ∈ Finset.range E,
+      algebraMap K[X] B (C ((lvl Ns x k j)′ - k * w * lvl Ns x k j +
+        ∑ a ∈ Finset.range (k + 1), ∑ l, lvl Ns x a l * lvl Ns (Ns.wt l)′ (k - a) j)) *
+        zMap K B (X ^ k) * Ns.wt j + t := by
+  obtain ⟨z, hz, hxd⟩ := lvl_decomp Ns hx E
+  choose u hu hat using fun (l : Fin n) (k : ℕ) ↦ deriv_atom (Ns := Ns) h (lvl Ns x k l) k l
+  obtain ⟨t2, ht2, hcr⟩ := cross_deriv (Ns := Ns) h (fun k l ↦ lvl Ns x k l)
+  have hx' : x′ = ∑ l, ∑ k ∈ Finset.range E,
+      (algebraMap K[X] B (C (lvl Ns x k l)) * zMap K B (X ^ k) * Ns.wt l)′ +
+        (zMap K B (X ^ E) * z)′ := by
+    conv_lhs => rw [hxd]
+    rw [map_add, map_sum]
+    simp only [map_sum]
+  refine ⟨∑ l, ∑ k ∈ Finset.range E, u l k + (zMap K B (X ^ E) * z)′ + t2,
+    ((Tl.sum _ fun l _ ↦ Tl.sum _ fun k _ ↦ hu l k).add (deriv_tail h hz)).add ht2, ?_⟩
+  rw [hx']
+  simp only [hat, Finset.sum_add_distrib]
+  rw [hcr]
+  simp only [map_add, add_mul, Finset.sum_add_distrib]
+  ring
+
+/-- **`lvl_deriv`** in coordinates. -/
+theorem lvl_deriv_spec {w : K} (h : DerivData (B := B) E w) {x : B} (hx : x ∈ oInf K B)
+    (k : ℕ) (hk : k < E) (l : Fin n) :
+    lvl Ns x′ k l = (lvl Ns x k l)′ - k * w * lvl Ns x k l +
+      ∑ a ∈ Finset.range (k + 1), ∑ j, lvl Ns x a j * lvl Ns (Ns.wt j)′ (k - a) l := by
+  obtain ⟨t, ⟨z, hz, rfl⟩, ht⟩ := lvl_deriv (Ns := Ns) h hx
+  exact lvl_of_decomp Ns hz E (fun k j ↦ (lvl Ns x k j)′ - k * w * lvl Ns x k j +
+    ∑ a ∈ Finset.range (k + 1), ∑ l, lvl Ns x a l * lvl Ns (Ns.wt l)′ (k - a) j) ht k hk l
+
 end VerifiedRisch.R2

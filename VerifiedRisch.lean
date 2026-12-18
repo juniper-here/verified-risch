@@ -450,3 +450,4 @@ import VerifiedRisch.R2SLevel0
 import VerifiedRisch.R2SDerivLin
 import VerifiedRisch.R2SD0
 import VerifiedRisch.R2SLev0
+import VerifiedRisch.R2SCmp

@@ -104,4 +104,95 @@ theorem levels0_spec {o : Ord α} (es : List ℤ) (E : ℕ) (hE : 0 < E)
     (pole_of_mem (F := F) (ent l q.2) q.1 _ hh hmem)]
   exact sem_valInf_div (E := F) M (ent l q.2) q.1 _ hh hmem
 
+lemma algF_tE_zpow (e : ℤ) : algebraMap F L (tE K F ^ e) =
+    if 0 ≤ e then tE K L ^ e.toNat else Ring.inverse (tE K L) ^ (-e).toNat := by
+  split_ifs with h
+  · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h
+    rw [zpow_natCast, map_pow, tE_tower]; simp
+  · obtain ⟨n, hn⟩ : ∃ n : ℕ, e = -(n : ℤ) := ⟨(-e).toNat, by omega⟩
+    subst hn
+    rw [zpow_neg, zpow_natCast, ← inv_pow, map_pow, tE_inv_tower]; simp
+
+/-- **`wTilde` denotes `w̃ᵢ`.** -/
+theorem esem_wTilde {o : Ord α} (es : List ℤ) (hs : ∀ r ∈ o.2, rsem M r ∈ supp (k + 1))
+    (hd : tp o.1 ≠ 0) (N : ND K F L (k + 1)) (hb : ∀ i : Fin (k + 1), N.b i = wv M θ k o i)
+    (he : ∀ i : Fin (k + 1), N.e i = es.getD i 0) (hl : o.2.length = k + 1) (j : Fin (k + 1)) :
+    ElOk M k (wTilde O o es j) ∧ esem M θ k (wTilde O o es j) = N.wt j := by
+  have hj : (j : ℕ) < o.2.length := by rw [hl]; exact j.2
+  have hr : rsem M (o.2.getD j []) ∈ supp (k + 1) :=
+    hs _ (by rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj)
+  have hmono : ∀ m : ℕ, tp (GPoly.monomial O m O.one) = X ^ m := fun m ↦ by
+    simp [M.sem_one]
+  have hwt : N.wt j = algebraMap F L (tE K F ^ es.getD j 0) * wv M θ k o j := by
+    rw [ND.wt, hb, he]
+  simp only [wTilde]
+  split_ifs with h
+  · refine ⟨⟨hd, ?_⟩, ?_⟩
+    · show rsem M (rSmul O _ _) ∈ _
+      rw [rsem_rSmul]; exact Submodule.smul_mem _ _ hr
+    · rw [esem, ev_rSmul, hmono, hwt, algF_tE_zpow, wv, map_pow]
+      simp only [h, ↓reduceIte]
+      simp only [tE]
+      ring
+  · refine ⟨⟨by rw [toPoly_mul, hmono]; exact mul_ne_zero hd (pow_ne_zero _ X_ne_zero), hr⟩, ?_⟩
+    rw [esem, hwt, algF_tE_zpow, wv, toPoly_mul, hmono, map_mul, map_pow,
+      Ring.mul_inverse_rev]
+    simp only [h, ↓reduceIte]
+    rw [← Ring.inverse_pow]
+    simp only [tE]
+    ring
+
+omit [Algebra K L] [IsScalarTower K K[X] L] [IsScalarTower K[X] F L] in
+lemma esem_mul_den (a : El α) (c : GPoly α) :
+    esem M θ k (GPoly.mul O a.1 c, a.2) =
+      esem M θ k a * Ring.inverse (algebraMap K[X] L (tp c)) := by
+  unfold esem
+  simp only [toPoly_mul, map_mul, Ring.mul_inverse_rev]
+  ring
+
+section Deriv
+
+variable [Differential L]
+
+/-- **Level `0` of `derivLevels`** is the class of `(w̃ⱼ)′` in `R̄`, for the derivation `D`
+with `m D = dP` on polynomials. -/
+theorem derivLevels0_spec {o : Ord α} (es : List ℤ) (E : ℕ) (hE : 0 < E)
+    (hl : o.2.length = k + 1) (hs : ∀ r ∈ o.2, rsem M r ∈ supp (k + 1)) (hd : tp o.1 ≠ 0)
+    (hdet : (matOf M (k + 1) o.2).det ≠ 0)
+    (N : ND K F L (k + 1)) (hb : ∀ i : Fin (k + 1), N.b i = wv M θ k o i)
+    (he : ∀ i : Fin (k + 1), N.e i = es.getD i 0)
+    (fs : Row α) (hfs : rsem M fs ∈ supp (k + 1))
+    (hθ : θ ^ (k + 1) = -∑ j ∈ Finset.range (k + 1), algebraMap K[X] L (rsem M fs j) * θ ^ j)
+    (m : GPoly α) (hm : tp m ≠ 0) (dP : GPoly α → GPoly α)
+    (hdP : ∀ c : GPoly α, algebraMap K[X] L (tp (dP c)) = algebraMap K[X] L (tp m) *
+      (algebraMap K[X] L (tp c))′)
+    (thp : El α) (ht : ElOk M k thp) (hθ' : esem M θ k thp = algebraMap K[X] L (tp m) * θ′)
+    (j l : Fin (k + 1)) (hx : (N.wt j)′ ∈ oInf K L) :
+    M.sem ((((derivLevels O (k + 1) fs o es E m dP thp).getD j []).getD l []).getD 0 O.zero) =
+      N.rbarBasis.repr (Ideal.Quotient.mk (Ideal.span {zO K L}) ⟨(N.wt j)′, hx⟩) l := by
+  obtain ⟨hw1, hw2⟩ := esem_wTilde (M := M) (O := O) (θ := θ) es hs hd N hb he hl j
+  obtain ⟨d1, d2⟩ := elDerivM_spec M θ k (algebraMap K[X] L (tp m)) dP hdP fs hfs hθ thp _ ht
+    hθ' hw1
+  rw [hw2] at d2
+  set d := elDerivM O (k + 1) fs dP thp (wTilde O o es j) with hd'
+  have hmU : IsUnit (algebraMap K[X] L (tp m)) := NzUnit.isUnit_algebraMap hm
+  have hok : ElOk M k (GPoly.mul O d.1 m, d.2) :=
+    ⟨by rw [toPoly_mul]; exact mul_ne_zero d1.1 hm, d1.2⟩
+  have hes : esem M θ k (GPoly.mul O d.1 m, d.2) = (N.wt j)′ := by
+    rw [esem_mul_den, d2, mul_comm, ← mul_assoc, Ring.inverse_mul_cancel _ hmU, one_mul]
+  have hx' : esem M θ k (GPoly.mul O d.1 m, d.2) ∈ oInf K L := by rw [hes]; exact hx
+  have hlev := levels0_spec (M := M) (O := O) (θ := θ) es E hE hl hs hd hdet N hb he _ hok hx' l
+  have hent : ((((derivLevels O (k + 1) fs o es E m dP thp).getD j []).getD l []).getD 0 O.zero) =
+      (levels O (k + 1) o es E (GPoly.mul O d.1 m, d.2)).getD l O.zero := by
+    simp only [derivLevels]
+    rw [getD_map_range _ _ _ j.2, getD_map_range _ _ _ l.2,
+      getD_map_range _ _ _ hE]
+    simp only [List.getD_eq_getElem?_getD, zero_mul, zero_add]
+    rfl
+  rw [hent, hlev]
+  congr 3
+  exact Subtype.ext hes
+
+end Deriv
+
 end VerifiedRisch.R2

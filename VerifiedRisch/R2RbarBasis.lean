@@ -15,7 +15,7 @@ set_option linter.unusedSectionVars false
 namespace VerifiedRisch.R2
 
 variable (K : Type*) [Field K] (F : Type*) [Field F] [Algebra K[X] F] [FaithfulSMul K[X] F]
-  (L : Type*) [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra F L]
+  (L : Type*) [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra K L] [IsScalarTower K K[X] L] (n : ℕ)
 
 /-- A basis of `L` over `F` that is normal at infinity. -/
@@ -30,12 +30,12 @@ variable {K F L n} (N : ND K F L n)
 namespace ND
 
 /-- `w̃ᵢ = t^eᵢ bᵢ`. -/
-noncomputable def wt (i : Fin n) : L := tE K L ^ N.e i * N.b i
+noncomputable def wt (i : Fin n) : L := algebraMap F L (tE K F ^ N.e i) * N.b i
 
 lemma sum_wt (c : Fin n → F) :
     ∑ i, algebraMap F L (c i) * N.wt i = ∑ i, algebraMap F L (c i * tE K F ^ N.e i) * N.b i := by
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [wt, map_mul, map_zpow₀, tE_tower]; ring
+  rw [wt, map_mul]; ring
 
 lemma sum_mem_oInf {c : Fin n → F} (hc : ∀ i, c i ∈ infRing K F) :
     ∑ i, algebraMap F L (c i) * N.wt i ∈ oInf K L := by
@@ -54,7 +54,8 @@ lemma wt_mem (i : Fin n) : N.wt i ∈ oInf K L := by
   simpa [Pi.single_apply] using this
 
 lemma wt_ne_zero (i : Fin n) : N.wt i ≠ 0 :=
-  mul_ne_zero (zpow_ne_zero _ tE_ne_zero) (N.b.ne_zero i)
+  fun h ↦ N.b.ne_zero i (((isUnit_iff_ne_zero.2 (zpow_ne_zero _ tE_ne_zero)).map
+    (algebraMap F L)).mul_right_eq_zero.1 h)
 
 /-- **Coordinates in `w̃`** of an element integral at infinity. -/
 lemma coords {x : L} (hx : x ∈ oInf K L) :
@@ -115,9 +116,7 @@ lemma mk_eq_toR {y : oInf K L} {c : Fin n → F} (hc : ∀ i, c i ∈ infRing K 
   have h := hcg i
   generalize infVal K (c i) = a at h ⊢
   rw [h]
-  rw [map_add, map_mul, map_inv₀, tE_tower, ← algebraMap_C_eq (K := K) (F := F) (L := L),
-    zMap_X,
-    Ring.inverse_eq_inv']
+  rw [map_add, map_mul, tE_inv_tower, ← algebraMap_C_eq (K := K) (F := F) (L := L), zMap_X]
   ring
 
 lemma toR_surjective : Function.Surjective N.toR := by
@@ -140,7 +139,7 @@ lemma toR_injective : Function.Injective N.toR := by
     simp only [algebraMap_C_eq (K := K) (F := F) (L := L)]
     rw [← this]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_mul, map_inv₀, tE_tower, zMap_X, Ring.inverse_eq_inv']; ring
+    rw [map_mul, tE_inv_tower, zMap_X]; ring
   have h2 := congrFun (N.coords_unique h1)
   funext i
   by_contra hne

@@ -68,8 +68,9 @@ theorem IsResAlg.coord_eq (h : IsResAlg M n b δ c R) (V : ℕ → K) (f : K) (k
 
 section Geometric
 
-variable {L : Type*} [Field L] [Differential L] [Algebra K[X] L] [FaithfulSMul K[X] L]
-  [NoZeroSMulDivisors K[X] L] [Algebra K L] [IsScalarTower K K[X] L] [CharZero K]
+variable {L : Type*} [CommRing L] [IsReduced L] [IsArtinianRing L] [Differential L]
+  [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] [Algebra K L] [IsScalarTower K K[X] L]
+  [CharZero K]
   {θ : L} {k : ℕ} {fs : Row α}
   {F : Type*} [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra.IsSeparable F L] [FiniteDimensional F L]

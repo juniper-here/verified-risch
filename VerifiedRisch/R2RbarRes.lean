@@ -18,13 +18,13 @@ namespace VerifiedRisch.R2
 open GPoly Ech Round2
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} {M : CField α K O}
-  {L : Type*} [Field L] [Differential L] [Algebra K[X] L] [FaithfulSMul K[X] L]
-  [NoZeroSMulDivisors K[X] L] [Algebra K L] [IsScalarTower K K[X] L]
+  {L : Type*} [CommRing L] [IsReduced L] [IsArtinianRing L] [Differential L] [Algebra K[X] L]
+  [FaithfulSMul K[X] L] [NzUnit K L] [Algebra K L] [IsScalarTower K K[X] L]
   {θ : L} {k : ℕ} {fs : Row α}
   (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra.IsSeparable F L]
 
-omit [Differential K] [CharZero K] [Differential L] [NoZeroSMulDivisors K[X] L] [Algebra K L]
+omit [Differential K] [CharZero K] [Differential L] [Algebra K L]
   [IsScalarTower K K[X] L] [Algebra.IsSeparable F L] in
 lemma finiteDimensional_of_hsp
     (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ))) :
@@ -88,7 +88,8 @@ theorem resDeriv_sem [FiniteDimensional F L]
     have := hEq i i.2
     rw [Finset.sum_range] at this
     simpa only [hb] using this
-  rw [N.rbarDeriv_basis_repr (tp wc) hD hw E hE Mx hEq' i j]
+  have hrep := N.rbarDeriv_basis_repr (tp wc) hD hw E hE Mx hEq' i j
+  rw [hrep]
   set aF := algebraMap K[X] F with haF
   have htF : tE K F ≠ 0 := tE_ne_zero
   have hWm : aF (tp wc) / tE K F ∈ infRing K F := by

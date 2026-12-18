@@ -14,7 +14,8 @@ set_option linter.unusedSectionVars false
 
 namespace VerifiedRisch.R2
 
-variable {K : Type*} [Field K] {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L]
+variable {K : Type*} [Field K] {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L]
+  [NzUnit K L]
   [Algebra K L] [IsScalarTower K K[X] L]
 
 lemma intInf_mul_intInf {x y : L} (hx : IntInf K L x) (hy : IntInf K L y) :

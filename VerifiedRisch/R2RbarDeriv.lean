@@ -1,6 +1,9 @@
 import VerifiedRisch.R2RbarVal
 import VerifiedRisch.R2InfMBound
 import VerifiedRisch.R2RbarBasis
+import VerifiedRisch.R2RedBounds
+import VerifiedRisch.R2RedProj
+import VerifiedRisch.R2ElDeriv
 
 /-!
 # The derivation on `R̄` (W4, part 6)
@@ -18,7 +21,8 @@ namespace VerifiedRisch.R2
 
 variable {K : Type*} [Field K] [Differential K] [CharZero K]
   {F : Type*} [Field F] [Algebra K[X] F] [FaithfulSMul K[X] F] [IsFractionRing K[X] F]
-  {L : Type*} [Field L] [Differential L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra F L]
+  {L : Type*} [CommRing L] [IsReduced L] [IsArtinianRing L] [Differential L] [Algebra K[X] L]
+  [FaithfulSMul K[X] L] [NzUnit K L] [Algebra F L]
   [IsScalarTower K[X] F L] [FiniteDimensional F L] [Algebra.IsSeparable F L]
   [Algebra K L] [IsScalarTower K K[X] L]
   (w : K[X]) (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
@@ -31,23 +35,40 @@ lemma tE_deriv : (tE K L)′ = algebraMap K[X] L w := by
 include hD hw in
 /-- `(1/t)′ = −(w/t)(1/t)`. -/
 lemma zO_deriv : ((zO K L : oInf K L) : L)′ =
-    -(algebraMap K[X] L w * tE K L ^ (-(1 : ℤ))) * (zO K L : L) := by
-  have htL : tE K L ≠ 0 := tE_ne_zero
-  have h1 : ((zO K L : oInf K L) : L) = tE K L ^ (-(1 : ℤ)) := by
-    show zMap K L X = _
-    rw [zMap_X, Ring.inverse_eq_inv', zpow_neg_one]
-  rw [h1, deriv_zpow htL, tE_deriv w hD]
-  push_cast
-  field_simp
+    -(algebraMap K[X] L w * Ring.inverse (tE K L)) * (zO K L : L) := by
+  have h1 : ((zO K L : oInf K L) : L) = Ring.inverse (tE K L) := zMap_X
+  rw [h1, deriv_ringInverse tE_isUnit, tE_deriv w hD]
+  ring
 
-include hD hw in
-lemma wOverT_mem : algebraMap K[X] L w * tE K L ^ (-(1 : ℤ)) ∈ oInf K L :=
-  intInf_of_mem_infRing ((poly_mul_mem_infRing_iff (E := L) w 1).2 (Or.inr (by exact_mod_cast hw)))
+omit [Differential K] [CharZero K] [Differential L] [IsReduced L] [IsArtinianRing L]
+  [FiniteDimensional F L] [Algebra.IsSeparable F L] in
+/-- Elements of `F` integral at infinity are integral at infinity in `L`. -/
+lemma intInf_algebraMap_of_mem_infRing {y : F} (hy : y ∈ infRing K F) :
+    IntInf K L (algebraMap F L y) := by
+  obtain ⟨a, b, hb, h⟩ := hy
+  have hz : ∀ p : K[X], algebraMap F L (zMap K F p) = zMap K L p := fun p ↦
+    zMap_map (algebraMap F L) (fun q ↦ (IsScalarTower.algebraMap_apply K[X] F L q).symm)
+      tE_isUnit p
+  refine ⟨b, hb, ?_⟩
+  rw [mul_comm, ← hz, ← map_mul, h, hz]
+  exact (isIntegral_algebraMap (R := K[X]) (A := AtInf L) (x := a) :
+    IsIntegral K[X] (algebraMap K[X] (AtInf L) a))
+
+variable (F) in
+include F hD hw in
+lemma wOverT_mem : algebraMap K[X] L w * Ring.inverse (tE K L) ∈ oInf K L := by
+  have h1 := (poly_mul_mem_infRing_iff (E := F) w 1).2 (Or.inr (by exact_mod_cast hw))
+  have h2 := intInf_algebraMap_of_mem_infRing (K := K) (L := L) h1
+  have e : algebraMap K[X] L w * Ring.inverse (tE K L) =
+      algebraMap F L (algebraMap K[X] F w * tE K F ^ (-1 : ℤ)) := by
+    rw [map_mul, zpow_neg_one, tE_inv_tower, ← IsScalarTower.algebraMap_apply K[X] F L]
+  rw [e]
+  exact h2
 
 variable (F) in
 /-- The derivation on `O_∞`. -/
 noncomputable def oDeriv : oInf K L →+ oInf K L where
-  toFun x := ⟨(x : L)′, intInf_deriv F w hD hw _ x.2⟩
+  toFun x := ⟨(x : L)′, intInf_deriv_red F w hD hw x.2⟩
   map_zero' := Subtype.ext (by simp)
   map_add' x y := Subtype.ext (by simp)
 
@@ -56,9 +77,9 @@ include hD hw in
 lemma oDeriv_zO_mul (q : oInf K L) :
     oDeriv F w hD hw (q * zO K L) ∈ Ideal.span {zO K L} := by
   rw [Ideal.mem_span_singleton']
-  refine ⟨⟨(q : L)′ - q * (algebraMap K[X] L w * tE K L ^ (-(1 : ℤ))),
-    sub_mem (intInf_deriv F w hD hw _ q.2) (mul_mem q.2 (wOverT_mem w hD hw))⟩, Subtype.ext ?_⟩
-  show ((q : L)′ - q * (algebraMap K[X] L w * tE K L ^ (-(1 : ℤ)))) * (zO K L : L) =
+  refine ⟨⟨(q : L)′ - q * (algebraMap K[X] L w * Ring.inverse (tE K L)),
+    sub_mem (intInf_deriv_red F w hD hw q.2) (mul_mem q.2 (wOverT_mem F w hD hw))⟩, Subtype.ext ?_⟩
+  show ((q : L)′ - q * (algebraMap K[X] L w * Ring.inverse (tE K L))) * (zO K L : L) =
     ((q : L) * (zO K L : L))′
   rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, zO_deriv w hD hw]
   ring

@@ -56,7 +56,7 @@ lemma sem_valInf (p : GPoly α) (a : ℤ)
 section Table
 
 variable {F : Type*} [Field F] [Algebra K[X] F] [FaithfulSMul K[X] F]
-  {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NoZeroSMulDivisors K[X] L]
+  {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L]
   [Algebra F L] [IsScalarTower K[X] F L] [Algebra K L] [IsScalarTower K K[X] L]
   {θ : L} {k : ℕ} {fs : Row α}
 
@@ -67,7 +67,7 @@ theorem resTable_isTable (S : Setup M θ k fs) {o : Ord α} (G : Good M k o) (es
     (hint : ∀ x, x ∈ ordOf M θ k o ↔ IsIntegral K[X] x) :
     IsTable M (k + 1) N.rbarBasis (resTable O (k + 1) fs o es) := by
   intro i j l
-  have hwt : ∀ m : Fin (k + 1), N.wt m = tE K L ^ es.getD m 0 * wv M θ k o m := fun m ↦ by
+  have hwt : ∀ m : Fin (k + 1), N.wt m = algebraMap F L (tE K F ^ es.getD m 0) * wv M θ k o m := fun m ↦ by
     rw [ND.wt, hb, he]
   have hmem : ∀ m : Fin (k + 1), wv M θ k o m ∈ ordOf M θ k o := fun m ↦
     Submodule.subset_span ⟨m, rfl⟩
@@ -80,17 +80,18 @@ theorem resTable_isTable (S : Setup M θ k fs) {o : Ord α} (G : Good M k o) (es
   set y : oInf K L := ⟨N.wt i, N.wt_mem i⟩ * ⟨N.wt j, N.wt_mem j⟩ with hy
   have hsum : (y : L) = ∑ m, algebraMap F L (cT m) * N.wt m := by
     simp only [hy, Subalgebra.coe_mul, hwt, hcT]
-    have : tE K L ^ es.getD i 0 * wv M θ k o i * (tE K L ^ es.getD j 0 * wv M θ k o j) =
-        tE K L ^ (es.getD i 0 + es.getD j 0) * (wv M θ k o i * wv M θ k o j) := by
-      rw [zpow_add₀ tE_ne_zero]; ring
+    have : algebraMap F L (tE K F ^ es.getD i 0) * wv M θ k o i *
+        (algebraMap F L (tE K F ^ es.getD j 0) * wv M θ k o j) =
+        algebraMap F L (tE K F ^ (es.getD i 0 + es.getD j 0)) *
+          (wv M θ k o i * wv M θ k o j) := by
+      rw [zpow_add₀ tE_ne_zero, map_mul]; ring
     rw [this, hprod, Finset.mul_sum]
     refine Finset.sum_congr rfl fun m _ ↦ ?_
-    rw [Algebra.smul_def, map_mul, map_zpow₀, tE_tower,
-      ← IsScalarTower.algebraMap_apply K[X] F L]
-    have : tE K L ^ (es.getD i 0 + es.getD j 0) = tE K L ^ (es.getD i 0 + es.getD j 0 -
-        es.getD m 0) * tE K L ^ es.getD m 0 := by
+    rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply K[X] F L]
+    have e : tE K F ^ (es.getD i 0 + es.getD j 0) = tE K F ^ (es.getD i 0 + es.getD j 0 -
+        es.getD m 0) * tE K F ^ es.getD m 0 := by
       rw [← zpow_add₀ tE_ne_zero]; congr 1; ring
-    rw [this]; ring
+    rw [e, map_mul]; ring
   obtain ⟨c, hc, hyc⟩ := N.coords y.2
   have hcc : c = cT := N.coords_unique (hyc.symm.trans hsum)
   subst hcc

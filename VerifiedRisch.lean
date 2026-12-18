@@ -438,6 +438,9 @@ import VerifiedRisch.R2CurveUnit
 import VerifiedRisch.R2InfWf
 import VerifiedRisch.R2CurveCode
 import VerifiedRisch.R2CurveSol
+import VerifiedRisch.R2CurveRows
+import VerifiedRisch.R2CurveSpec
+import VerifiedRisch.R2CurveConst
 import VerifiedRisch.R2SModel
 import VerifiedRisch.R2SDeriv
 import VerifiedRisch.R2SSetup

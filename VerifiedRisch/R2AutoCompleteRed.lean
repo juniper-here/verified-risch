@@ -174,7 +174,10 @@ theorem rdeAuto_complete_nb_red {fs : Row α} (S : Setup R.M θ k fs)
     (hW : NoNewConst (tp (ktW P.O exp η))) (hηok : exp = true → R.ldrOk (R.M.sem η))
     (hinv : invOk P.O (k + 1) fs ([P.O.one], fYRow P.O (k + 1) fs) = true)
     (hgs : ∀ g ∈ gs, ElOk R.M k g) (hfr : tp fr.2 ≠ 0)
-    (hO : OSpec R.M (k + 1) prdeR (dTop (R.M.sem (ktW1 P.O exp η))
+    (hO : (∀ i < k + 1, ∀ j < k + 1,
+      DegLe (tp (mat (derivMat P.O (k + 1) fs (ktW P.O exp η) o).2 i j))
+        ((tp (derivMat P.O (k + 1) fs (ktW P.O exp η) o).1).natDegree + e.getD j 0 - e.getD i 0)) →
+      OSpec R.M (k + 1) prdeR (dTop (R.M.sem (ktW1 P.O exp η))
       (tp (derivMat P.O (k + 1) fs (ktW P.O exp η) o).1)
       (fun i j ↦ tp (mat (derivMat P.O (k + 1) fs (ktW P.O exp η) o).2 i j)) e))
     (Z : L) (c : ℕ → K) (hc' : ∀ m < gs.length, (c m)′ = 0)
@@ -202,11 +205,11 @@ theorem rdeAuto_complete_nb_red {fs : Row α} (S : Setup R.M θ k fs)
   cases exp
   · simp only [Bool.false_eq_true, ↓reduceIte] at hD' hW'
     exact rdeAuto_complete_of_red R F fs prdeR false η o e fr gs S.hfs S.hθ hD hW
-      (fun h ↦ absurd h (by simp)) hinv hl hs hd hli hint hnorm hgs hfr hM hO he Z c hc' hZ
+      (fun h ↦ absurd h (by simp)) hinv hl hs hd hli hint hnorm hgs hfr hM (hO hM) he Z c hc' hZ
       (rdeAuto_intInf_prim_red F R η o e fr gs hD' hW' hnorm hl hs hd hdet hgs c hZ')
   · simp only [↓reduceIte] at hD' hW'
     exact rdeAuto_complete_of_red R F fs prdeR true η o e fr gs S.hfs S.hθ hD hW
-      (fun _ ↦ hηok rfl) hinv hl hs hd hli hint hnorm hgs hfr hM hO he Z c hc' hZ
+      (fun _ ↦ hηok rfl) hinv hl hs hd hli hint hnorm hgs hfr hM (hO hM) he Z c hc' hZ
       (rdeAuto_intInf_exp_red F R η o e fr gs (hηok rfl) hD' hW' hnorm hl hs hd hdet hgs c hZ')
 
 end Complete

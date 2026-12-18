@@ -13,7 +13,8 @@ namespace VerifiedRisch.R2
 variable {K : Type*} [Field K] {L B : Type*} [CommRing L] [CommRing B] [Algebra K[X] L]
   [Algebra K[X] B] {E : ℕ} {ι : L →+* B}
 
-lemma intInf_ram (hE : 0 < E) (hι : ∀ p : K[X], ι (algebraMap K[X] L p) = algebraMap K[X] B (p.comp (X ^ E)))
+lemma intInf_ram (hE : 0 < E)
+    (hι : ∀ p : K[X], ι (algebraMap K[X] L p) = algebraMap K[X] B (p.comp (X ^ E)))
     (hu : IsUnit (tE K L)) {x : L} (h : IntInf K L x) : IntInf K B (ι x) := by
   obtain ⟨σ, hσ, q, hq, hx⟩ := h
   refine ⟨σ.comp (X ^ E), ?_, q.map (expand K E).toRingHom, hq.map _, ?_⟩

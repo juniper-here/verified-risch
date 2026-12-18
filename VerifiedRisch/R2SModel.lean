@@ -95,6 +95,33 @@ lemma powBasis_apply (i : Fin (k + 1)) :
     powBasis (K := K) (k := k) (E := E) (p := p) i = Y ^ (i : ℕ) := by
   simp [powBasis, Y, Module.Basis.reindex_apply, (AdjoinRoot.powerBasis _).basis_eq_pow]
 
+lemma Y_pow : (Y : SB K k E p) ^ (k + 1) = -∑ j ∈ Finset.range (k + 1),
+    algebraMap K[X] (SB K k E p) (expand K E (p j)) * Y ^ j := by
+  have h0 := AdjoinRoot.eval₂_root (sPoly K k E p)
+  unfold sPoly at h0
+  simp only [eval₂_add, eval₂_finsetSum, eval₂_mul, eval₂_C, eval₂_X_pow] at h0
+  have hs : ∑ j ∈ Finset.range (k + 1), algebraMap K[X] (SB K k E p) (expand K E (p j)) *
+      (Y : SB K k E p) ^ j = ∑ j ∈ Finset.range (k + 1),
+      algebraMap (RatFunc K) (SB K k E p) (algebraMap K[X] (RatFunc K) (expand K E (p j))) *
+        (Y : SB K k E p) ^ j :=
+    Finset.sum_congr rfl fun j _ ↦ by
+      rw [IsScalarTower.algebraMap_apply K[X] (RatFunc K) (SB K k E p)]
+  rw [hs]
+  change Y ^ (k + 1) + _ = 0 at h0
+  exact eq_neg_of_add_eq_zero_left h0
+
+lemma powBasis_span : ⊤ ≤ Submodule.span (RatFunc K)
+    (Set.range fun i : Fin (k + 1) ↦ (Y : SB K k E p) ^ (i : ℕ)) := by
+  have : (fun i : Fin (k + 1) ↦ (Y : SB K k E p) ^ (i : ℕ)) = powBasis := by
+    funext i; rw [powBasis_apply]
+  rw [this, powBasis.span_eq]
+
+lemma powBasis_li : LinearIndependent K[X] fun i : Fin (k + 1) ↦ (Y : SB K k E p) ^ (i : ℕ) := by
+  have : (fun i : Fin (k + 1) ↦ (Y : SB K k E p) ^ (i : ℕ)) = powBasis := by
+    funext i; rw [powBasis_apply]
+  rw [this]
+  exact powBasis.linearIndependent.restrict_scalars' K[X]
+
 end SB
 
 section Sep

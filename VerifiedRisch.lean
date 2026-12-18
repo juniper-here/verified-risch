@@ -429,7 +429,9 @@ import VerifiedRisch.R2RedBounds
 import VerifiedRisch.R2RedInf
 import VerifiedRisch.R2RedMBound
 import VerifiedRisch.R2InvOk
+import VerifiedRisch.R2CurveSem
 import VerifiedRisch.R2AutoCompleteRed
+import VerifiedRisch.R2CurveFix
 import VerifiedRisch.R2SModel
 import VerifiedRisch.R2SDeriv
 import VerifiedRisch.R2SSetup

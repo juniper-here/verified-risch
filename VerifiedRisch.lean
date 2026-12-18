@@ -472,3 +472,10 @@ import VerifiedRisch.R2SInter
 import VerifiedRisch.R2SDerivData
 import VerifiedRisch.R2SD0Inst
 import VerifiedRisch.R2SRep
+import VerifiedRisch.R2SNorm
+import VerifiedRisch.R2SPolys
+import VerifiedRisch.R2SD0Glue
+import VerifiedRisch.R2SIoS
+import VerifiedRisch.R2SThp
+import VerifiedRisch.R2SFacts
+import VerifiedRisch.R2SFacts2

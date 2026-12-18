@@ -458,3 +458,8 @@ import VerifiedRisch.R2SLevS
 import VerifiedRisch.R2SExp
 import VerifiedRisch.R2SDesc
 import VerifiedRisch.R2SEmb
+import VerifiedRisch.R2SInfMap
+import VerifiedRisch.R2SRank
+import VerifiedRisch.R2SSpread
+import VerifiedRisch.R2SSpan
+import VerifiedRisch.R2SRankSpec

@@ -85,7 +85,8 @@ lemma fPoly_bijective {k : ℕ} {p : ℕ → K[X]} {θ : L}
       · simp [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_lt_of_le hdeg (not_lt.1 hm'))]
     rw [this, map_zero]
   · intro x
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun F).1 (hspan (Submodule.mem_top (x := x)))
+    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun F).1
+      (hspan (Submodule.mem_top (x := x)))
     refine ⟨∑ i, c i • AdjoinRoot.root (fPoly (F := F) k p) ^ (i : ℕ), ?_⟩
     rw [map_sum]
     refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans hc
@@ -129,7 +130,8 @@ theorem exists_emb (E : ℕ) (hE : 0 < E) {k : ℕ} {p : ℕ → K[X]} {θ : L}
     rw [RingEquiv.symm_apply_eq]; exact hroot.symm
   refine ⟨liftB.comp eq.symm.toRingHom, ?_, ?_, ?_⟩
   · have hm := fPoly_monic (F := F) (K := K) k p
-    have hli : LinearIndependent (RatFunc K) fun i : Fin (k + 1) ↦ (SB.Y : SB K k E p) ^ (i : ℕ) := by
+    have hli : LinearIndependent (RatFunc K)
+        fun i : Fin (k + 1) ↦ (SB.Y : SB K k E p) ^ (i : ℕ) := by
       have : (fun i : Fin (k + 1) ↦ (SB.Y : SB K k E p) ^ (i : ℕ)) = SB.powBasis := by
         funext i; rw [SB.powBasis_apply]
       rw [this]; exact SB.powBasis.linearIndependent

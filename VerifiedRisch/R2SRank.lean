@@ -51,7 +51,7 @@ lemma eq_zero_of_intInf (V : Fin n → K)
 section Core
 
 variable {B : Type*} [CommRing B] [Algebra K[X] B] [FaithfulSMul K[X] B] [NzUnit K B]
-  [Nontrivial B] [Algebra (RatFunc K) B] [IsScalarTower K[X] (RatFunc K) B] [Algebra K B]
+  [Algebra (RatFunc K) B] [IsScalarTower K[X] (RatFunc K) B] [Algebra K B]
   [IsScalarTower K K[X] B] (Ns : ND K (RatFunc K) B n)
 
 lemma expF_const_mul (v : K) (g : RatFunc K) (m : ℤ) :
@@ -78,6 +78,7 @@ theorem rank_core (hE : 0 < E) (hinj : Function.Injective ι)
     (V : Fin n → K)
     (H : ∀ l : Fin n, ∀ k₀ < E,
       ∑ i, V i * (expF (Ns.crd (ι (N.wt i)) l)).coeff (k₀ : ℤ) = 0) : ∀ i, V i = 0 := by
+  have : Nontrivial B := (FaithfulSMul.algebraMap_injective K[X] B).nontrivial
   have hu : IsUnit (tE K L) := tE_isUnit
   have hB : IsUnit (tE K B) := tE_isUnit
   set x : L := ∑ i, algebraMap K[X] L (C (V i)) * N.wt i with hx

@@ -479,3 +479,7 @@ import VerifiedRisch.R2SIoS
 import VerifiedRisch.R2SThp
 import VerifiedRisch.R2SFacts
 import VerifiedRisch.R2SFacts2
+import VerifiedRisch.R2SResA
+import VerifiedRisch.R2SResB
+import VerifiedRisch.R2SResC
+import VerifiedRisch.R2SSem

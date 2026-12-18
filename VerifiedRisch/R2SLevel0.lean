@@ -46,7 +46,8 @@ lemma coeff_zero_laurent_eq (p q : K[X]) (hq : q ≠ 0) (a : ℤ)
     map_mul]
   have hc : PowerSeries.constantCoeff (q.reverse : PowerSeries K) ≠ 0 := by
     rw [Polynomial.constantCoeff_coe, coeff_zero_reverse]; exact leadingCoeff_ne_zero.2 hq
-  rw [revInv, PowerSeries.constantCoeff_inv, Polynomial.constantCoeff_coe, Polynomial.constantCoeff_coe,
+  rw [revInv, PowerSeries.constantCoeff_inv, Polynomial.constantCoeff_coe,
+    Polynomial.constantCoeff_coe,
     coeff_zero_reverse, coeff_zero_reverse, div_eq_mul_inv]
 
 /-- Below the leading degree the coefficient vanishes. -/
@@ -85,7 +86,8 @@ theorem sem_expandInf_zero (q c : GPoly α) (a : ℤ) (E : ℕ) (hE : 0 < E) (hq
   have hdq : (GPoly.trim O q).length - 1 = (tp q).natDegree := by
     have := GPoly.length_trim M hne
     omega
-  have hform : ∀ u : List α, u.length ≤ 1 → M.sem (u.getD 0 O.zero) = VerifiedRisch.ev M u (fun _ ↦ 1) := by
+  have hform : ∀ u : List α, u.length ≤ 1 →
+      M.sem (u.getD 0 O.zero) = VerifiedRisch.ev M u (fun _ ↦ 1) := by
     intro u hu
     rw [ev_eq_sum M u _ 1 hu]; simp
   have hlen : (coefInf O (invSer O q (c.length + a.natAbs + E + q.length))

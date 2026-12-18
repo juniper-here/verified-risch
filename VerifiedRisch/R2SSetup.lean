@@ -224,6 +224,32 @@ lemma ramData_some {r : RamData α} (h : ramData O n fs exp η o e E = some r) :
     subst h
     exact ⟨rfl, hb, rfl⟩
 
+/-- `s′/s` data: `m` with `D s = w / m` (`m = 1` for `t′ = η t`, `s^(E−1)` for `t′ = η`). -/
+def ramM (O : COps α) (exp : Bool) (E : ℕ) : GPoly α :=
+  if exp then [O.one] else GPoly.monomial O (E - 1) O.one
+
+/-- `w` with `D s = w / m`. -/
+def ramW (O : COps α) (exp : Bool) (η : α) (E : ℕ) : GPoly α :=
+  if exp then [O.zero, O.mul η (O.inv (O.natCast E))] else [O.mul η (O.inv (O.natCast E))]
+
+/-- `m θ′` on the `s`-curve, from the spread of `θ′` of the original curve. -/
+def ramThp (O : COps α) (exp : Bool) (η : α) (E n : ℕ) (fs : Row α) : El α :=
+  ((spreadEl O E (thetaD O n fs (ktW O exp η))).1,
+    rSmul O (ramM O exp E) (spreadEl O E (thetaD O n fs (ktW O exp η))).2)
+
+/-- The embedding and the derivation levels `ramData` returns. -/
+lemma ramData_iota_C {r : RamData α} (h : ramData O n fs exp η o e E = some r) :
+    r.iota = iotaM O n o e r.oS r.eS E ∧
+      r.C = derivLevels O n r.fsS r.oS r.eS E (ramM O exp E) (dPs O (ramM O exp E)
+        (ramW O exp η E)) (ramThp O exp η E n fs) := by
+  unfold ramData at h
+  simp only [Option.pure_def, Option.bind_eq_bind] at h
+  rcases hb : normBasis O n (fs.map (spread O E)) with _ | ⟨oS, eS⟩
+  · simp [hb] at h
+  · simp only [hb, Option.bind_some, Option.some.injEq] at h
+    subst h
+    exact ⟨rfl, rfl⟩
+
 end RD
 
 end VerifiedRisch.R2

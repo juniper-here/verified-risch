@@ -442,3 +442,4 @@ import VerifiedRisch.R2SModel
 import VerifiedRisch.R2SDeriv
 import VerifiedRisch.R2SSetup
 import VerifiedRisch.R2SRes
+import VerifiedRisch.R2SDerivM

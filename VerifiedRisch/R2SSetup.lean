@@ -149,7 +149,7 @@ section FY
 variable {L : Type*} [CommRing L] [Algebra K[X] L] (θ : L) (fs : Row α)
 
 /-- `F_Y(θ)` as a sum. -/
-lemma ev_fYRow (hfs : rsem M fs ∈ supp (k + 1)) :
+lemma sEv_fYRow (hfs : rsem M fs ∈ supp (k + 1)) :
     ev M θ (k + 1) (fYRow O (k + 1) fs) = ∑ j ∈ Finset.range (k + 1),
       algebraMap K[X] L (rsem M fs j) * ((j : L) * θ ^ (j - 1)) + ((k + 1 : ℕ) : L) * θ ^ k := by
   have hA : ∑ j ∈ Finset.range (k + 1), algebraMap K[X] L (rsem M fs j) * ((j : L) * θ ^ (j - 1)) =
@@ -201,7 +201,7 @@ theorem sInvOk (hfs : rsem M fs ∈ supp (k + 1)) (hsep : (sPoly K k E (rsem M f
     ⟨by simp [M.sem_one], mkRow_supp M k _⟩
   refine invOk_of_isUnit M S _ h1 ?_
   show IsUnit (ev M _ (k + 1) (fYRow O (k + 1) (fs.map (spread O E))))
-  rw [ev_fYRow M _ _ hsupp]
+  rw [sEv_fYRow M _ _ hsupp]
   simp only [rsem_spread_row M hE]
   rw [← SB.aeval_derivative_sPoly]
   exact isUnit_iff_exists_inv.2 ⟨_, by

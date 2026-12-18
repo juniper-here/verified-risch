@@ -120,8 +120,9 @@ theorem infPrde_wf (prdeR : α → List (List α) → List (List α) × List (Li
     (EM : GPoly α × List (Row α)) (e : List ℤ) (a b : GPoly α) (Gs : List (Row α)) (N : ℤ) :
     (∀ i, FL (infPrde O n prdeR w0 w1 EM e a b Gs N).np
         ((infPrde O n prdeR w0 w1 EM e a b Gs N).ys.getD i [])) ∧
-      ∀ ρ ∈ (infPrde O n prdeR w0 w1 EM e a b Gs N).rows,
-        ρ.length ≤ (infPrde O n prdeR w0 w1 EM e a b Gs N).np := by
+      (∀ ρ ∈ (infPrde O n prdeR w0 w1 EM e a b Gs N).rows,
+        ρ.length ≤ (infPrde O n prdeR w0 w1 EM e a b Gs N).np) ∧
+      Gs.length ≤ (infPrde O n prdeR w0 w1 EM e a b Gs N).np := by
   have hI0 : IInv n Gs (⟨List.replicate n [], [], Gs.length⟩ : ISt α) :=
     ⟨by simp, fun i ↦ by
       by_cases hi : i < n
@@ -130,7 +131,7 @@ theorem infPrde_wf (prdeR : α → List (List α) → List (List α) × List (Li
       · rw [List.getD_eq_default _ _ (by simpa using hi)]; exact FL_nil _, by simp, le_rfl⟩
   have hI := iRun_inv (O := O) n prdeR w0 w1 EM e a b Gs
     (N - (e.map (fun x ↦ -x)).foldr min N + 1).toNat N _ hI0
-  refine ⟨hI.qlen, fun ρ hρ ↦ ?_⟩
+  refine ⟨hI.qlen, fun ρ hρ ↦ ?_, hI.mle⟩
   rcases List.mem_append.1 hρ with h | h
   · exact hI.rlen ρ h
   · obtain ⟨L, hL, hρL⟩ := List.mem_flatten.1 h
@@ -147,8 +148,12 @@ theorem rdeAuto_wf (fs : Row α) (P : RischOps α)
     (e : List ℤ) (fr : GPoly α × GPoly α) (gs : List (El α)) :
     (∀ i, FL (rdeAuto n fs P prdeR exp η o e fr gs).2.np
         ((rdeAuto n fs P prdeR exp η o e fr gs).2.ys.getD i [])) ∧
-      ∀ ρ ∈ (rdeAuto n fs P prdeR exp η o e fr gs).2.rows,
-        ρ.length ≤ (rdeAuto n fs P prdeR exp η o e fr gs).2.np :=
-  infPrde_wf (O := P.O) n _ _ _ _ _ _ _ _ _
+      (∀ ρ ∈ (rdeAuto n fs P prdeR exp η o e fr gs).2.rows,
+        ρ.length ≤ (rdeAuto n fs P prdeR exp η o e fr gs).2.np) ∧
+      gs.length ≤ (rdeAuto n fs P prdeR exp η o e fr gs).2.np := by
+  refine ⟨(infPrde_wf (O := P.O) n _ _ _ _ _ _ _ _ _).1,
+    (infPrde_wf (O := P.O) n _ _ _ _ _ _ _ _ _).2.1,
+    le_trans (le_of_eq ?_) (infPrde_wf (O := P.O) n _ _ _ _ _ _ _ _ _).2.2⟩
+  simp
 
 end VerifiedRisch.R2

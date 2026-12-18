@@ -463,3 +463,5 @@ import VerifiedRisch.R2SRank
 import VerifiedRisch.R2SSpread
 import VerifiedRisch.R2SSpan
 import VerifiedRisch.R2SRankSpec
+import VerifiedRisch.R2SExp2
+import VerifiedRisch.R2SLv

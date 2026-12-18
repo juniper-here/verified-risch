@@ -24,17 +24,15 @@ def constDim (n : ℕ) (fs : Row α) (oW oI : Ord α) : Option ℕ :=
   (rrLat O n fs oW oI (idOne O n)).map fun r ↦
     ((List.range n).map fun i ↦ if 0 ≤ r.2.getD i 0 then (r.2.getD i 0).toNat + 1 else 0).sum
 
-variable {K : Type*} [Field K] [CharZero K] [Differential K] {M : CField α K O}
-variable {L : Type*} [Field L] [CharZero L] [Algebra K[X] L] [FaithfulSMul K[X] L]
-  [NoZeroSMulDivisors K[X] L] [Algebra K L] [IsScalarTower K K[X] L] {θ : L} {k : ℕ}
-  {fs : Row α}
+section CommL
 
-omit [Differential K] [CharZero K] [CharZero L] [FaithfulSMul K[X] L]
-  [NoZeroSMulDivisors K[X] L] in
+variable {K : Type*} [Field K] {L : Type*} [CommRing L] [Algebra K[X] L] [FaithfulSMul K[X] L]
+  [NzUnit K L] [Algebra K L] [IsScalarTower K K[X] L]
+
+omit [FaithfulSMul K[X] L] [NzUnit K L] in
 lemma algebraMap_C (a : K) : algebraMap K[X] L (C a) = algebraMap K L a := by
   rw [IsScalarTower.algebraMap_apply K K[X] L]; rfl
 
-omit [Differential K] [CharZero K] [CharZero L] [NoZeroSMulDivisors K[X] L] in
 /-- Elements integral over `K` are integral at infinity. -/
 lemma intInf_of_isIntegral_K {x : L} (h : IsIntegral K x) : IntInf K L x := by
   obtain ⟨p, hm, hp⟩ := h
@@ -47,6 +45,13 @@ lemma intInf_of_isIntegral_K {x : L} (h : IsIntegral K x) : IntInf K L x := by
     simp only [RingHom.comp_apply, algebraMap_atInf]
     rw [zMap_C, algebraMap_C]; rfl
   exact this.trans hp
+
+end CommL
+
+variable {K : Type*} [Field K] [CharZero K] [Differential K] {M : CField α K O}
+variable {L : Type*} [Field L] [CharZero L] [Algebra K[X] L] [FaithfulSMul K[X] L]
+  [NoZeroSMulDivisors K[X] L] [Algebra K L] [IsScalarTower K K[X] L] {θ : L} {k : ℕ}
+  {fs : Row α}
 
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra.IsSeparable F L]

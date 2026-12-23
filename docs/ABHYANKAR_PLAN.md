@@ -9,7 +9,13 @@ Sizes are estimates in lines of new or changed Lean.
 
 Progress since this plan was written (2026-12-17): the case `n = 1` is handled in
 `xOracle_spec` (B4), so the gap is now assumed only for `n ≥ 2`, and part A's lemmas A0–A2
-(`lcmUpTo`, `rot`, the orbit lemma, `expandL`) are proved and on `main`. A3–A6 and B1–B3 remain.
+(`lcmUpTo`, `rot`, the orbit lemma, `expandL`) are proved and on `main`. A3–A6 are now done (branch `claude/brave-goodall-menr97`, files `R2AbhCurve`, `R2AbhOfRoot`,
+`R2AbhUnram`, `R2AbhRbar`); B1–B3 remain. Differences from the drafts below: `TCurve` is a pair
+`(S : CurveData K L, hx : S.x = t)`; `TCurve.ofRoot` takes `aeval y G = 0` and uses
+`minpoly K[X] y` with `minpoly.isIntegrallyClosed_dvd` (no `RatFunc K`); `unram_of_spread` is
+`TCurve.dvd_order_emb`; A6 takes `htop : ∀ z, z ∈ K⟮x⟯⟮y⟯`; the lemmas that go through
+`ord_nonneg_of_intInf` need `[Differential K] [CharZero K] [CharZero L]` (inherited from the
+`Setup` proofs).
 
 ## The exact Lean statement
 
@@ -114,10 +120,10 @@ algebra (part B).
 | A1a | `rot ζ : LaurentSeries K' →+* LaurentSeries K'` with coefficients `ζ^k · f_k`; composition; fixes `infSub M p` when `ζ^M = 1` | 100–180 | low | done |
 | A1b | the orbit lemma (step 1), `root_support_dvd` and its corollary `spread_root_dvd` | 150–300 | **medium** | done |
 | A2 | `expandL N` (`k ↦ N·k`), its order, and `N ∣ k` on the support ⇒ in its range | 60–120 | low | done |
-| A3 | `TCurve`: a curve over `K(X)` without the full `Setup`, and copies of the three branch lemmas above for it | 150–300 | low | open |
-| A4 | `TCurve.ofRoot`: a field generated over `K(X)` by a root of a monic `G` gives a `TCurve` whose curve divides `G` (minimal polynomial over `K[X]`) | 150–300 | medium | open |
-| A5 | `TCurve.unram_of_spread` (step 2) | 120–250 | low–medium | open |
-| A6 | `TCurve.rbar_isReduced` (step 3) and `abhyankar_field` | 120–250 | low | open |
+| A3 | `TCurve`: a curve over `K(X)` without the full `Setup`, and copies of the three branch lemmas above for it | 150–300 | low | done |
+| A4 | `TCurve.ofRoot`: a field generated over `K(X)` by a root of a monic `G` gives a `TCurve` whose curve divides `G` (minimal polynomial over `K[X]`) | 150–300 | medium | done |
+| A5 | `TCurve.unram_of_spread` (step 2) | 120–250 | low–medium | done |
+| A6 | `TCurve.rbar_isReduced` (step 3) and `abhyankar_field` | 120–250 | low | done |
 
 Part A total: about 20 lemmas, 900–1,500 lines.
 

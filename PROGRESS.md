@@ -516,3 +516,20 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   when every factor's is (`rbar_isReduced_of_factors`); together `SB.rbar_isReduced`.
 - B3 (`R2AbhPlug`): `abhyankar` proves `AbhyankarProp` with `E = lcm(1, …, n)` for every curve
   with a `Setup`. `xOracle_spec_s` no longer takes `hab`; `scripts/open_gaps.txt` lists no gap.
+
+## Hermite completeness (2026-12-23, branch `hermite-complete`)
+- **M2_PLAN step 5 proved**: **`hermite_spec`** (`R2HermSpec`). For `f = Σ Aⱼ wⱼ / D` with `w` a
+  basis of the integral closure of `K[t]` and every irreducible factor of `D` normal, `hermite`'s
+  output satisfies `f = Σᵢ (Σ Bᵢⱼ wⱼ / Vᵢ^mᵢ)′ + Σ A′ⱼ wⱼ / D′` exactly, with `D′ ≠ 0` squarefree and
+  normal. `hermite_spec_const`: the curve case (`t′ = 1`, constant coefficients) needs no hypothesis.
+- Files: `R2HermChain` (gcd chain; `pᵏ ∣ gcd(f, f′) ⇔ pᵏ⁺¹ ∣ f` in char. 0), `R2HermInv`
+  (**`hermMat_det_coprime`**, Bronstein's Prop. 2.2, through `normal_logDeriv` at the places of the
+  integral closure), `R2HermDen` (**`derivMat_den_good`**: `E` squarefree with normal factors,
+  from `place_twist`/`place_special` and reduced `toW` denominators), `R2HermStep`
+  (`hermStep_some`, `hermStep_none`, `adj_solve`), `R2HermSpec` (the loop: each step lowers the
+  highest multiplicity, so the fuel `deg D + 1` suffices).
+- Code change in `R2HermCode`: Yun's `sqfList` replaced by `gcdChain` (and `monicC`); the three
+  examples in `Examples/CurveHermite` give the same outputs.
+- For 8(a): split special factors (`p ∣ p′`) off `D` before `hermite`; `derivMat_den_good` may also
+  serve the log part (the derivation's poles at normal places are simple).
+

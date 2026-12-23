@@ -625,6 +625,21 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   certificates. Total now estimated 700-1,000 lines. Stopped for a decision (R: this is a big
   missing theorem, not a new hypothesis).
 
+- **N7b step 5, refined analysis of the cover** (2026-12-23). The cover polynomial is
+  `G = disc · Dc · det A` (`A = coeffMat B`). (i) roots of `det A` ⊂ roots of `Dc`: from `y^i ∈ span w`
+  (`hO`), `Dc · I = m · A`, so `det m · det A = Dc^n` (no branches needed). (ii) roots of `Dc` ⊂ roots of
+  `disc` needs the fractions `B_j/Dc` **reduced**, i.e. `gcd(Dc, all entries of A) = 1`: with
+  Mathlib's `Algebra.discr_mul_isIntegral_mem_adjoin` (`disc · O ⊆ K[t][y]`) one gets
+  `Dc ∣ disc · A_ji` for all `j, i`, and a prime `p ∣ Dc` that misses some entry divides `disc`.
+  Without reducedness it is **false**: `(x−z)·B_j / (x−z)·Dc` is the same integral basis, in normal
+  shape, with the same `RegAt/IndepAt`, but `z` is a root of `Dc` that need not be a point. Round 2's
+  `Good` order does not say `d` is minimal. So step 5 needs a **code change**: `globalOfR2` divides
+  `Dc` and every `Bc` entry by `g = gcd(Dc, all entries)` (monic), with `fnWQ (B/g) (D/g) = fnWQ B D`
+  on the `K` side. Then (i) and (ii) give `roots G ⊆ roots(disc)` ∪ ... ⊆ the points, via
+  `coverCheck_complete` along `ψ : F' → K̄`. Estimate for all of step 5 now 1,000–1,500 lines
+  (gcd reduction and its semantics, the discriminant lemma over `K[t]`, transport of
+  `RegAt/IndepAt` along `ψ`, normalization codes, lifted precisions).
+
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch
   `claude/brave-goodall-menr97`), rebased onto the hcurve/scurve merge; two lines adapted to

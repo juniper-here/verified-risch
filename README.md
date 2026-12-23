@@ -68,10 +68,15 @@ open gap. State on `main`, 2026-12-23:
   a multiplier for which RTB's two-prime dichotomy holds). Left: N7b, computing that multiplier
   from the certificates and matching the divisors (design questions in `PROGRESS.md`). N8, an
   optional speed-up of the base search, is not built.
+- **Step 8(a), first part (branch `integrate-8a`): `integrateL` on `L = K(t)(θ)`**, with the log
+  part as a hook. It splits off the special part `t` at exponential levels, runs Hermite
+  reduction, then solves `Z′ = (remainder) − Σ cᵢ vᵢ` with `XLevel.curveRde`'s equation, `vᵢ` the
+  log derivatives the log part proposes. Proved sound (`integrateL_sound`) and complete
+  (`integrateL_complete`: it answers whenever `f = Z′ + Σ cᵢ vᵢ` has a solution), with no
+  hypothesis left; with no `vᵢ` it decides whether `∫ f ∈ L`.
 - **Not started:** the log part's completeness on curves over a tower level, including the
-  torsion test when the curve's constants are a tower level (T4), and step 8(a): `integrate` on
-  `L = K(t)(θ)`, which puts Hermite reduction, the log part and `XLevel.curveRde` together and
-  extends the milestone theorem.
+  torsion test when the curve's constants are a tower level (T4). It is what `integrateL` needs
+  to answer "not elementary" (`IntSpec` on `L`) and to extend the milestone theorem.
 
 ## License
 

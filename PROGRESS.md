@@ -542,6 +542,17 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   data (`R2` codes over `NFK.NF f`, certificates over `NFC.NF`: a conversion like
   `CurveProbOf.nfConv`), the field loop's output as `P`, `hsys`/`hoff` for `divDataOfProd`, and
   the `logPart` entry point.
+- **N7b step 1 and the core of step 4** (2026-12-23). `R2CurveProb`: `probR2 cv n kd fs e`, R2's
+  curve `fs` and integrand `e = (h, c)` as an RTB `CurveProb` over the certificate field, through a
+  code map `cv` (for number fields `nfkToNfc`) with `ψ ∘ cv = ι ∘ M.sem`; **`Setup.curve_F_probR2`**
+  (R2's curve over `K'`, `CField.mapEmb`, is the problem's curve read through `ψ`, the `hSF` of the
+  certificate theorems) and **`Setup.fE_probR2`** (the problem's integrand is `esem e`). Not yet:
+  `shapeOK` of `probR2` (choose `kd` from `moebM` and the degrees of `fs`). `R2DivDataRes`:
+  `prodOrd_single`, the orders of `Πᵢ J_{rᵢ}^{mᵢ}` at a branch that meets one residue `g`
+  (`m_g N`, or `0`), the arithmetic half of `hsys`; with `ord_resIdeal_val`, `res_div_simple`,
+  `Fits.resFin_eq` and `Fits.locR_eq` it gives `hsys` once the certificate's roots `rCC` are matched
+  with the setup's branch systems (`Br.ofSystem`). Handoff: `handoff/n7b_rest_brief_2026-12-23.md`
+  (project files).
 
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch

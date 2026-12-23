@@ -249,6 +249,11 @@ import VerifiedRisch.R2ResCode
 import VerifiedRisch.R2LogCode
 import VerifiedRisch.R2Deriv
 import VerifiedRisch.R2HermCode
+import VerifiedRisch.R2HermChain
+import VerifiedRisch.R2HermInv
+import VerifiedRisch.R2HermDen
+import VerifiedRisch.R2HermStep
+import VerifiedRisch.R2HermSpec
 import VerifiedRisch.R2InfRes
 import VerifiedRisch.R2InfPrim
 import VerifiedRisch.R2InfLoop

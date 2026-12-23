@@ -76,7 +76,7 @@ theorem sSetup (hfs : rsem M fs ∈ supp (k + 1)) :
 section Sep
 
 variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F]
-  {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra F L]
+  {L : Type*} [CommRing L] [IsReduced L] [IsArtinianRing L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra.IsSeparable F L] [FiniteDimensional F L]
   {θ : L} {fs : Row α}
 

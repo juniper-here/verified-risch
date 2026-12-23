@@ -498,3 +498,5 @@ import VerifiedRisch.R2SResC
 import VerifiedRisch.R2SSem
 import VerifiedRisch.R2DivGEConv
 import VerifiedRisch.R2TorsOrd
+import VerifiedRisch.R2XOracleRed
+import VerifiedRisch.R2XTower

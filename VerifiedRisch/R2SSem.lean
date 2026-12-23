@@ -20,13 +20,16 @@ universe u
 
 variable {β : Type*} {K : Type u} [Field K] [Differential K] [CharZero K] (Pi : RischOps β)
   {O : COps (GFrac β)} {M : CField (GFrac β) K O}
-  {L : Type u} [Field L] [Differential L] [Algebra K[X] L]
-  [FaithfulSMul K[X] L] [Algebra K L] [IsScalarTower K K[X] L]
+
+local notation "tp" => GPoly.toPoly M
+
+section Red
+
+variable {L : Type u} [CommRing L] [IsReduced L] [IsArtinianRing L] [Differential L]
+  [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra K L] [IsScalarTower K K[X] L]
   {θ : L} {k : ℕ} {fs : Row (GFrac β)}
   {F : Type*} [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra.IsSeparable F L] [FiniteDimensional F L]
-
-local notation "tp" => GPoly.toPoly M
 
 /-- **`RamSem` holds** for every found ramified `E`. -/
 theorem ramSem_spec {E : ℕ} (hE : 0 < E) (S : Setup M θ k fs)
@@ -78,12 +81,21 @@ theorem ramSem_spec {E : ℕ} (hE : 0 < E) (S : Setup M θ k fs)
       simp only [↓reduceIte, sub_self, map_zero]
       exact zero_mem (oInf K (SB K k E (rsem M fs)))
 
+end Red
+
 lemma pos_of_mem_eCands {n E : ℕ} (h : E ∈ eCands n) : 0 < E := by
   unfold eCands at h
   simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] at h
   omega
 
-variable [NoZeroSMulDivisors K[X] L]
+section Field
+
+variable {L : Type u} [Field L] [Differential L] [Algebra K[X] L]
+  [FaithfulSMul K[X] L] [Algebra K L] [IsScalarTower K K[X] L]
+  {θ : L} {k : ℕ} {fs : Row (GFrac β)}
+  {F : Type*} [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
+  [IsScalarTower K[X] F L] [Algebra.IsSeparable F L] [FiniteDimensional F L]
+  [NoZeroSMulDivisors K[X] L]
 
 /-- **`xOracle_spec` without `hSsem` and `hab`**: the semantics of the `s`-curve (`ramSem_spec`)
 and the Abhyankar property (`abhyankar`) are proved; only `hcurve` remains. -/
@@ -103,5 +115,7 @@ theorem xOracle_spec_s (expx : Bool) (ηx : β)
   xOracle_spec Pi M expx ηx mkR exp η S hsp hinv hnb hD hw hcurve
     (fun hk ↦ abhyankar M F S hk o e exp η)
     fun _ hE _ hr _ ↦ ramSem_spec (pos_of_mem_eCands hE) S hsp hinv hnb exp η hD hw hr
+
+end Field
 
 end VerifiedRisch.R2

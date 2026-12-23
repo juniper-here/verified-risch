@@ -21,7 +21,7 @@ universe u v
 variable {α : Type*} {K : Type u} [Field K] [Differential K] [CharZero K] {O : COps α}
   {M : CField α K O}
 variable {F : Type*} [Field F] [Algebra K[X] F] [IsFractionRing K[X] F]
-  {L : Type v} [Field L] [Differential L] [Algebra K[X] L] [FaithfulSMul K[X] L]
+  {L : Type v} [CommRing L] [IsReduced L] [IsArtinianRing L] [Differential L] [Algebra K[X] L] [FaithfulSMul K[X] L]
   [Algebra K L] [IsScalarTower K K[X] L] [Algebra F L] [IsScalarTower K[X] F L]
   [Algebra.IsSeparable F L] [FiniteDimensional F L]
   {θ : L} {k : ℕ} {fs : Row α}

@@ -22,7 +22,9 @@ open GPoly Ech Round2
 
 section Spec
 
-variable {β : Type*} {Pi : RischOps β} {O : COps (GFrac β)} {κ : Type*} [Field κ]
+universe u
+
+variable {β : Type*} {Pi : RischOps β} {O : COps (GFrac β)} {κ : Type u} [Field κ]
   [Differential κ] [CharZero κ] (R : RischField κ Pi) [Differential (RatFunc κ)]
   (M : CField (GFrac β) (RatFunc κ) O)
 
@@ -50,14 +52,27 @@ lemma repr_esem {A : Type*} [CommRing A] [Algebra (RatFunc κ) A]
     Finsupp.smul_apply, smul_eq_mul, M.sem_mul]
   simp [eltB, map_sum, Finsupp.single_apply]
 
-theorem curvePrde_spec (k : ℕ) (expx : Bool) (ηx : β)
+/-- **`curvePrde` meets the oracle spec** (`CurveSpec`), given the spec of the oracle `mkR` on
+every curve over `κ(x)` with a `Setup` in a reduced algebra (the inner curves are such curves:
+`R̄` read as a curve over `κ(x)` can be reducible). `curvePrde_spec` below asks it of every
+`fs`. -/
+theorem curvePrde_spec_of (k : ℕ) (expx : Bool) (ηx : β)
     (mkR : ℕ → Row β → Ord β → List ℤ → β → List (List β) → List (List β) × List (List β))
     (hsem : ∀ q, M.sem q = GFrac.sem R.M q)
     (hconst : ∀ a : RatFunc κ, a′ = 0 → a ∈ Set.range (algebraMap κ (RatFunc κ)))
     (hDx : ∀ p : κ[X], (algebraMap κ[X] (RatFunc κ) p)′ =
       algebraMap κ[X] (RatFunc κ) (implicitDeriv (tp (ktW Pi.O expx ηx)) p))
     (hW : NoNewConst (tp (ktW Pi.O expx ηx))) (hηok : expx = true → R.ldrOk (R.M.sem ηx))
-    (hmk : ∀ (fs : Row β) (o : Ord β) (e : List ℤ), normBasis Pi.O (k + 1) fs = some (o, e) →
+    (hmk : ∀ (A : Type u) [CommRing A] [IsReduced A] [IsArtinianRing A] [Differential A]
+      [Algebra κ[X] A] [FaithfulSMul κ[X] A] [NzUnit κ A] [Algebra κ A] [IsScalarTower κ κ[X] A]
+      [Algebra (RatFunc κ) A] [IsScalarTower κ[X] (RatFunc κ) A]
+      [Algebra.IsSeparable (RatFunc κ) A] [FiniteDimensional (RatFunc κ) A]
+      (θ : A) (fs : Row β) (o : Ord β) (e : List ℤ), Setup R.M θ k fs →
+      ⊤ ≤ Submodule.span (RatFunc κ) (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)) →
+      invOk Pi.O (k + 1) fs ([Pi.O.one], fYRow Pi.O (k + 1) fs) = true →
+      normBasis Pi.O (k + 1) fs = some (o, e) →
+      (∀ p : κ[X], (algebraMap κ[X] A p)′ =
+        algebraMap κ[X] A (implicitDeriv (tp (ktW Pi.O expx ηx)) p)) →
       (∀ i < k + 1, ∀ j < k + 1,
         DegLe (tp (mat (derivMat Pi.O (k + 1) fs (ktW Pi.O expx ηx) o).2 i j))
           ((tp (derivMat Pi.O (k + 1) fs (ktW Pi.O expx ηx) o).1).natDegree + e.getD j 0 -
@@ -178,8 +193,16 @@ theorem curvePrde_spec (k : ℕ) (expx : Bool) (ηx : β)
       rw [List.getD_eq_getElem _ _ (by simpa using hm'), List.getElem_map,
         List.getD_eq_getElem _ ([] : List (GFrac β)) hm']
     rw [h2, hesem, alg_eq' (A := A), algebraMap_C_eq, hπ0, Algebra.smul_def]
+  let : Algebra κ A := ((algebraMap (RatFunc κ) A).comp (algebraMap κ (RatFunc κ))).toAlgebra
+  have : IsScalarTower κ κ[X] A := IsScalarTower.of_algebraMap_eq fun a ↦ by
+    change algebraMap (RatFunc κ) A (algebraMap κ (RatFunc κ) a) =
+      algebraMap (RatFunc κ) A (algebraMap κ[X] (RatFunc κ) (algebraMap κ κ[X] a))
+    rw [Polynomial.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply,
+      RatFunc.algebraMap_C]
+    rfl
   have hkey := rdeAuto_complete_nb_red R (RatFunc κ) S hsp (mkR (k + 1) fs o e) expx ηx o e hnb f'
-    _ hD hW hηok hinv hgs hf' (hmk fs o e hnb) (coordElt b V) π0 (fun m _ ↦ hπc m) hZ
+    _ hD hW hηok hinv hgs hf' (hmk A _ fs o e S hsp hinv hnb hD) (coordElt b V) π0
+    (fun m _ ↦ hπc m) hZ
   have hdet := det_ne_zero_of_li R.M hlo hso hdo hlio
   have hQ0 : tp (rdeAuto (k + 1) fs Pi (mkR (k + 1) fs o e) expx ηx o e f'
       (hs.map fun h ↦ toInner (k + 1) Pi O L (toPowers O (k + 1) c one v h))).1 ≠ 0 := by
@@ -224,6 +247,27 @@ theorem curvePrde_spec (k : ℕ) (expx : Bool) (ηx : β)
     · obtain ⟨ρ0, hρ0, rfl⟩ := List.mem_map.1 h
       have hm := (List.mem_filter.1 hρ0).1
       rw [rows_sum R M hsem ρ0 hs.length r.2.np hk' (hwf.2.1 ρ0 hm) π π' hπ', hrows ρ0 hm, map_zero]
+
+/-- **`curvePrde` meets the oracle spec** (`CurveSpec`), given the spec of `mkR` on every curve
+`fs` with a normal basis. -/
+theorem curvePrde_spec (k : ℕ) (expx : Bool) (ηx : β)
+    (mkR : ℕ → Row β → Ord β → List ℤ → β → List (List β) → List (List β) × List (List β))
+    (hsem : ∀ q, M.sem q = GFrac.sem R.M q)
+    (hconst : ∀ a : RatFunc κ, a′ = 0 → a ∈ Set.range (algebraMap κ (RatFunc κ)))
+    (hDx : ∀ p : κ[X], (algebraMap κ[X] (RatFunc κ) p)′ =
+      algebraMap κ[X] (RatFunc κ) (implicitDeriv (tp (ktW Pi.O expx ηx)) p))
+    (hW : NoNewConst (tp (ktW Pi.O expx ηx))) (hηok : expx = true → R.ldrOk (R.M.sem ηx))
+    (hmk : ∀ (fs : Row β) (o : Ord β) (e : List ℤ), normBasis Pi.O (k + 1) fs = some (o, e) →
+      (∀ i < k + 1, ∀ j < k + 1,
+        DegLe (tp (mat (derivMat Pi.O (k + 1) fs (ktW Pi.O expx ηx) o).2 i j))
+          ((tp (derivMat Pi.O (k + 1) fs (ktW Pi.O expx ηx) o).1).natDegree + e.getD j 0 -
+            e.getD i 0)) →
+      OSpec R.M (k + 1) (mkR (k + 1) fs o e) (dTop (R.M.sem (ktW1 Pi.O expx ηx))
+        (tp (derivMat Pi.O (k + 1) fs (ktW Pi.O expx ηx) o).1)
+        (fun i j ↦ tp (mat (derivMat Pi.O (k + 1) fs (ktW Pi.O expx ηx) o).2 i j)) e)) :
+    CurveSpec (K := RatFunc κ) Pi M (k + 1) expx ηx mkR :=
+  curvePrde_spec_of R M k expx ηx mkR hsem hconst hDx hW hηok
+    fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ fs o e _ _ _ hnb _ ↦ hmk fs o e hnb
 
 end Spec
 

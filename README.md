@@ -67,15 +67,10 @@ one is planned next, and one is open for anyone to take.
   often reducible, so this builds on the reduced-algebra work above: first a model of the
   `s`-curve as a reduced algebra (also the first step of Abhyankar's part B), then the proof of
   `hSsem`.
-- **Open, and welcome to take: Abhyankar.** The one recorded open gap
-  (`scripts/open_gaps.txt`): for a curve of degree `n ≥ 2`, some `t = s^E` with `E` dividing
-  `lcm(1, …, n)` makes the residue algebra at infinity reduced, so the oracle at infinity finds
-  its `E`. The case `n = 1` is now proved directly, and the field-only lemmas A0–A2 of part A
-  (`lcmUpTo`, the rotation `rot`, the orbit lemma, `expandL`) are on `main`. Nobody here is
-  working on the rest. If you take it, we will integrate it with the rest, build the bridge to RTB's definitions,
-  and propose the result to RTB, adding curves over a transcendental level (exp or log) there.
-  Exact Lean statement (`R2InfXSpec.AbhyankarProp`), proof route, sizes and draft statements:
-  [docs/ABHYANKAR_PLAN.md](docs/ABHYANKAR_PLAN.md).
+- **Done (2026-12-23): Abhyankar.** For a curve of degree `n ≥ 2`, `t = s^E` with
+  `E = lcm(1, …, n)` makes the residue algebra at infinity reduced, so the oracle at infinity
+  finds its `E` (`R2AbhPlug.abhyankar`). `xOracle_spec_s` no longer assumes it, and
+  `scripts/open_gaps.txt` lists no gap. Route and pieces: [docs/ABHYANKAR_PLAN.md](docs/ABHYANKAR_PLAN.md).
 
 ## License
 

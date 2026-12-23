@@ -434,6 +434,35 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   out by its orders (`hn`; `mem_idInv_iff` gives this for `(Ō : J)`), and `OrdIs` holds along every
   finite branch (`hf`; for `(Ō : J)` this is M2_PLAN 6e T2 (d), `ord_β (Ō : J) = −ord_β J`, still
   open), plus `Ob` = functions without finite pole (`hreg`, from `isIntegral_iff_regAll`).
-- Next: N7 (`torsOrd`, `torsOrd_spec`); its `none` direction now has both pieces (halting, and
-  `princTest` ⇒ `princGen` succeeds).
+- `princGen_of_divGE` takes the consistency of the orders `n` under reparametrisation (`hcons`)
+  instead of `OrdIs` of `I` itself: for `I = (Ō : Z)` it follows from the orders of `Z`
+  (`cons_of_ordIs`), so the inverse ideal needs no exact-order witness.
+- **N7, the decision core** (`R2TorsOrd`): `torsOrd Z mm` tests `(Ō : Zᵐ)` with `princGen` for the
+  divisors `m` of a multiplier `mm`, smallest first (it replaces `firstPrinc`'s bound `B`).
+  `torsOrd_spec` (any property `P` of the multiples that `princGen` detects, closed under `gcd`, and
+  decided at `mm`) and **`torsOrd_spec_divGE`** (`P m` = RTB's principality of `m (Γ − c ∞ₓ)`, `gcd`
+  from RTB's `principal_gcd`): `some m` ⇒ `m ∣ mm`, `princGen` finds a generator of `(Ō : Zᵐ)`, and
+  `m ≤ m'` for every positive principal multiple `m'`; `none` ⇒ no positive multiple is principal.
+  The bridge `princGen_pow_of_divGE` (RTB principality at `m` ⇒ `princGen` succeeds on `(Ō : Zᵐ)`)
+  uses `codeOK_idPow`, `codeOK_idInv` (the code facts of the tested ideals, from `Z ⊇ d Ō`),
+  `ordIs_idPow`; `ordIs_idZPow`, `ordIs_idProdZ` give the orders of `logPart`'s `Z = Πᵢ J_{rᵢ}^{mᵢ}`
+  from those of the residue ideals and their inverses (`ordIs_resIdeal`, `ordIs_idInv_resIdeal`:
+  step (d) of the T2 plan, `ord_β (Ō : J_r) = −ord_β J_r`, was already on `main`). The divisor is
+  packaged as `DivData` (branch systems, `Γ`, `q`, and `Z`'s orders `div₀(q) − Γ`).
+- What the spec does not say: that `some m` makes `m (Γ − c ∞ₓ)` principal in RTB's sense (that
+  needs `princGen`'s soundness, not proved; `logPart`'s answers are checked by differentiation).
+- **N7b, left** (the assembly of W12; sizes are guesses):
+  1. `hdich` from the certificates: `torsion_iff_places_map` (`T3Tors`, stated with `princTest`)
+     in `DivGE` form through `principal_iff_test`, with `DivData` read off the place certificate
+     `Pc` (`a = fα`, `N = fN`, systems `lmap (rCC …)`, `Γ = rs · Γp`, `q = ∏ⱼ (x − fα j)^{eL}`,
+     `c = cΓ`), and `mm = Qp.mp · Qq.mp`: 200–400 lines.
+  2. `DivData` for `logPart`'s `Z`: show that `ordIs_idProdZ`'s orders are `div₀(q) − Γ` for the
+     place certificate's divisor, i.e. match T3b's multiplicities `s ρ_π + eL e_π` with the orders
+     of the residue ideals (`ord_β D` where `G/D′ = r`); plus `Z ⊇ d Ō` for the code. The hardest
+     match: 500–1,500 lines.
+  3. Computing `mm`: the field loop with roots of unity (N5), `T` (T3a), `Pc` (T3b), the base
+     search at two primes (T3c, `baseSearch_halts_gt`), `autoPlaceData`; halting from those
+     theorems: 500–1,500 lines.
+  4. A `logPart` entry point using `torsOrd` (keep the old one): 100–200 lines.
+  All of this is for constants a number field; curves over exp/log levels need T4.
 

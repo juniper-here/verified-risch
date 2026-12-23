@@ -195,7 +195,9 @@ proved Puiseux layer that the mixed case needs anyway.
        multiples over `F_p` (the class group there is finite, Stichtenoth Prop. 5.1.3), and the
        sources (Trager 1984 ch. 6 §2, Bronstein 1990 Props 1.16–1.17) only cite the injectivity
        theorem that RTB proves. Steps:
-       - T1. The statement: for an ideal code `Γ` of degree 0, `torsOrd Γ` returns `some m` with
+       - T1 (2026-12-23: `torsOrd` and `torsOrd_spec_divGE` done, given the multiplier `m_p m_q`
+         and the dichotomy as hypotheses; the assembly is N7b in `PROGRESS.md`).
+         The statement: for an ideal code `Γ` of degree 0, `torsOrd Γ` returns `some m` with
          `m Γ` principal exactly when some multiple is, `none` otherwise, and halts.
        - T2. Finish the bridge: principality of our ideal codes ⇔ RTB's `princTest` on branches
          (2026-12-23: both directions proved, `Setup.princTest_of_gen` and `princGen_of_divGE`;

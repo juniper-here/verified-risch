@@ -256,6 +256,7 @@ theorem Setup.fE_probR2' (S : Setup M θ k fs) (kd : ℕ) (e : El α)
   have hcv' : ∀ a, ψ' (cv a) = RingHom.id K (M.sem a) := fun a ↦ by rw [hcv]; rfl
   rw [esem_eq_div]
   simp only [CurveData.fE, probR2]
+  rw [toB_map_trim]
   congr 1
   · have h := evXY_cvB M cv ψ' (RingHom.id K) hcv' (S.curve fs) (RingHom.id K) e.2
     simp only [RingHom.id_comp, Polynomial.map_id] at h

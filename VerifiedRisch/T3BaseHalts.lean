@@ -70,6 +70,33 @@ open CPoly NFC Jac Curves Sup
 
 variable {f : CPoly ℚ} [Fact (Irreducible (toPoly f))] {M : CPoly ℚ} [Fact (Irreducible (toPoly M))]
 
+/-- **The two reductions agree on any finite list, at all large primes** (`fZ` an integer multiple
+of `f`). -/
+theorem ev_agree' (fZ mZ : ℤ[X]) {d : ℚ} (hd : d ≠ 0)
+    (hfZ : fZ.map (Int.castRingHom ℚ) = Polynomial.C d * toPoly f)
+    (hmZ : toPoly M = mZ.map (Int.castRingHom ℚ)) {r : NF M} (hr : aeval r (toPoly f) = 0)
+    (L : List (NF f)) :
+    ∀ᶠ p in atTop, ∀ (_ : Fact p.Prime) (s' : ZMod p),
+      (mZ.map (Int.castRingHom (ZMod p))).eval s' = 0 →
+      ((derivative mZ).map (Int.castRingHom (ZMod p))).eval s' ≠ 0 →
+      ∀ a ∈ L, redL p s' (embC f M hr a).1 = redL p (redL p s' r.1) a.1 := by
+  set dd := aeval r (Polynomial.C d * derivative (toPoly f)) with hdd
+  have hd0 : dd ≠ 0 := by
+    rw [hdd, aeval_mul, aeval_C]
+    exact mul_ne_zero ((map_ne_zero_iff _ (algebraMap ℚ (NF M)).injective).2 hd)
+      ((Fact.out : Irreducible (toPoly f)).separable.aeval_derivative_ne_zero hr)
+  filter_upwards [ev_good (M := f) L,
+    ev_good (M := M) (r :: dd :: L.map (embC f M hr))] with p hp1 hp2
+  intro _ s' hs hs' a ha
+  have g2 := hp2 (nfFns p s') (nfRed_nfFns p s')
+  have okr : pIntL p r.1 = true := (g2 r List.mem_cons_self).1
+  have okdi : pIntL p dd⁻¹.1 = true := (g2 dd (by simp)).2 hd0
+  obtain ⟨-, hf'⟩ := simple_root_red' fZ mZ hd hfZ hmZ hr s' hs hs' okr okdi
+  have oka : pIntL p a.1 = true := (hp1 (nfFns p (redL p s' r.1)) (nfRed_nfFns p _) a ha).1
+  have oka' : pIntL p (embC f M hr a).1 = true :=
+    (g2 _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map_of_mem ha)))).1
+  exact (redL_embC' fZ mZ hd hfZ hmZ hr s' hs hs' okr hf' a oka oka').symm
+
 /-- **The two reductions agree on any finite list, at all large primes.** -/
 theorem ev_agree (fZ mZ : ℤ[X]) (hfZ : toPoly f = fZ.map (Int.castRingHom ℚ))
     (hmZ : toPoly M = mZ.map (Int.castRingHom ℚ)) {r : NF M} (hr : aeval r (toPoly f) = 0)
@@ -77,21 +104,8 @@ theorem ev_agree (fZ mZ : ℤ[X]) (hfZ : toPoly f = fZ.map (Int.castRingHom ℚ)
     ∀ᶠ p in atTop, ∀ (_ : Fact p.Prime) (s' : ZMod p),
       (mZ.map (Int.castRingHom (ZMod p))).eval s' = 0 →
       ((derivative mZ).map (Int.castRingHom (ZMod p))).eval s' ≠ 0 →
-      ∀ a ∈ L, redL p s' (embC f M hr a).1 = redL p (redL p s' r.1) a.1 := by
-  set d := aeval r (derivative (toPoly f)) with hd
-  have hd0 : d ≠ 0 :=
-    (Fact.out : Irreducible (toPoly f)).separable.aeval_derivative_ne_zero hr
-  filter_upwards [ev_good (M := f) L,
-    ev_good (M := M) (r :: d :: L.map (embC f M hr))] with p hp1 hp2
-  intro _ s' hs hs' a ha
-  have g2 := hp2 (nfFns p s') (nfRed_nfFns p s')
-  have okr : pIntL p r.1 = true := (g2 r List.mem_cons_self).1
-  have okdi : pIntL p d⁻¹.1 = true := (g2 d (by simp)).2 hd0
-  obtain ⟨-, hf'⟩ := simple_root_red fZ mZ hfZ hmZ hr s' hs hs' okr okdi
-  have oka : pIntL p a.1 = true := (hp1 (nfFns p (redL p s' r.1)) (nfRed_nfFns p _) a ha).1
-  have oka' : pIntL p (embC f M hr a).1 = true :=
-    (g2 _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_map_of_mem ha)))).1
-  exact (redL_embC fZ mZ hfZ hmZ hr s' hs hs' okr hf' a oka oka').symm
+      ∀ a ∈ L, redL p s' (embC f M hr a).1 = redL p (redL p s' r.1) a.1 :=
+  ev_agree' fZ mZ one_ne_zero (intMul_of_eq fZ hfZ) hmZ hr L
 
 omit [Fact (Irreducible (toPoly M))] in
 /-- **The base search halts**: for some prime `p`, simple root `s` of `f` modulo `p` and size `B`,

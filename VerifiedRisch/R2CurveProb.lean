@@ -42,9 +42,16 @@ def cvB (r : Row α) : BPoly F := r.map (cvP cv)
 def fcOf (n : ℕ) (fs : Row α) : BPoly F :=
   (List.range n).map (fun j ↦ cvP cv (ent j fs)) ++ [[1]]
 
-/-- **The problem**: the curve of `fs`, weight `kd`, integrand `(Σ cᵢ Yⁱ) / h`, no branch data. -/
+/-- **The problem**: the curve of `fs`, weight `kd`, integrand `(Σ cᵢ Yⁱ) / h`, no branch data.
+The integrand's coefficients are trimmed (RTB's shape check compares their lengths with degrees). -/
 def probR2 (n kd : ℕ) (fs : Row α) (e : El α) : CurveProb F :=
-  ⟨fcOf cv n fs, n, kd, cvB cv e.2, cvP cv e.1, [], dcert F⟩
+  ⟨fcOf cv n fs, n, kd, (cvB cv e.2).map trim, cvP cv e.1, [], dcert F⟩
+
+omit [DecidableEq F] in
+lemma toB_map_trim [DecidableEq F] (W : BPoly F) : toB (W.map trim) = toB W := by
+  induction W with
+  | nil => rfl
+  | cons a W ih => rw [List.map_cons, toB_cons, toB_cons, ih, CPoly.toPoly_trim]
 
 lemma length_fcOf (n : ℕ) (fs : Row α) : (fcOf cv n fs).length = n + 1 := by
   simp [fcOf]
@@ -137,6 +144,7 @@ theorem fE_probR2 [Differential K'] (hι : ∀ x, ι x′ = (ι x)′) {L' : Typ
     (S'.fE (probR2 cv n kd fs e) ψ : L') = esem (M.mapEmb ι hι) θ' k e := by
   rw [esem_eq_div]
   simp only [CurveData.fE, probR2]
+  rw [toB_map_trim]
   congr 1
   · have h := evXY_cvB M cv ψ ι hcv S' (RingHom.id K') e.2
     simp only [RingHom.id_comp] at h

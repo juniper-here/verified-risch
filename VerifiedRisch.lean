@@ -507,5 +507,6 @@ import VerifiedRisch.T3CertRes
 import VerifiedRisch.R2CertDiv
 import VerifiedRisch.R2LogPartT
 import VerifiedRisch.R2LogPartTSpec
+import VerifiedRisch.R2LogHaltShape
 import VerifiedRisch.R2XOracleRed
 import VerifiedRisch.R2XTower

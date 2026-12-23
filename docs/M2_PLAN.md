@@ -198,6 +198,9 @@ proved Puiseux layer that the mixed case needs anyway.
        - T1. The statement: for an ideal code `Γ` of degree 0, `torsOrd Γ` returns `some m` with
          `m Γ` principal exactly when some multiple is, `none` otherwise, and halts.
        - T2. Finish the bridge: principality of our ideal codes ⇔ RTB's `princTest` on branches
+         (2026-12-23: both directions proved, `Setup.princTest_of_gen` and `princGen_of_divGE`;
+         normalization at infinity by a polynomial `q`, `deg q = c`, roots among the `a j`, with
+         code orders `Γ − div₀ q`; see `PROGRESS.md`, round 5)
          (orders `n_β`, `rr_eq_zero`, `principal_iff_test`). Only the easy direction of
          Cor. 1.4.12(c) is needed.
          Sub-plan (2026-12-16 evening), avoiding Dedekind-domain theory:

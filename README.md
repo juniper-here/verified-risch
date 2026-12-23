@@ -47,11 +47,14 @@ one is planned next, and one is open for anyone to take.
 - **In progress: the certificate builder (N5–N8).** Halting of the extension loop with the
   branch search limited to ramification indices dividing `lcm(1, …, n)` (N5), the bridge between
   RTB's principality test and the ideal code here (N6), the torsion order and its
-  specification (N7), and an optional speed-up of the base search (N8). On `main` now: for N5,
-  the restricted search and the bound `nLcm pts ∣ lcm(1, …, n)`, but not the halting theorem
-  `extLoopN_halts`; for N6, the direction from an ideal generator to RTB's `princTest`, but not
-  the converse. N7 waits on both of those; N8 is not built. Details:
-  [docs/sonnet_round4_report.md](docs/sonnet_round4_report.md).
+  specification (N7), and an optional speed-up of the base search (N8). Done: N5 (the
+  restricted search, the bound `nLcm pts ∣ lcm(1, …, n)` and the halting theorem
+  `extLoopN_halts`), and N6 in both directions (an ideal generator makes RTB's `princTest` hold;
+  conversely `princGen_of_divGE`: a witness of RTB's principality makes `princGen` find a
+  generator, for an ideal given by its orders along every finite branch, with the divisor at
+  infinity normalized by a polynomial `q` of degree `c`, see `PROGRESS.md`). N7 is next; N8 is
+  not built. Details: [docs/sonnet_round4_report.md](docs/sonnet_round4_report.md) and
+  `PROGRESS.md` (round 5).
 - **In progress: reducible inner curves (`hcurve`).** `xOracle_spec` assumes that `curvePrde`
   is complete on the residue algebra at infinity. That algebra is reduced but often a product of
   fields, while the completeness proofs assume a field. Being generalized on a separate branch,

@@ -76,4 +76,33 @@ noncomputable def divDataOfProd
   hsys := hsys
   hoff := hoff
 
+/-- `prodOrd` of the ideals of a list of residues, with exponents given residue by residue. -/
+lemma prodOrd_map {β' : Type*} (rs : List β') (Jf : β' → Idl α) (m : β' → ℤ)
+    (cI : Idl α → Br (S.curve fs) QK → ℤ) (β : Br (S.curve fs) QK) :
+    prodOrd S (rs.map Jf) (rs.map m) cI β = (rs.map fun r ↦ m r * cI (Jf r) β).sum := by
+  unfold prodOrd
+  induction rs with
+  | nil => simp
+  | cons r rs ih => simp [ih]
+
+/-- **The orders of `Πᵢ J_{rᵢ}^{mᵢ}` at a branch where one residue `g` is met** (the order `N` of
+`J_g` there, `0` for the others, `ord_resIdeal_val`): `m_g N` if `g` is among the distinct
+residues, `0` otherwise. -/
+theorem prodOrd_single {β' : Type*} [DecidableEq β'] (rs : List β') (hnd : rs.Nodup)
+    (Jf : β' → Idl α) (m : β' → ℤ) (cI : Idl α → Br (S.curve fs) QK → ℤ)
+    (β : Br (S.curve fs) QK) (g : β') (N : ℤ)
+    (hc : ∀ r ∈ rs, cI (Jf r) β = if r = g then N else 0) :
+    prodOrd S (rs.map Jf) (rs.map m) cI β = if g ∈ rs then m g * N else 0 := by
+  rw [prodOrd_map]
+  induction rs with
+  | nil => simp
+  | cons r rs ih =>
+    rw [List.nodup_cons] at hnd
+    rw [List.map_cons, List.sum_cons, ih hnd.2 fun r' hr' ↦ hc r' (List.mem_cons_of_mem _ hr'),
+      hc r List.mem_cons_self]
+    by_cases hrg : r = g
+    · subst hrg; simp [hnd.1]
+    · simp only [hrg, if_false, mul_zero, zero_add, List.mem_cons]
+      by_cases hg : g ∈ rs <;> simp [hg, Ne.symm hrg]
+
 end VerifiedRisch.R2

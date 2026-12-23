@@ -5,6 +5,7 @@ import VerifiedRisch.R2CurveProb
 import VerifiedRisch.R2NormCodeB
 import VerifiedRisch.T3IBCert
 import VerifiedRisch.R2LogCode
+import VerifiedRisch.T3LiftMargin
 
 /-!
 # The log part with the torsion order: the code (N7b, step 5)
@@ -15,7 +16,8 @@ import VerifiedRisch.R2LogCode
 1. the residues `rs` and the residue ideals `J_r`, as in `logPart`;
 2. the curve problem `P0 = probR2 cv n kd fs (ofW oW (D, G))` (the curve and `(G/D) dx`), the field
    loop with roots of unity `extRunN` (fuel `fuel`), giving a number field `F' ⊇ K` with the
-   special points, their branch certificates and a primitive `nLcm`-th root of unity `ζ`;
+   special points, their branch certificates and a primitive `nLcm`-th root of unity `ζ`; the
+   points are lifted once above the precision margin (`liftMargin`);
 3. a global certificate `Tg` (`globalOfR2`: Round 2's basis normal at infinity, `normBasis`, in
    RTB's normal shape, with certificates lifted above RTB's precision bounds);
 4. for every field coordinate `j₀` of `F'`: the multiplier search `mmLift` (sizes `< Bmax`), the
@@ -147,7 +149,7 @@ def logPartT (f : CPoly ℚ) [Fact (Irreducible (toPoly f))] (cv : α → NF f)
       haveI : Fact (Irreducible (toPoly M')) := ⟨Kron.irredQ_sound M' hM'⟩
       if hr : EllQuad.evalQK f r = 0 then
         let φ := CurveNF.embC f M' (r := r) (by rwa [EllQuad.evalQK_eq] at hr)
-        let P := P0.baseChange φ P0.k pts inf
+        let P := liftMargin (P0.baseChange φ P0.k pts inf)
         let emb : α → NF M' := fun a ↦ φ (cv a)
         let ζf : NF M' × BranchCert (NF M') → NF M' := fun ac ↦ ζ ^ (nLcm pts / ac.2.N)
         let Tg := globalOfR2 emb o es P

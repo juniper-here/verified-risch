@@ -489,3 +489,4 @@ import VerifiedRisch.R2DivGEConv
 import VerifiedRisch.R2TorsOrd
 import VerifiedRisch.R2DivDataRes
 import VerifiedRisch.R2ResAlong
+import VerifiedRisch.T3MmSearch

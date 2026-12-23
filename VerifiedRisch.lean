@@ -420,3 +420,4 @@ import VerifiedRisch.LcmUpTo
 import VerifiedRisch.PuiseuxLcm
 import VerifiedRisch.R2DivGE
 import VerifiedRisch.R2DivGEConv
+import VerifiedRisch.R2TorsOrd

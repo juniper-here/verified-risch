@@ -487,3 +487,5 @@ import VerifiedRisch.R2SResC
 import VerifiedRisch.R2SSem
 import VerifiedRisch.R2DivGEConv
 import VerifiedRisch.R2TorsOrd
+import VerifiedRisch.R2DivDataRes
+import VerifiedRisch.R2ResAlong

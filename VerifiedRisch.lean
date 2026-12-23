@@ -407,6 +407,7 @@ import VerifiedRisch.R2RbarRes
 import VerifiedRisch.R2RbarTableG
 import VerifiedRisch.R2ResAlg
 import VerifiedRisch.T3Tors
+import VerifiedRisch.T3TorsDivGE
 import VerifiedRisch.T3BaseHalts2
 import VerifiedRisch.ExtZeta
 import VerifiedRisch.ExtLoopN

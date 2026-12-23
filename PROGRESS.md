@@ -483,6 +483,13 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
      is `ord_β D · (G/D′)(β)`, so the orders of `Z_{j₀}` (`ordIs_idProdZ`, `ordIs_resIdeal`) are
      `−s coord_{j₀}(res_β)`, which is `div₀(q) − Γ` by `Fits.locR_eq` with `q = ∏ⱼ (x − a j)^{eL}`;
      plus building the `CurveProb` (`A/D = G/D`) from the setup over `F'`.
+  **Decided (2026-12-23, coordinator for R): (a) and field coordinates.** (a) needs no rebuild of
+  the setup: the same codes with the semantics `ι ∘ M.sem` in an algebraically closed `K'`
+  (`CField.mapEmb`, `Setup.mapEmb`, decision D1 of T2f; the curve stays irreducible over `K'(t)`,
+  `R2AbsIrrK`) make every generic theorem (Round 2's maximality, `princGen_complete`, the orders
+  above) a theorem over `K'`, where the special points and the roots of unity live. So `torsOrd`
+  still runs on `K`-codes. (b), Galois descent to `K`, stays a possible later refinement (it would
+  give log terms with constants in `K` when they exist), not a gap.
   Revised size for part 2 with (a): 1,000–2,500 lines (the base change of the setup is most of
   the uncertainty). Part 3 then runs over the same `F'`.
 - **N7b, left** (the assembly of W12; sizes are guesses):

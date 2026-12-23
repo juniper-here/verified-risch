@@ -492,4 +492,102 @@ theorem coordT_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 
 
 end Coord
 
+section Main
+
+lemma mem_of_mapM_some {β γ : Type*} {f : β → Option γ} :
+    ∀ {xs : List β} {ys : List γ}, xs.mapM f = some ys → ∀ y ∈ ys, ∃ x ∈ xs, f x = some y := by
+  intro xs
+  induction xs with
+  | nil => intro ys h y hy; simp at h; subst h; simp at hy
+  | cons x xs ih =>
+    intro ys h y hy
+    rw [List.mapM_cons] at h
+    simp only [bind, Option.bind_eq_some_iff, pure, Option.some.injEq] at h
+    obtain ⟨y0, hy0, ys0, hys0, rfl⟩ := h
+    rcases List.mem_cons.1 hy with rfl | hy
+    · exact ⟨x, List.mem_cons_self, hy0⟩
+    · obtain ⟨x', hx', hfx⟩ := ih hys0 y hy
+      exact ⟨x', List.mem_cons_of_mem _ hx', hfx⟩
+
+variable [IsAlgClosed K] (S : Setup M θ k fs) {oW : Ord α} (G : Good M k oW)
+  (Ob : Subalgebra K[X] L) (hO : ∀ x, x ∈ Ob ↔ x ∈ ordOf M θ k oW)
+  (hOF : ∀ x ∈ Ob, x ∈ K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯)
+variable (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
+  [IsScalarTower K[X] F L] [Algebra.IsSeparable F L]
+
+set_option maxHeartbeats 1600000 in
+include hOF in
+/-- **The specification of `logPartT`.** Over a Round 2 setup with algebraically closed constants
+`K`, where the codes are read in `ℚ[θ]/(f)` by `cv` compatibly with `M` (`ψ' ∘ cv = M.sem`):
+every coordinate answer `(b, λ s, Z, mm, t)` has `t = torsOrd Z mm`, `mm > 0`, and a `DivData`
+for `Z` (the place certificate's divisor times `λ`, inverted) for which `t` is the torsion order:
+`some m` means `princGen` finds a generator of `(Ō : Zᵐ)` and `m ≤ m'` for every positive `m'`
+with `m' (Γ − c ∞ₓ)` principal; `none` means that no positive multiple is principal. -/
+theorem logPartT_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
+    (hreg : ∀ v : K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯, (v : L) ∈ Ob ↔ RegAll QK v)
+    {oI : Ord α} (hI : infBasis O (k + 1) fs = some oI)
+    {one : Row α} (hone : (elt S G Ob hO (rsem M one) : L) = 1) (D : GPoly α)
+    (hc : IsCoprime (toPoly M D) (derivative (toPoly M D))) (Gr : Row α)
+    (f : CPoly ℚ) [Fact (Irreducible (CPoly.toPoly f))] (cv : α → NFC.NF f)
+    (ψ' : NFC.NF f →+* K) (hcv : ∀ a, ψ' (cv a) = M.sem a) (cr : List α → List α)
+    (kd fuel Bmax : ℕ) {ans : LogAnsT α}
+    (h : logPartT O (k + 1) f cv cr fs oW oI (table O (k + 1) fs oW) D Gr one kd fuel Bmax =
+      some ans) :
+    ∀ c ∈ ans.2.2, ∃ Dd : DivData S G Ob hO c.2.2.1, 0 < c.2.2.2.1 ∧
+      c.2.2.2.2 = torsOrd O (k + 1) fs oW oI (table O (k + 1) fs oW) c.2.2.1 c.2.2.2.1 ∧
+      (∀ m g, c.2.2.2.2 = some (m, g) → 0 < m ∧ m ∣ c.2.2.2.1 ∧
+        princGen O (k + 1) fs oW oI (idInv O (k + 1) (table O (k + 1) fs oW)
+          (idPow O (k + 1) (table O (k + 1) fs oW) c.2.2.1 m)) = some (some g) ∧
+        ∀ m', 0 < m' → Dd.Princ S G Ob hO m' → m ≤ m') ∧
+      (c.2.2.2.2 = none → ∀ m, 0 < m → ¬ Dd.Princ S G Ob hO m) := by
+  classical
+  unfold logPartT at h
+  split at h
+  · cases h
+  rename_i o es hNB
+  split_ifs at h with hchk
+  simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at hchk
+  obtain ⟨⟨hD0, hlen⟩, hR0⟩ := hchk
+  have hD : toPoly M D ≠ 0 := by
+    intro h0; rw [← GPoly.isZero_iff M] at h0; rw [h0] at hD0; cases hD0
+  have hR : toPoly M (resPoly O (k + 1) (table O (k + 1) fs oW) D Gr) ≠ 0 := by
+    intro h0; rw [← GPoly.isZero_iff M] at h0; rw [h0] at hR0; cases hR0
+  dsimp only at h
+  split_ifs at h with hS
+  have hdeg : (toPoly M D).natDegree = D.length - 1 := by
+    have htr : GPoly.trim O D ≠ [] := by
+      intro h0
+      apply hD
+      rw [← GPoly.toPoly_trim M D, h0]
+      rfl
+    rw [(natDegree_toPoly_of_trim_ne_nil (M := M) htr).1, hlen]
+  split at h
+  · cases h
+  rename_i a M' hM' r pts inf ζ hrun
+  have : Fact (Irreducible (CPoly.toPoly M')) := ⟨by open CPoly Sup NFC in exact Kron.irredQ_sound M' hM'⟩
+  split_ifs at h with hr hTg
+  obtain ⟨l, hl, rfl⟩ := Option.map_eq_some_iff.1 h
+  intro c hc'
+  obtain ⟨j₀, -, hj₀⟩ := mem_of_mapM_some hl c hc'
+  set φ := CurveNF.embC f M' (r := r) (by rwa [EllQuad.evalQK_eq] at hr) with hφ
+  obtain ⟨ψ, hψ⟩ := Puis.exists_ext (K := K) φ ψ'
+  have hemb : ∀ a, ψ (φ (cv a)) = M.sem a := fun a ↦ by
+    rw [← RingHom.comp_apply, hψ, hcv]
+  set P0 := probR2 cv (k + 1) kd fs (ofW O oW (D, Gr)) with hP0
+  have hSF : (S.curve fs).F = (toB (P0.baseChange φ P0.k pts inf).Fc).map (mapRingHom ψ) := by
+    rw [Setup.curve_F_probR2' cv ψ' hcv S kd (ofW O oW (D, Gr))]
+    simp only [CurveProb.baseChange]
+    rw [toB_mapL, Polynomial.map_map, Polynomial.mapRingHom_comp, hψ]
+  have hfE : (S.curve fs).fE (P0.baseChange φ P0.k pts inf) ψ =
+      toFF S Ob hOF (elt S G Ob hO (rsem M Gr)) *
+        (⟨aeval (S.curve fs).x (toPoly M D), (S.curve fs).aeval_mem _⟩ :
+          K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯)⁻¹ := by
+    rw [CurveData.fE_baseChange, hψ]
+    exact Setup.fE_probR2_ofW cv ψ' hcv S G Ob hO hOF kd D hD Gr
+  exact coordT_spec S G Ob hO hOF F hsp hreg hI hone D hD hdeg hc Gr hR ψ (fun a ↦ φ (cv a)) hemb
+    _ hSF hfE _ hTg _ Bmax j₀ _ (fun r hr ↦ resL_ne M (k + 1) cr _ D Gr hr)
+    (resL_pairwise M (k + 1) cr _ D Gr) hj₀
+
+end Main
+
 end VerifiedRisch.R2

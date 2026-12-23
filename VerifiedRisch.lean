@@ -505,3 +505,5 @@ import VerifiedRisch.T3MmHalts
 import VerifiedRisch.R2CurveProb
 import VerifiedRisch.T3CertRes
 import VerifiedRisch.R2CertDiv
+import VerifiedRisch.R2LogPartT
+import VerifiedRisch.R2LogPartTSpec

@@ -500,3 +500,7 @@ import VerifiedRisch.R2DivGEConv
 import VerifiedRisch.R2TorsOrd
 import VerifiedRisch.R2XOracleRed
 import VerifiedRisch.R2XTower
+import VerifiedRisch.R2RdeTSound
+import VerifiedRisch.R2HermL
+import VerifiedRisch.R2DerivSolve
+import VerifiedRisch.R2IntL

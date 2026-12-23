@@ -106,7 +106,7 @@ theorem baseSearch_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [Cha
       (fZ.map (Int.castRingHom (ZMod p))).eval s = 0 ∧
       ((derivative fZ).map (Int.castRingHom (ZMod p))).eval s ≠ 0 ∧
       (baseSearch (nfFns (M := f) p s) T B).isSome := by
-  obtain ⟨M, hMi, mZ, hmZ, hM⟩ := exists_char0Base_ext f hz S T hT hαL hyL hSF hg0
+  obtain ⟨M, hMi, mZ, hmZ, hM⟩ := exists_char0Base_ext f hz S T hT hαL hyL hSF hg0 ∅
   have : Fact (Irreducible (toPoly M)) := ⟨hMi⟩
   obtain ⟨r, hr, xs, ys, lam, Ls, irrP, hC, -⟩ := hM
   set ι := embC f M hr with hι

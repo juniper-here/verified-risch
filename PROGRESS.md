@@ -607,6 +607,24 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   `extRunN_valid` gives. Next (step 5): each `certOK` part, `globalOfR2`'s `globalCheck`, and
   `mmLift_halts'`.
 
+- **N7b halting, step 5: blocker found before coding** (2026-12-23, branch `n7b`). `globalOfR2`'s
+  `globalCheck` needs `ibCheck`, which needs `coverCheck G (pts.map fst)` for RTB's cover polynomial
+  `G = disc · Dc · det[Bⱼ,ᵢ]` (`GlobalCert.G`). The loop's points (`certsOf`) only cover the roots of
+  `D · disc` (`ValidFacts.cover`). `Setup.ibCert_check` (T3IBR2) takes `hcov` as a hypothesis and
+  nothing in the repo proves it. It is a missing theorem: **the roots of `det` of the normalized
+  basis' coefficient matrix lie among the roots of `disc · D`.** Routes: (a) `det² ∣ disc · D^{2n}`
+  in `K[t]` (trace-form discriminants: `disc F = det(M/D)² · discr(w)` with `discr(w) ∈ K[t]`,
+  Mathlib's `Algebra.discr_of_matrix_vecMul`); (b) from `IndepAt` at an unramified point `z`
+  (`D(z) disc(z) ≠ 0`, `N = 1`): the matrix `(Bⱼ(z, yₖ))` is `coeffMat(z) · Vandermonde(y)`, and
+  `IndepAt` makes it nonsingular, so `det coeffMat(z) ≠ 0`; this needs a branch system at every
+  such `z` over `K̄`. Estimated 200–300 lines on top of the rest of step 5. The rest of step 5 is
+  as in the handoff: `ibCertOf_check` over `F'` needs `RegAt/IndepAt/PoleBd/IndepInf` for the
+  `F'`-curve, i.e. a transport of `normB_conds` along `ψ : F' → K̄` (the checks themselves do not
+  descend: `T3GlobalMap` has only the forward direction `ibCheck_mapR`), plus the normalization
+  codes `normBc/normDc/normδL` against `normB/normD/normδ`, and `hprec`/`hprecI` for the lifted
+  certificates. Total now estimated 700-1,000 lines. Stopped for a decision (R: this is a big
+  missing theorem, not a new hypothesis).
+
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch
   `claude/brave-goodall-menr97`), rebased onto the hcurve/scurve merge; two lines adapted to

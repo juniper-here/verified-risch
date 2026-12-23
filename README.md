@@ -15,13 +15,14 @@ It never gives up. Halting comes from Lean, which accepts a function only if it 
 rejects `partial` and `unsafe`, the only ways around that check). Never giving up is part of
 what has to be proved.
 
-What is proved so far, with constants in ℚ: for every tower of exponentials and logarithms over
-ℚ(x) in which each new level adds no new constants, the integrator halts in finite time, never
-gives up, and either returns an antiderivative or proves there is none
-(`VerifiedRisch/Tower.lean`, `Level.decide_iff`). Whether a new exp or log is a genuine new level
-is decided too (`newLevelOk_iff`, `Level.ext?`). Not done yet: rewriting an exp or log that is not
-a new level (like log(2x) next to log x, or exp(log(x)/2) = √x), algebraic functions (roots),
-number-field constants, and speed. Details: [PROGRESS.md](PROGRESS.md).
+What is proved so far: milestone 1 (`VerifiedRisch/Milestone.lean`, `milestone`). For every tower
+in its class (constants ℚ or a number field, at most one absolutely irreducible curve over the constants, then
+exp and log levels that each add no new constants), the integrator halts, never gives up, and
+either returns an antiderivative or proves there is none. Whether a new exp or log is a genuine
+new level is decided too (`newLevelOk_iff`, `Level.ext?`). Not done yet: rewriting an exp or log
+that is not a new level (like log(2x) next to log x, or exp(log(x)/2) = √x), roots above an exp
+or log level (milestone 2), and speed (on curves, "no antiderivative" answers still enumerate
+certificates). Details: [PROGRESS.md](PROGRESS.md).
 
 Coverage chart (the steps of the algorithm, what is proved here and in RTB, and how other tools
 compare):
@@ -38,39 +39,39 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 - `.github/workflows/audit-rtb.yml` rebuilds RischTragerBronstein at a pinned commit and audits
   its headline theorems (manual trigger).
 
-## Milestone 2: what is left
+## Milestone 2: where it stands
 
-Milestone 2 is an algebraic curve over an exp or log level
-(plan: [docs/M2_PLAN.md](docs/M2_PLAN.md)). Four pieces remain. Two are being worked on,
-one is planned next, and one is open for anyone to take.
+Milestone 2 is an algebraic curve over an exp or log level, like `√(eˣ + 1)` or
+`log x · √(x + log x)` (plan: [docs/M2_PLAN.md](docs/M2_PLAN.md)). `scripts/open_gaps.txt` lists no
+open gap. State on `main`, 2026-12-23:
 
-- **In progress: the certificate builder (N5–N8).** Halting of the extension loop with the
-  branch search limited to ramification indices dividing `lcm(1, …, n)` (N5), the bridge between
-  RTB's principality test and the ideal code here (N6), the torsion order and its
-  specification (N7), and an optional speed-up of the base search (N8). Done: N5 (the
-  restricted search, the bound `nLcm pts ∣ lcm(1, …, n)` and the halting theorem
-  `extLoopN_halts`), and N6 in both directions (an ideal generator makes RTB's `princTest` hold;
-  conversely `princGen_of_divGE`: a witness of RTB's principality makes `princGen` find a
-  generator, for an ideal given by its orders along every finite branch, with the divisor at
-  infinity normalized by a polynomial `q` of degree `c`, see `PROGRESS.md`). N7's decision core
-  is done (`torsOrd`, `torsOrd_spec_divGE`, given a multiplier for which RTB's two-prime dichotomy
-  holds); computing that multiplier from the certificates and matching the divisors is left
-  (N7b in `PROGRESS.md`). N8 is not built. Details: [docs/sonnet_round4_report.md](docs/sonnet_round4_report.md) and
-  `PROGRESS.md` (round 5).
-- **In progress: reducible inner curves (`hcurve`).** `xOracle_spec` assumes that `curvePrde`
-  is complete on the residue algebra at infinity. That algebra is reduced but often a product of
-  fields, while the completeness proofs assume a field. Being generalized on a separate branch,
-  not on `main` yet.
-- **Planned next, after `hcurve`: the semantics of the `s`-curve (`hSsem`).** `xOracle_spec`
-  also assumes the semantics of the `s`-curve of a ramified `E` (`t = s^E`): its residue algebra
-  with the derivation, and how the residue algebra of the `t`-curve sits inside it. That curve is
-  often reducible, so this builds on the reduced-algebra work above: first a model of the
-  `s`-curve as a reduced algebra (also the first step of Abhyankar's part B), then the proof of
-  `hSsem`.
-- **Done (2026-12-23): Abhyankar.** For a curve of degree `n ≥ 2`, `t = s^E` with
-  `E = lcm(1, …, n)` makes the residue algebra at infinity reduced, so the oracle at infinity
-  finds its `E` (`R2AbhPlug.abhyankar`). `xOracle_spec_s` no longer assumes it, and
-  `scripts/open_gaps.txt` lists no gap. Route and pieces: [docs/ABHYANKAR_PLAN.md](docs/ABHYANKAR_PLAN.md).
+- **Done: Hermite reduction on the curve** (step 5, `R2HermSpec.hermite_spec`). Bronstein's
+  system (S) is invertible modulo `V` (Prop. 2.2), so `hermite` removes the multiple poles, for a
+  denominator whose factors are normal; special factors (`p ∣ p′`) have to be split off first.
+- **Done: the Risch equation on the curve, at every level of a tower.** The bounds and
+  `rdeAuto`'s completeness were proved given the oracle at infinity (`xOracle`); now the oracle is
+  proved too, with no hypothesis left:
+  - reducible inner curves (`hcurve`): `curvePrde_spec`, the oracle on a residue algebra that is a
+    product of fields;
+  - the `s`-curve of a ramified `E`, `t = s^E` (`scurve`): `ramSem_spec`, `xOracle_spec_s`;
+  - Abhyankar: `E = lcm(1, …, n)` makes the residue algebra at infinity reduced
+    (`R2AbhPlug.abhyankar`; route in [docs/ABHYANKAR_PLAN.md](docs/ABHYANKAR_PLAN.md));
+  - the wiring into the tower (`R2XTower`): `XLevel` is a `Level` with its oracle, the oracle of
+    `K(t)` being `xOracle` with the oracle of the level below as `mkR` (`orcSpec_step`, by
+    induction on the tower). `XLevel.curveRde` is the Risch equation on a curve over a level and
+    `XLevel.rde_complete` its completeness. The recursion meets reducible curves, so these
+    results are stated for reduced algebras (`xOracle_spec_red`).
+- **In progress: the log part's certificate builder (N5–N8).** Done: N5 (the branch search
+  limited to ramification indices dividing `lcm(1, …, n)`, and the halting theorem
+  `extLoopN_halts`), N6 in both directions (an ideal generator makes RTB's `princTest` hold, and
+  conversely `princGen_of_divGE`), and N7's decision core (`torsOrd`, `torsOrd_spec_divGE`, given
+  a multiplier for which RTB's two-prime dichotomy holds). Left: N7b, computing that multiplier
+  from the certificates and matching the divisors (design questions in `PROGRESS.md`). N8, an
+  optional speed-up of the base search, is not built.
+- **Not started:** the log part's completeness on curves over a tower level, including the
+  torsion test when the curve's constants are a tower level (T4), and step 8(a): `integrate` on
+  `L = K(t)(θ)`, which puts Hermite reduction, the log part and `XLevel.curveRde` together and
+  extends the milestone theorem.
 
 ## License
 

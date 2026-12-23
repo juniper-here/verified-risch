@@ -492,6 +492,18 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   give log terms with constants in `K` when they exist), not a gap.
   Revised size for part 2 with (a): 1,000–2,500 lines (the base change of the setup is most of
   the uncertainty). Part 3 then runs over the same `F'`.
+- **N7b part 2, first pieces** (branch `n7b`): `R2ResAlong`: the residue of `(G/D) dx` at a
+  simple root `a` of `D` along `x = a + Tᴺ` is `N G(β) / D′(a)` (`res_div_simple`,
+  `CurveData.resAlong_div_simple`, the residue RTB's place certificates compute), `0` where
+  `D(a) ≠ 0` (`res_div_regular`); `ord_resIdeal_val`: the order `ordIs_resIdeal` gives to `J_r` at a
+  branch above a simple root is `N` if `G(β) = r D′(a)` and `0` otherwise. `R2DivDataRes`:
+  `divDataOfProd`, the `DivData` of `Z = Πᵢ Iᵢ^{mᵢ}` from the orders of the `Iᵢ` and their inverses,
+  given that `Σᵢ mᵢ cᵢ = div₀(q) − Γ` on the system branches (`hsys`) and `0` elsewhere (`hoff`).
+  **Left of part 2:** proving `hsys` and `hoff` for the place certificate of a concrete `CurveProb`
+  `P` (from `Fits.locR_eq`, `Fits.resFin_eq`, the two lemmas above and `lmap` from the certificate's
+  field to `K'`), which needs `P` itself: its curve and integrand must be the setup's `fs` and `G/D`
+  read in the certificate's field. `P` is built in part 3 (with the field loop and the
+  certificates), so this last step goes with part 3.
 - **N7b, left** (the assembly of W12; sizes are guesses):
   1. `hdich` from the certificates: `torsion_iff_places_map` (`T3Tors`, stated with `princTest`)
      in `DivGE` form through `principal_iff_test`, with `DivData` read off the place certificate

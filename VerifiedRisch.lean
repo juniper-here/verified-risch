@@ -415,6 +415,7 @@ import VerifiedRisch.R2AbhLcm
 import VerifiedRisch.R2AbhRot
 import VerifiedRisch.R2AbhOrbit
 import VerifiedRisch.R2AbhExpand
+import VerifiedRisch.R2AbhCurve
 import VerifiedRisch.LcmUpTo
 import VerifiedRisch.PuiseuxLcm
 import VerifiedRisch.R2DivGE

@@ -553,6 +553,30 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   `Fits.resFin_eq` and `Fits.locR_eq` it gives `hsys` once the certificate's roots `rCC` are matched
   with the setup's branch systems (`Br.ofSystem`). Handoff: `handoff/n7b_rest_brief_2026-12-23.md`
   (project files).
+- **N7b steps 4 and 5: soundness of the log part with the torsion order** (2026-12-23, branch
+  `n7b`, about 1,460 lines). New entry point **`logPartT`** (`R2LogPartT`); `logPart` itself and its
+  public interface are unchanged, so 8(a) can keep calling it. `logPartT` runs the field loop
+  (`extRunN`) on `probR2`, builds an RTB global certificate from R2's normal basis (`globalOfR2`),
+  then for each coordinate searches the multiplier (`mmLift` up to `Bmax`), lifts the place
+  certificate, and accepts only when run-time checks pass (`certOK`: `P.valid`, `Pc.check`,
+  RTB's residue check `torsResCheckP`, `Σ eL = cΓ`, every certificate residue is `0` or one of the
+  computed residues, and `coverCheck`). **`logPartT_spec`** (`R2LogPartTSpec`): every answer's ideal
+  `Z` has a `DivData`, the returned order is `torsOrd`, and a returned generator is `princGen` of the
+  least principal multiple (`none`: no multiple is principal). Pieces: `T3CertRes` (residues along
+  the certificate's own roots `rCC`, from `resFin_sem`, so the roots never have to be matched with
+  the setup's branches), `R2CertDiv` (**`exists_certDivData`**: the `DivData` of `Πⱼ J_rⱼ^mⱼ`,
+  with `Princ m ↔ CertPrinc (m·λ)`), `coordT_spec`.
+  Design choices R should know: (i) soundness comes from run-time checks, halting is separate;
+  (ii) the exponents are scaled by `λ = denL(s·coord(rⱼ))`, because with ramification `s·coord`
+  need not be an integer, so `mⱼ = −λ·s·coord(rⱼ)` and the divisor is `λ` times the certificate's;
+  (iii) residues stay `K`-codes, so the check fails when `resPoly` does not split over `K`; the
+  halting theorem will need the hypothesis that `cr` finds every root of `resPoly` in `K`.
+  **Still open in N7b** (not started): halting of `logPartT` (`shapeOK` of `probR2`, the margin for
+  `PtsOK` (probably a code change that lifts the loop's points once), that each `certOK` part and
+  `globalOfR2`'s `globalCheck` pass, `mmLift_halts`, which needs an integral field polynomial and
+  `0 < baseGenus`), the genus-0 branch (`mm = 1` when `Σ δ + 1 = n`, soundness from
+  `riemann_places_g0`), and non-integer field polynomials (rescale the field after the loop, or
+  `intCoeffs` versions of `ev_transport`/`ev_agree`/`exists_char0Base_ext`).
 
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch

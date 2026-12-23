@@ -513,5 +513,8 @@ import VerifiedRisch.R2LogHaltPts
 import VerifiedRisch.T3Canon
 import VerifiedRisch.T3GcdRed
 import VerifiedRisch.T3Reflect
+import VerifiedRisch.T3NormRed
+import VerifiedRisch.R2LogHaltDisc
+import VerifiedRisch.R2LogHaltCover
 import VerifiedRisch.R2XOracleRed
 import VerifiedRisch.R2XTower

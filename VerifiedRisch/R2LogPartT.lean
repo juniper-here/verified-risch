@@ -6,6 +6,8 @@ import VerifiedRisch.R2NormCodeB
 import VerifiedRisch.T3IBCert
 import VerifiedRisch.R2LogCode
 import VerifiedRisch.T3LiftMargin
+import VerifiedRisch.T3Canon
+import VerifiedRisch.T3GcdRed
 
 /-!
 # The log part with the torsion order: the code (N7b, step 5)
@@ -49,22 +51,34 @@ def lcInv (D : CPoly F) : F := ((trim D).getLastD 1)⁻¹
 /-- The monic denominator. -/
 def normDc (D : CPoly F) : CPoly F := (trim D).map (· * lcInv D)
 
-/-- The basis in RTB's normal shape: `D` at index `0`, the rest swapped and divided by `lc D`. -/
+/-- The basis in RTB's normal shape: `D` at index `0`, the rest swapped and divided by `lc D`
+(in canonical form, `canonB`, the lists of RTB's `ofB`). -/
 def normBc (n : ℕ) (Bs : List (BPoly F)) (D : CPoly F) (i₀ : ℕ) : List (BPoly F) :=
   (List.range n).map fun j ↦
-    if j = 0 then [normDc D] else (Bs.getD (swap0 i₀ j) []).map fun p ↦ p.map (· * lcInv D)
+    if j = 0 then [normDc D]
+    else canonB ((Bs.getD (swap0 i₀ j) []).map fun p ↦ p.map (· * lcInv D))
 
 /-- The pole orders at infinity, `δⱼ = −e_{swap j}`. -/
 def normδL (n : ℕ) (es : List ℤ) (i₀ : ℕ) : List ℕ :=
   (List.range n).map fun j ↦ (-(es.getD (swap0 i₀ j) 0)).toNat
 
+/-- The gcd of the denominator and of the entries of the rows other than `i₀` (the constant
+function): after dividing by it nothing common is left (`coprime_red`). -/
+def gcdRows (n i₀ : ℕ) (D : CPoly F) (Bs : List (BPoly F)) : CPoly F :=
+  gcdAllC D (((List.range n).filter fun l ↦ l ≠ i₀).flatMap fun l ↦ Bs.getD l [])
+
 /-- **The global certificate of a curve problem from a basis normal at infinity** `(o, es)` (codes
-read in `F` by `emb`), with the branch certificates lifted above RTB's precision bounds. -/
+read in `F` by `emb`), with the branch certificates lifted above RTB's precision bounds. The
+fraction `Bⱼ/D` is first reduced by the gcd of `D` and the numerators, so that the roots of `D`
+lie among those of the discriminant (RTB's cover polynomial). -/
 def globalOfR2 {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (P : CurveProb F) :
     GlobalCert F :=
-  let D := cvP emb o.1
+  let D₀ := cvP emb o.1
+  let Bs₀ := o.2.map (cvB emb)
   let i₀ := idx0Of es
-  let Bc := normBc P.n (o.2.map (cvB emb)) D i₀
+  let g := gcdRows P.n i₀ D₀ Bs₀
+  let D := quoC g D₀
+  let Bc := normBc P.n (Bs₀.map (·.map (quoC g))) D i₀
   let Dc := normDc D
   let δL := normδL P.n es i₀
   let pts := P.pts.map fun ac ↦

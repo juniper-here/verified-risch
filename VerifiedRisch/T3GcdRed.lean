@@ -7,10 +7,10 @@ import RischTragerBronstein.Algebraic.SupBivar
 Round 2's basis `Bⱼ/D` need not have a minimal denominator. For RTB's cover polynomial
 `disc · D · det`, the roots of `D` must lie among those of `disc`, which holds when `D` and all
 the entries of all `Bⱼ` have no common factor. `gcdAllC` is the (executable) gcd of `D` and a list
-of polynomials, `redBy g p = p / g`.
+of polynomials, `quoC g p = p / g`.
 
 * `gcdAllC_dvd`, `dvd_gcdAllC`: it divides all, and every common divisor divides it;
-* `toPoly_redBy`: exact division;
+* `toPoly_quoC`: exact division;
 * `coprime_red`: after dividing by `g` there is no common non-unit divisor.
 -/
 
@@ -29,7 +29,7 @@ def gcdAllC (D : CPoly F) (es : List (CPoly F)) : CPoly F :=
   es.foldl (fun g p ↦ trim (egcd g p).1) (trim D)
 
 /-- Exact quotient `p / g`. -/
-def redBy (g p : CPoly F) : CPoly F := (divMod p g).1
+def quoC (g p : CPoly F) : CPoly F := (divMod p g).1
 
 /-- The invariant of the gcd fold: `a` is a gcd of `D` and the processed list `pre`. -/
 def GcdInv (D : CPoly F) (pre : List (CPoly F)) (a : CPoly F) : Prop :=
@@ -67,8 +67,8 @@ lemma gcdAllC_inv (D : CPoly F) (es : List (CPoly F)) : GcdInv D es (gcdAllC D e
   simpa [gcdAllC] using this
 
 /-- Exact division. -/
-lemma toPoly_redBy {g p : CPoly F} (hg : toPoly g ≠ 0) (h : toPoly g ∣ toPoly p) :
-    toPoly (redBy g p) * toPoly g = toPoly p := by
+lemma toPoly_quoC {g p : CPoly F} (hg : toPoly g ≠ 0) (h : toPoly g ∣ toPoly p) :
+    toPoly (quoC g p) * toPoly g = toPoly p := by
   have hs := divMod_spec p g
   have hr := divMod_degree_lt p g hg
   have hd : toPoly g ∣ toPoly (divMod p g).2 := by
@@ -79,21 +79,21 @@ lemma toPoly_redBy {g p : CPoly F} (hg : toPoly g ≠ 0) (h : toPoly g ∣ toPol
   have h0 : toPoly (divMod p g).2 = 0 := by
     by_contra hne
     exact absurd (Polynomial.degree_le_of_dvd hd hne) (not_le.2 hr)
-  rw [redBy]
+  rw [quoC]
   linear_combination -hs - h0
 
 /-- **After dividing by the gcd nothing common is left.** -/
 lemma coprime_red {D : CPoly F} {es : List (CPoly F)} (hD : toPoly D ≠ 0)
-    {h : F[X]} (hh : h ∣ toPoly (redBy (gcdAllC D es) D))
-    (hes : ∀ e ∈ es, h ∣ toPoly (redBy (gcdAllC D es) e)) : IsUnit h := by
+    {h : F[X]} (hh : h ∣ toPoly (quoC (gcdAllC D es) D))
+    (hes : ∀ e ∈ es, h ∣ toPoly (quoC (gcdAllC D es) e)) : IsUnit h := by
   obtain ⟨g1, g2, g3⟩ := gcdAllC_inv D es
   set g := gcdAllC D es with hgdef
   have hg0 : toPoly g ≠ 0 := fun h0 ↦ hD (zero_dvd_iff.1 (h0 ▸ g1))
-  have e1 := toPoly_redBy hg0 g1
+  have e1 := toPoly_quoC hg0 g1
   have hdiv : h * toPoly g ∣ toPoly g := by
     refine g3 _ ?_ fun e he ↦ ?_
     · rw [← e1]; exact mul_dvd_mul_right hh _
-    · rw [← toPoly_redBy hg0 (g2 e he)]; exact mul_dvd_mul_right (hes e he) _
+    · rw [← toPoly_quoC hg0 (g2 e he)]; exact mul_dvd_mul_right (hes e he) _
   have : h * toPoly g ∣ 1 * toPoly g := by rwa [one_mul]
   exact isUnit_of_dvd_one ((mul_dvd_mul_iff_right hg0).1 this)
 

@@ -451,6 +451,15 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   packaged as `DivData` (branch systems, `Γ`, `q`, and `Z`'s orders `div₀(q) − Γ`).
 - What the spec does not say: that `some m` makes `m (Γ − c ∞ₓ)` principal in RTB's sense (that
   needs `princGen`'s soundness, not proved; `logPart`'s answers are checked by differentiation).
+- **Open item: `princGen`'s soundness.** `princGen` returns `wᵢ` when its exponent `eᵢ = 0`; that
+  `wᵢ` generates the ideal (for a divisor of degree `0`) is stated in `R2Princ`'s docstring but not
+  proved. Without it, `torsOrd`'s `some m` is not proved to make `m (Γ − c ∞ₓ)` principal (the
+  answers are checked by differentiation instead). Proof idea: `wᵢ` lies in `L(D)`, `deg D = 0`, so
+  `div wᵢ − D ≥ 0` has degree `0` and is `0` (RTB's `divGE_exact` with `princGen_of_divGE`'s
+  normalization, read backwards).
+- N7b part 1 done (`T3TorsDivGE`): **`torsion_dich_divGE`**, `torsion_iff_places_map` in the `DivGE`
+  form (through `principal_iff_test`, both ways), i.e. `torsOrd_spec_divGE`'s `hdich` for the place
+  certificate's divisor with `mm = m_p m_q`; `isIntBasis_of_cert`.
 - **N7b, left** (the assembly of W12; sizes are guesses):
   1. `hdich` from the certificates: `torsion_iff_places_map` (`T3Tors`, stated with `princTest`)
      in `DivGE` form through `principal_iff_test`, with `DivData` read off the place certificate

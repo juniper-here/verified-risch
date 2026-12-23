@@ -78,6 +78,19 @@ proved Puiseux layer that the mixed case needs anyway.
    y² = x³ + 1: `(y/x)′ + 1/(x y)`, `(1/y)′` (poles at the branch places), `(y/x²)′` (two steps).
    To prove: the invertibility of (S) modulo `V` (Bronstein's Proposition 2.2, through the
    valuations of 6e) or a fallback when the determinant is not a unit modulo `V`.
+   **Proved 2026-12-23** (branch `hermite-complete`, ~1,500 lines): **`hermite_spec`**
+   (`R2HermSpec`): for `f = Σ Aⱼ wⱼ / D`, `w` a basis of the integral closure, every irreducible
+   factor of `D` normal (`p ∤ p′`), `hermite` returns parts with
+   `f = Σᵢ (Σ Bᵢⱼ wⱼ / Vᵢ^mᵢ)′ + Σ A′ⱼ wⱼ / D′` exactly, `D′ ≠ 0` squarefree with normal factors;
+   `hermite_spec_const`: no hypothesis on `D` for `t′ = 1` over constants. Pieces:
+   `hermMat_det_coprime` (`R2HermInv`, Prop. 2.2, by the order formula at normal places
+   `normal_logDeriv`/`logDeriv_place`, not through `Br.ord`), `derivMat_den_good` (`R2HermDen`:
+   the denominator `E` of `derivMat` is squarefree with normal factors, by `place_twist` and
+   `place_special`), `hermStep_some`/`hermStep_none` (`R2HermStep`), the gcd chain
+   (`R2HermChain`). Code change: `V` is now the (monic) last non-constant term of the chain
+   `D, gcd(D, D′), …` instead of Yun's factor (`sqfList` removed); same outputs on the examples.
+   Special factors (`t` at an exponential level) must be split off before `hermite` is called:
+   that is for 8(a).
 6. Residues and torsion over a function field. Plan (2026-12-16), generic over a computable
    field K with the basis of step 4 (Trager's method, no Puiseux expansions):
    6a. Lattices normal at infinity: `normBasis` generalized from the integral closure to any pair

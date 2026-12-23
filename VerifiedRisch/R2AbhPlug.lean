@@ -35,13 +35,15 @@ lemma ramData_eq_some {n : ℕ} {fs : Row (GFrac β)} {exp : Bool} {η : GFrac �
   simp only [Option.pure_def, Option.bind_eq_bind, h, Option.bind_some]
   exact ⟨_, rfl, rfl, rfl, rfl⟩
 
-variable [CharZero K] {L : Type u} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L]
+variable [CharZero K] {L : Type u} [CommRing L] [IsReduced L] [IsArtinianRing L]
+  [Algebra K[X] L] [FaithfulSMul K[X] L]
   {θ : L} {k : ℕ} {fs : Row (GFrac β)}
   (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L]
   [IsScalarTower K[X] F L] [Algebra.IsSeparable F L] [FiniteDimensional F L]
 
 include F in
-/-- **Abhyankar** (B3): for a curve with a `Setup` of degree `k + 1 ≥ 2`, some `E ∈ eCands (k + 1)`
+/-- **Abhyankar** (B3): for a curve with a `Setup` (in a reduced algebra, a field or a finite
+product of fields) of degree `k + 1 ≥ 2`, some `E ∈ eCands (k + 1)`
 (namely `lcm(1, …, k + 1)`) has an `s`-curve whose residue algebra is reduced. -/
 theorem abhyankar (S : Setup M θ k fs) (hk : 1 ≤ k) (o : Ord (GFrac β)) (e : List ℤ)
     (exp : Bool) (η : GFrac β) : AbhyankarProp (K := K) M (k + 1) fs o e exp η := by

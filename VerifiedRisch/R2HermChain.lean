@@ -201,7 +201,8 @@ lemma gcdChain_getD (F : ℕ) (G : GPoly α) (i : ℕ) (hi : i < (gcdChain O F G
         simp only [List.getD_cons_succ, Function.iterate_succ_apply]
         exact ih _ i (by simpa using hi)
 
-/-- Every term of the chain is non-constant, and it stops at a constant one or when the fuel ends. -/
+/-- Every term of the chain is non-constant, and it stops at a constant term or when the fuel
+ends. -/
 lemma gcdChain_length_spec (F : ℕ) (G : GPoly α) :
     (∀ i < (gcdChain O F G).length, ¬ (GPoly.trim O ((chainStep O)^[i] G)).length ≤ 1) ∧
       ((gcdChain O F G).length = F ∨

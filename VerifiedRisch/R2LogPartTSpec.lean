@@ -575,15 +575,16 @@ theorem logPartT_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k 
   have hemb : ∀ a, ψ (φ (cv a)) = M.sem a := fun a ↦ by
     rw [← RingHom.comp_apply, hψ, hcv]
   set P0 := probR2 cv (k + 1) kd fs (ofW O oW (D, Gr)) with hP0
-  have hSF : (S.curve fs).F = (toB (P0.baseChange φ P0.k pts inf).Fc).map (mapRingHom ψ) := by
-    rw [Setup.curve_F_probR2' cv ψ' hcv S kd (ofW O oW (D, Gr))]
+  have hSF : (S.curve fs).F =
+      (toB (liftMargin (P0.baseChange φ P0.k pts inf)).Fc).map (mapRingHom ψ) := by
+    rw [liftMargin_Fc, Setup.curve_F_probR2' cv ψ' hcv S kd (ofW O oW (D, Gr))]
     simp only [CurveProb.baseChange]
     rw [toB_mapL, Polynomial.map_map, Polynomial.mapRingHom_comp, hψ]
-  have hfE : (S.curve fs).fE (P0.baseChange φ P0.k pts inf) ψ =
+  have hfE : (S.curve fs).fE (liftMargin (P0.baseChange φ P0.k pts inf)) ψ =
       toFF S Ob hOF (elt S G Ob hO (rsem M Gr)) *
         (⟨aeval (S.curve fs).x (toPoly M D), (S.curve fs).aeval_mem _⟩ :
           K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯)⁻¹ := by
-    rw [CurveData.fE_baseChange, hψ]
+    rw [fE_liftMargin, CurveData.fE_baseChange, hψ]
     exact Setup.fE_probR2_ofW cv ψ' hcv S G Ob hO hOF kd D hD Gr
   exact coordT_spec S G Ob hO hOF F hsp hreg hI hone D hD hdeg hc Gr hR ψ (fun a ↦ φ (cv a)) hemb
     _ hSF hfE _ hTg _ Bmax j₀ _ (fun r hr ↦ resL_ne M (k + 1) cr _ D Gr hr)

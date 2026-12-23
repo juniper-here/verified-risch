@@ -589,6 +589,24 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   `resInf_mob_eq_zero`), so it is a hypothesis of the halting theorem; `nd` needs a `Nodup` lemma
   for the loop's points. Handoff: `handoff/n7b_halting_brief_2026-12-23b.md` (project files).
 
+- **N7b halting, step 4: `PtsOK` of the loop's points** (2026-12-23, branch `n7b`). `T3LiftMargin`:
+  `liftMargin P = liftP P (marginT P)`, `marginT` the largest `2 dmax + 3 + mufFin` over the points;
+  **`liftMargin_margin`**: for valid `P` the lifted problem has `MarginOK` at every point (`dmax`
+  is unchanged by lifting, `dmax_lift`). **Code change:** `logPartT` now takes
+  `P := liftMargin (P0.baseChange φ P0.k pts inf)` (one lift of the loop's points); `logPart` is
+  untouched, and `logPartT_spec` is re-proved with `hSF`/`hfE` stated for the lifted problem
+  (`liftMargin_Fc`, `fE_liftMargin` are `rfl`). `R2LogHaltPts`: `certsOf_nodup`, `extLoopN_nodup`
+  (the points are distinct, from `RMSpec`'s `Nodup`); **`ptsOK_run`**: for the answer of `extRunN`,
+  `PtsOK (liftMargin (P0.baseChange …)) (fun ac ↦ ζ ^ (nLcm pts / ac.2.N))` (`ζ` field:
+  `IsPrimitiveRoot.pow_of_dvd`, `dvd_nLcm`; `M`: `liftMargin_margin`). **The infinity hypothesis**
+  is `NoResInf f P0`: for every field `ℚ[θ]/(M)` of the loop and every valid choice of branch data,
+  `∀ wt ∈ inf.ys, (P0.baseChange (embC f M hr) P0.k pts inf).resInf wt = 0`; this is exactly the
+  `hinf0` that `CurveMob.certExistsK_of_curve` proves for the Möbius-shifted problem from
+  `resInf_mob_eq_zero`, so 8(a) can discharge it the same way. `ZetaOK` for this `ζf` holds
+  trivially (it depends on `N` only); `PtsOK` for the lifted problem needs `P.valid`, which
+  `extRunN_valid` gives. Next (step 5): each `certOK` part, `globalOfR2`'s `globalCheck`, and
+  `mmLift_halts'`.
+
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch
   `claude/brave-goodall-menr97`), rebased onto the hcurve/scurve merge; two lines adapted to

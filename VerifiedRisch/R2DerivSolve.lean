@@ -2,6 +2,7 @@ import VerifiedRisch.R2RdeTSound
 import VerifiedRisch.R2XTower
 import VerifiedRisch.LinSolve
 import VerifiedRisch.R2AnsCols
+import VerifiedRisch.R2InvOkSep
 
 /-!
 # `Z′ = Σ cₘ gₘ` with `c₀ = 1` on a curve over a level (milestone 2, step 8(a))
@@ -281,13 +282,13 @@ theorem derivSolve_complete {fs : Row T.α} (S : Setup T.R.M θ k fs)
     (hD : ∀ p : T.K[X], (algebraMap T.K[X] L p)′ =
       algebraMap T.K[X] L (implicitDeriv (tp (ktW T.P.O exp η)) p))
     (hW : NoNewConst (tp (ktW T.P.O exp η))) (hηok : exp = true → T.R.ldrOk (T.R.M.sem η))
-    (hinv : invOk T.P.O (k + 1) fs ([T.P.O.one], fYRow T.P.O (k + 1) fs) = true)
     (hgs : ∀ g ∈ gs, ElOk T.R.M k g) (hg0 : gs ≠ [])
     (Z : L) (c : ℕ → T.K) (hc0 : c 0 = 1) (hc' : ∀ m < gs.length, (c m)′ = 0)
     (hZ : Z′ = ∑ m ∈ Finset.range gs.length,
       algebraMap T.K[X] L (C (c m)) * esem T.R.M θ k (gs.getD m ([], []))) :
     (derivSolve (k + 1) fs T.P (T.orc exp η (k + 1) fs o e) exp η o e gs).isSome := by
   have : NzUnit T.K L := nzUnit_field
+  have hinv := invOk_of_sep T.R.M F S
   have hfr : tp ([T.P.O.one] : GPoly T.α) ≠ 0 := by simp [T.R.M.sem_one]
   obtain ⟨y, -, π, hπc, hπm, -, hρ⟩ := XLevel.rde_complete T F S hsp exp η o e hnb
     ([], [T.P.O.one]) gs hD hW hηok hinv hgs hfr Z c hc' (by simpa using hZ)

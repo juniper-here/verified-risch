@@ -22,7 +22,8 @@ level `K(t)` (`t′ = η` or `η t`):
   `cᵢ`, for any oracle.
 * `integrateL_complete`: with the oracle of a level of a tower (`XLevel`), if
   `f = Z′ + Σ cᵢ vᵢ` for some `Z ∈ L` and constants `cᵢ`, then `integrateL` answers. With
-  `vs = []` this decides whether `∫ f ∈ L`.
+  `vs = []` this decides whether `∫ f ∈ L`. The inverse check `integrateL` runs passes on a
+  separable curve (`invOk_of_sep`), so this takes no hypothesis on it.
 
 What is missing for `IntSpec` on `L` (a `nonElem` answer) is the hook's contract: that the `vs`
 it proposes cover every elementary antiderivative (Liouville's theorem on `L` with the residues
@@ -269,13 +270,14 @@ theorem integrateL_complete {fs : Row T.α} (S : Setup T.R.M θ k fs)
     (hD : ∀ p : T.K[X], (algebraMap T.K[X] L p)′ =
       algebraMap T.K[X] L (implicitDeriv (tp (ktW T.P.O exp η)) p))
     (hW : NoNewConst (tp (ktW T.P.O exp η))) (hηok : exp = true → T.R.ldrOk (T.R.M.sem η))
-    (hinv : invOk T.P.O (k + 1) fs ([T.P.O.one], fYRow T.P.O (k + 1) fs) = true)
     (f : El T.α) (hf : ElOk T.R.M k f) (vs : List (El T.α)) (hvs : ∀ v ∈ vs, ElOk T.R.M k v)
     (Z : L) (c : ℕ → T.K) (hc : ∀ i < vs.length, (c i)′ = 0)
     (hZ : esem T.R.M θ k f = Z′ + ∑ i ∈ Finset.range vs.length,
       algebraMap T.K[X] L (C (c i)) * esem T.R.M θ k (vs.getD i ([], []))) :
     (integrateL (k + 1) fs T.P (T.orc exp η) exp η f vs).isSome := by
   obtain ⟨iD, iF, iFr⟩ := intClosure_insts (K := T.K) (L := L) F
+  have : NzUnit T.K L := nzUnit_field
+  have hinv := invOk_of_sep T.R.M F S
   obtain ⟨o, e, hnb, hd, -, ⟨hl, hs⟩, hint, hli, -⟩ := normBasis_spec F S hsp
   rw [integrateL_eq (k + 1) fs (T.orc exp η) exp η f vs hnb hinv]
   simp only
@@ -327,7 +329,7 @@ theorem integrateL_complete {fs : Row T.α} (S : Setup T.R.M θ k fs)
     rcases m with _ | i
     · simp [consOne]
     · exact hc i (by simpa using hm)
-  have hsome := derivSolve_complete T F S hsp exp η o e hnb _ hD hW hηok hinv hgs (by simp)
+  have hsome := derivSolve_complete T F S hsp exp η o e hnb _ hD hW hηok hgs (by simp)
     _ (consOne c) rfl hc' hZ0
   rcases hds : derivSolve (k + 1) fs T.P (T.orc exp η (k + 1) fs o e) exp η o e
     (rem :: vs.map (negEl T.P.O)) with _ | ⟨Z', cs⟩

@@ -533,3 +533,34 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 - For 8(a): split special factors (`p ∣ p′`) off `D` before `hermite`; `derivMat_den_good` may also
   serve the log part (the derivation's poles at normal places are simple).
 
+## Step 8(a), first part (2026-12-23, branch `integrate-8a`)
+- **`integrateL`** (`R2IntL`): the integrator on `L = K(t)(θ)`, `t′ = η` or `η t` over a level
+  `K`. `f` in the basis of `normBasis` (`toW`); `hermiteL` (`R2HermL`); the remainder `h + s`
+  (normal part and special part); then `derivSolve` on `(h + s, −v₁, …, −v_r)`; the answer is the
+  rational part plus `Z`, and the `cᵢ`. **Hook**: `vs`, the log derivatives the log part is to
+  propose (residues of `h`, of `s` at `t = 0` and above infinity, torsion over a tower level), is
+  an argument; `[]` until the log part on `L` exists.
+- Proved, no hypothesis beyond the curve's setup (`Setup`, `θ`'s powers spanning `L` over `F`,
+  `L/F` separable, `t′`, no new constants):
+  - `rdeT_sound` (`R2RdeTSound`): constant parameters meeting `rdeT`'s conditions give a solution
+    `Z = (Σ yᵢ wᵢ)/Q`, for any bounds and oracle (`infPrde_sound` and `QZ_eq` read backwards).
+  - `derivSolve_sound`, `derivSolve_complete` (`R2DerivSolve`): `Z′ = Σ cₘ gₘ` with `c₀ = 1`,
+    from `rdeAuto` with `f = 0`, its conditions solved by `linSolve`; complete over an `XLevel`
+    (from `XLevel.rde_complete` and `linSolve_sound_none`).
+  - `hermiteL_spec` (`R2HermL`): `f = Σ gᵢ′ + h + s` exactly, `h`'s denominator squarefree with
+    normal factors and prime to `t` at an exponential level, `s` over `tˢ` (`0` at a primitive
+    level). No hypothesis on `D`: the special irreducibles are split off (`normal_of_not_X`, from
+    `exp_special_X` and `prim_not_special`).
+  - `invOk_of_sep` (`R2InvOkSep`): the minimal polynomial of `θ` over `F` is the curve's
+    polynomial, separable, so `F_Y(θ) ≠ 0` and the inverse check passes; the completeness
+    theorems take no `hinv`.
+  - `integrateL_sound` (`f = G′ + Σ cᵢ vᵢ`, constant `cᵢ`, any oracle) and
+    `integrateL_complete` (with the level's oracle: if `f = Z′ + Σ cᵢ vᵢ` for some `Z ∈ L` and
+    constants, it answers).
+- `Examples/CurveIntL`: on `θ² = t² + 1`, `∫ 3t²θ = (1 + t²)θ` and `∫ −θ/(t³ + t) = θ/t`
+  (`t = eˣ`), `∫ tθ/(x(t² + 1)) = θ` (`t = log x`), and `∫ θ` not in `L`.
+- Left for 8(a): the log part on `L` and its contract (Liouville on `L`: if `f` is elementary then
+  `f = Z′ + Σ cᵢ vᵢ` for the proposed `vᵢ`), which gives `nonElem` and `IntSpec` on `L`; then the
+  milestone theorem's class with algebraic tops. Residues outside `K` make the `cᵢ` algebraic, so
+  `derivSolve` will then run over a base change `K(c̄)` of the tower.
+

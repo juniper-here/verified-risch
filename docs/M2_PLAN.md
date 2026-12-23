@@ -575,6 +575,16 @@ Closed:
   RTB's `hasBranchesInf` (Newton–Puiseux at infinity over the algebraic closure of any field of
   characteristic `0`) gives the branches; still to show: the ramification indices divide
   `lcm(1, …, n)`, and the bridge from branches to `R̄ₛ` being reduced.
+  Done 2026-12-23 (wiring, `R2XTower`): `OSpec` for the oracle of every level of a tower, with
+  no hypothesis left, so `rdeAuto` on a curve over any level is complete
+  (`XLevel.rde_complete`). `XLevel` is a `Level` with its oracle (`XLevel.base`, `baseNf`, `ext`,
+  `ext?`), the oracle of `K(t)` being `xOracle` with `mkR` the oracle of the level below;
+  `orcSpec_step` proves its spec by induction on the tower. The recursion meets reducible curves
+  (the inner curve of `curvePrde` is `R̄`, a product of fields), so `xOracle_spec_red`
+  (`R2XOracleRed`) states `xOracle_spec` for a reduced `L`: the `s`-curve semantics (`R2SSetup`,
+  `R2SFacts`, `R2SFacts2`, `R2SResC`, `ramSem_spec`) and `abhyankar` were generalized from fields
+  to reduced algebras (no proof changed), and `curvePrde_spec_of` asks `mkR`'s spec only on
+  curves with a `Setup`.
 - **Seidenberg** is to be proved now, not assumed: differentiating creates no pole at infinity,
   so the derivation matrix in the basis `w̃` has no pole there (`hM` in `iStep_complete`).
 

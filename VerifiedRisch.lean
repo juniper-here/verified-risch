@@ -503,3 +503,5 @@ import VerifiedRisch.R2ResAlong
 import VerifiedRisch.T3MmSearch
 import VerifiedRisch.T3MmHalts
 import VerifiedRisch.R2CurveProb
+import VerifiedRisch.T3CertRes
+import VerifiedRisch.R2CertDiv

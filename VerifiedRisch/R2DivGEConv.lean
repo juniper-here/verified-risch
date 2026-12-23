@@ -163,6 +163,15 @@ lemma ordIs_transfer {β β' : Br (S.curve fs) K'} {I : Submodule K[X] L} {c c' 
   have i2 : A * c ≤ B * c' := by rw [← e2]; exact mul_le_mul_of_nonneg_left h2 hA.le
   exact le_antisymm i2 i1
 
+/-- **Orders given by an ideal are consistent under transfer**: if `Z` has order `s β` along
+every branch, then `n = −s` (the orders of `(Ō : Z)`) satisfies the transfer condition of
+`princGen_of_divGE`. -/
+lemma cons_of_ordIs (Z : Submodule K[X] L) (s : Br (S.curve fs) K' → ℤ)
+    (hs : ∀ β, OrdIs S β Z (s β)) (β β' : Br (S.curve fs) K') (A B : ℤ) (hA : 0 < A)
+    (hB : 0 < B) (h : ∀ v, A * β.ord v = B * β'.ord v) : A * -s β = B * -s β' := by
+  have := ordIs_transfer S hA hB h (hs β) (hs β')
+  linarith
+
 end Ord
 
 /-- The order of a quotient in `K((T))`. -/
@@ -183,7 +192,8 @@ variable (S : Setup M θ k fs)
 include hsp hO in
 /-- **RTB's principality gives a generator of our ideal** (N6, the converse of
 `Setup.princTest_of_gen`). Let `I` be the ideal code of the finite divisor `n` (cut out by the
-orders `n β`, which are its orders), and let `n = Γ − div₀(q)` along the branches, with `q ∈ K[x]`
+orders `n β`; `n` consistent under reparametrisation of branches, e.g. `n = −ord Z` for an ideal
+`Z` with known orders, `cons_of_ordIs`), and let `n = Γ − div₀(q)` along the branches, with `q ∈ K[x]`
 of degree `c` with its roots among the abscissas `a j` and `n = 0` away from them. If some
 `γ ≠ 0` has `div γ ≥ Γ − c ∞ₓ` (RTB's `DivGE`, with `deg Γ = c n`), then `princGen` returns a
 generator of `I` (namely `γ / q` generates it, with order `0` above infinity). -/
@@ -194,7 +204,8 @@ theorem princGen_of_divGE {oI : Ord α} (hI : infBasis O (k + 1) fs = some oI) {
     (n : Br (S.curve fs) QK → ℤ)
     (hn : ∀ x : K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯,
       (x : L) ∈ fracI M S G Ob hO I ↔ ∀ β, x ≠ 0 → n β ≤ β.ord x)
-    (hf : ∀ β, OrdIs S β (fracI M S G Ob hO I) (n β))
+    (hcons : ∀ (β β' : Br (S.curve fs) QK) (A B : ℤ), 0 < A → 0 < B →
+      (∀ v, A * β.ord v = B * β'.ord v) → A * n β = B * n β')
     {J : Type*} [Fintype J] (a : J → K) (ha : Function.Injective a) (N : J → ℕ)
     (hN : ∀ j, 0 < N j) (lf : J → List (LaurentSeries QK))
     (hlf : ∀ j, (S.curve fs).F.map (branchSub (N j) (algebraMap K QK (a j))) =
@@ -244,9 +255,8 @@ theorem princGen_of_divGE {oI : Ord α} (hI : infBasis O (k + 1) fs = some oI) {
       obtain ⟨r0, hr0, htr⟩ := (S.curve fs).transfer_root_fin (algebraMap K QK (a j)) (N j) Nb (hN j) hNb' (lf j) (hlf j)
         rb hrb
       set β0 := Br.ofSystem (S.curve fs) (a j) (N j) (hN j) (lf j) (hlf j) r0 hr0
-      have hcons := ordIs_transfer S (β := ⟨algebraMap K QK (a j), Nb, hNb, rb, hrb⟩) (β' := β0)
-        (A := N j) (B := Nb) (by exact_mod_cast hN j) (by exact_mod_cast hNb')
-        (fun v ↦ htr v) (hf _) (hf β0)
+      have hcons := hcons ⟨algebraMap K QK (a j), Nb, hNb, rb, hrb⟩ β0 (N j) Nb
+        (by exact_mod_cast hN j) (by exact_mod_cast hNb') (fun v ↦ htr v)
       have e1 := htr γ
       have e2 := htr qq
       rw [← hex1 j r0 hr0] at e1
@@ -337,7 +347,8 @@ theorem princGen_of_princTest {oI : Ord α} (hI : infBasis O (k + 1) fs = some o
     (n : Br (S.curve fs) QK → ℤ)
     (hn : ∀ x : K⟮(S.curve fs).x⟯⟮(S.curve fs).y⟯,
       (x : L) ∈ fracI M S G Ob hO I ↔ ∀ β, x ≠ 0 → n β ≤ β.ord x)
-    (hf : ∀ β, OrdIs S β (fracI M S G Ob hO I) (n β))
+    (hcons : ∀ (β β' : Br (S.curve fs) QK) (A B : ℤ), 0 < A → 0 < B →
+      (∀ v, A * β.ord v = B * β'.ord v) → A * n β = B * n β')
     {B : Fin (S.curve fs).F.natDegree → K[X][X]} {D : K[X]}
     {δ : Fin (S.curve fs).F.natDegree → ℕ} (hB : (S.curve fs).IsIntBasis QK B D δ)
     {J : Type*} [Fintype J] (a : J → K) (ha : Function.Injective a) (N : J → ℕ)
@@ -362,7 +373,7 @@ theorem princGen_of_princTest {oI : Ord α} (hI : infBasis O (k + 1) fs = some o
     ∃ g, princGen O (k + 1) fs oW oI I = some (some g) := by
   obtain ⟨γ, hγ0, hγ⟩ :=
     ((S.curve fs).principal_iff_test hB a N hN rC hsC ΓC ΓK hΓK q.natDegree).2 htest
-  exact princGen_of_divGE F S hsp G Ob hO hI hIr hl hd hq hreg n hn hf a ha N hN _
+  exact princGen_of_divGE F S hsp G Ob hO hI hIr hl hd hq hreg n hn hcons a ha N hN _
     (fun j ↦ (S.curve fs).split_lmap (N j) (a j) (rC j) (hsC j)) ΓK dΓ hdΓ q hq0 hsumΓ hqr hsys
     hoff γ hγ0 hγ
 

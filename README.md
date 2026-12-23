@@ -52,8 +52,10 @@ one is planned next, and one is open for anyone to take.
   `extLoopN_halts`), and N6 in both directions (an ideal generator makes RTB's `princTest` hold;
   conversely `princGen_of_divGE`: a witness of RTB's principality makes `princGen` find a
   generator, for an ideal given by its orders along every finite branch, with the divisor at
-  infinity normalized by a polynomial `q` of degree `c`, see `PROGRESS.md`). N7 is next; N8 is
-  not built. Details: [docs/sonnet_round4_report.md](docs/sonnet_round4_report.md) and
+  infinity normalized by a polynomial `q` of degree `c`, see `PROGRESS.md`). N7's decision core
+  is done (`torsOrd`, `torsOrd_spec_divGE`, given a multiplier for which RTB's two-prime dichotomy
+  holds); computing that multiplier from the certificates and matching the divisors is left
+  (N7b in `PROGRESS.md`). N8 is not built. Details: [docs/sonnet_round4_report.md](docs/sonnet_round4_report.md) and
   `PROGRESS.md` (round 5).
 - **In progress: reducible inner curves (`hcurve`).** `xOracle_spec` assumes that `curvePrde`
   is complete on the residue algebra at infinity. That algebra is reduced but often a product of

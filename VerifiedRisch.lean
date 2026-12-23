@@ -485,3 +485,4 @@ import VerifiedRisch.R2SResB
 import VerifiedRisch.R2SResC
 import VerifiedRisch.R2SSem
 import VerifiedRisch.R2DivGEConv
+import VerifiedRisch.R2TorsOrd

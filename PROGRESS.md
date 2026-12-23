@@ -460,6 +460,31 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
 - N7b part 1 done (`T3TorsDivGE`): **`torsion_dich_divGE`**, `torsion_iff_places_map` in the `DivGE`
   form (through `principal_iff_test`, both ways), i.e. `torsOrd_spec_divGE`'s `hdich` for the place
   certificate's divisor with `mm = m_p m_q`; `isIntBasis_of_cert`.
+- **N7b part 2: design questions found before coding (2026-12-23).** Matching `logPart`'s `Z` with
+  the place certificate's divisor needs three choices that the plan does not make:
+  1. *Constant field.* The place certificate and the dichotomy live over the field `F'` of the
+     field loop (`extLoopN`), which contains the special points and the roots of unity; RTB's
+     `torsion_iff_places_map` needs the curve over a field `C ⊇ F'`, and `DivGE`'s points `a j`
+     are in `C`. Our `princGen` runs over the setup's `K`, which does not contain them. Options:
+     (a) run `torsOrd` over `F'`: rebuild the Round 2 setup over `F'` (the code is generic in the
+     `CField`; this is 6e T2 (f), "run the same code with constants in `K̄`"); log terms then have
+     constants in `F'`, which the decision allows (elementary over `K̄`). (b) keep `princGen` over
+     `K` and prove Galois descent (a `Gal`-invariant divisor principal over `K̄` is principal over
+     `K`: Hilbert 90 on the cocycle `σ(u)/u`). Recommended: (a), no new mathematics.
+  2. *Which divisor.* `PlCert.cert P ζf j₀` takes the `j₀`-th ℚ-coordinate of the residues in a
+     fixed ℚ-basis of the field (`QCoords`), while `logPart` uses a ℚ-basis chosen among the
+     residues (`qBasis`, `qCoords`). Both decide elementarity (all coordinate divisors torsion iff
+     all basis-component divisors are), but they are different divisors, so they cannot be matched
+     one to one. Recommended: the new `logPart` entry point (part 4) uses the field coordinates,
+     `Z_{j₀} = Πᵢ J_{rᵢ}^{−s coord_{j₀}(rᵢ)}` with `s` the certificate's common denominator, and
+     log coefficients `bvec j₀ / (s k)`, as RTB does.
+  3. *Branches and residues.* With 1 and 2 fixed, what remains is a lemma: along a branch `β` above
+     a simple root of `D`, the residue of `(G/D) dx` (what the certificate computes, `resFin_eq`)
+     is `ord_β D · (G/D′)(β)`, so the orders of `Z_{j₀}` (`ordIs_idProdZ`, `ordIs_resIdeal`) are
+     `−s coord_{j₀}(res_β)`, which is `div₀(q) − Γ` by `Fits.locR_eq` with `q = ∏ⱼ (x − a j)^{eL}`;
+     plus building the `CurveProb` (`A/D = G/D`) from the setup over `F'`.
+  Revised size for part 2 with (a): 1,000–2,500 lines (the base change of the setup is most of
+  the uncertainty). Part 3 then runs over the same `F'`.
 - **N7b, left** (the assembly of W12; sizes are guesses):
   1. `hdich` from the certificates: `torsion_iff_places_map` (`T3Tors`, stated with `princTest`)
      in `DivGE` form through `principal_iff_test`, with `DivData` read off the place certificate

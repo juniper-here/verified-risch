@@ -418,6 +418,7 @@ import VerifiedRisch.R2AbhExpand
 import VerifiedRisch.R2AbhCurve
 import VerifiedRisch.R2AbhOfRoot
 import VerifiedRisch.R2AbhUnram
+import VerifiedRisch.R2AbhRbar
 import VerifiedRisch.LcmUpTo
 import VerifiedRisch.PuiseuxLcm
 import VerifiedRisch.R2DivGE

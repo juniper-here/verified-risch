@@ -67,18 +67,27 @@ function): after dividing by it nothing common is left (`coprime_red`). -/
 def gcdRows (n i₀ : ℕ) (D : CPoly F) (Bs : List (BPoly F)) : CPoly F :=
   gcdAllC D (((List.range n).filter fun l ↦ l ≠ i₀).flatMap fun l ↦ Bs.getD l [])
 
+/-- The gcd of Round 2's denominator and its non-constant rows, read in `F`. -/
+def redG {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (n : ℕ) : CPoly F :=
+  gcdRows n (idx0Of es) (cvP emb o.1) (o.2.map (cvB emb))
+
+/-- The reduced denominator. -/
+def redD {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (n : ℕ) : CPoly F :=
+  quoC (redG emb o es n) (cvP emb o.1)
+
+/-- The reduced numerators. -/
+def redBs {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (n : ℕ) : List (BPoly F) :=
+  (o.2.map (cvB emb)).map (·.map (quoC (redG emb o es n)))
+
 /-- **The global certificate of a curve problem from a basis normal at infinity** `(o, es)` (codes
 read in `F` by `emb`), with the branch certificates lifted above RTB's precision bounds. The
 fraction `Bⱼ/D` is first reduced by the gcd of `D` and the numerators, so that the roots of `D`
 lie among those of the discriminant (RTB's cover polynomial). -/
 def globalOfR2 {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (P : CurveProb F) :
     GlobalCert F :=
-  let D₀ := cvP emb o.1
-  let Bs₀ := o.2.map (cvB emb)
+  let D := redD emb o es P.n
   let i₀ := idx0Of es
-  let g := gcdRows P.n i₀ D₀ Bs₀
-  let D := quoC g D₀
-  let Bc := normBc P.n (Bs₀.map (·.map (quoC g))) D i₀
+  let Bc := normBc P.n (redBs emb o es P.n) D i₀
   let Dc := normDc D
   let δL := normδL P.n es i₀
   let pts := P.pts.map fun ac ↦

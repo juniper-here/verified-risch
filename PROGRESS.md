@@ -407,3 +407,33 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   `2 |L| ≤ n`; invariant under every permutation, but the proof needs a spec lemma for
   `prodSubB` and the enumeration `subsetsL`). So fixing the first root of each fibre is sound; the
   proof of completeness for the new candidate list was not started.
+
+## Round 5 (2026-12-23): N5 halting, N6 converse (branch `n5-n6`)
+- **N5 done** (`ExtHaltN`): `extLoopN_isSome`, **`extLoopN_halts`** (from any field containing a
+  root of `f`), `extRunN`, `extRunN_halts`, `extRunN_valid`. The argument of `ExtHalt` with the
+  finite set `Ω ∪ {z | z^L = 1}`, `L = lcm(1..n)`: a round either adjoins a root of a polynomial
+  `certsOf` reported (in `Ω`, `err_bound_bc`) or a primitive `nLcm pts`-th root of unity, which is
+  an `L`-th root of unity since `nLcm pts ∣ L` (`certsOf_N_dvd`); either way the image of the
+  field in `ℚ̄` gains a new element of the finite set.
+- **N6 converse done** (`R2DivGEConv`): **`princGen_of_divGE`**. If RTB's `DivGE` has a witness
+  `γ ≠ 0` for `(Γ, c)` with `deg Γ = c n`, then `princGen` returns a generator of the ideal code `I`
+  of the matching finite divisor; `princGen_of_princTest` is the same starting from RTB's
+  linear-algebra test (`principal_iff_test`), the form N7 will use. No degree-0 argument of our own is needed: RTB's `divGE_exact`
+  gives the exact orders of `γ`. Helpers: `CurveData.transfer_root_fin`/`_inf` (a branch given by
+  one root, our `Br`/`IBr`, has orders proportional to a branch of any split system above the same
+  point: RTB's `order_transfer` after lifting the system to `N₀ N'`), `ordIs_transfer`.
+- **Design decision: the normalization at infinity** (the open point (d) of round 4). RTB's
+  divisors are `Γ − c ∞ₓ` with `Γ ≥ 0` finite; our ideal codes describe a finite divisor `n` and
+  `princGen` looks for a generator of order `0` above infinity. They are matched by a polynomial
+  `q ∈ K[x]` with `deg q = c` and roots among the system's abscissas `a j`:
+  `n β = Γ β − N_β · mult_{β.a}(q)` on the system branches, `n β = 0` away from the `a j`. Then
+  `u = γ / q` has divisor exactly `n` and order `0` above infinity, so `I = u Ō`. RTB's place
+  certificates (`T3Pl*`, multiplicities `s ρ_π + eL e_π`) are the case `q = ∏ⱼ (x − a j)^{eL}`.
+  Equivalently `IsPrincOver` (round 4's missing definition) is "the code's orders are `Γ − div₀ q`".
+- **What the converse still takes as hypotheses** (to be supplied where N7 calls it): `I` is cut
+  out by its orders (`hn`; `mem_idInv_iff` gives this for `(Ō : J)`), and `OrdIs` holds along every
+  finite branch (`hf`; for `(Ō : J)` this is M2_PLAN 6e T2 (d), `ord_β (Ō : J) = −ord_β J`, still
+  open), plus `Ob` = functions without finite pole (`hreg`, from `isIntegral_iff_regAll`).
+- Next: N7 (`torsOrd`, `torsOrd_spec`); its `none` direction now has both pieces (halting, and
+  `princTest` ⇒ `princGen` succeeds).
+

@@ -510,5 +510,8 @@ import VerifiedRisch.R2LogPartTSpec
 import VerifiedRisch.R2LogHaltShape
 import VerifiedRisch.T3LiftMargin
 import VerifiedRisch.R2LogHaltPts
+import VerifiedRisch.T3Canon
+import VerifiedRisch.T3GcdRed
+import VerifiedRisch.T3Reflect
 import VerifiedRisch.R2XOracleRed
 import VerifiedRisch.R2XTower

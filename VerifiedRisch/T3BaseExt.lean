@@ -36,13 +36,14 @@ lemma det_fin_cast {R : Type*} [CommRing R] {n m : ℕ} (h : n = m) (c : ℕ →
 theorem exists_char0Base_ext {z : QB} (hz : aeval z (toPoly f) = 0) (S : CurveData Kc E)
     (T : GlobalCert (NF f)) (hT : T.globalCheck = true) (hαL : T.αL = []) (hyL : T.yL = [])
     (hSF : S.F = (toB T.Fc).map (mapRingHom ((liftK (Kc := Kc)).comp (rho f hz))))
-    (hg0 : 0 < baseGenus T) :
+    (hg0 : 0 < baseGenus T) (bad : Finset Kc) :
     ∃ (M : CPoly ℚ) (hM : Irreducible (toPoly M)) (mZ : ℤ[X]),
       toPoly M = mZ.map (Int.castRingHom ℚ) ∧
       haveI : Fact (Irreducible (toPoly M)) := ⟨hM⟩
       ∃ (r : NF M) (hr : aeval r (toPoly f) = 0) (xs : List (NF M)) (ys lam : List (List (NF M)))
         (Ls : List (List (List (NF M)))) (irrP : ℕ),
-        Char0Base (T.mapR (embC f M hr)) xs ys lam Ls irrP ∧ ∀ x ∈ xs, ∃ m : ℕ, x = m := by
+        Char0Base (T.mapR (embC f M hr)) xs ys lam Ls irrP ∧
+          ∀ x ∈ xs, ∃ m : ℕ, x = m ∧ (m : Kc) ∉ bad := by
   classical
   have hTf := globalCheck_spec hT
   obtain ⟨hn0, hmon, hdeg, -⟩ := hTf.shape
@@ -80,9 +81,9 @@ theorem exists_char0Base_ext {z : QB} (hz : aeval z (toPoly f) = 0) (S : CurveDa
       (Set.infinite_range_of_injective (Nat.cast_injective (R := Kc))).exists_notMem_finset s
     obtain ⟨m', rfl⟩ := hm.1
     exact ⟨_, hm.2, m', rfl⟩
-  obtain ⟨f0, hinj0, -, hDd0, hroot0, hsimple0, hns0, hRm⟩ :=
+  obtain ⟨f0, hinj0, hbad0, hDd0, hroot0, hsimple0, hns0, hRm⟩ :=
     exists_basepointsR (fun x ↦ ∃ m : ℕ, (m : Kc) = x) hRn S.F S.monic rfl hn B0 hB0.deg
-      (D0 * dP) (mul_ne_zero hB0.hD hB0.det) S.discR_ne_zero hB0.det δ0 hδ00 hδ0 hsum ∅
+      (D0 * dP) (mul_ne_zero hB0.hD hB0.det) S.discR_ne_zero hB0.det δ0 hδ00 hδ0 hsum bad
   have hD0x : ∀ l, D0.eval (f0 l).x ≠ 0 := fun l h ↦ hDd0 l (by rw [eval_mul, h, zero_mul])
   have hdPx : ∀ l, dP.eval (f0 l).x ≠ 0 := fun l h ↦ hDd0 l (by rw [eval_mul, h, mul_zero])
   choose mx hmx using hRm
@@ -177,6 +178,6 @@ theorem exists_char0Base_ext {z : QB} (hz : aeval z (toPoly f) = 0) (S : CurveDa
   refine ⟨pre z, hr, xs, ys, lam, Ls, irrP, hC, fun x hx ↦ ?_⟩
   rw [hxs, List.mem_ofFn] at hx
   obtain ⟨l, rfl⟩ := hx
-  exact ⟨mx l, by rw [hfx]⟩
+  exact ⟨mx l, by rw [hfx], by rw [hmx]; exact hbad0 l⟩
 
 end CurveNF

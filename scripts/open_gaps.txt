@@ -2,4 +2,3 @@
 # One line per gap: name: what it assumes, and where it is to be proved.
 # scripts/OpenGaps.lean (run by check.sh) lists every declaration that uses one and fails on a
 # gap that is not listed here.
-Abhyankar: for a curve of degree n = k + 1 >= 2, at infinity, some t = s^E with E dividing lcm(1, ..., n) makes the residue algebra reduced, so the oracle at infinity (R2InfRam.xOracle) finds E (R2InfXSpec.AbhyankarProp). xOracle_spec assumes it only for 1 <= k; the case n = 1 is proved there (isReduced_of_basis_one). To be proved (milestone 2, step 7).

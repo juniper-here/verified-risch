@@ -1,7 +1,6 @@
 import VerifiedRisch.R2InfOne
 import VerifiedRisch.R2InfRam
 import VerifiedRisch.R2RamSpec
-import VerifiedRisch.OpenGap
 
 /-!
 # The oracle at infinity over `k(x)` meets the spec (W7)
@@ -11,7 +10,7 @@ import VerifiedRisch.OpenGap
 * `hcurve` (`CurveSpec`): `curvePrde` meets `OSpec` on any residue algebra with a primitive
   element found (this is `curvePrde_spec`, not proved yet; it needs `IsResAlg` only, and a
   found primitive element instead of `IsReduced`, whose converse is not in the library);
-* `hab`: the Abhyankar gap (`AbhyankarProp`), for `1 ≤ k` only: for `n = k + 1 = 1`, `eCands 1` is
+* `hab`: the Abhyankar property (`AbhyankarProp`, proved as `R2AbhPlug.abhyankar`), for `1 ≤ k` only: for `n = k + 1 = 1`, `eCands 1` is
   empty, but `R̄` is one-dimensional, hence reduced, so the primitive element of the `t`-curve
   itself is found (`isReduced_of_basis_one`);
 * `hSsem` (`RamSem`): the semantics of the `s`-curve of a found ramified `E`, which for a
@@ -114,7 +113,7 @@ variable [CharZero K] {L : Type u} [Field L] [Differential L] [Algebra K[X] L]
 local notation "tp" => GPoly.toPoly M
 
 /-- **`xOracle` meets the oracle spec** for the geometric `R̄` (`d` the matrix of its
-derivation), given `curvePrde_spec` (`hcurve`), the Abhyankar gap (`hab`) and the semantics of
+derivation), given `curvePrde_spec` (`hcurve`), the Abhyankar property (`hab`, proved as `abhyankar`) and the semantics of
 the `s`-curve (`hSsem`). -/
 theorem xOracle_spec (expx : Bool) (ηx : β)
     (mkR : ℕ → Row β → Ord β → List ℤ → β → List (List β) → List (List β) × List (List β))
@@ -127,7 +126,7 @@ theorem xOracle_spec (expx : Bool) (ηx : β)
       algebraMap K[X] L (implicitDeriv (tp (ktW O exp η)) p))
     (hw : (tp (ktW O exp η)).natDegree ≤ 1)
     (hcurve : CurveSpec (K := K) Pi M (k + 1) expx ηx mkR)
-    (hab : OpenGap "Abhyankar" (1 ≤ k → AbhyankarProp (K := K) M (k + 1) fs o e exp η))
+    (hab : 1 ≤ k → AbhyankarProp (K := K) M (k + 1) fs o e exp η)
     (hSsem : ∀ E ∈ eCands (k + 1), ∀ r, ramData O (k + 1) fs exp η o e E = some r →
       (primEltC (k + 1) O (resTableG O (k + 1) r.fsS r.oS r.eS)
         ((List.range (k + 1 - 1)).map fun i ↦ resTheta (k + 1) O r.oS r.eS (i + 1))

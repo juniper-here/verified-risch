@@ -507,3 +507,12 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   4. A `logPart` entry point using `torsOrd` (keep the old one): 100–200 lines.
   All of this is for constants a number field; curves over exp/log levels need T4.
 
+## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
+- A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch
+  `claude/brave-goodall-menr97`), rebased onto the hcurve/scurve merge; two lines adapted to
+  `zMap_X` now giving `Ring.inverse`.
+- B1, B2 (`R2AbhFac`): every factor field of the `s`-curve ring has a reduced `R̄`
+  (`SB.fac_rbar_isReduced`, from `abhyankar_field`); `R̄` of a reduced Artinian algebra is reduced
+  when every factor's is (`rbar_isReduced_of_factors`); together `SB.rbar_isReduced`.
+- B3 (`R2AbhPlug`): `abhyankar` proves `AbhyankarProp` with `E = lcm(1, …, n)` for every curve
+  with a `Setup`. `xOracle_spec_s` no longer takes `hab`; `scripts/open_gaps.txt` lists no gap.

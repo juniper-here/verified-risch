@@ -427,6 +427,8 @@ import VerifiedRisch.R2AbhCurve
 import VerifiedRisch.R2AbhOfRoot
 import VerifiedRisch.R2AbhUnram
 import VerifiedRisch.R2AbhRbar
+import VerifiedRisch.R2AbhFac
+import VerifiedRisch.R2AbhPlug
 import VerifiedRisch.LcmUpTo
 import VerifiedRisch.PuiseuxLcm
 import VerifiedRisch.R2DivGE

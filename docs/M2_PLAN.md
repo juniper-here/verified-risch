@@ -535,11 +535,13 @@ Hypotheses that theorems may assume for now are tagged `OpenGap "name" P`
 (`VerifiedRisch/OpenGap.lean`) and recorded in `scripts/open_gaps.txt`; `check.sh` lists every
 declaration that uses one and fails on an unrecorded gap.
 
-- **Abhyankar** (the user's decision, 2026-12-16: a hypothesis until revisited, not an axiom):
-  some `t = s^E` with `E` dividing `lcm(1, …, n)` makes the residue algebra at infinity reduced,
-  so `xOracle` finds `E`.
+None open now.
 
 Closed:
+
+- **Abhyankar** (closed 2026-12-23; was a hypothesis by the user's decision of 2026-12-16):
+  `t = s^E` with `E = lcm(1, …, n)` makes the residue algebra at infinity reduced, so `xOracle`
+  finds `E` (`R2AbhPlug.abhyankar`; plan and pieces in `docs/ABHYANKAR_PLAN.md`).
 
 - **PrimInf** (closed 2026-12-16 the same day; was a hypothesis): at a primitive level
   `t′ = η`, the degree bound at infinity for `Z′ + (fa/fq) Z = G` (Bronstein 1990, Prop. 3.5),

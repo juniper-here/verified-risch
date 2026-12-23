@@ -1,6 +1,7 @@
 import VerifiedRisch.R2InfXSpec
 import VerifiedRisch.R2SResC
 import VerifiedRisch.R2SFacts2
+import VerifiedRisch.R2AbhPlug
 
 /-!
 # The semantics of the `s`-curve (milestone S6)
@@ -84,7 +85,8 @@ lemma pos_of_mem_eCands {n E : ℕ} (h : E ∈ eCands n) : 0 < E := by
 
 variable [NoZeroSMulDivisors K[X] L]
 
-/-- **`xOracle_spec` without `hSsem`**: the semantics of the `s`-curve are now proved. -/
+/-- **`xOracle_spec` without `hSsem` and `hab`**: the semantics of the `s`-curve (`ramSem_spec`)
+and the Abhyankar property (`abhyankar`) are proved; only `hcurve` remains. -/
 theorem xOracle_spec_s (expx : Bool) (ηx : β)
     (mkR : ℕ → Row β → Ord β → List ℤ → β → List (List β) → List (List β) × List (List β))
     (exp : Bool) (η : GFrac β) {o : Ord (GFrac β)} {e : List ℤ}
@@ -95,11 +97,11 @@ theorem xOracle_spec_s (expx : Bool) (ηx : β)
     (hD : ∀ p : K[X], (algebraMap K[X] L p)′ =
       algebraMap K[X] L (implicitDeriv (tp (ktW O exp η)) p))
     (hw : (tp (ktW O exp η)).natDegree ≤ 1)
-    (hcurve : CurveSpec (K := K) Pi M (k + 1) expx ηx mkR)
-    (hab : OpenGap "Abhyankar" (1 ≤ k → AbhyankarProp (K := K) M (k + 1) fs o e exp η)) :
+    (hcurve : CurveSpec (K := K) Pi M (k + 1) expx ηx mkR) :
     OSpec M (k + 1) (xOracle (k + 1) Pi O exp η expx ηx mkR fs o e)
       (fun i l ↦ M.sem (((resDeriv O (k + 1) fs (ktW O exp η) o e).getD i []).getD l O.zero)) :=
-  xOracle_spec Pi M expx ηx mkR exp η S hsp hinv hnb hD hw hcurve hab
+  xOracle_spec Pi M expx ηx mkR exp η S hsp hinv hnb hD hw hcurve
+    (fun hk ↦ abhyankar M F S hk o e exp η)
     fun _ hE _ hr _ ↦ ramSem_spec (pos_of_mem_eCands hE) S hsp hinv hnb exp η hD hw hr
 
 end VerifiedRisch.R2

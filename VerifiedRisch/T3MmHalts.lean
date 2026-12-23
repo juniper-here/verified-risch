@@ -245,11 +245,11 @@ lemma two_le_of_mem {α : Type*} {l : List α} {a b : α} (ha : a ∈ l) (hb : b
   · simp only [List.mem_singleton] at ha hb; exact absurd (ha.trans hb.symm) hab
   · exact ⟨x, y, rest, rfl⟩
 
-/-- **The multiplier search halts** (positive genus, integral defining polynomial): for some size
+/-- **The multiplier search halts** (positive genus, any defining polynomial): for some size
 `B`, `mmLift` finds two primes with prime data for the lifted place certificates. -/
-theorem mmLift_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZero Kc]
+theorem mmLift_halts' {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZero Kc]
     [IsAlgClosed Kc] [CharZero E]
-    (fZ : ℤ[X]) (hfZ : toPoly f = fZ.map (Int.castRingHom ℚ)) {z : QB}
+    {z : QB}
     (hz : aeval z (toPoly f) = 0) (S : CurveData Kc E) (P : CurveProb (NF f))
     (hSF : S.F = (toB P.Fc).map (mapRingHom ((liftK (Kc := Kc)).comp (rho f hz))))
     (hV : P.ValidFacts) (ζf : NF f × BranchCert (NF f) → NF f)
@@ -258,6 +258,10 @@ theorem mmLift_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZer
     (hTF : T.Fc = P.Fc) (hTn : T.n = P.n) (hg0 : 0 < baseGenus T) :
     ∃ B, (mmLift T P ζf j₀ B).isSome := by
   classical
+  set fZ : ℤ[X] := toPoly (CPoly.intCoeffs f) with hfZdef
+  have hd : (CPoly.denProd f : ℚ) ≠ 0 := by exact_mod_cast (CPoly.denProd_pos f).ne'
+  have hfZ : fZ.map (Int.castRingHom ℚ) = Polynomial.C (CPoly.denProd f : ℚ) * toPoly f :=
+    CPoly.toPoly_intCoeffs f
   have hTf := globalCheck_spec hT
   set ψ0 : NF f →+* Kc := (liftK (Kc := Kc)).comp (rho f hz) with hψ0
   have hSF' : S.F = (toB T.Fc).map (mapRingHom ψ0) := by rw [hTF]; exact hSF
@@ -296,8 +300,8 @@ theorem mmLift_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZer
       exact Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr hj, rfl⟩
   -- all large primes are good
   have h1 := ev_primeCheck (T.mapR ι) xs ys lam Ls irrP hC
-  have h2 := ev_transport fZ nZ hfZ hnZ hr T hTf hαL hyL
-  have h3 := ev_agree fZ nZ hfZ hnZ hr (T.ptsEnts ++ xsK)
+  have h2 := ev_transport' fZ nZ hd hfZ hnZ hr T hTf hαL hyL
+  have h3 := ev_agree' fZ nZ hd hfZ hnZ hr (T.ptsEnts ++ xsK)
   have h4 := evG_goodPl (M := f) T.Fc T.n T.I.Dc xsK D0
   have h5 := ev_nfM (M := f)
   obtain ⟨N0, hN0⟩ := eventually_atTop.1 (h1.and (h2.and (h3.and (Filter.Eventually.and h4 h5))))
@@ -329,7 +333,7 @@ theorem mmLift_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZer
       show xs.map (nfFns (M := N) p s').red = _
       rw [hxsι, List.map_map]
       exact List.map_congr_left fun a ha ↦ hag a (List.mem_append_right _ ha)
-    obtain ⟨φ, hφ⟩ := nfFns_valid p fZ hfZ s hf0 hf'
+    obtain ⟨φ, hφ⟩ := nfFns_valid' fZ hd hfZ s hf0 hf'
     obtain ⟨hMp, hlcp⟩ := hp5 inferInstance
     obtain ⟨mmp, -, hauto⟩ := PlCert.prime_side_auto S hSF hV ζf j₀ h hζf T hTF hTn hTf xsK hpl
       (nfFns p s) (nfRed_nfFns p s) φ hφ hMp hlcp Pr hP2 hPrx (hp4 _ (nfRed_nfFns p s))
@@ -341,7 +345,7 @@ theorem mmLift_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZer
       (by show irrP < B; omega)
     unfold sideAt
     rw [List.findSome?_isSome_iff]
-    refine ⟨s, mem_simpleRootsMod_intCoeffs fZ hfZ hpd hf0 hf', ?_⟩
+    refine ⟨s, mem_simpleRootsMod_iff.2 ⟨hf0, hf'⟩, ?_⟩
     rw [List.findSome?_isSome_iff]
     refine ⟨Cd, hCmem, ?_⟩
     rw [if_pos hCok, hQ, Option.bind_some, if_pos (by rw [hCxs, hPrx]; exact hQc)]
@@ -372,5 +376,19 @@ theorem mmLift_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZer
   unfold mmLift mmAt
   rw [← hD0, hl]
   rfl
+
+/-- **The multiplier search halts** (positive genus, integral defining polynomial): for some size
+`B`, `mmLift` finds two primes with prime data for the lifted place certificates. -/
+theorem mmLift_halts {Kc E : Type*} [Field Kc] [Field E] [Algebra Kc E] [CharZero Kc]
+    [IsAlgClosed Kc] [CharZero E]
+    (fZ : ℤ[X]) (hfZ : toPoly f = fZ.map (Int.castRingHom ℚ)) {z : QB}
+    (hz : aeval z (toPoly f) = 0) (S : CurveData Kc E) (P : CurveProb (NF f))
+    (hSF : S.F = (toB P.Fc).map (mapRingHom ((liftK (Kc := Kc)).comp (rho f hz))))
+    (hV : P.ValidFacts) (ζf : NF f × BranchCert (NF f) → NF f)
+    (j₀ : Fin (EllQuad.QCoords.dim (NF f))) (h : PlCert.PtsOK P ζf) (hζf : PlCert.ZetaOK ζf)
+    (T : GlobalCert (NF f)) (hT : T.globalCheck = true) (hαL : T.αL = []) (hyL : T.yL = [])
+    (hTF : T.Fc = P.Fc) (hTn : T.n = P.n) (hg0 : 0 < baseGenus T) :
+    ∃ B, (mmLift T P ζf j₀ B).isSome :=
+  mmLift_halts' hz S P hSF hV ζf j₀ h hζf T hT hαL hyL hTF hTn hg0
 
 end CurveNF

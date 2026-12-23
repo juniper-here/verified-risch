@@ -34,7 +34,7 @@ theorem TCurve.rbar_isReduced (T : TCurve K L) (htop : ∀ z : L, z ∈ K⟮T.S.
   obtain ⟨w, hw⟩ := hm'
   by_cases hx0 : (x : L) = 0
   · exact ⟨0, by rw [zero_mul]; exact Subtype.ext hx0.symm⟩
-  have hz0 : zMap K L X ≠ 0 := by rw [zMap_X]; exact inv_ne_zero tE_ne_zero
+  have hz0 : zMap K L X ≠ 0 := by rw [zMap_X, Ring.inverse_eq_inv']; exact inv_ne_zero tE_ne_zero
   set xf : K⟮T.S.x⟯⟮T.S.y⟯ := ⟨x, htop x⟩
   set wf : K⟮T.S.x⟯⟮T.S.y⟯ := ⟨w, htop w⟩
   have hzf : T.zV X ≠ 0 := fun h ↦ hz0 (by simpa using congrArg Subtype.val h)

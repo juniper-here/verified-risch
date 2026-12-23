@@ -42,7 +42,7 @@ lemma zMap_mem (q : K[X]) : zMap K L q ∈ K⟮T.S.x⟯⟮T.S.y⟯ := by
   | C a => rw [zMap_C]; exact T.alg_mem _
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | monomial n a _ =>
-    rw [map_mul, map_pow, zMap_C, zMap_X]
+    rw [map_mul, map_pow, zMap_C, zMap_X, Ring.inverse_eq_inv']
     exact mul_mem (T.alg_mem _) (pow_mem (inv_mem (T.alg_mem X)) _)
 
 /-- `q ↦ q(1/x)`, into the function field. -/
@@ -70,7 +70,7 @@ lemma emb_zV (β : IBr T.S K') :
   · rw [RingHom.comp_apply, SuperData.branchSub_eq_subst, substHom_apply, Polynomial.map_X,
       aeval_X, map_zero, zero_add,
       show T.zV X = (pE T.S X)⁻¹ by
-        rw [T.pE_eq]; exact Subtype.ext (by rw [T.coe_zV, zMap_X]; rfl),
+        rw [T.pE_eq]; exact Subtype.ext (by rw [T.coe_zV, zMap_X, Ring.inverse_eq_inv']; rfl),
       map_inv₀, emb_pE_inf, infSub, coe_eval₂RingHom, eval₂_X]
     refine inv_eq_of_mul_eq_one_left ?_
     rw [single_mul_single, add_neg_cancel, mul_one, single_zero_one]

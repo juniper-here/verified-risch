@@ -578,6 +578,17 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   `riemann_places_g0`), and non-integer field polynomials (rescale the field after the loop, or
   `intCoeffs` versions of `ev_transport`/`ev_agree`/`exists_char0Base_ext`).
 
+- **N7b halting, steps 1–3** (2026-12-23, branch `n7b`). `R2LogHaltShape`: **`shapeOK_probR2`**
+  and `discRC_ne_zero_of_curve` (the discriminant is nonzero for any curve read by a `CurveData` in
+  characteristic `0`); `probR2` now trims the integrand's rows (RTB's shape check compares lengths
+  with trimmed degrees). The field loop then halts by `extRunN_halts`. Non-integer field
+  polynomials: the transport lemmas take an integer multiple `fZ = d · f` (`ev_transport'`,
+  `ev_agree'`, `redL_embC'`, `simple_root_red'`, `embedZ'`; old names are wrappers), and
+  **`mmLift_halts'`** needs no integral field polynomial (it uses `intCoeffs`). Found: `PtsOK`'s
+  `inf0` needs the integrand to have no pole above infinity (8(a)'s Möbius shift gives it,
+  `resInf_mob_eq_zero`), so it is a hypothesis of the halting theorem; `nd` needs a `Nodup` lemma
+  for the loop's points. Handoff: `handoff/n7b_halting_brief_2026-12-23b.md` (project files).
+
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch
   `claude/brave-goodall-menr97`), rebased onto the hcurve/scurve merge; two lines adapted to

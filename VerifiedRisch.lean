@@ -249,6 +249,11 @@ import VerifiedRisch.R2ResCode
 import VerifiedRisch.R2LogCode
 import VerifiedRisch.R2Deriv
 import VerifiedRisch.R2HermCode
+import VerifiedRisch.R2HermChain
+import VerifiedRisch.R2HermInv
+import VerifiedRisch.R2HermDen
+import VerifiedRisch.R2HermStep
+import VerifiedRisch.R2HermSpec
 import VerifiedRisch.R2InfRes
 import VerifiedRisch.R2InfPrim
 import VerifiedRisch.R2InfLoop
@@ -423,6 +428,12 @@ import VerifiedRisch.R2AbhLcm
 import VerifiedRisch.R2AbhRot
 import VerifiedRisch.R2AbhOrbit
 import VerifiedRisch.R2AbhExpand
+import VerifiedRisch.R2AbhCurve
+import VerifiedRisch.R2AbhOfRoot
+import VerifiedRisch.R2AbhUnram
+import VerifiedRisch.R2AbhRbar
+import VerifiedRisch.R2AbhFac
+import VerifiedRisch.R2AbhPlug
 import VerifiedRisch.LcmUpTo
 import VerifiedRisch.PuiseuxLcm
 import VerifiedRisch.R2DivGE

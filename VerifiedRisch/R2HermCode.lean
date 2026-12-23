@@ -5,9 +5,10 @@ import VerifiedRisch.R2Deriv
 
 Bronstein (1990), pp. 132–134, after Trager (1984, ch. 4). The integrand is
 `f = Σ Aᵢ wᵢ / D` (`w` an integral basis, `D ∈ K[t]`), and `E wᵢ′ = Σⱼ Mᵢⱼ wⱼ` (`derivMat`).
-With `D = U V^(m+1)`, `V` the squarefree factor of highest multiplicity `m + 1 ≥ 2` (Yun's
-algorithm, `sqfList`) and `E ∣ U V` (else `D` and the `Aᵢ` are multiplied by `E / (E, U V)`), the
-`Bⱼ` of `f = (Σ Bⱼ wⱼ / V^m)′ + Σ Cⱼ wⱼ / (U V^m)` solve, modulo `V`,
+With `D = U V^(m+1)`, `V` the product of the irreducible factors of highest multiplicity
+`m + 1 ≥ 2` (the last term of the gcd chain `D, gcd(D, D′), …`, `gcdChain`) and `E ∣ U V` (else
+`D` and the `Aᵢ` are multiplied by `E / (E, U V)`), the `Bⱼ` of
+`f = (Σ Bⱼ wⱼ / V^m)′ + Σ Cⱼ wⱼ / (U V^m)` solve, modulo `V`,
 
   `Aⱼ ≡ −m U V′ Bⱼ + (U V / E) Σᵢ Mᵢⱼ Bᵢ`,
 
@@ -17,7 +18,8 @@ adjugate and an inverse of the determinant modulo `V` (no factoring); then
 multiplicity, so `deg D` steps suffice.
 
 `hermite` returns the parts `(V^m, B)` of the rational part and the remainder `(A, D)` with `D`
-squarefree. `hermCheck` checks `f = Σ (B w / V^m)′ + A w / D` by differentiation. No proofs yet.
+squarefree. `hermCheck` checks `f = Σ (B w / V^m)′ + A w / D` by differentiation. Proofs:
+`R2HermSpec` (`hermite_spec`).
 -/
 
 namespace VerifiedRisch.R2
@@ -54,22 +56,18 @@ def derivMat (w : GPoly α) (o : Ord α) : GPoly α × List (Row α) :=
   let E := ds.foldl (fun e d ↦ lcmP O e d.1) [O.one]
   (E, ds.map fun d ↦ (rSmul O (GPoly.div O E d.1) d.2).map (GPoly.trim O))
 
-/-- Yun's squarefree factorization: `[D₁, D₂, …]` with `D = c Π Dᵢⁱ`. -/
-def sqfLoop : ℕ → GPoly α → GPoly α → List (GPoly α)
-  | 0, _, _ => []
-  | k + 1, b, d =>
-    if (GPoly.trim O b).length ≤ 1 then [] else
-      let a := GPoly.gcd O b d
-      let b' := GPoly.div O b a
-      let c := GPoly.div O d a
-      a :: sqfLoop k b' (GPoly.sub O c (GPoly.derivX O b'))
+/-- **The gcd chain** `D, gcd(D, D′), gcd(G₁, G₁′), …`, as long as its terms are not constant
+(`D′ = dD/dt`). In characteristic `0`, `pᵏ ∣ Gᵢ ⇔ pᵏ⁺ⁱ ∣ D` for `p` irreducible and `k ≥ 1`, so the
+last term is the product of the irreducible factors of highest multiplicity, which is the length
+of the chain (`R2HermChain`). -/
+def gcdChain : ℕ → GPoly α → List (GPoly α)
+  | 0, _ => []
+  | k + 1, G =>
+    if (GPoly.trim O G).length ≤ 1 then [] else G :: gcdChain k (GPoly.gcd O G (GPoly.derivX O G))
 
-/-- Yun's algorithm. -/
-def sqfList (D : GPoly α) : List (GPoly α) :=
-  let D' := GPoly.derivX O D
-  let a0 := GPoly.gcd O D D'
-  let b := GPoly.div O D a0
-  sqfLoop O D.length b (GPoly.sub O (GPoly.div O D' a0) (GPoly.derivX O b))
+/-- `p` divided by its leading coefficient. -/
+def monicC (p : GPoly α) : GPoly α :=
+  GPoly.smul O (O.inv (GPoly.lead O (GPoly.trim O p))) (GPoly.trim O p)
 
 /-- `p^k`. -/
 def powP (p : GPoly α) : ℕ → GPoly α
@@ -83,10 +81,10 @@ def modP (V p : GPoly α) : GPoly α := GPoly.trim O (GPoly.divMod O p V).2
 is squarefree, else the part `(V^m, B)` and the new `(A, D)`. -/
 def hermStep (w : GPoly α) (EM : GPoly α × List (Row α)) (A : Row α) (D : GPoly α) :
     Option ((GPoly α × Row α) × (Row α × GPoly α)) :=
-  let fac := sqfList O D
-  let m := fac.length - 1
+  let ch := gcdChain O D.length D
+  let m := ch.length - 1
   if m = 0 then none else
-  let V := fac.getD m [O.one]
+  let V := monicC O (ch.getD m [O.one])
   let U0 := GPoly.div O D (powP O V (m + 1))
   let (E, M) := EM
   let Mf := GPoly.div O E (GPoly.gcd O E (GPoly.mul O U0 V))

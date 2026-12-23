@@ -519,3 +519,26 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   4. A `logPart` entry point using `torsOrd` (keep the old one): 100–200 lines.
   All of this is for constants a number field; curves over exp/log levels need T4.
 
+- **N7b part 3, the multiplier search** (2026-12-23, branch `n7b`). `T3MmSearch`: over any number
+  field `ℚ[θ]/(M)` (`M` need not be integral: `nfFns_valid'` gives the reduction `θ ↦ s` at a
+  simple root `s` of `intCoeffs M` modulo `p`), `mmAt` searches with one size `B`: primes `p < B`,
+  simple roots, the base search's candidates (`candidates`), and RTB's `autoPlaceData` up to `B`;
+  it returns `m_p m_q` for the first two primes where all checks pass. **`mmAt_dich`**: the
+  answer is a multiplier for which the two-prime dichotomy holds (`torsion_dich_divGE`), so it can
+  be `torsOrd`'s `mm`. `T3MmHalts`: `mmLift` runs `mmAt` on the lifted place certificate
+  `cert (liftP P (tOf B))`, whose precision `tOf B` dominates `B s Γ_π + N_j μ_j`.
+  **`mmLift_halts`**: some size succeeds, for positive genus and an integral defining polynomial.
+  Pieces: `prime_side_auto` (`prime_side_lift'` with the search `autoPlaceData` in place of an
+  existence statement, from RTB's `exists_placeWit_ext`: one `m_p` for all precisions),
+  `exists_mem_candidates`, and `exists_char0Base_ext` now chooses its integer base abscissas
+  away from a given finite set (the special points), which `Char0Pl` needs.
+  **Design notes.** (i) The search tries every candidate prime certificate at `p`, not only the
+  first (`baseSearch` returns the first, whose abscissas may hit a special point modulo `p`).
+  (ii) Halting needs `0 < baseGenus T` (no base points in genus `0`); genus `0` needs its own
+  argument (every degree-`0` divisor principal, e.g. `mm = 1`), not done. (iii) Halting is proved
+  for an integral defining polynomial (as `baseSearch_halts`); the field loop's polynomial need
+  not be integral, so either the lemmas behind `ev_transport` get the `intCoeffs` form or the
+  field is rescaled once after the loop. (iv) Left of N7b: building `CurveProb` from R2's curve
+  data (`R2` codes over `NFK.NF f`, certificates over `NFC.NF`: a conversion like
+  `CurveProbOf.nfConv`), the field loop's output as `P`, `hsys`/`hoff` for `divDataOfProd`, and
+  the `logPart` entry point.

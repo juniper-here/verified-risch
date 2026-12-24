@@ -48,8 +48,8 @@ def swap0 (i₀ j : ℕ) : ℕ := if j = 0 then i₀ else if j = i₀ then 0 els
 /-- `(lc D)⁻¹`. -/
 def lcInv (D : CPoly F) : F := ((trim D).getLastD 1)⁻¹
 
-/-- The monic denominator. -/
-def normDc (D : CPoly F) : CPoly F := (trim D).map (· * lcInv D)
+/-- The monic denominator (canonical list). -/
+def normDc (D : CPoly F) : CPoly F := canonP ((trim D).map (· * lcInv D))
 
 /-- The basis in RTB's normal shape: `D` at index `0`, the rest swapped and divided by `lc D`
 (in canonical form, `canonB`, the lists of RTB's `ofB`). -/

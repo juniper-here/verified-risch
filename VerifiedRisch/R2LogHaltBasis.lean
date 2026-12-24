@@ -171,4 +171,49 @@ lemma natDegree_Bk (a : K) (i₀ j : Fin (S.curve fs).F.natDegree) (hi₀ : (i�
 
 end SetupPart
 
+section Cop
+
+variable {α : Type*} {K : Type*} [Field K] [Differential K] {O : COps α} {M : CField α K O}
+variable {F' : Type*} [Field F'] [DecidableEq F'] {ψ : F' →+* K} {emb : α → F'}
+  {o : Ord α} {es : List ℤ} {n : ℕ}
+  (hemb : ∀ a, ψ (emb a) = M.sem a) (hD0 : GPoly.toPoly M o.1 ≠ 0)
+
+include hemb hD0 in
+/-- **No common root** of the reduced denominator and the reduced non-constant rows: a common
+root `z` would give (its minimal polynomial over `F'`) a common non-unit divisor in `F'[X]`,
+contradicting `coprime_red`. -/
+lemma exists_row_ne {z : K} (hz : (Dk ψ emb o es n).IsRoot z) :
+    ∃ l, l < n ∧ l ≠ idx0Of es ∧ ∃ i,
+      (((toB ((redBs emb o es n).getD l [])).map (mapRingHom ψ)).coeff i).eval z ≠ 0 := by
+  by_contra hall
+  push Not at hall
+  let _ := ψ.toAlgebra
+  have hev : ∀ p : CPoly F', aeval z (toPoly p) = ((toPoly p).map ψ).eval z := fun p ↦ by
+    rw [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map]
+    rfl
+  have hDne := toPoly_D0_ne hemb hD0
+  have hint : IsIntegral F' z := by
+    refine IsAlgebraic.isIntegral ⟨toPoly (redD emb o es n), fun h0 ↦ ?_, ?_⟩
+    · exact Dk_ne hemb hD0 (es := es) (n := n) (by rw [Dk, h0, Polynomial.map_zero])
+    · rw [hev]; exact hz
+  have hmin := minpoly.irreducible hint
+  refine hmin.not_isUnit (coprime_red (D := cvP emb o.1) (es := ((List.range n).filter
+      fun l ↦ l ≠ idx0Of es).flatMap fun l ↦ (o.2.map (cvB emb)).getD l [])
+      hDne (minpoly.dvd F' z (by rw [hev]; exact hz)) fun e he ↦ ?_)
+  simp only [List.mem_flatMap, List.mem_filter, List.mem_range, decide_eq_true_eq] at he
+  obtain ⟨l, ⟨hl, hl0⟩, he⟩ := he
+  rw [getD_rowsC] at he
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem he
+  refine minpoly.dvd F' z ?_
+  rw [hev]
+  have hrows : (redBs emb o es n).getD l [] =
+      (cvB emb (o.2.getD l [])).map (quoC (redG emb o es n)) := by
+    rw [redBs, getD_map_nil rfl, getD_rowsC]
+  have := hall l hl hl0 i
+  rw [hrows, Polynomial.coeff_map, coeff_toB, coe_mapRingHom] at this
+  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map] at this
+  exact this
+
+end Cop
+
 end VerifiedRisch.R2

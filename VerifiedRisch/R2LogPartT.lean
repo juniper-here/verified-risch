@@ -139,13 +139,23 @@ def certOK (D : GPoly α) (rs : List α) (emb : α → NF M)
 abbrev CoordAns (α : Type*) (F : Type*) :=
   F × ℕ × Idl α × ℕ × Option (ℕ × GPoly α × Row α)
 
+/-- **Genus `0`** (`∑ δ + 1 = n`): every divisor of degree `0` is principal, so the multiplier is
+`1` and no search is needed. -/
+def genusZero (Tg : GlobalCert (NF M)) : Bool :=
+  decide ((∑ j ∈ Finset.range Tg.n, Tg.I.δL.getD j 0) + 1 = Tg.n)
+
+/-- **The multiplier at size `B`**: `1` in genus `0`, else the two-prime search `mmLift`. -/
+def mmSearch (Tg : GlobalCert (NF M)) (P : CurveProb (NF M))
+    (ζf : NF M × BranchCert (NF M) → NF M) (j₀ : Fin (dim (NF M))) (B : ℕ) : Option ℕ :=
+  if genusZero Tg then some 1 else mmLift Tg P ζf j₀ B
+
 /-- **One coordinate**: the multiplier search, the place certificate at the size found, the
 checks, `Z = Πᵣ J_r^{m_r}` and its torsion order. -/
 def coordT (fs : Row α) (oW oI : Ord α) (T : List (List (Row α))) (D : GPoly α)
     (Js : List (Idl α)) (rs : List α) (emb : α → NF M) (P : CurveProb (NF M))
     (Tg : GlobalCert (NF M)) (ζf : NF M × BranchCert (NF M) → NF M) (Bmax : ℕ)
     (j₀ : Fin (dim (NF M))) : Option (CoordAns α (NF M)) :=
-  match (List.range Bmax).findSome? (fun B ↦ (mmLift Tg P ζf j₀ B).map fun mm ↦ (B, mm)) with
+  match (List.range Bmax).findSome? (fun B ↦ (mmSearch Tg P ζf j₀ B).map fun mm ↦ (B, mm)) with
   | none => none
   | some (B, mm) =>
     let t := tOf Tg (PlCert.Ds P ζf j₀ 0) P.pts.length B

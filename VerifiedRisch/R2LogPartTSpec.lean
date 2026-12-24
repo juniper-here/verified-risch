@@ -3,6 +3,7 @@ import VerifiedRisch.R2ResRootDet
 import VerifiedRisch.R2AnsCols
 import VerifiedRisch.R2AnsHs
 import VerifiedRisch.R2IdealLat
+import VerifiedRisch.R2LogHaltG0
 
 /-!
 # The log part with the torsion order: the specification (N7b, step 5)
@@ -395,7 +396,7 @@ theorem coordT_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 
   split at h
   · cases h
   rename_i B mm hB
-  have hmm : mmLift Tg P ζf j₀ B = some mm := by
+  have hmm : mmSearch Tg P ζf j₀ B = some mm := by
     obtain ⟨l1, b, l2, -, hb, -⟩ := List.findSome?_eq_some_iff.1 hB
     obtain ⟨mm', hmm', he⟩ := Option.map_eq_some_iff.1 hb
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
@@ -461,10 +462,6 @@ theorem coordT_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 
     hres hcov lam (fun r ↦ expOf lam ((s : ℚ) * coord j₀ (emb r))) hm
   refine ⟨Dd, ?_⟩
   -- the multiplier
-  obtain ⟨p, q, _, _, _, sp, _, sq, _, Pp, Qp, Pq, Qq, _, h2, _, h4, hmmeq⟩ := mmAt_spec hmm
-  have hmm0 : 0 < mm := by
-    rw [hmmeq]
-    exact Nat.mul_pos (PlaceCert.primeCheck_spec _ h2).mp (PlaceCert.primeCheck_spec _ h4).mp
   have hlam0 : 0 < lam := denL_pos _
   have hSF' : (S.curve fs).F = (toB Tg.Fc).map (mapRingHom ψ) := by rw [hTR.Fc]; exact hSF
   have hmon : (toB Tg.Fc).Monic := by rw [hTR.Fc]; exact hV.mon
@@ -475,15 +472,29 @@ theorem coordT_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 
         Pc.rs j kk * Pc.Γp.getD (Pc.rπ j kk) 0 := fun j kk ↦
     certΓ_rCC (S.curve fs) ψ Tg.Fc Pc j
       (split_places_map (S.curve fs) ψ Tg.Fc hmon hSF' Pc hPc' j j.2).2 kk
-  have hdich : (∃ m, 0 < m ∧ Dd.Princ S G Ob hO m) → Dd.Princ S G Ob hO mm := by
-    rintro ⟨m, hm0, hPm⟩
-    have h1 := (hPr m).1 hPm
-    have e2 : CertPrinc (Kb := QK) (S.curve fs) ψ Tg Pc hN hsC mm := mmAt_dich (Kb := QK) (S.curve fs) ψ hSF' (globalCheckR_of_globalCheck hTg)
-      hPcc hmm hN hsC (fun j r ↦ certΓ (K := QK) (S.curve fs) ψ Tg.Fc Pc j r) hΓK
-      ⟨m * lam, Nat.mul_pos hm0 hlam0, h1⟩
-    have h3 := CertPrinc.mul (Kb := QK) e2 lam
-    rw [mul_comm] at h3
-    exact (hPr mm).2 h3
+  have hmmBoth : 0 < mm ∧ ((∃ m, 0 < m ∧ Dd.Princ S G Ob hO m) → Dd.Princ S G Ob hO mm) := by
+    by_cases hg : genusZero Tg = true
+    · have h1 : mm = 1 := by
+        simp only [mmSearch, hg, ↓reduceIte] at hmm; exact (Option.some.inj hmm).symm
+      refine ⟨by omega, fun _ ↦ ?_⟩
+      have hg0 : (∑ j ∈ Finset.range Tg.n, Tg.I.δL.getD j 0) + 1 = Tg.n := of_decide_eq_true hg
+      exact (hPr mm).2 (certPrinc_g0 (Kb := QK) (S.curve fs) ψ Tg hSF'
+        (globalCheckR_of_globalCheck hTg) Pc hPcc hg0 hN hsC hΓK (mm * lam))
+    · simp only [mmSearch, hg] at hmm
+      obtain ⟨p, q, _, _, _, sp, _, sq, _, Pp, Qp, Pq, Qq, _, h2, _, h4, hmmeq⟩ := mmAt_spec hmm
+      refine ⟨?_, ?_⟩
+      · rw [hmmeq]
+        exact Nat.mul_pos (PlaceCert.primeCheck_spec _ h2).mp (PlaceCert.primeCheck_spec _ h4).mp
+      · rintro ⟨m, hm0, hPm⟩
+        have h1 := (hPr m).1 hPm
+        have e2 : CertPrinc (Kb := QK) (S.curve fs) ψ Tg Pc hN hsC mm :=
+          mmAt_dich (Kb := QK) (S.curve fs) ψ hSF' (globalCheckR_of_globalCheck hTg)
+            hPcc hmm hN hsC (fun j r ↦ certΓ (K := QK) (S.curve fs) ψ Tg.Fc Pc j r) hΓK
+            ⟨m * lam, Nat.mul_pos hm0 hlam0, h1⟩
+        have h3 := CertPrinc.mul (Kb := QK) e2 lam
+        rw [mul_comm] at h3
+        exact (hPr mm).2 h3
+  obtain ⟨hmm0, hdich⟩ := hmmBoth
   have hZ := zOK_idProdZ S G Ob hO Js ms fun I hI ↦ by
     obtain ⟨r, -, rfl⟩ := List.mem_map.1 hI
     exact zOK_resIdeal S G Ob hO hOF hone hD Gr r

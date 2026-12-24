@@ -640,6 +640,18 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   (gcd reduction and its semantics, the discriminant lemma over `K[t]`, transport of
   `RegAt/IndepAt` along `ψ`, normalization codes, lifted precisions).
 
+- **N7b halting, step 5 done** (2026-12-24, branch `n7b`). **`globalOfR2_check`** (`R2LogHaltGlobal`):
+  in the setting of `logPartT_spec` (`S : Setup`, `ψ : F' → K`, `hemb`, valid `P` read through `ψ`),
+  `(globalOfR2 emb o es P).globalCheck = true`. Code change as chosen ("strip the factor"):
+  `globalOfR2` divides `Dc` and all rows by `gcd(D, rows ≠ i₀)` (`T3GcdRed`, `redG/redD/redBs`), the
+  lists are canonical (`T3Canon`), the points and infinity certificates are lifted to RTB's
+  precisions (`ptsR2`, `infR2`). Proof: K-side data `(Dk, Bk)` from the code lists
+  (`R2LogHaltBasis/Rows/Lists`), `exists_row_ne` (coprimality of the reduced rows), roots of the cover
+  polynomial `disc·Dc·det` inside the points (`R2LogHaltDisc/Cover`: `cover_red`),
+  `Setup.ibCert_check_red` (`T3NormRed`) over `K`, then descent of the basis checks to `F'`
+  (`T3Reflect`, `ibCheck_ibCertOf_reflect`). No new hypothesis. Left: steps 6-9 (genus, `certOK`,
+  genus-0 branch, assembly).
+
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch
   `claude/brave-goodall-menr97`), rebased onto the hcurve/scurve merge; two lines adapted to

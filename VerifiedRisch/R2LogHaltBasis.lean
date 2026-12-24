@@ -115,7 +115,7 @@ lemma Bk_mul_gK (a : K) {i₀ j : ℕ} (hj : j < n) (hj0 : j ≠ i₀) (hi₀ : 
   ext i : 1
   have hg := toPoly_redG_ne hemb hD0 (es := es) (n := n)
   have hrows : (redBs emb o es n).getD j [] = (cvB emb (o.2.getD j [])).map (quoC (redG emb o es n)) := by
-    rw [redBs, getD_map_nil rfl, getD_rowsC]
+    rw [redBs, getD_map_nil_hl rfl, getD_rowsC]
   simp only [Bk, hj0, ite_false, coeff_mul_C, Polynomial.coeff_map, coeff_toB, coe_mapRingHom, gK,
     hrows, ← Polynomial.map_mul]
   congr 1
@@ -208,7 +208,7 @@ lemma exists_row_ne {z : K} (hz : (Dk ψ emb o es n).IsRoot z) :
   rw [hev]
   have hrows : (redBs emb o es n).getD l [] =
       (cvB emb (o.2.getD l [])).map (quoC (redG emb o es n)) := by
-    rw [redBs, getD_map_nil rfl, getD_rowsC]
+    rw [redBs, getD_map_nil_hl rfl, getD_rowsC]
   have := hall l hl hl0 i
   rw [hrows, Polynomial.coeff_map, coeff_toB, coe_mapRingHom] at this
   rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map] at this

@@ -63,7 +63,7 @@ section Red
 variable {α : Type*} {F : Type*} [Field F] [DecidableEq F] (emb : α → F) (o : Ord α)
   (es : List ℤ) (n : ℕ)
 
-lemma getD_map_nil {β γ : Type*} {f : List β → List γ} (hf : f [] = []) (L : List (List β))
+lemma getD_map_nil_hl {β γ : Type*} {f : List β → List γ} (hf : f [] = []) (L : List (List β))
     (j : ℕ) : (L.map f).getD j [] = f (L.getD j []) := by
   by_cases hj : j < L.length
   · rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getD_eq_getElem _ _ hj,
@@ -73,7 +73,7 @@ lemma getD_map_nil {β γ : Type*} {f : List β → List γ} (hf : f [] = []) (L
 lemma cvB_nil : cvB emb ([] : Row α) = [] := rfl
 
 lemma getD_rowsC (l : ℕ) : ((o.2.map (cvB emb)).getD l [] : BPoly F) = cvB emb (o.2.getD l []) :=
-  getD_map_nil rfl _ _
+  getD_map_nil_hl rfl _ _
 
 /-- `g` divides the denominator. -/
 lemma redG_dvd_D : toPoly (redG emb o es n) ∣ toPoly (cvP emb o.1) :=

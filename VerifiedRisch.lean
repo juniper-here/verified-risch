@@ -517,6 +517,7 @@ import VerifiedRisch.T3NormRed
 import VerifiedRisch.R2LogHaltDisc
 import VerifiedRisch.R2LogHaltCover
 import VerifiedRisch.R2LogHaltGlobal
+import VerifiedRisch.R2LogHaltG0
 import VerifiedRisch.R2LogHaltLists
 import VerifiedRisch.R2LogHaltBasis
 import VerifiedRisch.R2LogHaltRows

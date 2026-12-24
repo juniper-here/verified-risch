@@ -516,5 +516,10 @@ import VerifiedRisch.T3Reflect
 import VerifiedRisch.T3NormRed
 import VerifiedRisch.R2LogHaltDisc
 import VerifiedRisch.R2LogHaltCover
+import VerifiedRisch.R2LogHaltGlobal
+import VerifiedRisch.R2LogHaltLists
+import VerifiedRisch.R2LogHaltBasis
+import VerifiedRisch.R2LogHaltRows
+import VerifiedRisch.R2LogHaltMap
 import VerifiedRisch.R2XOracleRed
 import VerifiedRisch.R2XTower

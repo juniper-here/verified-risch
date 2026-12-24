@@ -79,6 +79,21 @@ def redD {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (n : ℕ) : 
 def redBs {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (n : ℕ) : List (BPoly F) :=
   (o.2.map (cvB emb)).map (·.map (quoC (redG emb o es n)))
 
+/-- The special points with their branch certificates lifted above RTB's precision bound for
+the denominator `Dc`. -/
+def ptsR2 (Dc : CPoly F) (P : CurveProb F) : List (F × BranchCert F) :=
+  P.pts.map fun ac ↦
+    (ac.1, liftCert P.Fc P.n ac.1 ac.2 (max ac.2.prec (muD Dc ac.1 ac.2.N + ac.2.N)))
+
+/-- The pole-order bound above infinity of the basis `Bc` over `Dc`. -/
+def tIR2 (Dc : CPoly F) (Bc : List (BPoly F)) (P : CurveProb F) : ℕ :=
+  ((List.range P.n).map fun j ↦ synDelta P.k Dc (Bc.getD j [])).foldr max 0
+
+/-- The certificate above infinity, lifted above RTB's precision bound. -/
+def infR2 (Dc : CPoly F) (Bc : List (BPoly F)) (P : CurveProb F) : BranchCert F :=
+  liftCert (invB P.Fc P.k (P.k * P.n)) P.n 0 P.inf
+    (max P.inf.prec (P.inf.N * tIR2 Dc Bc P + P.inf.N))
+
 /-- **The global certificate of a curve problem from a basis normal at infinity** `(o, es)` (codes
 read in `F` by `emb`), with the branch certificates lifted above RTB's precision bounds. The
 fraction `Bⱼ/D` is first reduced by the gcd of `D` and the numerators, so that the roots of `D`
@@ -90,12 +105,8 @@ def globalOfR2 {α : Type*} (emb : α → F) (o : Ord α) (es : List ℤ) (P : C
   let Bc := normBc P.n (redBs emb o es P.n) D i₀
   let Dc := normDc D
   let δL := normδL P.n es i₀
-  let pts := P.pts.map fun ac ↦
-    (ac.1, liftCert P.Fc P.n ac.1 ac.2 (max ac.2.prec (muD Dc ac.1 ac.2.N + ac.2.N)))
-  let tI := ((List.range P.n).map fun j ↦ synDelta P.k Dc (Bc.getD j [])).foldr max 0
-  let infc := liftCert (invB P.Fc P.k (P.k * P.n)) P.n 0 P.inf
-    (max P.inf.prec (P.inf.N * tI + P.inf.N))
-  ⟨P.Fc, P.n, P.k, P.k, ibCertOf P.n P.k Bc Dc δL pts infc, 0, [], [], [], [], 0⟩
+  ⟨P.Fc, P.n, P.k, P.k, ibCertOf P.n P.k Bc Dc δL (ptsR2 Dc P) (infR2 Dc Bc P), 0, [], [], [],
+    [], 0⟩
 
 end Norm
 

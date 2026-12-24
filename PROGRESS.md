@@ -652,6 +652,26 @@ The user set the goal as the simplest complete verified Risch algorithm, with no
   (`T3Reflect`, `ibCheck_ibCertOf_reflect`). No new hypothesis. Left: steps 6-9 (genus, `certOK`,
   genus-0 branch, assembly).
 
+- **N7b halting, steps 6-9 done: `logPartT_halts`** (2026-12-24, branch `n7b`).
+  **`logPartT_halts`** (`R2LogHalts`): in the setting of `logPartT_spec` (a Round 2 setup over
+  algebraically closed `K`, codes read through `ψ'`, `hsp`, `hreg`), if `D` is trimmed and coprime to
+  `D′`, `cr` finds every root in `K` of `resPoly` (`hcr`), `kd` bounds the code lengths of the curve
+  (`hkd`, the `shapeOK` bound) and `NoResInf f (probR2 …)`, then there are `fuel`, `Bmax` and an
+  answer with `logPartT … = some ans`. Axioms: `propext`, `Classical.choice`, `Quot.sound`.
+  Pieces: `R2LogHaltRes` (**`hres_of_roots`**: every computed residue of the certificate is `0` or
+  `emb r` for a found root, from `coeff_rCC`/`resFin_eq_zero`, `resPoly_root` and `hcr`;
+  `dedupO_complete`), `R2LogHaltCert` (`liftP_valid_bool`, **`certOK_true`**: all of `certOK` for the
+  lifted certificate at any lift `t`, from `cert_check`, `cert_torsRes`, the cover and the residues),
+  `R2LogHaltCoord` (`coordT_isSome`, `pos_baseGenus`: `Σ δ + 1 ≥ n` from `normCheck`, so genus `0`
+  versus `0 < baseGenus` is a case split), `R2LogHalts` (the assembly: `normBasis_spec`,
+  `shapeOK_probR2`, `extRunN_halts`/`extRunN_valid`, `ptsOK_run`, `globalOfR2_check`, `certOK_true`;
+  `Bmax = 1 + max_j B_j`, with `B_j = 0` in genus `0` and `mmLift_halts'` otherwise, where `ψ` is
+  written as `liftK ∘ rho` by `exists_root_comp`). Genus `0` is also in the code: `genusZero`, `mmSearch`
+  (`mm = 1`), soundness `certPrinc_g0` (`R2LogHaltG0`, from `riemann_places_g0`), `coordT_spec`
+  re-proved. Hypotheses of the halting theorem beyond `logPartT_spec`'s: `hcr`, `NoResInf` (both
+  agreed), and the input conditions the code's guard tests: `D` trimmed (`hlen`) and `kd ≥` the code
+  lengths of the curve (`hkd`). `hD` follows from `hc`, `resPoly ≠ 0` from `resPoly_ne_zero`.
+
 ## 2026-12-23: Abhyankar closed (A3–A6 and B1–B3)
 - A3–A6 (`R2AbhCurve`, `R2AbhOfRoot`, `R2AbhUnram`, `R2AbhRbar`, from branch
   `claude/brave-goodall-menr97`), rebased onto the hcurve/scurve merge; two lines adapted to

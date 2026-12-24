@@ -522,5 +522,9 @@ import VerifiedRisch.R2LogHaltLists
 import VerifiedRisch.R2LogHaltBasis
 import VerifiedRisch.R2LogHaltRows
 import VerifiedRisch.R2LogHaltMap
+import VerifiedRisch.R2LogHaltRes
+import VerifiedRisch.R2LogHaltCert
+import VerifiedRisch.R2LogHaltCoord
+import VerifiedRisch.R2LogHalts
 import VerifiedRisch.R2XOracleRed
 import VerifiedRisch.R2XTower

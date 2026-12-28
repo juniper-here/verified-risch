@@ -93,10 +93,10 @@ open gap. State on `main`, 2026-12-23:
   hypothesis left; with no `vᵢ` it decides whether `∫ f ∈ L`.
 - **Done: the decision, given the logarithms** (`decideL_spec`). If the elements `us` generate, up to
   powers and constants, the units away from the poles, `decideL` returns an antiderivative or a proof
-  that there is none.
+  that there is none. The logarithms may use larger algebraic constants (`decideCurve_constExt`).
 - **Not started:** finding these logarithms on a curve over a tower level: the integer relations
   between the points over the poles and over infinity (the torsion test, T4, is the case of one
-  relation), and the extension of the constants they need. Then the milestone theorem extends.
+  relation). Then the milestone theorem extends.
 
 ## License
 

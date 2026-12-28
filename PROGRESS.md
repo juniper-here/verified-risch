@@ -827,5 +827,10 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 - `LogCover e us`: over every finite extension of `L` by constants, a power of a unit away from `e` is
   a product of integer powers of the `us` times an element algebraic over `K`. It only has solutions
   when the constants contain those of the residue fields over `e` and infinity.
-- Left: the `us` themselves (integer relations between the points over `e` and infinity), the passage
-  to a larger field of constants and back, and the version with unknown constants.
+- **Larger constants** (`R2ConstExt`, `R2CurveField`): `decideCurve_constExt` runs `decideL` over a
+  tower `T₁` with more constants and answers for the integrand over the small tower: an
+  antiderivative in the larger field, or no elementary integral at all. `Tower.toX` gives the
+  oracles at infinity of the tower that `Tower.map` builds, `CurveField` is the curve as a field
+  (`K(t)[Y]/(F)`, with its derivation), `curveMap` the small curve in the large one.
+- Left: the `us` themselves (integer relations between the points over `e` and infinity), the maps
+  between base levels for larger constants, and the version with unknown constants.

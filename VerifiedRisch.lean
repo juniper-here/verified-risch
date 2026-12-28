@@ -538,6 +538,8 @@ import VerifiedRisch.R2AlgConst
 import VerifiedRisch.R2Cover
 import VerifiedRisch.R2ElTr
 import VerifiedRisch.R2Decide
+import VerifiedRisch.R2ConstExt
+import VerifiedRisch.R2CurveField
 import VerifiedRisch.ParSpan
 import VerifiedRisch.ParHermite
 import VerifiedRisch.ParProj

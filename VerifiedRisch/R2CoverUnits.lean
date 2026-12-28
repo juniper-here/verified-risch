@@ -58,18 +58,13 @@ variable {R S A : Type*} [CommRing R] [CommRing S] [CommRing A]
 
 lemma awayInt_map (f : R →+* S) (g : S →+* A) (e : R) {x : S} (h : AwayInt f e x) :
     AwayInt (g.comp f) e (g x) := by
-  obtain ⟨N, p, hp, hx⟩ := h
-  refine ⟨N, p, hp, ?_⟩
-  have h1 : (g.comp f) e ^ N * g x = g (f e ^ N * x) := by simp
-  rw [h1, ← Polynomial.hom_eval₂, hx, map_zero]
+  obtain ⟨N, hN⟩ := h
+  exact ⟨N, by simpa using hN.map g⟩
 
 lemma awayInt_of_map (f : R →+* S) (g : S →+* A) (hg : Function.Injective g) (e : R) {x : S}
     (h : AwayInt (g.comp f) e (g x)) : AwayInt f e x := by
-  obtain ⟨N, p, hp, hx⟩ := h
-  refine ⟨N, p, hp, hg ?_⟩
-  have h1 : (g.comp f) e ^ N * g x = g (f e ^ N * x) := by simp
-  rw [h1, ← Polynomial.hom_eval₂] at hx
-  rw [hx, map_zero]
+  obtain ⟨N, hN⟩ := h
+  exact ⟨N, .of_map hg (by simpa using hN)⟩
 
 lemma awayInt_mul (φ : R →+* A) (e : R) {x y : A} (hx : AwayInt φ e x) (hy : AwayInt φ e y) :
     AwayInt φ e (x * y) := by
@@ -85,12 +80,6 @@ lemma awayInt_one (φ : R →+* A) (e : R) : AwayInt φ e 1 := ⟨0, by simpa us
 lemma awayInt_prod (φ : R →+* A) (e : R) {ι : Type*} (s : Finset ι) (x : ι → A)
     (h : ∀ i ∈ s, AwayInt φ e (x i)) : AwayInt φ e (∏ i ∈ s, x i) :=
   Finset.prod_induction x (AwayInt φ e) (fun _ _ ↦ awayInt_mul φ e) (awayInt_one φ e) h
-
-lemma isIntegralElem_of_map (f : R →+* S) (g : S →+* A) (hg : Function.Injective g) {x : S}
-    (h : (g.comp f).IsIntegralElem (g x)) : f.IsIntegralElem x := by
-  obtain ⟨p, hp, hx⟩ := h
-  refine ⟨p, hp, hg ?_⟩
-  rw [Polynomial.hom_eval₂, hx, map_zero]
 
 end AwayLemmas
 
@@ -263,8 +252,7 @@ theorem logCover_of_units (e : K[X]) (r : ℕ) (us : ℕ → L)
       mul_assoc, mul_inv_cancel₀ hQ0, mul_one]
   refine ⟨g * n, Nat.mul_ne_zero hgpos.ne' hn0, u ^ (g * n) * P⁻¹, ?_, ?_, m, ?_⟩
   · exact mul_ne_zero (pow_ne_zero _ hu.1) (inv_ne_zero hP0)
-  · refine isIntegralElem_of_map ((algebraMap L E).comp ((algebraMap K[X] L).comp C))
-      (ι : E →+* E') hι ?_
+  · refine RingHom.IsIntegralElem.of_map (g := (ι : E →+* E')) hι ?_
     have hc : (ι : E →+* E').comp ((algebraMap L E).comp ((algebraMap K[X] L).comp C)) = κ := by
       rw [hκ, hφE', hφL, ← RingHom.comp_assoc, hιc]
       rfl

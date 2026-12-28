@@ -108,6 +108,15 @@ omit [IsDedekindDomain BI] [IsFractionRing BI (AtInf L)] in
 lemma resOfRes_oInf (x : oInf K L) : resOfRes ρ (x : L) = ρ x := by
   rw [resOfRes_eq (n := x) (d := 1) (by simp) (by simp)]; simp
 
+/-- An element of `O_∞` vanishes at the place exactly when its residue is `0`. -/
+lemma val_oInf_lt_one_iff (x : oInf K L) : valOfRes hz (x : L) < 1 ↔ ρ x = 0 := by
+  obtain ⟨n, d, hd, h⟩ := oInf_frac hz x
+  have h1 := congrArg (valOfRes hz) h
+  rw [Valuation.map_mul, val_biO_eq_one hz hd, mul_one] at h1
+  have h2 : ρ x * ρ (biO d) = ρ (biO n) := by rw [← map_mul]; exact congrArg ρ (Subtype.ext h)
+  have h3 : valOfRes hz (biO n) < 1 ↔ ρ (biO n) = 0 := (placeOfRes ρ hz).valuation_lt_one_iff_mem (K := AtInf L) n
+  rw [h1, h3, ← h2, mul_eq_zero, or_iff_left hd]
+
 /-- **The place over infinity with the residue field `ρ`**, for a level whose derivation has no pole at infinity (`X′ = X c₀` in the
 variable `X = 1/t`). `π` is a uniformizer. -/
 noncomputable def placeInf [Differential K] [CharZero K] [Differential L] [Module.Finite K[X] (integralClosure K[X] (AtInf L))] {w c0 : K[X]}

@@ -110,6 +110,7 @@ import VerifiedRisch.AlgLevel
 import VerifiedRisch.AlgRat
 import VerifiedRisch.AlgConst
 import VerifiedRisch.FinExt
+import VerifiedRisch.ResFields
 import VerifiedRisch.MixNull
 import VerifiedRisch.PlaceSolve
 import VerifiedRisch.PlaceOfVal

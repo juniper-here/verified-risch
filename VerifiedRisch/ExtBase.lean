@@ -312,6 +312,90 @@ lemma lift_upCode (z : GPoly (GFrac α)) :
     (fun c ↦ ebι_sem_up M w G M₁ Fc γ hγ w₂ hM₁ hM₂ c) z
   rw [upCode_eq, ← eval_map, h, eval_map_algebraMap, AdjoinRoot.aeval_eq, algM_sem]
 
+include hM₁ in
+lemma ebι_surj (c : RatFunc K) : ∃ c' : RatFunc (AL M G), ι c' = algebraMap (RatFunc K) (AL M₁ Fc) c := by
+  refine ⟨algebraMap (AL M G)[X] (RatFunc (AL M G)) (c.num.map (algebraMap K (AL M G))) /
+    algebraMap (AL M G)[X] (RatFunc (AL M G)) (c.denom.map (algebraMap K (AL M G))), ?_⟩
+  rw [map_div₀, ebι_map, ebι_map, ← map_div₀]
+  congr 1
+  exact RatFunc.num_div_denom c
+
+include hM₁ in
+lemma ebι_gen (x : AL M₁ Fc) :
+    ∃ p : (RatFunc (AL M G))[X], x = p.eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) := by
+  obtain ⟨P, rfl⟩ := AdjoinRoot.mk_surjective x
+  induction P using Polynomial.induction_on' with
+  | add P Q hP hQ =>
+    obtain ⟨p, hp⟩ := hP
+    obtain ⟨q, hq⟩ := hQ
+    exact ⟨p + q, by rw [map_add, hp, hq, eval₂_add]⟩
+  | monomial n c =>
+    obtain ⟨c', hc'⟩ := ebι_surj M w G M₁ Fc γ hγ hM₁ c
+    refine ⟨monomial n c', ?_⟩
+    rw [eval₂_monomial, hc', ← C_mul_X_pow_eq_monomial, map_mul, map_pow, AdjoinRoot.mk_C,
+      AdjoinRoot.mk_X]
+    rfl
+
+include hD₁ hM₁ hM₂ in
+theorem ext_core
+    (hw₂ : GPoly.toPoly (algM M G) w₂ = (GPoly.toPoly M w).map (algebraMap K (AL M G)))
+    (hD₂ : ∀ p : (AL M G)[X], (algebraMap (AL M G)[X] (RatFunc (AL M G)) p)′ =
+      algebraMap (AL M G)[X] (RatFunc (AL M G)) (implicitDeriv (GPoly.toPoly (algM M G) w₂) p))
+    (hint : ∀ x : AL M₁ Fc, IsIntegral K x → ∃ q : K[X], x = aeval ((algM M₁ Fc).sem γ) q)
+    (q : GPoly (GFrac (GPoly α))) [Fact (Irreducible (GPoly.toPoly M₂ q))]
+    [Fact (GPoly.toPoly M₂ q).Monic]
+    (hz : (GPoly.toPoly M₂ q).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) = 0) :
+    ∃ e : AL M₁ Fc ≃+* AL M₂ q,
+      (∀ x, e x′ = (e x)′) ∧ (∀ z, (algM M₂ q).sem (upCode z) = e ((N₁).sem z)) ∧
+      (∀ z, e ((N₁).sem (downCode O w γ Fc z)) = (algM M₂ q).sem z) ∧
+      ∀ x : AL M₂ q, IsIntegral (AL M G) x → ∃ c : AL M G,
+        x = algebraMap (AL M G)[X] _ (C c) := by
+  have hbij := ebLift_bijective ι (GPoly.toPoly M₂ q) _ hz (ebι_gen M w G M₁ Fc γ hγ hM₁)
+  let e0 := RingEquiv.ofBijective (ebLift ι (GPoly.toPoly M₂ q) _ hz) hbij
+  have he0 : ∀ y, e0 y = ebLift ι (GPoly.toPoly M₂ q) _ hz y := fun y ↦ rfl
+  refine ⟨e0.symm, ?_, ?_, ?_, ?_⟩
+  · intro x
+    have h := ebLift_deriv ι (GPoly.toPoly M₂ q) _ hz
+      (ebι_deriv M w G M₁ hD₁ Fc γ hγ w₂ hw₂ hD₂) (e0.symm x)
+    apply e0.injective
+    rw [e0.apply_symm_apply, he0, h, ← he0, e0.apply_symm_apply]
+  · intro z
+    apply e0.injective
+    rw [e0.apply_symm_apply, he0, algM_sem, ebLift_mk,
+      lift_upCode M w G M₁ Fc γ hγ w₂ hM₁ hM₂, algM_sem]
+  · intro z
+    rw [e0.symm_apply_eq, he0, algM_sem M₂ q z, ebLift_mk, sem_downCode M w G M₁ Fc γ hγ w₂ hM₁ hM₂]
+  · intro x hx
+    have hc : ∀ c : AL M G, ι (algebraMap (AL M G) (RatFunc (AL M G)) c) = ι₀ c := fun c ↦ by
+      rw [RatFunc.algebraMap_eq_C, ← RatFunc.algebraMap_C, ebι_poly, eval₂_C]
+    have hp : ∀ p : (AL M G)[X], e0 (algebraMap (AL M G)[X] (AL M₂ q) p) =
+        p.eval₂ ι₀ (ebτ w M₁ Fc) := fun p ↦ by
+      rw [he0, IsScalarTower.algebraMap_apply (AL M G)[X] (RatFunc (AL M G)) (AL M₂ q),
+        AdjoinRoot.algebraMap_eq, ← ebι_poly M w G M₁ Fc γ hγ]
+      exact AdjoinRoot.lift_of _
+    have hq : ∀ c : AL M G, e0 (algebraMap (AL M G) (AL M₂ q) c) = ι₀ c := fun c ↦ by
+      have h1 : algebraMap (AL M G) (AL M₂ q) c = algebraMap (AL M G)[X] (AL M₂ q) (C c) := by
+        rw [IsScalarTower.algebraMap_apply (AL M G) (AL M G)[X] (AL M₂ q), Polynomial.algebraMap_eq]
+      rw [h1, hp, eval₂_C]
+    letI : Algebra (AL M G) (AL M₁ Fc) := (ebι₀ M w G M₁ Fc γ hγ).toAlgebra
+    haveI : IsScalarTower K (AL M G) (AL M₁ Fc) :=
+      IsScalarTower.of_algebraMap_eq fun a ↦ (ebι₀_algebraMap M w G M₁ Fc γ hγ a).symm
+    haveI : Module.Finite K (AL M G) :=
+      (AdjoinRoot.powerBasis (Fact.out : Irreducible (GPoly.toPoly M G)).ne_zero).finite
+    have hxL : IsIntegral (AL M G) (e0 x) := by
+      obtain ⟨pp, hpm, hpx⟩ := hx
+      refine ⟨pp, hpm, ?_⟩
+      have h1 := Polynomial.hom_eval₂ pp (algebraMap (AL M G) (AL M₂ q)) (e0 : AL M₂ q →+* AL M₁ Fc) x
+      have hcomp : (e0 : AL M₂ q →+* AL M₁ Fc).comp (algebraMap (AL M G) (AL M₂ q)) = ι₀ :=
+        RingHom.ext hq
+      rw [hcomp, hpx, map_zero] at h1
+      exact h1.symm
+    obtain ⟨r, hr⟩ := hint _ (isIntegral_trans _ hxL)
+    refine ⟨AdjoinRoot.mk (GPoly.toPoly M G) r, e0.injective ?_⟩
+    rw [hp, eval₂_C, hr]
+    rw [aeval_def]
+    exact (AdjoinRoot.lift_mk ..).symm
+
 end Setup
 
 end VerifiedRisch

@@ -13,6 +13,8 @@ This file proves the part about the degree in `t`; the procedure follows.
 
 open Polynomial Polynomial.Bivariate
 
+set_option linter.unusedSectionVars false
+
 namespace VerifiedRisch.FKt
 
 section Math
@@ -148,7 +150,7 @@ lemma sc_inv {a : F} (ha : a ≠ 0) (p : F[X]) : sc a⁻¹ (sc a p) = p := by
   rw [sc_sc, mul_inv_cancel₀ ha, sc_one]
 
 /-- **Monic divisors correspond** under `p ↦ a^e p(X / a)` when `sc a P = C(a^m) A`. -/
-theorem monic_dvd_big {c : F} (hc : c ≠ 0) {A P : F[X]} {m : ℕ} (hrel : sc c P = C (c ^ m) * A)
+theorem monic_dvd_big {c : F} (hc : c ≠ 0) {A P : F[X]} {u : F} (hu : u ≠ 0) (hrel : sc c P = C u * A)
     {g : F[X]} (hg : g.Monic) (hd : g ∣ A) :
     (C (c ^ g.natDegree) * sc c⁻¹ g).Monic ∧ C (c ^ g.natDegree) * sc c⁻¹ g ∣ P := by
   have hc' : c⁻¹ ≠ 0 := inv_ne_zero hc
@@ -157,17 +159,77 @@ theorem monic_dvd_big {c : F} (hc : c ≠ 0) {A P : F[X]} {m : ℕ} (hrel : sc c
       ← mul_pow, mul_inv_cancel₀ hc, one_pow]
   · have h1 : sc c⁻¹ g ∣ sc c⁻¹ A := sc_dvd _ hd
     have h2 : sc c⁻¹ (sc c P) = P := sc_inv hc P
-    have h3 : sc c⁻¹ A = C (c⁻¹ ^ m) * P := by
+    have h3 : sc c⁻¹ A = C u⁻¹ * P := by
       have := congrArg (sc c⁻¹) hrel
       rw [h2, sc_C_mul] at this
-      rw [this, ← mul_assoc, ← C_mul, ← mul_pow, inv_mul_cancel₀ hc, one_pow, C_1, one_mul]
+      rw [this, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hu, C_1, one_mul]
     rw [h3] at h1
-    have hCC : C (c⁻¹ ^ m) * C (c ^ m) = 1 := by
-      rw [← C_mul, ← mul_pow, inv_mul_cancel₀ hc, one_pow, C_1]
-    have h4 : C (c⁻¹ ^ m) * P ∣ P := ⟨C (c ^ m), by linear_combination (-P) * hCC⟩
+    have hCC : C u⁻¹ * C u = 1 := by
+      rw [← C_mul, inv_mul_cancel₀ hu, C_1]
+    have h4 : C u⁻¹ * P ∣ P := ⟨C u, by linear_combination (-P) * hCC⟩
     exact (isUnit_C.2 (pow_ne_zero _ hc).isUnit).mul_left_dvd.2 (h1.trans h4)
 
 end Scale
+
+/-! ## Polynomials over `K[t]` from codes -/
+
+section Setup
+
+variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K] (M : CField α K O)
+
+local notation "tp" => GPoly.toPoly M
+local notation "φ" => algebraMap K[X] (RatFunc K)
+
+lemma degree_toPP_lt (q : List (GPoly α)) : (toPP M q).degree < q.length := by
+  induction q with
+  | nil => simp [toPP]
+  | cons N q ih =>
+    rw [toPP, List.length_cons]
+    refine (degree_add_le _ _).trans_lt (max_lt ?_ ?_)
+    · exact degree_C_le.trans_lt (by exact_mod_cast Nat.succ_pos _)
+    · refine (degree_mul_le _ _).trans_lt ?_
+      rw [degree_X]
+      by_cases h0 : toPP M q = 0
+      · rw [h0, degree_zero]; simp
+      · calc 1 + (toPP M q).degree < 1 + (q.length : WithBot ℕ) := WithBot.add_lt_add_left (by simp) ih
+          _ = ((q.length + 1 : ℕ) : WithBot ℕ) := by push_cast; ring
+
+lemma monic_toPP_concat_one (q : List (GPoly α)) : (toPP M (q ++ [[O.one]])).Monic := by
+  rw [toPP_concat]
+  have h1 : tp [O.one] = 1 := by simp [M.sem_one]
+  rw [h1, C_1, one_mul]
+  exact (monic_X_pow _).add_of_right (by
+    rw [degree_X_pow]; exact degree_toPP_lt M q)
+
+lemma natDegree_toPP_concat_le (r : List (GPoly α)) (l : GPoly α) :
+    (toPP M (r ++ [l])).natDegree ≤ r.length := by
+  have := degree_toPP_lt M (r ++ [l])
+  rw [List.length_append, List.length_singleton] at this
+  by_cases h0 : toPP M (r ++ [l]) = 0
+  · rw [h0]; simp
+  · exact Nat.lt_succ_iff.1 ((natDegree_lt_iff_degree_lt h0).2 (by exact_mod_cast this))
+
+/-- **The scaled monic polynomial is the original one with the variable scaled.** -/
+lemma sc_rel (r : List (GPoly α)) {l : GPoly α} (hl : tp l ≠ 0) {d : RatFunc K} (hd : d ≠ 0)
+    {ph : (RatFunc K)[X]} (hA : (toPP M (r ++ [l])).map φ = C d * ph) :
+    ∃ u : RatFunc K, u ≠ 0 ∧
+      sc (φ (tp l)) ((toPP M ((scaleLow O l r).1 ++ [[O.one]])).map φ) = C u * ph := by
+  have hc : φ (tp l) ≠ 0 := RatFunc.algebraMap_ne_zero hl
+  have _ : Infinite (RatFunc K) := .of_injective (fun n : ℕ ↦ algebraMap K (RatFunc K) n)
+    ((algebraMap K (RatFunc K)).injective.comp Nat.cast_injective)
+  have key : C (φ (tp l)) * sc (φ (tp l)) ((toPP M ((scaleLow O l r).1 ++ [[O.one]])).map φ) =
+      C (φ (tp l) ^ r.length) * ((toPP M (r ++ [l])).map φ) := by
+    refine Polynomial.funext fun y ↦ ?_
+    simp only [eval_mul, eval_C, sc, eval_comp, eval_X, eval_map]
+    exact eval_scaled M r y
+  refine ⟨(φ (tp l))⁻¹ * φ (tp l) ^ r.length * d, by simp [hc, hd], ?_⟩
+  have this := congrArg (fun z ↦ C (φ (tp l))⁻¹ * z) key
+  rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul, hA] at this
+  rw [this]
+  simp only [← mul_assoc, ← C_mul]
+
+end Setup
+
 
 /-! ## The program -/
 

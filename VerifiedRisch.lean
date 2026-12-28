@@ -540,3 +540,4 @@ import VerifiedRisch.ParPrim
 import VerifiedRisch.ParLevel
 import VerifiedRisch.KtRoots
 import VerifiedRisch.ParamField
+import VerifiedRisch.ParDescent

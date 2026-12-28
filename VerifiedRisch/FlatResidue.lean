@@ -160,4 +160,89 @@ theorem rat_mulVec_eq_zero_iff {F : Type*} [Field F] [CharZero F] {ι m n : Type
     rw [Finsupp.coe_finsetSum, Finset.sum_apply]
     simpa [mul_comm] using h k i
 
+section Commute
+
+variable {C K L : Type*} [Field C] [Field K] [Field L] [Algebra C K] [Algebra K L] [Algebra C L]
+  [IsScalarTower C K L]
+
+/-- **Commutation from separability.** Two derivations that commute on `K` and at `X` commute on `L`, when `L` is
+separable algebraic over `K(X)`. -/
+theorem comm_of_separable (X : L) (dX : Derivation K L L) (d : Derivation C L L)
+    [Algebra.IsSeparable (IntermediateField.adjoin K {X}) L]
+    (hK : ∀ k : K, d (dX (algebraMap K L k)) = dX (d (algebraMap K L k)))
+    (hX : d (dX X) = dX (d X)) :
+    ∀ x : L, d (dX x) = dX (d x) := by
+  -- the bracket
+  set D : L → L := fun x ↦ d (dX x) - dX (d x) with hD
+  have hadd : ∀ x y, D (x + y) = D x + D y := fun x y ↦ by
+    simp only [hD, map_add]; ring
+  have hleib : ∀ x y, D (x * y) = x * D y + y * D x := fun x y ↦ by
+    simp only [hD, Derivation.leibniz, smul_eq_mul, map_add]; ring
+  -- the subfield on which the bracket vanishes
+  let Z : IntermediateField K L :=
+    { carrier := {x | D x = 0}
+      mul_mem' := fun {a b} ha hb ↦ by
+        have ha' : D a = 0 := ha
+        have hb' : D b = 0 := hb
+        show D (a * b) = 0
+        rw [hleib, ha', hb']; ring
+      add_mem' := fun {a b} ha hb ↦ by
+        have ha' : D a = 0 := ha
+        have hb' : D b = 0 := hb
+        show D (a + b) = 0
+        rw [hadd, ha', hb', add_zero]
+      one_mem' := by
+        show D 1 = 0
+        simp [hD]
+      zero_mem' := by
+        show D 0 = 0
+        simp [hD]
+      inv_mem' := fun {a} ha ↦ by
+        have ha' : D a = 0 := ha
+        show D a⁻¹ = 0
+        by_cases h0 : a = 0
+        · simp [h0, hD]
+        · have h1 := hleib a a⁻¹
+          rw [mul_inv_cancel₀ h0] at h1
+          have h2 : D (1 : L) = 0 := by simp [hD]
+          rw [h2, ha', mul_zero, add_zero] at h1
+          exact (mul_eq_zero.1 h1.symm).resolve_left h0
+      algebraMap_mem' := fun k ↦ by
+        show D (algebraMap K L k) = 0
+        simp only [hD]
+        rw [hK k, sub_self] }
+  have hXZ : X ∈ Z := by
+    show D X = 0
+    simp only [hD]; rw [hX, sub_self]
+  have hle : IntermediateField.adjoin K {X} ≤ Z :=
+    IntermediateField.adjoin_le_iff.2 (Set.singleton_subset_iff.2 hXZ)
+  -- `D` as a derivation over `F = K(X)`
+  set F := IntermediateField.adjoin K {X} with hF
+  let DF : Derivation F L L :=
+    { toFun := D
+      map_add' := hadd
+      map_smul' := fun f x ↦ by
+        have hf : D (f : L) = 0 := hle f.2
+        show D (f • x) = f • D x
+        rw [IntermediateField.smul_def, smul_eq_mul, hleib, hf, mul_zero, add_zero]
+        rfl
+      map_one_eq_zero' := by simp [hD]
+      leibniz' := fun x y ↦ by
+        show D (x * y) = x • D y + y • D x
+        rw [hleib, smul_eq_mul, smul_eq_mul] }
+  intro x
+  have hxint : IsIntegral F x := Algebra.IsIntegral.isIntegral x
+  have hsep : (minpoly F x).Separable := Algebra.IsSeparable.isSeparable F x
+  have h1 := DF.map_aeval (minpoly F x) x
+  rw [minpoly.aeval, map_zero] at h1
+  have hne := hsep.aeval_derivative_ne_zero (minpoly.aeval F x)
+  have h2 : D x = 0 := by
+    have : Polynomial.aeval x (Polynomial.derivative (minpoly F x)) * DF x = 0 := by
+      simpa [smul_eq_mul] using h1.symm
+    exact (mul_eq_zero.1 this).resolve_left hne
+  have : d (dX x) - dX (d x) = 0 := h2
+  exact sub_eq_zero.1 this
+
+end Commute
+
 end VerifiedRisch.FlatResidue

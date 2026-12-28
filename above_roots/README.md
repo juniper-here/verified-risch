@@ -39,13 +39,15 @@ Interfaces that are assumed, not built here: covering logarithms and generators 
 | Piece | Size (guess, lines) |
 |---|---|
 | 1: the equation over constants, and the two forms of its answer | 250–450 |
-| 2: factors over K(t) | 350–700 |
+| 2: factors over K(t) | 500–900 |
 | 3: factors over K[y]/(F) (Trager) | 350–700 |
-| 4: a finite extension of a finite extension | 300–600 |
+| 4: a finite extension of a finite extension | 400–800 |
 | 5: an answer over larger constants, written over the field | 150–350 |
 | 6: the logarithmic derivative test over K[y]/(F) | 300–600 |
+| 7: the residue fields of a finite algebra | 400–700 |
+| 8: denominators at the finite places, for a coefficient on the curve | 600–1,000 |
 
-They do not depend on each other. The core (steps 2, 3 and 5 of the route) is not among them.
+Only piece 3 depends on another one: it uses the table `stepTab` that piece 4 writes first. One worker can take 4 and then 3. The core (steps 2, 3 and 5 of the route) is not among them.
 
 ## Rules for all pieces
 
@@ -72,3 +74,5 @@ They do not depend on each other. The core (steps 2, 3 and 5 of the route) is no
 | 4 | `piece4_tower_of_extensions.md` | `above-roots-two-step` |
 | 5 | `piece5_constants_to_sums.md` | `above-roots-constant-sums` |
 | 6 | `piece6_log_derivative_test.md` | `above-roots-ldr` |
+| 7 | `piece7_residue_fields.md` | `above-roots-residue-fields` |
+| 8 | `piece8_finite_denominators.md` | `above-roots-finite-den` |

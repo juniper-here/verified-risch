@@ -47,7 +47,7 @@ def ebCoef (c : GFrac (GPoly α)) : GPoly (GFrac α) :=
 def ebZ : GPoly (GFrac α) := [(O.nmonomial w).zero, (O.nmonomial w).one]
 
 /-- An element of `K₂(t)[Z]/(F₂)` as an element of `K(t)[Z]/(F)`. -/
-def downCode' (z : GPoly (GFrac (GPoly α))) : GPoly (GFrac α) :=
+def downCode (z : GPoly (GFrac (GPoly α))) : GPoly (GFrac α) :=
   faEval (ebA O w Fc) (z.map (ebCoef O w γ Fc)) (ebZ O w)
 
 end Code
@@ -85,6 +85,20 @@ lemma ebLift_deriv (hι : ∀ a, (ι a)′ = ι a′) (x : AdjoinRoot F) :
   exact algHom_deriv' (AdjoinRoot.liftAlgHom F (Algebra.ofId E L) z hz') (RingHom.injective _) x
 
 end Deriv
+
+section MapPoly
+
+variable {α' β : Type*} {A' : COps α'} {B' : COps β} {K' L' E' : Type*} [Field K'] [Differential K'] [Field L']
+  [Differential L'] [CommRing E'] (M' : CField α' K' A') (N' : CField β L' B') (h : L' →+* E') (j : K' →+* E')
+  (f : α' → β) (hf : ∀ a, h (N'.sem (f a)) = j (M'.sem a))
+
+include hf in
+lemma toPoly_map_ring (p : GPoly α') : (GPoly.toPoly N' (p.map f)).map h = (GPoly.toPoly M' p).map j := by
+  induction p with
+  | nil => simp
+  | cons a p ih => simp [GPoly.toPoly_cons, ih, hf]
+
+end MapPoly
 
 end Abstract
 
@@ -195,6 +209,76 @@ lemma ebι_deriv
     rw [hD₂, ebι_poly, ebι_poly, deriv_eval₂ _ (fun a ↦ (ebι₀_deriv M w G M₁ hD₁ Fc γ hγ a).symm) _ _ hτ]
   have hq := RatFunc.algebraMap_ne_zero z.denom_ne_zero
   exact map_deriv_of_mul_eq _ hq ((div_eq_iff hq).1 (RatFunc.num_div_denom z)).symm (hpoly _) (hpoly _)
+
+variable {M₂ : CField (GFrac (GPoly α)) (RatFunc (AL M G)) ((O.algExt G).nmonomial w₂)}
+  (hM₁ : ∀ a, M₁.sem a = GFrac.sem M a) (hM₂ : ∀ a, M₂.sem a = GFrac.sem (algM M G) a)
+
+local notation "ι₀" => ebι₀ M w G M₁ Fc γ hγ
+local notation "ι" => ebι M w G M₁ Fc γ hγ
+local notation "N₁" => algM M₁ Fc
+
+omit hM₁ in
+lemma sem_const1 (c : GFrac α) (c' : RatFunc K) (hc : M₁.sem c = c') :
+    (N₁).sem [c] = algebraMap (RatFunc K) (AL M₁ Fc) c' := by
+  rw [algM_sem]
+  simp [GPoly.toPoly_cons, hc]
+
+include hM₁ in
+lemma sem_ebConst (a : α) : (N₁).sem [ebConst O a] = algebraMap K (AL M₁ Fc) (M.sem a) := by
+  have : M₁.sem (ebConst O a) = algebraMap K (RatFunc K) (M.sem a) := by
+    rw [hM₁, ebConst, GFrac.sem]
+    simp [GPoly.toPoly_cons, M.sem_one, RatFunc.algebraMap_eq_C]
+  rw [sem_const1 w M₁ Fc _ _ this, ← IsScalarTower.algebraMap_apply]
+
+include hM₁ in
+lemma sem_ebT : (N₁).sem (ebT O) = ebτ w M₁ Fc := by
+  have : M₁.sem (([O.zero, O.one], [O.one]) : GFrac α) = algebraMap K[X] (RatFunc K) X := by
+    rw [hM₁, GFrac.sem]
+    simp [GPoly.toPoly_cons, M.sem_one, M.sem_zero]
+  exact sem_const1 w M₁ Fc _ _ this
+
+include hM₁ in
+lemma sem_ebY (p : GPoly α) : (N₁).sem (ebY O w γ Fc p) = ι₀ ((algM M G).sem p) := by
+  unfold ebY
+  rw [faEval_spec (N₁)]
+  have h := toPoly_map_ring M (N₁) (RingHom.id _) (algebraMap K (AL M₁ Fc)) (fun a ↦ [ebConst O a])
+    (fun a ↦ sem_ebConst M w M₁ Fc hM₁ a) p
+  rw [Polynomial.map_id] at h
+  rw [h, algM_sem M G p]
+  simp only [ebι₀, AdjoinRoot.lift_mk]
+  rw [eval_map]
+  rfl
+
+include hM₁ in
+lemma sem_ebN (n : GPoly (GPoly α)) : (N₁).sem (ebN O w γ Fc n) =
+    ι (algebraMap (AL M G)[X] (RatFunc (AL M G)) (GPoly.toPoly (algM M G) n)) := by
+  unfold ebN
+  rw [faEval_spec (N₁), sem_ebT M w M₁ Fc hM₁, ebι_poly]
+  have h := toPoly_map_ring (algM M G) (N₁) (RingHom.id _) (ebι₀ M w G M₁ Fc γ hγ) (ebY O w γ Fc)
+    (fun p ↦ sem_ebY M w G M₁ Fc γ hγ hM₁ p) n
+  rw [Polynomial.map_id] at h
+  rw [h, eval_map]
+
+include hM₁ in
+lemma sem_ebCoef (c : GFrac (GPoly α)) :
+    (N₁).sem (ebCoef O w γ Fc c) = ι (GFrac.sem (algM M G) c) := by
+  unfold ebCoef GFrac.sem
+  rw [(N₁).sem_mul, (N₁).sem_inv, sem_ebN M w G M₁ Fc γ hγ hM₁, sem_ebN M w G M₁ Fc γ hγ hM₁,
+    map_div₀, div_eq_mul_inv]
+
+include hM₁ hM₂ in
+lemma sem_downCode (z : GPoly (GFrac (GPoly α))) :
+    (N₁).sem (downCode O w γ Fc z) =
+      (GPoly.toPoly M₂ z).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) := by
+  unfold downCode
+  rw [faEval_spec (N₁)]
+  have h := toPoly_map_ring M₂ (N₁) (RingHom.id _) ι (ebCoef O w γ Fc)
+    (fun c ↦ by rw [hM₂]; exact sem_ebCoef M w G M₁ Fc γ hγ hM₁ c) z
+  rw [Polynomial.map_id] at h
+  have hZ : (N₁).sem (ebZ O w) = AdjoinRoot.root (GPoly.toPoly M₁ Fc) := by
+    rw [algM_sem]
+    simp [ebZ, GPoly.toPoly_cons, M₁.sem_zero, M₁.sem_one, AdjoinRoot.mk_X]
+  rw [h, hZ, eval_map]
 
 end Setup
 

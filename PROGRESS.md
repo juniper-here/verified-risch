@@ -844,6 +844,26 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   conjugate units differ by constants. `logCover_ratFunc_X`: on the line, `t` covers.
 - Left: the `us` themselves, from the integer relations between the points over `e` and infinity.
 
+## Exp and log above roots, given the logarithms (branch `above-roots`)
+- **`RootLevel`** (`ExtTower`): a level of a tower that carries procedures for all finite extensions `K[y]/(F)` of its field
+  (`ExtOps`, specification `ExtSpec`): factoring, the parametric Risch equation, integration, the logarithmic derivative test.
+  The base is a field of constants (`ExtSpec.const`). The steps are a root (`ExtSpec.alg`), `x` over constants (`ExtSpec.x`),
+  and an exp or a log (`ExtSpec.kt`), so roots, exps and logs can alternate in any order.
+- Why all finite extensions: over `K(t)`, a curve needs the Risch equation of `K` over the residue fields at the points above
+  special places, which are finite extensions of `K`.
+- **A root over a level:** an extension of an extension is an extension, by a primitive element (`tower_iso`); factoring over
+  `K[y]/(F)` is Trager's norm method (`FactorAlg`).
+- **An exp or a log over a level** (`ExtStep`), for an extension `L` of `K(t)`:
+  - `closK` (`CurveClosure`): the algebraic closure `K₂` of `K` in `L`; `upPoly` (`ExtBase`): `L` as an extension of `K₂(t)`.
+  - `extSol` (`CurveSol`): the Risch equation on `L`. Finite places bound the denominator (`R2DenL`), the places at infinity,
+    and at `t = 0` for an exp, bound the rest (`PlaceInf…`). At one place the coefficients are found one after the other over
+    the residue field (`resFields`, `ResFields`). What is left is linear algebra over the constants.
+  - `extInt` (`ExtInt`): `decideL`'s method with `extSol` in place of the oracles at infinity.
+  - `extLdr` (`ExtLdr`, `AlgLdr`): an element whose logarithmic derivative is allowed is, up to powers, a product of the covering
+    logarithms and an element of `K₂(t)`, so the test on `L` becomes the one on `K₂(t)`.
+  - `facKt` (`FactorKt`): factoring over `K(t)`, by interpolation (Kronecker).
+- Left: the covering logarithms (`CovOk`), from the integer relations between the points over a denominator and infinity.
+
 ## A zero test for constants built with exp and log (2026-12-28)
 - `CExpr.isZero_iff` (`ConstExpr`): for an expression in Gaussian rationals, field operations, `exp` and the principal `log`, the
   program `CExpr.isZero` returns `true` exactly when the value is `0`. It takes a proof of Schanuel's conjecture (`RTB.Schanuel.Statement`) as an

@@ -5,7 +5,7 @@ import VerifiedRisch.R2Decide
 /-!
 # The logarithmic derivative test over the finite extensions of `K(t)`
 
-`ktLdr`, `ktLdr_spec`: `algLdr` over `K(t)[Z]/(F)`, with logarithms that cover the units away from the poles of the arguments (`Covers`) as
+`extLdr`, `extLdr_spec`: `algLdr` over `K(t)[Z]/(F)`, with logarithms that cover the units away from the poles of the arguments (`Covers`) as
 generators. If `v′/v` has no pole away from `e`, `v` is a unit there (`exists_unit_rel`).
 -/
 
@@ -49,7 +49,7 @@ def ldrDen {α : Type*} (O : COps α) (exp : Bool) (gs : List (El α)) : GPoly �
 
 /-- **The logarithmic derivative test over `K(t)[Z]/(F)`**: `P₁` are the operations of `K(t)`, and `cov n fs e` lists logarithms that cover the units
 away from `e` on the curve `fs` of degree `n`. -/
-def ktLdr {α : Type*} (P : RischOps α) (P₁ : RischOps (GFrac α)) (exp : Bool) (cov : ℕ → Row α → GPoly α → List (El α)) (Fc f : GPoly (GFrac α))
+def extLdr {α : Type*} (P : RischOps α) (P₁ : RischOps (GFrac α)) (exp : Bool) (cov : ℕ → Row α → GPoly α → List (El α)) (Fc f : GPoly (GFrac α))
     (ws : List (GPoly (GFrac α))) : Option (ℤ × List ℚ × GPoly (GFrac α)) :=
   let n := degOf P₁.O Fc
   let l := scaleDen n P P₁.O Fc
@@ -80,8 +80,8 @@ section Kt
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
-/-- **`ktLdr` decides logarithmic derivative relations.** -/
-theorem ktLdr_spec (exp : Bool) (η : α) (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) {P₁ : RischOps (GFrac α)}
+/-- **`extLdr` decides logarithmic derivative relations.** -/
+theorem extLdr_spec (exp : Bool) (η : α) (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) {P₁ : RischOps (GFrac α)}
     {cov : ℕ → Row α → GPoly α → List (El α)} : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     ∀ (R₁ : RischField (RatFunc K) P₁) (_ : ∀ q, R₁.M.sem q = GFrac.sem R.M q) (_ : ∀ a, IsEC (RatFunc K) a → R₁.ldrOk a)
       (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly R₁.M Fc))] [Fact (GPoly.toPoly R₁.M Fc).Monic] (k : ℕ)
@@ -91,7 +91,7 @@ theorem ktLdr_spec (exp : Bool) (η : α) (hW : NoNewConst (GPoly.toPoly R.M (kt
       (_ : ∀ x : AL R₁.M Fc, IsIntegral K x → ∃ c : K, x = algebraMap K[X] (AL R₁.M Fc) (C c)) (f : GPoly (GFrac α)) (ws : List (GPoly (GFrac α)))
       (_ : ∀ w ∈ ws, IsEC (AL R₁.M Fc) ((algM R₁.M Fc).sem w)),
       LogDerivRelSpec ((algM R₁.M Fc).sem f) (ws.map (algM R₁.M Fc).sem)
-        ((ktLdr P P₁ exp cov Fc f ws).map fun r ↦ (r.1, r.2.1, (algM R₁.M Fc).sem r.2.2)) := by
+        ((extLdr P P₁ exp cov Fc f ws).map fun r ↦ (r.1, r.2.1, (algM R₁.M Fc).sem r.2.2)) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   intro R₁ hsem hEC Fc h1 h2 k hk hcov hcl f ws hws
   have hn : degOf P₁.O Fc = k + 1 := (natDegree_eq_degOf R₁.M Fc h2.out.ne_zero).symm.trans hk
@@ -114,7 +114,7 @@ theorem ktLdr_spec (exp : Bool) (η : α) (hW : NoNewConst (GPoly.toPoly R.M (kt
     rw [← hc.el.to_sem g]
     exact awayInt_esem R.M hc.setup (hc.el.to_ok g) (hed _ hg)
   have hKL : ∀ c : K, algebraMap K (AL R₁.M Fc) c = algebraMap K[X] (AL R₁.M Fc) (C c) := fun c ↦ IsScalarTower.algebraMap_apply K K[X] _ c
-  rw [ktLdr]
+  rw [extLdr]
   simp only [hn]
   refine algLdr_spec R₁ hEC Fc (fun a ha ↦ ?_) _ f ws hws (fun u hu' ↦ ?_) fun n c v hv ↦ ?_
   · have h3 := isIntegral_of_const (K := K) (F := RatFunc K) hW ha (Algebra.IsIntegral.isIntegral a)

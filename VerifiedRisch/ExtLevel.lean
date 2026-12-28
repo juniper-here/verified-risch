@@ -63,15 +63,35 @@ variable {α K : Type} [Field K] [Differential K] [CharZero K]
 def NoNewAlg {O : COps α} (M : CField α K O) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] : Prop :=
   ∀ a : AL M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL M Fc))
 
+/-- The `w` for which the logarithmic derivative test is complete: `w = G′ + Σ cⱼ vⱼ′/vⱼ`, or any `w` when the derivation is zero. -/
+def LdrGood (L : Type) [Field L] [Differential L] (w : L) : Prop := (∀ x : L, x′ = 0) ∨ IsEC L w
+
+section Good
+
+variable {L L' : Type} [Field L] [CharZero L] [Differential L] [Field L'] [Differential L']
+
+lemma LdrGood.add {a b : L} : LdrGood L a → LdrGood L b → LdrGood L (a + b)
+  | .inl h, _ => .inl h
+  | _, .inl h => .inl h
+  | .inr h, .inr h' => .inr (isEC_add h h')
+
+lemma LdrGood.csmul (c : L) {a : L} (hc : c′ = 0) (h : LdrGood L a) : LdrGood L (c * a) := h.imp_right (isEC_csmul c hc)
+
+omit [CharZero L] in
+lemma LdrGood.transport (e : L ≃+* L') (he : ∀ x, e x′ = (e x)′) {a : L} (h : LdrGood L a) : LdrGood L' (e a) :=
+  h.imp (fun h x ↦ by rw [← e.apply_symm_apply x, ← he, h, map_zero]) (IsEC.transport e he)
+
+end Good
+
 /-- **The specification of `ExtOps`.** -/
 structure ExtSpec {P : RischOps α} (R : RischField K P) (X : ExtOps α) : Prop where
-  ec : ∀ a : K, IsEC K a → R.ldrOk a
+  good : ∀ a : K, LdrGood K a → R.ldrOk a
   fac : FacCl R.M X.fac
   sol : PrdeCl R.M X.sol
   int : ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))] [Fact (GPoly.toPoly R.M Fc).Monic], NoNewAlg R.M Fc → ∀ f,
     IntSpec (algM R.M Fc).sem (GPoly.toPoly (algM R.M Fc)) ((algM R.M Fc).sem f) (X.int Fc f)
   ldr : ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))] [Fact (GPoly.toPoly R.M Fc).Monic], NoNewAlg R.M Fc → ∀ f ws,
-    (∀ w ∈ ws, IsEC (AL R.M Fc) ((algM R.M Fc).sem w)) → LogDerivRelSpec ((algM R.M Fc).sem f) (ws.map (algM R.M Fc).sem)
+    (∀ w ∈ ws, LdrGood (AL R.M Fc) ((algM R.M Fc).sem w)) → LogDerivRelSpec ((algM R.M Fc).sem f) (ws.map (algM R.M Fc).sem)
       ((X.ldr Fc f ws).map fun r ↦ (r.1, r.2.1, (algM R.M Fc).sem r.2.2))
 
 variable {P : RischOps α} (R : RischField K P) {X : ExtOps α} (hX : ExtSpec R X) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))]
@@ -82,11 +102,11 @@ noncomputable def algField : RischField (AL R.M Fc) (algOps P X Fc) where
   M := algM R.M Fc
   integrate_spec := hX.int Fc hF
   prde_spec a bs := prdeSpec_of_solSpan R.M Fc hF a bs _ (hX.sol Fc a bs)
-  ldrOk := IsEC (AL R.M Fc)
-  ldrOk_add _ _ := isEC_add
-  ldrOk_csmul c _ hc := isEC_csmul c hc
-  ldrOk_deriv := isEC_deriv
-  ldrOk_logDeriv := isEC_logDeriv
+  ldrOk := LdrGood (AL R.M Fc)
+  ldrOk_add _ _ := LdrGood.add
+  ldrOk_csmul c _ := LdrGood.csmul c
+  ldrOk_deriv g := .inr (isEC_deriv g)
+  ldrOk_logDeriv v := .inr (isEC_logDeriv v)
   logDerivRel_spec := hX.ldr Fc hF
   intRoots_spec := algIntRoots_spec R Fc hF
   ratRoots_spec := algRatRoots_spec R Fc
@@ -119,7 +139,7 @@ lemma alg_int_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (alg
 include hX hF in
 lemma alg_ldr_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (algM R.M Fc) Gc))] [Fact (GPoly.toPoly (algM R.M Fc) Gc).Monic]
     (hG : NoNewAlg (algM R.M Fc) Gc) (f : GPoly (GPoly α)) (ws : List (GPoly (GPoly α)))
-    (hws : ∀ w ∈ ws, IsEC (AL (algM R.M Fc) Gc) ((algM (algM R.M Fc) Gc).sem w)) :
+    (hws : ∀ w ∈ ws, LdrGood (AL (algM R.M Fc) Gc) ((algM (algM R.M Fc) Gc).sem w)) :
     LogDerivRelSpec ((algM (algM R.M Fc) Gc).sem f) (ws.map (algM (algM R.M Fc) Gc).sem)
       (((X.alg P.O Fc).ldr Gc f ws).map fun r ↦ (r.1, r.2.1, (algM (algM R.M Fc) Gc).sem r.2.2)) := by
   obtain ⟨v, H, hp, h1, h2, e, he, hup, hdown⟩ := tower_iso R.M Fc Gc
@@ -142,7 +162,7 @@ lemma alg_ldr_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (alg
 
 /-- **A root over a level**: the procedures for the finite extensions of `K[y]/(F)`. -/
 theorem ExtSpec.alg : ExtSpec (algField R hX Fc hF) (X.alg P.O Fc) where
-  ec _ h := h
+  good _ h := h
   fac := facAlg_spec R.M hX.fac Fc
   sol := algSol_spec R.M hX.sol Fc hF
   int := alg_int_spec R hX Fc hF

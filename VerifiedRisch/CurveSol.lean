@@ -11,7 +11,7 @@ import VerifiedRisch.R2DenL
 
 * `curveSol`: `rdeCurve` with the data at infinity and at `t = 0` filled in: the basis from `normBasis`, the residue fields from `resFields`,
   the denominator at the finite places from `rdeDenL`.
-* `ktSol`, `ktSol_spec`: `PrdeCl` goes from `K` to `K(t)`.
+* `extSol`, `extSol_spec`: `PrdeCl` goes from `K` to `K(t)`.
 -/
 
 open Polynomial Differential
@@ -46,7 +46,7 @@ def curveSol (P : RischOps α) (fac : GPoly α → List (GPoly α)) (sol : GPoly
     rdeCurve P sol exp η n fs E T o es I I₀ (rdeDenL P n fs exp η (T.toEl a) (bs.map T.toEl)) a bs
 
 /-- **The equation over the extensions `K(t)[Z]/(F)`**; `O₁` are the operations of `K(t)`. -/
-def ktSol (P : RischOps α) (O₁ : COps (GFrac α)) (fac : GPoly α → List (GPoly α))
+def extSol (P : RischOps α) (O₁ : COps (GFrac α)) (fac : GPoly α → List (GPoly α))
     (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) (exp : Bool) (η : α)
     (Fc a : GPoly (GFrac α)) (bs : List (GPoly (GFrac α))) :
     List (List (GFrac α) × GPoly (GFrac α)) :=
@@ -125,11 +125,11 @@ lemma algDiffAlg {w : K[X]} {O : COps (GFrac α)} : letI := ratFuncOfDeriv w; �
     rw [IsScalarTower.algebraMap_apply K (RatFunc K) (AL M Fc), deriv_algebraMap, deriv_algebraMap, ← IsScalarTower.algebraMap_apply]⟩
 
 /-- **The parametric Risch equation over the finite extensions of `K(t)`.** -/
-theorem ktSol_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
+theorem extSol_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
     {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
     (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-    PrdeCl (CField.nmonomial R.M (ktW P.O exp η)) (ktSol P (P.O.nmonomial (ktW P.O exp η)) fac sol exp η) := by
+    PrdeCl (CField.nmonomial R.M (ktW P.O exp η)) (extSol P (P.O.nmonomial (ktW P.O exp η)) fac sol exp η) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   set M₁ := CField.nmonomial R.M (ktW P.O exp η) with hM₁
   intro Fc h1 h2 a bs
@@ -141,7 +141,7 @@ theorem ktSol_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
   have : NzUnit K (AL M₁ Fc) := nzUnit_field
   have hc := algCurveOk R M₁ hsem Fc hk
   have h := curveSol_spec R hc hfac hsol (algCurve_deriv M₁ Fc fun p ↦ ratFuncOfDeriv_algebraMap _ p) hW hη a bs
-  rw [ktSol]
+  rw [extSol]
   simp only [hn]
   exact solSpan_transport R.M M₁ (algM M₁ Fc) (algM M₁ Fc) AlgEquiv.refl (fun _ ↦ rfl) (fun c ↦ DifferentialAlgebra.deriv_algebraMap c) hW
     (liftC P.O) (fun x ↦ (hsem _).trans (sem_liftC R.M x)) id (fun _ ↦ rfl) h rfl rfl fun _ _ ↦ rfl

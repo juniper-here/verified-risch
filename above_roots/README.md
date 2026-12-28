@@ -23,11 +23,11 @@ constant procedures over K[y]/(F) are done (`AlgRat`, `AlgConst`). Missing are `
      given directly when a has a pole at P). That field is finite over K, so `PrdeCl M` applies. Then the order goes up by one. The orders that occur in V are finite in number.
    - Every candidate is tested in the equation at the end, so only the bounds and the loop need a completeness proof.
    No Puiseux series, no ramified base change and no products of fields are needed.
-3. **`integrate` on L** (done for K algebraically closed in L: `ExtInt.lean`, `ktInt_spec`). The normalized trace goes to K(t). For the rest, `prde` with coefficient 0 on L and the covering logarithms (`LogCover`)
+3. **`integrate` on L** (done for K algebraically closed in L: `ExtInt.lean`, `extInt_spec`). The normalized trace goes to K(t). For the rest, `prde` with coefficient 0 on L and the covering logarithms (`LogCover`)
    replace Hermite reduction. An answer over larger constants comes back as sums over the roots of a polynomial (piece 5).
    If K is not algebraically closed in L, its closure K₂ is a finite extension of K (piece 9), and L is an extension of K₂(t) in which K₂ is
    closed (piece 10).
-4. **`logDerivRel` on L** (`ExtLdr.lean`, `ktLdr_spec`) from K(t)'s, given generators of the units up to powers (piece 6).
+4. **`logDerivRel` on L** (`ExtLdr.lean`, `extLdr_spec`) from K(t)'s, given generators of the units up to powers (piece 6).
 5. **Towers.** Levels closed under exp, log and roots.
 
 This follows step 8(b) of `docs/M2_PLAN.md`, with two changes. The residue algebra at infinity is split by factoring over K instead of by dynamic

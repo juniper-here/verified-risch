@@ -5,7 +5,7 @@ import VerifiedRisch.R2Decide
 # Integration over the finite extensions of `K(t)`
 
 `intL` integrates on a curve over `K(t)`: the traceless part with a solver of the parametric Risch equation for `a = 0` (`tlSolve`), the trace
-with an integrator of `K(t)` (`finishL`). `ktInt`, `ktInt_spec`: the same for `K(t)[Z]/(F)`, in the codes of that field. The logarithms that cover the
+with an integrator of `K(t)` (`finishL`). `extInt`, `extInt_spec`: the same for `K(t)[Z]/(F)`, in the codes of that field. The logarithms that cover the
 units away from the poles are an argument (`Covers`), and `K` is algebraically closed in the extension.
 -/
 
@@ -204,7 +204,7 @@ end Int
 section Kt
 
 /-- **Integration over `K(t)[Z]/(F)`**: `cov n fs e` lists logarithms that cover the units away from `e` on the curve `fs` of degree `n`. -/
-def ktInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α))
+def extInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α))
     (exp : Bool) (η : α) (int : GFrac α → IntResult (GFrac α))
     (cov : ℕ → Row α → GPoly α → List (El α)) (Fc f : GPoly (GFrac α)) : IntResult (GPoly (GFrac α)) :=
   let w := ktW P.O exp η
@@ -218,7 +218,7 @@ def ktInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (s
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
-theorem ktInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
+theorem extInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
     {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
     (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η))
     {int : GFrac α → IntResult (GFrac α)} {cov : ℕ → Row α → GPoly α → List (El α)} :
@@ -229,7 +229,7 @@ theorem ktInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
       (_ : ∀ e : GPoly α, GPoly.toPoly R.M e ≠ 0 → Covers R.M (algTheta R M₁ Fc k) k e (cov (k + 1) (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η))
         (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc) e))
       (_ : ∀ x : AL M₁ Fc, IsIntegral K x → ∃ c : K, x = algebraMap K[X] (AL M₁ Fc) (C c)) (f : GPoly (GFrac α)),
-      IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) (ktInt P fac sol exp η int cov Fc f) := by
+      IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) (extInt P fac sol exp η int cov Fc f) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   intro M₁ hint Fc h1 h2 k hk hcov hcl f
   have hn : degOf (P.O.nmonomial (ktW P.O exp η)) Fc = k + 1 := (natDegree_eq_degOf M₁ Fc h2.out.ne_zero).symm.trans hk
@@ -238,7 +238,7 @@ theorem ktInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
   have hc := algCurveOk R M₁ (fun _ ↦ rfl) Fc hk
   have hD := algCurve_deriv M₁ Fc fun p ↦ ratFuncOfDeriv_algebraMap (GPoly.toPoly R.M (ktW P.O exp η)) p
   have hf := hc.el.to_ok f
-  rw [ktInt, ← hc.el.to_sem f]
+  rw [extInt, ← hc.el.to_sem f]
   simp only [hn]
   refine intL_spec hc (fun bs ↦ curveSol_spec R hc hfac hsol hD hW hη _ bs) exp η hW hD hcl hint hf (hcov _ ?_)
   rw [poleDen]

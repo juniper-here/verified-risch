@@ -24,19 +24,7 @@ local notation "aX" => algebraMap K[X] (integralClosure K[X] (AtInf L)) X
 local notation "mkR" => Ideal.Quotient.mk (Ideal.span {zO K L})
 
 /-- A place over infinity contains `p(1/t)` exactly when `p(0) = 0`. -/
-lemma atZ_of_mem {v : HeightOneSpectrum BI} (hv : aX ∈ v.asIdeal) : AtZ v := fun q ↦ by
-  constructor
-  · intro hq
-    rw [X_dvd_iff]
-    by_contra h0
-    have h1 : algebraMap K[X] BI (C (q.coeff 0)) ∈ v.asIdeal := by
-      have : algebraMap K[X] BI (C (q.coeff 0)) = algebraMap K[X] BI q - aX * algebraMap K[X] BI (divX q) := by
-        rw [← map_mul, ← map_sub]; congr 1; linear_combination X_mul_divX_add q
-      rw [this]; exact v.asIdeal.sub_mem hq (v.asIdeal.mul_mem_right _ hv)
-    refine v.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h1 ?_)
-    exact (isUnit_C.2 (isUnit_iff_ne_zero.2 h0)).map _
-  · rintro ⟨r, rfl⟩
-    rw [map_mul]; exact v.asIdeal.mul_mem_right _ hv
+lemma atZ_of_mem {v : HeightOneSpectrum BI} (hv : aX ∈ v.asIdeal) : AtZ v := mem_iff_X_dvd v hv
 
 /-- The ideal of the residue algebra that a place over infinity defines. -/
 noncomputable def idealOfPlace (v : HeightOneSpectrum BI) (hv : aX ∈ v.asIdeal) : Ideal (oInf K L) where

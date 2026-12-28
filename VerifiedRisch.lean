@@ -419,6 +419,7 @@ import VerifiedRisch.ExtZeta
 import VerifiedRisch.ExtLoopN
 import VerifiedRisch.ExtHaltN
 import VerifiedRisch.R2AbsIrrK
+import VerifiedRisch.R2ConstClosed
 import VerifiedRisch.R2CurveAlg
 import VerifiedRisch.R2CurvePres
 import VerifiedRisch.R2RedFac

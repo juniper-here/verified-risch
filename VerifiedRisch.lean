@@ -533,6 +533,11 @@ import VerifiedRisch.R2RdeTSound
 import VerifiedRisch.R2HermL
 import VerifiedRisch.R2DerivSolve
 import VerifiedRisch.R2IntL
+import VerifiedRisch.R2Away
+import VerifiedRisch.R2AlgConst
+import VerifiedRisch.R2Cover
+import VerifiedRisch.R2ElTr
+import VerifiedRisch.R2Decide
 import VerifiedRisch.ParSpan
 import VerifiedRisch.ParHermite
 import VerifiedRisch.ParProj

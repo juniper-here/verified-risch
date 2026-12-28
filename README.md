@@ -91,9 +91,12 @@ open gap. State on `main`, 2026-12-23:
   log derivatives the log part proposes. Proved sound (`integrateL_sound`) and complete
   (`integrateL_complete`: it answers whenever `f = Z′ + Σ cᵢ vᵢ` has a solution), with no
   hypothesis left; with no `vᵢ` it decides whether `∫ f ∈ L`.
-- **Not started:** the log part's completeness on curves over a tower level, including the
-  torsion test when the curve's constants are a tower level (T4). It is what `integrateL` needs
-  to answer "not elementary" (`IntSpec` on `L`) and to extend the milestone theorem.
+- **Done: the decision, given the logarithms** (`decideL_spec`). If the elements `us` generate, up to
+  powers and constants, the units away from the poles, `decideL` returns an antiderivative or a proof
+  that there is none.
+- **Not started:** finding these logarithms on a curve over a tower level: the integer relations
+  between the points over the poles and over infinity (the torsion test, T4, is the case of one
+  relation), and the extension of the constants they need. Then the milestone theorem extends.
 
 ## License
 

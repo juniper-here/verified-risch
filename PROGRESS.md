@@ -808,3 +808,24 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   new one with the same values (`Tower.root_realization`).
   Not done: a front end that builds the tower from an expression, and the proof that a root that
   is left after this step is a true algebraic one (`exp (log x/2)`).
+
+## Roots above exp/log levels, given the logarithms (2026-12-28, branch `roots`)
+- **`decideL us f`** (`R2Decide`): the integrator on `L = K(t)(θ)`, `K` a level, `t` a log or an exp.
+  **`decideL_spec`**: `IntSpec` on `L`, so an antiderivative or a proof that there is none, whenever
+  the elements `us` cover the units away from the poles of `f` (`Covers`, `LogCover`).
+- Method. Subtract the normalized trace: `f − Tr(f)/n` is integrated on `L` by `integrateL`, and what
+  is left lies in `K(t)` and goes to the integrator of that level. After the subtraction nothing from
+  `K` or `K(t)` is left on `L`, so the only question is which logarithms to try:
+  - `exists_liouville_algConst` (`R2AlgConst`): an elementary integral is a Liouville form over
+    algebraic constants, with all its elements in the field they generate.
+  - `awayUnit_of_liouville` (`R2Away`): if the coefficients are independent over `ℤ`, the arguments
+    of the logarithms are units away from the poles of `f` (and from `t` at an exponential level).
+    From `normal_logDeriv` and `place_twist`; no residue is computed.
+  - `exists_primitive_of_trace_zero` (`R2Cover`): with covering `us` and trace zero,
+    `f = Z′ + Σ cₖ (uₖ′/uₖ − Tr(uₖ′/uₖ)/n)` with `Z ∈ L` and constants `cₖ ∈ K`.
+  - `elTr_spec` (`R2ElTr`): the normalized trace, computed.
+- `LogCover e us`: over every finite extension of `L` by constants, a power of a unit away from `e` is
+  a product of integer powers of the `us` times an element algebraic over `K`. It only has solutions
+  when the constants contain those of the residue fields over `e` and infinity.
+- Left: the `us` themselves (integer relations between the points over `e` and infinity), the passage
+  to a larger field of constants and back, and the version with unknown constants.

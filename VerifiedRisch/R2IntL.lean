@@ -25,9 +25,8 @@ level `K(t)` (`t′ = η` or `η t`):
   `vs = []` this decides whether `∫ f ∈ L`. The inverse check `integrateL` runs passes on a
   separable curve (`invOk_of_sep`), so this takes no hypothesis on it.
 
-What is missing for `IntSpec` on `L` (a `nonElem` answer) is the hook's contract: that the `vs`
-it proposes cover every elementary antiderivative (Liouville's theorem on `L` with the residues
-and the torsion test).
+`R2Decide` turns this into a decision with `IntSpec` on `L`, given `vs` that cover every elementary
+antiderivative (`R2Cover`).
 -/
 
 open Polynomial Differential

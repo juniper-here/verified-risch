@@ -854,7 +854,11 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 - `exists_relation` (`ExpRelation`): under Schanuel, if `z` and `exp z` are both algebraic over the tower, then `n z = Σ mⱼ zⱼ` over
   the earlier exponents. This is why no factoring, no triangular sets and no degree bounds are needed.
 - `RelationGuess`: suggestions by LLL. Nothing is proved about them; every suggestion is tested exactly.
-- `scripts/ConstZeroTests.lean` runs 22 identities and near misses. It passes RTB's axiom as the argument; the library never does.
+- `ConstFunctions`: `π`, powers, roots, the trigonometric and hyperbolic functions and `arctan`, `arsinh`, `arcsin` at constants, with their values
+  (`val_pi`, `val_nthRoot`, `val_arcsin`, …). `arsinh` and `arcsin` are for real arguments, `arcsin` for `|r| < 1`.
+- `ConstOfExpr`: `CExpr.ofExpr` translates every expression of `AntiderivCheck` without the variable, and `isZero_ofExpr` decides whether its value
+  is `0` wherever the rules of the checker apply (`Good`). The checker does not call it yet.
+- `scripts/ConstZeroTests.lean` runs 26 identities and near misses. It passes RTB's axiom as the argument; the library never does.
 - Two things that made it a hundred times faster: balls at the usual precisions are kept in a field of `CNum` (a table bound by `let` in
   front of a function is computed again at each call), and elements without a denominator skip the reduction of fractions.
 - Rounding: each step of the series for `exp` and `log` is rounded to a little more than the precision asked for (`expT_round`, `logH_round`), so

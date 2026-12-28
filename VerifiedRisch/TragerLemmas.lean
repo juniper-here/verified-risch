@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.FieldTheory.Minpoly.IsConjRoot
+import Mathlib.FieldTheory.AlgebraicClosure
+import Mathlib.FieldTheory.Normal.Basic
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.FieldTheory.Separable
+import Mathlib.FieldTheory.PrimitiveElement
+import Mathlib.FieldTheory.Perfect
+import Mathlib.FieldTheory.IntermediateField.Algebraic
+import Mathlib.Algebra.CharP.Algebra
 
 /-!
 # Trager's lemmas over a general characteristic-zero field

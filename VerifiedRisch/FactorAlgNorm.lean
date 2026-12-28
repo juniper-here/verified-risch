@@ -96,15 +96,15 @@ lemma faEval_spec (p : GPoly β) (x : β) :
     rw [N.sem_add, N.sem_mul, ih, GPoly.toPoly_cons]
     simp
 
-lemma faShift_spec (c : β) (P : GPoly β) :
-    GPoly.toPoly N (faShift A c P) = (GPoly.toPoly N P).comp (X - C (N.sem c)) := by
+lemma shiftP_spec (c : β) (P : GPoly β) :
+    GPoly.toPoly N (R2.shiftP A c P) = (GPoly.toPoly N P).comp (X + C (N.sem c)) := by
   induction P with
-  | nil => simp [faShift]
+  | nil => simp [R2.shiftP]
   | cons a P ih =>
-    simp only [faShift, List.foldr_cons] at ih ⊢
+    simp only [R2.shiftP, List.foldr_cons] at ih ⊢
     rw [GPoly.toPoly_add, GPoly.toPoly_mul, ih]
-    simp only [GPoly.toPoly_cons, GPoly.toPoly_nil, N.sem_neg, N.sem_one, mul_zero, add_zero,
-      add_comp, C_comp, mul_comp, X_comp, C_1, C_neg]
+    simp only [GPoly.toPoly_cons, GPoly.toPoly_nil, N.sem_one, mul_zero, add_zero,
+      add_comp, C_comp, mul_comp, X_comp, C_1]
     ring
 
 end Spec

@@ -1,6 +1,8 @@
 import VerifiedRisch.FinExt
 import VerifiedRisch.AlgLevel
 import VerifiedRisch.R2PrimEltSpec
+import VerifiedRisch.R2Moeb
+import VerifiedRisch.R2HermStep
 
 /-!
 # Factors over `K[y]/(F)`: the code (Trager's method)
@@ -32,10 +34,6 @@ def faConst (c : α) : GPoly α := [c]
 def faEval {β : Type*} (A : COps β) (p : GPoly β) (x : β) : β :=
   p.foldr (fun a acc ↦ A.add a (A.mul x acc)) A.zero
 
-/-- `P(Z − c)`. -/
-def faShift {β : Type*} (A : COps β) (c : β) (P : GPoly β) : GPoly β :=
-  P.foldr (fun a acc ↦ GPoly.add A [a] (GPoly.mul A acc [A.neg c, A.one])) []
-
 /-- The first `n` coordinates of `w`. -/
 def faCoords (n : ℕ) (w : GPoly α) : List α := (List.range n).map fun j ↦ w.getD j O.zero
 
@@ -58,17 +56,13 @@ def faGoodShift (Fc : GPoly α) (n : ℕ) (Q : GPoly (GPoly α)) : ℕ :=
   ((List.range ((n * (Q.length - 1)) ^ 2 + 1)).find? fun s ↦
     R2.sqfreeP O (faNormPoly O Fc n Q s)).getD 0
 
-/-- The monic associate. -/
-def faMonic {β : Type*} (A : COps β) (q : GPoly β) : GPoly β :=
-  GPoly.smul A (A.inv (GPoly.lead A (GPoly.trim A q))) (GPoly.trim A q)
-
 /-- The shift `s y` as an element of `K[y]/(F)`. -/
 def faC (Fc : GPoly α) (s : ℕ) : GPoly α :=
   (O.algExt Fc).mul ((O.algExt Fc).natCast s) (faY O)
 
 /-- `Q(Z − s y)`. -/
 def faQs (Fc : GPoly α) (Q : GPoly (GPoly α)) (s : ℕ) : GPoly (GPoly α) :=
-  faShift (O.algExt Fc) (faC O Fc s) Q
+  R2.shiftP (O.algExt Fc) ((O.algExt Fc).neg (faC O Fc s)) Q
 
 /-- The common factor of `Q(Z − s y)` and a factor `g` of the norm polynomial. -/
 def faD (Fc : GPoly α) (Q : GPoly (GPoly α)) (s : ℕ) (g : GPoly α) : GPoly (GPoly α) :=
@@ -77,8 +71,7 @@ def faD (Fc : GPoly α) (Q : GPoly (GPoly α)) (s : ℕ) (g : GPoly α) : GPoly 
 /-- The factor over `K[y]/(F)` of `Q` found from the factor `g` of the norm polynomial, if any. -/
 def faCand (Fc : GPoly α) (Q : GPoly (GPoly α)) (s : ℕ) (g : GPoly α) : Option (GPoly (GPoly α)) :=
   if (GPoly.trim (O.algExt Fc) (faD O Fc Q s g)).length ≤ 1 then none
-  else some (faMonic (O.algExt Fc) (faShift (O.algExt Fc) ((O.algExt Fc).neg (faC O Fc s))
-    (faD O Fc Q s g)))
+  else some (R2.monicC (O.algExt Fc) (R2.shiftP (O.algExt Fc) (faC O Fc s) (faD O Fc Q s g)))
 
 end Code
 

@@ -1,5 +1,4 @@
 import VerifiedRisch.TragerLemmas
-import VerifiedRisch.FactorSqfree
 
 /-!
 # Factors over `K[y]/(F)`: the field-theoretic core

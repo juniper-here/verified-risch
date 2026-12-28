@@ -1,6 +1,7 @@
 import VerifiedRisch.FactorAlgNorm
 import VerifiedRisch.FactorAlgMath
 import VerifiedRisch.R2CurvePres
+import VerifiedRisch.R2SqfPart
 
 /-!
 # Factors over `K[y]/(F)`, from factors over `K` (Trager)
@@ -17,12 +18,12 @@ section Bridge
 
 variable {β : Type*} {A : COps β} {L : Type*} [Field L] [Differential L] (N : CField β L A)
 
-lemma faMonic_spec (q : GPoly β) :
-    GPoly.toPoly N (faMonic A q) = monicOf (GPoly.toPoly N q) := by
-  rw [faMonic, GPoly.toPoly_smul, N.sem_inv, GPoly.toPoly_trim]
+lemma monicC_spec (q : GPoly β) :
+    GPoly.toPoly N (R2.monicC A q) = monicOf (GPoly.toPoly N q) := by
+  rw [R2.toPoly_monicC N]
   by_cases hq : GPoly.toPoly N q = 0
   · simp [hq, monicOf]
-  rw [monicOf, ← GPoly.leadingCoeff_toPoly N hq]
+  rw [monicOf, N.sem_inv, ← GPoly.leadingCoeff_toPoly N hq]
 
 omit [Differential L] in
 lemma associated_comp {a b : L[X]} (h : Associated a b) (t : L[X]) :
@@ -65,31 +66,18 @@ lemma faQ_spec (hp : GPoly.toPoly N p ≠ 0) :
     Squarefree (GPoly.toPoly N (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))) ∧
     ∀ q : L[X], Irreducible q → q ∣ GPoly.toPoly N p →
       q ∣ GPoly.toPoly N (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p))) := by
+  obtain ⟨hQ0, hsq, k, hk⟩ := R2.sqf_spec N p hp
   have hG : GPoly.toPoly N (GPoly.gcd A p (GPoly.derivX A p)) =
       GPoly.toPoly N (GPoly.egcd A p (GPoly.derivX A p)).1 := GPoly.toPoly_gcd N _ _
-  obtain ⟨h1, h2⟩ := GPoly.egcd_dvd N p (GPoly.derivX A p)
-  rw [GPoly.toPoly_derivX] at h2
+  have h1 := (GPoly.egcd_dvd N p (GPoly.derivX A p)).1
   have hG0 : GPoly.toPoly N (GPoly.gcd A p (GPoly.derivX A p)) ≠ 0 := by
     rw [hG]
     intro h0
     rw [h0, zero_dvd_iff] at h1
     exact hp h1
-  have hmax : ∀ k, k ∣ GPoly.toPoly N p → k ∣ derivative (GPoly.toPoly N p) →
-      k ∣ GPoly.toPoly N (GPoly.gcd A p (GPoly.derivX A p)) := fun k hk1 hk2 ↦ by
-    rw [hG]
-    exact GPoly.dvd_egcd N p _ hk1 (by rwa [GPoly.toPoly_derivX])
-  have hd2 : GPoly.toPoly N (GPoly.gcd A p (GPoly.derivX A p)) ∣ derivative (GPoly.toPoly N p) := hG ▸ h2
-  have hd1 : GPoly.toPoly N (GPoly.gcd A p (GPoly.derivX A p)) ∣ GPoly.toPoly N p := hG ▸ h1
-  generalize GPoly.gcd A p (GPoly.derivX A p) = Gc at hG0 hmax hd1 hd2 ⊢
-  have hmul : GPoly.toPoly N p = GPoly.toPoly N (GPoly.div A p Gc) * GPoly.toPoly N Gc :=
-    GPoly.div_mul_of_dvd N p Gc hG0 hd1
-  generalize GPoly.div A p Gc = Qc at hmul ⊢
-  refine ⟨?_, ⟨_, hmul⟩, squarefree_div_gcd _ _ _ hp hmul hmax, ?_⟩
-  · intro h0
-    apply hp
-    rw [hmul, h0, zero_mul]
-  intro q hq hqp
-  exact irreducible_dvd_div_gcd _ _ _ hp hmul hd2 hq hqp
+  have hmul := GPoly.div_mul_of_dvd N p _ hG0 (hG ▸ h1)
+  refine ⟨hQ0, ⟨_, hmul⟩, hsq, fun q hq hqp ↦ ?_⟩
+  exact hq.prime.dvd_of_dvd_pow (hqp.trans hk)
 
 end Qpart
 
@@ -170,7 +158,7 @@ lemma sem_faC : (algM M Fc).sem (faC O Fc s) = (s : AL M Fc) * AdjoinRoot.root (
   rw [faC, (algM M Fc).sem_mul, (algM M Fc).sem_natCast, sem_faY M Fc]
 
 lemma tpL_faQs : tpL (faQs O Fc Q s) = (tpL Q).comp (X - C ((s : AL M Fc) * AdjoinRoot.root (tp Fc))) := by
-  rw [faQs, faShift_spec, sem_faC]
+  rw [faQs, shiftP_spec, (algM M Fc).sem_neg, sem_faC, C_neg, sub_eq_add_neg]
 
 lemma tpL_faD : tpL (faD O Fc Q s g) = tpL (GPoly.egcd (O.algExt Fc) (faQs O Fc Q s) (g.map faConst)).1 :=
   GPoly.toPoly_gcd (algM M Fc) _ _
@@ -197,9 +185,9 @@ lemma faD_ne_zero (hQ0 : tpL Q ≠ 0) : tpL (faD O Fc Q s g) ≠ 0 := fun h ↦ 
   exact hQ0 h2.symm
 
 lemma tpL_out (hQ0 : tpL Q ≠ 0) :
-    tpL (faMonic (O.algExt Fc) (faShift (O.algExt Fc) ((O.algExt Fc).neg (faC O Fc s)) (faD O Fc Q s g))) =
+    tpL (R2.monicC (O.algExt Fc) (R2.shiftP (O.algExt Fc) (faC O Fc s) (faD O Fc Q s g))) =
       monicOf ((tpL (faD O Fc Q s g)).comp (X + C ((s : AL M Fc) * AdjoinRoot.root (tp Fc)))) := by
-  rw [faMonic_spec, faShift_spec, (algM M Fc).sem_neg, sem_faC, C_neg, sub_neg_eq_add]
+  rw [monicC_spec, shiftP_spec, sem_faC]
 
 lemma faCand_some {o : GPoly (GPoly α)} (hQ0 : tpL Q ≠ 0) (h : faCand O Fc Q s g = some o) :
     0 < (tpL (faD O Fc Q s g)).natDegree ∧

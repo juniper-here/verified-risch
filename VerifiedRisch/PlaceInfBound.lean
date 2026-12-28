@@ -174,6 +174,26 @@ lemma cutO_far (v : HeightOneSpectrum BI) (hv : aX ∈ v.asIdeal) {u : oInf K L}
 
 end Cutoff
 
+section Deriv
+
+variable {α K : Type*} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P) {L : Type*} [Field L] [Differential L]
+  [Algebra K[X] L] [FaithfulSMul K[X] L] {exp : Bool} {η : α}
+  (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv (GPoly.toPoly R.M (ktW P.O exp η)) p))
+
+include hD in
+/-- The derivation in the variable `X = 1/t`: `X ∣ X′`. -/
+lemma exists_deriv_atInf : ∃ w c0 : K[X], (∀ p : K[X], (algebraMap K[X] (AtInf L) p)′ = algebraMap K[X] (AtInf L) (implicitDeriv w p)) ∧
+    implicitDeriv w X = X * c0 := by
+  cases exp with
+  | true =>
+    rw [toPoly_ktW_true, C_0, zero_add] at hD
+    exact ⟨_, C (-R.M.sem η), deriv_atInf_exp _ hD, by rw [implicitDeriv_X]; ring⟩
+  | false =>
+    rw [toPoly_ktW_false, C_0, zero_mul, add_zero] at hD
+    exact ⟨_, -C (R.M.sem η) * X, deriv_atInf_prim _ hD, by rw [implicitDeriv_X]; ring⟩
+
+end Deriv
+
 section Read
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
@@ -248,14 +268,7 @@ theorem inf_bound (a : β) (y : L) :
   have hz1 : v.valuation (AtInf L) (algI X) < 1 := val_X_lt_one v hvz
   have hz0 : ∀ w' : HeightOneSpectrum BI, 0 < w'.valuation (AtInf L) (algI X) := fun w' ↦ by
     rw [zero_lt_iff, Ne, map_eq_zero]; exact algI_X_ne_zero
-  obtain ⟨w, c0, hD', hc0⟩ : ∃ w c0 : K[X], (∀ p : K[X], (algI p)′ = algI (implicitDeriv w p)) ∧ implicitDeriv w X = X * c0 := by
-    cases exp with
-    | true =>
-      rw [toPoly_ktW_true, C_0, zero_add] at hD
-      exact ⟨_, C (-R.M.sem η), deriv_atInf_exp _ hD, by rw [implicitDeriv_X]; ring⟩
-    | false =>
-      rw [toPoly_ktW_false, C_0, zero_mul, add_zero] at hD
-      exact ⟨_, -C (R.M.sem η) * X, deriv_atInf_prim _ hD, by rw [implicitDeriv_X]; ring⟩
+  obtain ⟨w, c0, hD', hc0⟩ := exists_deriv_atInf R hD
   rcases lt_or_ge 1 (v.valuation (AtInf L) (toInf A)) with ha | ha
   · refine le_max_of_le_left ((val_le_of_pole w c0 hD' hc0 v hv ha (toInf y)).trans (le_mul_of_one_le_right' ?_))
     exact (one_le_inv₀ (pow_pos (hz0 v) _)).2 (pow_le_one₀ zero_le hz1.le)

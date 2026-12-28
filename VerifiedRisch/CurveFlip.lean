@@ -119,13 +119,17 @@ lemma towerFlip : letI := algFlip K L; IsScalarTower K[X] (RatFunc K) (AtInf L) 
   let _ := algFlip K L
   exact IsScalarTower.of_algebraMap_eq fun p ↦ (IsFractionRing.lift_algebraMap _ p).symm
 
+omit [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] in
+/-- The codes of `L`, for `AtInf L`. -/
+abbrev flipField {β : Type*} {Q : COps β} (N : CField β L Q) : CField β (AtInf L) Q := N
+
 variable {M} [Algebra K L] [IsScalarTower K K[X] L] [Algebra (RatFunc K) L] [IsScalarTower K[X] (RatFunc K) L] {β : Type*} {E : LinOps α β}
   {N : CField β L E.Q} {T : ElCode α β} {θ : L} {k : ℕ} {fs : Row α} (hc : CurveOk M E N T θ k fs)
 
 include hc in
 /-- **The curve in the variable `1/t`.** -/
 theorem curve_flip : letI := algKFlip K L; letI := algFlip K L; haveI := towerKFlip (K := K) (L := L); haveI := towerFlip (K := K) (L := L);
-    CurveOk (L := AtInf L) M E N (flipCode O (k + 1) (mInf fs) T) (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) := by
+    CurveOk (L := AtInf L) M E (flipField N) (flipCode O (k + 1) (mInf fs) T) (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) := by
   let _ := algKFlip K L; let _ := algFlip K L; have _ := towerKFlip (K := K) (L := L); have _ := towerFlip (K := K) (L := L)
   have S := setupInf M (RatFunc K) hc.setup
   refine ⟨⟨hc.lin.emb, hc.lin.rows⟩, ⟨fun y ↦ ?_, fun y ↦ ?_, fun a ha ↦ ?_⟩, S, ?_⟩

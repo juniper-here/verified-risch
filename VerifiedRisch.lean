@@ -129,6 +129,7 @@ import VerifiedRisch.SolSpace
 import VerifiedRisch.PlaceInfSolve
 import VerifiedRisch.CurveInf
 import VerifiedRisch.CurveFlip
+import VerifiedRisch.CurveRde
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

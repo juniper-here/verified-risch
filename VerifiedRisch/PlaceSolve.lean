@@ -69,8 +69,8 @@ structure LinModel (E : LinOps α β) (N : CField β L E.Q) : Prop where
 variable {M}
 
 /-- `Σ xⱼ yⱼ` for codes `yⱼ`. -/
-noncomputable def ysum {E : LinOps α β} (N : CField β L E.Q) (x : ℕ → K) (ys : List β) : L :=
-  ∑ j ∈ Finset.range ys.length, x j • N.sem (ys.getD j E.Q.zero)
+noncomputable def ysum {Q : COps β} (N : CField β L Q) (x : ℕ → K) (ys : List β) : L :=
+  ∑ j ∈ Finset.range ys.length, x j • N.sem (ys.getD j Q.zero)
 
 variable {E : LinOps α β} {N : CField β L E.Q} {F : LinOps α κ} {Nk : CField κ k F.Q}
 

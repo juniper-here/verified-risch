@@ -111,4 +111,128 @@ lemma map_eval_dvd {P G H : K[X][X]} (hG : G.Monic) (hP : P = G * H) (a : K) :
 
 end Math
 
+
+/-! ## The program -/
+
+section Code
+
+variable {α : Type*} (O : COps α)
+
+/-- The value at the natural number `a` of a polynomial in `t`. -/
+def evalAt (a : ℕ) (c : GPoly α) : α :=
+  c.foldr (fun x acc ↦ O.add x (O.mul (O.natCast a) acc)) O.zero
+
+/-- The monic divisors of `q` with at most `n` factors, from the factorization `fac`. -/
+def divsK (fac : GPoly α → List (GPoly α)) : ℕ → GPoly α → List (GPoly α)
+  | 0, _ => [[O.one]]
+  | n + 1, q => [O.one] :: (fac q).flatMap fun f ↦
+      (divsK fac n (GPoly.div O q f)).map fun g ↦ GPoly.trim O (GPoly.mul O f g)
+
+/-- One element from each of `f 0, …, f (n-1)`. -/
+def choices {β : Type*} (f : ℕ → List β) : ℕ → List (List β)
+  | 0 => [[]]
+  | n + 1 => (f 0).flatMap fun x ↦ (choices (fun i ↦ f (i + 1)) n).map (x :: ·)
+
+/-- Newton interpolation at the nodes `s, s + 1, …` of the values `vs`. -/
+def newton : ℕ → ℕ → List α → GPoly α
+  | 0, _, _ => []
+  | _ + 1, _, [] => []
+  | n + 1, s, v :: vs =>
+    GPoly.add O [v] (GPoly.mul O [O.neg (O.natCast s), O.one]
+      (newton n (s + 1) (vs.mapIdx fun i x ↦ O.mul (O.add x (O.neg v)) (O.inv (O.natCast (i + 1))))))
+
+end Code
+
+section KSpec
+
+variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K] (M : CField α K O)
+
+local notation "tp" => GPoly.toPoly M
+
+lemma sem_evalAt (a : ℕ) (c : GPoly α) : M.sem (evalAt O a c) = (tp c).eval (a : K) := by
+  induction c with
+  | nil => simp [evalAt, M.sem_zero]
+  | cons x c ih =>
+    rw [evalAt, List.foldr_cons, M.sem_add, M.sem_mul, M.sem_natCast, ← evalAt, ih, GPoly.toPoly_cons]
+    simp
+
+/-- A polynomial code is zero in the remainder exactly when the divisor divides. -/
+lemma rem_zero_iff (p d : GPoly α) (hd : tp d ≠ 0) :
+    tp (GPoly.divMod O p d).2 = 0 ↔ tp d ∣ tp p := by
+  have h := GPoly.divMod_spec M p d
+  have hlt := GPoly.divMod_degree_lt M p d hd
+  constructor
+  · intro h0
+    exact ⟨tp (GPoly.divMod O p d).1, by rw [h, h0, add_zero, mul_comm]⟩
+  · intro hdvd
+    have : tp d ∣ tp (GPoly.divMod O p d).2 := by
+      have h2 : tp (GPoly.divMod O p d).2 = tp p - tp (GPoly.divMod O p d).1 * tp d := by
+        rw [h]; ring
+      rw [h2]
+      exact dvd_sub hdvd (dvd_mul_left _ _)
+    exact eq_zero_of_dvd_of_degree_lt this hlt
+
+/-- The quotient of `divMod` is exact when the divisor divides. -/
+lemma divMod_exact (p d : GPoly α) (hd : tp d ≠ 0) (hdvd : tp d ∣ tp p) :
+    tp p = tp d * tp (GPoly.div O p d) := by
+  have h := GPoly.divMod_spec M p d
+  rw [(rem_zero_iff M p d hd).2 hdvd, add_zero] at h
+  rw [h, mul_comm]; rfl
+
+/-- **Every monic divisor is listed.** -/
+theorem divsK_complete {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) :
+    ∀ (n : ℕ) (q : GPoly α), tp q ≠ 0 → ∀ g : K[X], g.Monic → g ∣ tp q → g.natDegree ≤ n →
+      ∃ d ∈ divsK O fac n q, tp d = g
+  | 0, q, _, g, hg, _, hn => by
+    have h1 : g = 1 := eq_one_of_monic_natDegree_zero hg (by omega)
+    exact ⟨[O.one], by simp [divsK], by rw [h1]; simp [M.sem_one]⟩
+  | n + 1, q, hq, g, hg, hgq, hn => by
+    by_cases h1 : g = 1
+    · exact ⟨[O.one], by simp [divsK], by rw [h1]; simp [M.sem_one]⟩
+    have hu : ¬ IsUnit g := fun hu ↦ h1 (by
+      rw [Polynomial.isUnit_iff] at hu
+      obtain ⟨c, hc, rfl⟩ := hu
+      have := hg.leadingCoeff
+      rw [leadingCoeff_C] at this
+      rw [this, C_1])
+    obtain ⟨i, hi, k, hk⟩ := WfDvdMonoid.exists_irreducible_factor hu hg.ne_zero
+    have hi0 : i ≠ 0 := hi.ne_zero
+    have hlc : i.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hi0
+    set f0 : K[X] := i * C i.leadingCoeff⁻¹ with hf0
+    have hf0m : f0.Monic := monic_mul_leadingCoeff_inv hi0
+    have hf0i : Irreducible f0 :=
+      (irreducible_mul_isUnit (isUnit_C.2 (inv_ne_zero hlc).isUnit)).2 hi
+    have hg1 : g = f0 * (C i.leadingCoeff * k) := by
+      have : C i.leadingCoeff⁻¹ * C i.leadingCoeff = 1 := by
+        rw [← C_mul, inv_mul_cancel₀ hlc, C_1]
+      rw [hk, hf0]
+      linear_combination (-(i * k)) * this
+    obtain ⟨f, hfmem, hfeq⟩ := hfac.complete q hq f0 hf0m hf0i
+      ((Dvd.intro _ hg1.symm).trans hgq)
+    have hf0z : f0 ≠ 0 := hf0m.ne_zero
+    have hg1m : (C i.leadingCoeff * k).Monic := Monic.of_mul_monic_left hf0m (hg1 ▸ hg)
+    have hqf := divMod_exact M q f (by rw [hfeq]; exact hf0z) (by
+      rw [hfeq]; exact (Dvd.intro _ hg1.symm).trans hgq)
+    rw [hfeq] at hqf
+    have hqz : tp (GPoly.div O q f) ≠ 0 := fun h0 ↦ hq (by rw [hqf, h0, mul_zero])
+    have hdvd : (C i.leadingCoeff * k) ∣ tp (GPoly.div O q f) := by
+      have : f0 * (C i.leadingCoeff * k) ∣ f0 * tp (GPoly.div O q f) := by
+        rw [← hg1, ← hqf]; exact hgq
+      exact (mul_dvd_mul_iff_left hf0z).1 this
+    have hf0d : 1 ≤ f0.natDegree := by
+      by_contra h0
+      have : f0 = 1 := eq_one_of_monic_natDegree_zero hf0m (by omega)
+      exact hf0i.not_isUnit (this ▸ isUnit_one)
+    have hdeg : (C i.leadingCoeff * k).natDegree ≤ n := by
+      have := congrArg natDegree hg1
+      rw [natDegree_mul hf0z hg1m.ne_zero] at this
+      omega
+    obtain ⟨d, hd, hdeq⟩ := divsK_complete hfac n _ hqz _ hg1m hdvd hdeg
+    refine ⟨GPoly.trim O (GPoly.mul O f d), ?_, ?_⟩
+    · rw [divsK]
+      exact List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨f, hfmem, List.mem_map.2 ⟨d, hd, rfl⟩⟩)
+    · rw [GPoly.toPoly_trim, GPoly.toPoly_mul, hfeq, hdeq, hg1]
+
+end KSpec
+
 end VerifiedRisch.FKt

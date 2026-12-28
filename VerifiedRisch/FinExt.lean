@@ -29,6 +29,19 @@ def SolSpan (M : CField α K O) {β : Type*} {Q : COps β} {E : Type*} [Field E]
         (∀ j < bs.length, c j = ∑ p ∈ Finset.range S.length, π p * M.sem ((S.getD p ([], Q.zero)).1.getD j O.zero)) ∧
         z = ∑ p ∈ Finset.range S.length, algebraMap K E (π p) * N.sem (S.getD p ([], Q.zero)).2)
 
+/-- A listed pair is a solution. -/
+lemma SolSpan.sol {M : CField α K O} {β : Type*} {Q : COps β} {E : Type*} [Field E] [Differential E] [Algebra K E] {N : CField β E Q}
+    {a : β} {bs : List β} {S : List (List α × β)} (h : SolSpan M N a bs S) {s : List α × β} (hs : s ∈ S) :
+    (N.sem s.2)′ + N.sem a * N.sem s.2 = ∑ j ∈ Finset.range bs.length, algebraMap K E (M.sem (s.1.getD j O.zero)) * N.sem (bs.getD j Q.zero) := by
+  classical
+  obtain ⟨p, hp, rfl⟩ := List.getElem_of_mem hs
+  refine (h.2 (fun j ↦ M.sem (S[p].1.getD j O.zero)) _ fun j _ ↦ h.1 _ hs j).2
+    ⟨fun q ↦ if q = p then 1 else 0, fun q ↦ by beta_reduce; split_ifs <;> simp, fun j _ ↦ ?_, ?_⟩
+  · rw [Finset.sum_eq_single p (fun q _ hq ↦ by simp [hq]) (fun hn ↦ absurd (Finset.mem_range.2 hp) hn), List.getD_eq_getElem _ _ hp]
+    simp
+  · rw [Finset.sum_eq_single p (fun q _ hq ↦ by simp [hq]) (fun hn ↦ absurd (Finset.mem_range.2 hp) hn), List.getD_eq_getElem _ _ hp]
+    simp
+
 /-- **`sol` solves the parametric Risch equation over every finite extension** `K[y]/(F)`; its arguments are `F`, `a` and the `bⱼ`. -/
 def PrdeCl [CharZero K] (M : CField α K O) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) : Prop :=
   ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] (a : GPoly α)

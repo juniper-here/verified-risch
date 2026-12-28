@@ -113,6 +113,22 @@ section Kt
 
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
+/-- **`K(t)[Z]/(F)` is a curve.** -/
+lemma algCurveOk [Differential (RatFunc K)] {O : COps (GFrac α)} (M : CField (GFrac α) (RatFunc K) O) (hsem : ∀ q, M.sem q = GFrac.sem R.M q)
+    (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] [NzUnit K (AL M Fc)] {k : ℕ}
+    (hk : (GPoly.toPoly M Fc).natDegree = k + 1) :
+    CurveOk R.M (ktLin P.O O Fc) (algM M Fc) (algEl P O Fc (k + 1) (scaleDen (k + 1) P O Fc)) (algTheta R M Fc k) k
+      (scaleRow (k + 1) P O (scaleDen (k + 1) P O Fc) Fc) :=
+  ⟨ktLin_model R.M M hsem Fc, algEl_model R M hsem Fc hk, algCurve_setup R M hsem Fc hk, algCurve_span R M Fc hk⟩
+
+/-- Constants of `K` in `K(t)[Z]/(F)`. -/
+lemma algDiffAlg {w : K[X]} {O : COps (GFrac α)} : letI := ratFuncOfDeriv w; ∀ (M : CField (GFrac α) (RatFunc K) O) (Fc : GPoly (GFrac α))
+    [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic], DifferentialAlgebra K (AL M Fc) := by
+  let _ := ratFuncOfDeriv w
+  have : DifferentialAlgebra K (RatFunc K) := differentialAlgebra_ratFuncOfDeriv _
+  exact fun M Fc _ _ ↦ ⟨fun c ↦ by
+    rw [IsScalarTower.algebraMap_apply K (RatFunc K) (AL M Fc), deriv_algebraMap, deriv_algebraMap, ← IsScalarTower.algebraMap_apply]⟩
+
 /-- **The parametric Risch equation over the finite extensions of `K(t)`.** -/
 theorem ktSol_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
     {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
@@ -131,15 +147,10 @@ theorem ktSol_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
   have hsem : ∀ q, M₁.sem q = GFrac.sem R.M q := fun q ↦ rfl
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Fact.out : Irreducible (GPoly.toPoly M₁ Fc)).natDegree_pos.ne'
   have hn : degOf (P.O.nmonomial (ktW P.O exp η)) Fc = k + 1 := (natDegree_eq_degOf M₁ Fc h2.out.ne_zero).symm.trans hk
-  have hKF : DifferentialAlgebra K (RatFunc K) := ⟨fun c ↦ by
-    rw [RatFunc.algebraMap_eq_C, ← RatFunc.algebraMap_C, ratFuncOfDeriv_algebraMap, implicitDeriv_C, RatFunc.algebraMap_C]⟩
-  have : DifferentialAlgebra K (AL M₁ Fc) := ⟨fun c ↦ by
-    rw [IsScalarTower.algebraMap_apply K (RatFunc K) (AL M₁ Fc), deriv_algebraMap, deriv_algebraMap, ← IsScalarTower.algebraMap_apply]⟩
+  have hKF : DifferentialAlgebra K (RatFunc K) := differentialAlgebra_ratFuncOfDeriv _
+  have := algDiffAlg M₁ Fc
   have : NzUnit K (AL M₁ Fc) := nzUnit_field
-  have hc : CurveOk R.M (ktLin P.O (P.O.nmonomial (ktW P.O exp η)) Fc) (algM M₁ Fc)
-      (algEl P (P.O.nmonomial (ktW P.O exp η)) Fc (k + 1) (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc)) (algTheta R M₁ Fc k) k
-      (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η)) (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc) :=
-    ⟨ktLin_model R.M M₁ hsem Fc, algEl_model R M₁ hsem Fc hk, algCurve_setup R M₁ hsem Fc hk, algCurve_span R M₁ Fc hk⟩
+  have hc := algCurveOk R M₁ hsem Fc hk
   have h := curveSol_spec R hc hfac hsol (algCurve_deriv M₁ Fc fun p ↦ ratFuncOfDeriv_algebraMap _ p) hW hη (hden Fc k hk) a bs
   rw [ktSol]
   simp only [hn]

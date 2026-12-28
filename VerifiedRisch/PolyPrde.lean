@@ -1,4 +1,5 @@
 import VerifiedRisch.PolyForm
+import VerifiedRisch.PrdeTidy
 
 /-!
 # The polynomial parametric Risch equation, coefficient by coefficient
@@ -11,7 +12,8 @@ With `δ = max (deg A) (deg B)`, the coefficient of `t^(j+δ)` involves `qⱼ` o
 `A_δ (qⱼ′ + j w₁ qⱼ) + B_δ qⱼ` (`coeff_top`), the rest being known forms `R`. So
 * if `deg A < deg B`, `qⱼ = −R / B_δ`;
 * otherwise `qⱼ′ + (j w₁ + B_δ / A_δ) qⱼ = −R / A_δ` is a parametric Risch equation over `K`,
-  solved by `K`'s own `prde`, which adds new parameters and linear conditions.
+  solved by `K`'s own `prde`, which adds linear conditions and at most one new parameter
+  (`prdeTidy`).
 
 At the end every coefficient of `A q′ + B q − Σ cᵢ Gᵢ` becomes a linear condition, so that any
 choice of the parameters meeting the conditions gives a solution: soundness is then immediate,
@@ -40,11 +42,6 @@ variable (P : RischOps α) (w0 w1 : α) (A B : GPoly α) (Gs : List (GPoly α))
 /-- The pivot degree offset `δ = max (deg A) (deg B)`. -/
 def pDelta : ℕ := max A.length B.length - 1
 
-/-- The form of `qⱼ` from the solutions `hs` of `K`'s parametric equation, with new parameters
-numbered from `np`. -/
-def newForm (O : COps α) (np : ℕ) (hs : List α) : List α :=
-  fSum O ((List.range hs.length).map fun l ↦ fSmul O (hs.getD l O.zero) (fUnit O (np + l)))
-
 /-- One step: find the form of `qⱼ`. -/
 def pStep (j : ℕ) (st : PSt α) : PSt α :=
   let O := P.O
@@ -57,9 +54,10 @@ def pStep (j : ℕ) (st : PSt α) : PSt α :=
     let f := O.add (O.mul (O.natCast j) w1) (O.mul (B.getD δ O.zero) ia)
     let bs := (List.range st.np).map fun p ↦ O.neg (O.mul (R.getD p O.zero) ia)
     let r := P.prde f bs
-    { qs := st.qs.set j (newForm O st.np r.1)
-      rows := st.rows ++ r.2.map (·.take (st.np + r.1.length))
-      np := st.np + r.1.length }
+    let t := prdeTidy O st.np r.1 r.2
+    { qs := st.qs.set j t.1
+      rows := st.rows ++ t.2.1
+      np := st.np + t.2.2 }
 
 /-- The steps for `j = s - 1, …, 0`. -/
 def pRun : ℕ → PSt α → PSt α
@@ -115,12 +113,6 @@ lemma length_eForm_le (w0 w1 : α) (A B : GPoly α) (Gs : List (GPoly α)) (qs :
     rintro u ⟨i, -, rfl⟩; rw [length_fSmul]; exact hq _
   · simp only [List.mem_map, List.mem_range]
     rintro u ⟨i, hi, rfl⟩; rw [length_fSmul, length_fUnit]; omega
-
-lemma length_newForm_le (np : ℕ) (hs : List α) :
-    (newForm O np hs).length ≤ np + hs.length := by
-  refine length_fSum_le _ _ ?_
-  simp only [List.mem_map, List.mem_range]
-  rintro u ⟨l, hl, rfl⟩; rw [length_fSmul, length_fUnit]; omega
 
 end Lengths
 

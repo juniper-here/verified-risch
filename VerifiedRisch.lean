@@ -76,6 +76,7 @@ import VerifiedRisch.PrimNonElem
 import VerifiedRisch.PrimIntegrate
 import VerifiedRisch.PrimIntegrateSpec
 import VerifiedRisch.PolyForm
+import VerifiedRisch.PrdeTidy
 import VerifiedRisch.PolyPrde
 import VerifiedRisch.PolyPrdeSpec
 import VerifiedRisch.PolyPrdeComplete

@@ -14,6 +14,8 @@ On `ℚ(x)(log x)`:
 * `∫ (1/log² x − d/log x)` is elementary for `d = 1` (`−x/log x`);
 * `∫ (x/log x − d/log x)` for no `d`.
 
+On `ℚ(x)(log x)(log log x)`: `∫ (log log x − d/log x)` is elementary for `d = −1` (`x log log x`).
+
 With other constants, on `ℚ(√2)(x)(exp (√2 x))`: `∫ (t/x² − d t/x)` is elementary for `d = √2`.
 -/
 
@@ -74,6 +76,27 @@ theorem no_exp_shift (d : EL.K) (hd : d′ = 0) :
   refine (ParLevel.elemMod_ext ParLevel.base true x1 _ _ _ _).trans ?_
   change elemModCode E peE (tm ([1], [0, 1])) [tm ([1], [1, 1])] = none
   exact Option.isNone_iff_eq_none.1 (by native_decide)
+
+section LogLog
+
+/-- `log x` in `ℚ(x)(log x)`. -/
+private def lg : GFrac Q1 := ([([], [1]), o1], [o1])
+
+/-- `ℚ(x)(log x)(log log x)`. -/
+private def LL : RischOps (GFrac (GFrac Q1)) := ktOps L false lg
+private def peLL : List (GFrac (GFrac Q1)) → List (List (GFrac (GFrac Q1))) := ktPe L peL false lg
+
+/-- `c + b t`, `t = log log x`. -/
+private def lin1 (c b : GFrac Q1) : GFrac (GFrac Q1) := ([c, b], [([o1], [o1])])
+
+theorem new_loglog : newLevelOk L false lg = true := by native_decide
+
+/-- `∫ (log log x − d/log x)` for `d = −1`: it is `x log log x`. -/
+theorem loglog : givesMod LL peLL (lin1 ([], [o1]) ([o1], [o1])) [lin1 (tinv o1) ([], [o1])]
+    [lin1 ([([-1], [1])], [o1]) ([], [o1])] = true := by
+  native_decide
+
+end LogLog
 
 end Rat
 

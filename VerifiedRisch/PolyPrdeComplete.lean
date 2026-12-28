@@ -100,38 +100,29 @@ lemma step_inv (hA : GPoly.trim P.O A = A) (hB : GPoly.trim P.O B = B) (hA0 : tp
       linear_combination hpiv
     obtain ⟨ds, hdl, hdc, hy, hrw⟩ := (R.prde_spec f bs (Q.coeff s) cs0
       (by simp [cs0, bs]) hc0).mp hK
-    set hs' := (P.prde f bs).1
-    set π' : ℕ → K := fun p ↦ (cs0 ++ ds).getD p 0
+    obtain ⟨hl1, hl2, hT⟩ := prdeTidy_complete R.M st.np (P.prde f bs).1 (P.prde f bs).2
+    obtain ⟨π', hπc, hπ0, hπy, hπr⟩ := hT cs0 ds hcs0 (by rw [hdl, List.length_map]) hc0 hdc
+      fun ρ hρ ↦ hrw _ (List.mem_map_of_mem hρ)
     have hagree : ∀ p < st.np, π p = π' p := fun p hp ↦ by
-      simp only [π']; rw [List.getD_append _ _ _ _ (by omega), getD_range_map π _ _ hp]
-    refine ⟨⟨by simp [hS.len], ?_, ?_, ?_, fun l hl ↦ ?_⟩, π', ?_, ?_, ?_, ?_⟩
-    · exact length_set_getD_le _ _ _ _ (fun k ↦ (hS.qlen k).trans (by dsimp only; omega))
-        (length_newForm_le _ _)
+      rw [hπ0 p hp, getD_range_map π _ _ hp]
+    refine ⟨⟨by simp [hS.len], ?_, ?_, ?_, fun l hl ↦ ?_⟩, π', hπc, ?_, ?_, ?_⟩
+    · exact length_set_getD_le _ _ _ _ (fun k ↦ (hS.qlen k).trans (Nat.le_add_right _ _)) hl1
     · intro ρ hρ
       rcases List.mem_append.mp hρ with h | h
-      · exact (hS.rlen ρ h).trans (by dsimp only; omega)
-      · obtain ⟨ρ0, -, rfl⟩ := List.mem_map.mp h
-        simp
-    · exact hS.mle.trans (by dsimp only; omega)
+      · exact (hS.rlen ρ h).trans (Nat.le_add_right _ _)
+      · exact hl2 ρ h
+    · exact hS.mle.trans (Nat.le_add_right _ _)
     · rw [getD_set_ne _ _ _ _ _ (by omega)]; exact hS.low l (by omega)
-    · refine deriv_getD_eq_zero _ fun v hv ↦ ?_
-      rcases List.mem_append.mp hv with h | h
-      · exact hc0 v h
-      · exact hdc v h
     · intro i hi; rw [← hagree i (by have := hS.mle; omega)]; exact hcs i hi
     · intro l hl
       rw [getD_set_of_lt _ _ _ _ _ hsl]
       split_ifs with h
-      · subst h; rw [ev_newForm R.M _ _ _ _ hcs0, hy]
+      · subst h; rw [hπy, hy]
       · rw [← ev_congr R.M _ π π' st.np (hS.qlen l) hagree]; exact hq l (by omega)
     · intro ρ hρ
       rcases List.mem_append.mp hρ with h | h
       · rw [← ev_congr R.M _ π π' st.np (hS.rlen ρ h) hagree]; exact hrows ρ h
-      · obtain ⟨ρ0, hρ0, rfl⟩ := List.mem_map.mp h
-        have hlen : st.np + hs'.length = (cs0 ++ ds).length := by
-          simp only [List.length_append, hcs0, hdl, List.length_map, hs']
-        rw [hlen, ev_take]
-        exact hrw _ (List.mem_map_of_mem hρ0)
+      · exact hπr ρ h
 
 omit [CharZero K] in
 lemma length_pRun (s : ℕ) (st : PSt α) :

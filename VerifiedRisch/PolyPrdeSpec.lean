@@ -17,16 +17,6 @@ namespace VerifiedRisch
 
 variable {α : Type*} {K : Type u} [Field K] [Differential K]
 
-omit [Differential K] in
-lemma combo_eq_sum (xs ys : List K) :
-    combo xs ys = ∑ k ∈ Finset.range ys.length, xs.getD k 0 * ys.getD k 0 := by
-  induction ys generalizing xs with
-  | nil => simp [combo]
-  | cons y ys ih =>
-    cases xs with
-    | nil => simp
-    | cons x xs => rw [combo_cons, ih, List.length_cons, Finset.sum_range_succ']; simp; ring
-
 section Ev
 
 variable {O : COps α} (M : CField α K O)
@@ -34,23 +24,6 @@ variable {O : COps α} (M : CField α K O)
 lemma ev_congr (u : List α) (π π' : ℕ → K) (N : ℕ) (hu : u.length ≤ N)
     (h : ∀ p < N, π p = π' p) : ev M u π = ev M u π' :=
   Finset.sum_congr rfl fun p hp ↦ by rw [h p (by simp at hp; omega)]
-
-lemma ev_take (ρ : List α) (vs : List K) :
-    ev M (ρ.take vs.length) (fun p ↦ vs.getD p 0) = combo (ρ.map M.sem) vs := by
-  rw [ev_eq_sum M _ _ vs.length (by simp), combo_eq_sum]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  simp only [Finset.mem_range] at hk
-  rw [getD_map_sem M]
-  congr 2
-  simp [List.getD_eq_getElem?_getD, hk]
-
-lemma ev_newForm (np : ℕ) (hs : List α) (cs ds : List K) (hcs : cs.length = np) :
-    ev M (newForm O np hs) (fun p ↦ (cs ++ ds).getD p 0) = combo ds (hs.map M.sem) := by
-  rw [newForm, ev_fSum, List.map_map, sum_map_range, combo_eq_sum, List.length_map]
-  refine Finset.sum_congr rfl fun l _ ↦ ?_
-  simp only [Function.comp, ev_fSmul, ev_fUnit]
-  rw [List.getD_append_right _ _ _ _ (by omega), getD_map_sem M, hcs, Nat.add_sub_cancel_left,
-    mul_comm]
 
 end Ev
 

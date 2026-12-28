@@ -748,8 +748,7 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   `expSplit_sem` (`ExpShape`).
 - `Examples/ParElem`: `∫ (eˣ/x² − d eˣ/x)` gives `d = 1`; `∫ (eˣ/x − d eˣ/(x + 1))` is not elementary
   for any `d`; over `ℚ(√2)`, with `t = e^(√2 x)`, `∫ (t/x² − d t/x)` gives `d = √2`.
-- Limits: no curve at the bottom of the tower; the constants `d` are those of the tower's field. At
-  a second logarithm level the interpreter is slow, and so is the plain integrator (`prdeKt`).
+- Limit: no curve at the bottom of the tower.
 
 ## Parameters as constants (2026-12-28, branch `param-const`)
 - **`paramField`** (`ParamField`): `C(a)`, `a′ = 0`, is a field of constants with procedures when
@@ -772,3 +771,15 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   `t ↦ 2t` preserves elementary integrals, and comparing separates the `gₖ`.
 - **`ParLevel.elemMod_eq_none_iff_ext`**: so `elemMod` answers `none` exactly when no constants of
   any such `E` work.
+
+## Few parameters in the parametric Risch equation (2026-12-28, branch `prde-tidy`)
+- `polyPrde` got from the level below one new parameter for every solution `hⱼ`, although the
+  conditions determine almost all of them. The number of parameters roughly doubled with every
+  coefficient, and again with every level.
+- **`prdeTidy`** (`PrdeTidy`) solves the conditions first (`constNullIdx`: `constNull` with the free
+  unknown of each basis vector). A coefficient of the solution is now a form in the old parameters
+  and at most one new one. `prdeTidy_complete`: no solution is lost. Soundness is unchanged, since
+  `polyPrde` checks the whole equation at the end.
+- Measured (interpreter), `y′ = c₁ η + c₂/x` over `ℚ(x)(log x)`: 94 parameters and 465 conditions
+  before, 6 and 22 now. Integrals over `ℚ(x)(log x)(log log x)` that did not finish in 110 s take
+  about 2 s (`Examples/ParElem`, `loglog`).

@@ -23,16 +23,36 @@ variable {α : Type*} (O : COps α)
 /-- `ρ` with `x₀ = −Σ aⱼ xⱼ₊₁` put in, on the remaining variables. -/
 def rowSub (a ρ : List α) : List α := fAdd O ρ.tail (fSmul O (O.neg (ρ.getD 0 O.zero)) a)
 
-/-- A basis of the constant solutions of `rows` in `N` unknowns. -/
-def constNull : ℕ → List (List α) → List (List α)
+/-- A basis of the constant solutions of `rows` in `N` unknowns, each vector with the index of its
+free unknown: its entry there is `1`, and that of every other vector is `0`. -/
+def constNullIdx : ℕ → List (List α) → List (ℕ × List α)
   | 0, _ => []
   | N + 1, rows =>
     match rows.find? (fun ρ ↦ !O.isZero (ρ.getD 0 O.zero)) with
-    | none => (O.one :: List.replicate N O.zero) ::
-        (constNull N (rows.map List.tail)).map (O.zero :: ·)
+    | none => (0, O.one :: List.replicate N O.zero) ::
+        (constNullIdx N (rows.map List.tail)).map fun v ↦ (v.1 + 1, O.zero :: v.2)
     | some r =>
       let a := fSmul O (O.inv (r.getD 0 O.zero)) r.tail
-      (constNull N (rows.map (rowSub O a) ++ [fDeriv O a])).map fun v ↦ O.neg (dotC O N a v) :: v
+      (constNullIdx N (rows.map (rowSub O a) ++ [fDeriv O a])).map
+        fun v ↦ (v.1 + 1, O.neg (dotC O N a v.2) :: v.2)
+
+/-- A basis of the constant solutions of `rows` in `N` unknowns. -/
+def constNull (N : ℕ) (rows : List (List α)) : List (List α) :=
+  (constNullIdx O N rows).map Prod.snd
+
+lemma constNull_zero (rows : List (List α)) : constNull O 0 rows = [] := rfl
+
+lemma constNull_succ (N : ℕ) (rows : List (List α)) :
+    constNull O (N + 1) rows =
+      match rows.find? (fun ρ ↦ !O.isZero (ρ.getD 0 O.zero)) with
+      | none => (O.one :: List.replicate N O.zero) ::
+          (constNull O N (rows.map List.tail)).map (O.zero :: ·)
+      | some r =>
+        let a := fSmul O (O.inv (r.getD 0 O.zero)) r.tail
+        (constNull O N (rows.map (rowSub O a) ++ [fDeriv O a])).map
+          fun v ↦ O.neg (dotC O N a v) :: v := by
+  simp only [constNull, constNullIdx]
+  split <;> simp only [List.map_cons, List.map_map] <;> rfl
 
 section Semantics
 
@@ -127,9 +147,9 @@ theorem constNull_spec (N : ℕ) (rows : List (List α)) :
     NullSpec M N rows (constNull O N rows) := by
   induction N generalizing rows with
   | zero =>
-    refine ⟨by simp [constNull], by simp [constNull], fun x _ _ ↦ ⟨0, by simp, by simp⟩⟩
+    refine ⟨by simp [constNull_zero], by simp [constNull_zero], fun x _ _ ↦ ⟨0, by simp, by simp⟩⟩
   | succ N ih =>
-    simp only [constNull]
+    simp only [constNull_succ]
     split
     · rename_i hfind
       have h0 : ∀ ρ ∈ rows, M.sem (ρ.getD 0 O.zero) = 0 := fun ρ hρ ↦ by
@@ -240,6 +260,49 @@ theorem constNull_spec (N : ℕ) (rows : List (List α)) :
           refine Finset.sum_congr rfl fun l hl ↦ ?_
           rw [getD_map_nil _ _ _ (by simpa using hl), hw, ite_eq_right (Nat.succ_ne_zero _),
             Nat.add_sub_cancel]
+
+/-- The free unknowns are in increasing order and below `N`. -/
+theorem constNullIdx_lt : ∀ (N : ℕ) (rows : List (List α)),
+    ((constNullIdx O N rows).map Prod.fst).Pairwise (· < ·) ∧
+      ∀ v ∈ constNullIdx O N rows, v.1 < N
+  | 0, _ => by simp [constNullIdx]
+  | N + 1, rows => by
+    simp only [constNullIdx]
+    split
+    · obtain ⟨h1, h2⟩ := constNullIdx_lt N (rows.map List.tail)
+      simp only [List.map_cons, List.map_map, List.pairwise_cons, List.pairwise_map,
+        List.mem_cons, List.mem_map, forall_eq_or_imp, forall_exists_index, and_imp,
+        forall_apply_eq_imp_iff₂, Function.comp_apply] at h1 ⊢
+      exact ⟨⟨fun _ _ ↦ Nat.succ_pos _, h1.imp Nat.succ_lt_succ⟩, Nat.succ_pos _,
+        fun v hv ↦ Nat.succ_lt_succ (h2 v hv)⟩
+    · rename_i r _
+      obtain ⟨h1, h2⟩ := constNullIdx_lt N (rows.map (rowSub O (fSmul O (O.inv (r.getD 0 O.zero))
+        r.tail)) ++ [fDeriv O (fSmul O (O.inv (r.getD 0 O.zero)) r.tail)])
+      simp only [List.map_map, List.pairwise_map, List.mem_map, forall_exists_index, and_imp,
+        forall_apply_eq_imp_iff₂, Function.comp_apply] at h1 ⊢
+      exact ⟨h1.imp Nat.succ_lt_succ, fun v hv ↦ Nat.succ_lt_succ (h2 v hv)⟩
+
+/-- A basis vector is `1` at its free unknown and `0` at the others. -/
+theorem constNullIdx_vec : ∀ (N : ℕ) (rows : List (List α)),
+    ∀ v ∈ constNullIdx O N rows, ∀ v' ∈ constNullIdx O N rows,
+      vec M v.2 v'.1 = if v.1 = v'.1 then 1 else 0
+  | 0, _ => by simp [constNullIdx]
+  | N + 1, rows => by
+    simp only [constNullIdx]
+    split
+    · have ih := constNullIdx_vec N (rows.map List.tail)
+      simp only [List.mem_cons, List.mem_map]
+      rintro v (rfl | ⟨v, hv, rfl⟩) v' (rfl | ⟨v', hv', rfl⟩)
+      · simp [vec, M.sem_one]
+      · simp [vec, List.getD_eq_getElem?_getD, List.getElem?_getD_replicate_default_eq, M.sem_zero]
+      · simp [vec, M.sem_zero]
+      · simpa [vec] using ih v hv v' hv'
+    · rename_i r _
+      have ih := constNullIdx_vec N (rows.map (rowSub O (fSmul O (O.inv (r.getD 0 O.zero))
+        r.tail)) ++ [fDeriv O (fSmul O (O.inv (r.getD 0 O.zero)) r.tail)])
+      simp only [List.mem_map]
+      rintro _ ⟨v, hv, rfl⟩ _ ⟨v', hv', rfl⟩
+      simpa [vec] using ih v hv v' hv'
 
 end Semantics
 

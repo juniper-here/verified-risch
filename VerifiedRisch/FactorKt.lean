@@ -709,6 +709,110 @@ lemma candList_props {fac : GPoly α → List (GPoly α)} {r : List (GPoly α)} 
   · rw [hd]; simp
   · rw [hd]; simp
 
+/-- The division test is divisibility. -/
+lemma dvd_test (p g : GPoly (GFrac α)) (hg : GPoly.toPoly N g ≠ 0) :
+    GPoly.isZero Q (GPoly.divMod Q p g).2 = true ↔ GPoly.toPoly N g ∣ GPoly.toPoly N p := by
+  rw [GPoly.isZero_iff N]
+  exact rem_zero_iff N p g hg
+
+include hN in
+/-- With a leading coefficient found, the polynomial is not zero. -/
+lemma ne_zero_of_splitLead (p : GPoly (GFrac α)) {r : List (GPoly α)} {l : GPoly α}
+    (hs : splitLead O (comDen O (p.map (normFrac O))).2 = some (r, l)) : GPoly.toPoly N p ≠ 0 := by
+  obtain ⟨hD, hcl⟩ := comDen_toPoly M N hN p
+  obtain ⟨hl, hsp⟩ := splitLead_some M hs
+  intro h0
+  rw [h0, mul_zero] at hcl
+  have h1 : toPP M (comDen O (p.map (normFrac O))).2 = 0 :=
+    Polynomial.map_injective _ (IsFractionRing.injective _ _) (by rw [hcl, Polynomial.map_zero])
+  rw [hsp] at h1
+  have := congrArg (fun q : K[X][X] ↦ q.coeff r.length) h1
+  simp only [coeff_toPP, coeff_zero] at this
+  rw [List.getD_append_right _ _ _ _ (le_refl _)] at this
+  simp at this
+  exact hl this
+
+include hN in
+/-- **`facKtG` is a factorization procedure over `K(t)`.** -/
+theorem facKtG_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) :
+    FacCl N (facKtG O Q fac) := by
+  classical
+  have key : ∀ p : GPoly (GFrac α), ∀ g ∈ facKtG O Q fac p, ∃ r l,
+      splitLead O (comDen O (p.map (normFrac O))).2 = some (r, l) ∧ g ∈ candList O fac r l ∧
+      GPoly.toPoly N g ∣ GPoly.toPoly N p ∧
+      ∀ h ∈ candList O fac r l, GPoly.toPoly N h ∣ GPoly.toPoly N p →
+        ¬ (h.length < g.length ∧ GPoly.toPoly N h ∣ GPoly.toPoly N g) := by
+    intro p g hg
+    unfold facKtG at hg
+    split at hg
+    · simp at hg
+    · rename_i r l hs
+      obtain ⟨hgc', hall⟩ := List.mem_filter.1 hg
+      obtain ⟨hgc, hgt⟩ := List.mem_filter.1 hgc'
+      have hgm := (candList_props M N hN hgc).1
+      refine ⟨r, l, hs, hgc, (dvd_test N p g hgm.ne_zero).1 hgt, fun h hh hhp ⟨hlt, hdv⟩ ↦ ?_⟩
+      have hhm := (candList_props M N hN hh).1
+      have := List.all_eq_true.1 hall h (List.mem_filter.2 ⟨hh,
+        (dvd_test N p h hhm.ne_zero).2 hhp⟩)
+      have ht : GPoly.isZero Q (GPoly.divMod Q g h).2 = true := (dvd_test N g h hhm.ne_zero).2 hdv
+      simp [hlt, ht] at this
+  refine ⟨fun p q hq ↦ ?_, fun p q hq ↦ ?_, fun p q hq ↦ ?_, fun p hp g hgm hgi hgd ↦ ?_⟩
+  · obtain ⟨r, l, hs, hqc, -⟩ := key p q hq
+    exact (candList_props M N hN hqc).1
+  · obtain ⟨r, l, hs, hqc, hqp, hmin⟩ := key p q hq
+    obtain ⟨hqm, hqlen, hq1⟩ := candList_props M N hN hqc
+    have hp0 := ne_zero_of_splitLead M N hN p hs
+    rw [hqm.irreducible_iff_natDegree]
+    refine ⟨fun h1 ↦ by rw [h1] at hq1; simp at hq1, fun f g hf hg hfg ↦ ?_⟩
+    by_contra hcon
+    push_neg at hcon
+    obtain ⟨hf0, hg0⟩ := hcon
+    have hdeg := hf.natDegree_mul hg
+    rw [hfg] at hdeg
+    have hfd : f ∣ GPoly.toPoly N p := (Dvd.intro _ hfg).trans hqp
+    obtain ⟨h, hhc, hheq⟩ := cand_mem M hfac N hN p hs hp0 f hf hfd (by omega)
+    obtain ⟨hhm, hhlen, -⟩ := candList_props M N hN hhc
+    refine hmin h hhc (hheq ▸ hfd) ⟨?_, hheq ▸ Dvd.intro _ hfg⟩
+    rw [hhlen, hqlen, hheq]
+    omega
+  · obtain ⟨r, l, hs, hqc, hqp, -⟩ := key p q hq
+    exact hqp
+  · rcases hs : splitLead O (comDen O (p.map (normFrac O))).2 with _ | ⟨r, l⟩
+    · exfalso
+      obtain ⟨hD, hcl⟩ := comDen_toPoly M N hN p
+      have h1 := splitLead_none M hs
+      rw [h1, Polynomial.map_zero] at hcl
+      have hd : algebraMap K[X] (RatFunc K) (tp (comDen O (p.map (normFrac O))).1) ≠ 0 :=
+        RatFunc.algebraMap_ne_zero hD
+      exact hp ((mul_eq_zero.1 hcl.symm).resolve_left (by simpa using hd))
+    · have hg1 : 1 ≤ g.natDegree := by
+        by_contra h0
+        exact hgi.not_isUnit (by rw [eq_one_of_monic_natDegree_zero hgm (by omega)]; exact isUnit_one)
+      obtain ⟨c, hcc, hceq⟩ := cand_mem M hfac N hN p hs hp g hgm hgd hg1
+      obtain ⟨hcm, hclen, hc1⟩ := candList_props M N hN hcc
+      refine ⟨c, ?_, hceq⟩
+      unfold facKtG
+      rw [hs]
+      simp only
+      refine List.mem_filter.2 ⟨List.mem_filter.2 ⟨hcc, (dvd_test N p c hcm.ne_zero).2 (hceq ▸ hgd)⟩, ?_⟩
+      refine List.all_eq_true.2 fun h hh ↦ ?_
+      obtain ⟨hhc, hht⟩ := List.mem_filter.1 hh
+      obtain ⟨hhm, hhlen, hh1⟩ := candList_props M N hN hhc
+      by_contra hbad
+      have hb : h.length < c.length ∧ GPoly.isZero Q (GPoly.divMod Q c h).2 = true := by
+        simpa using hbad
+      have hdv : GPoly.toPoly N h ∣ g := hceq ▸ (dvd_test N c h hhm.ne_zero).1 hb.2
+      obtain ⟨k, hk⟩ := hdv
+      rcases hgi.isUnit_or_isUnit hk with hu | hu
+      · exact absurd (natDegree_eq_zero_of_isUnit hu) (by omega)
+      · have := natDegree_eq_zero_of_isUnit hu
+        have hkz : k ≠ 0 := fun h0 ↦ hgm.ne_zero (by rw [hk, h0, mul_zero])
+        have hgd : g.natDegree = (GPoly.toPoly N h).natDegree := by
+          rw [hk, natDegree_mul hhm.ne_zero hkz, this, add_zero]
+        have hcd : (GPoly.toPoly N c).natDegree = g.natDegree := by rw [hceq]
+        have := hb.1
+        omega
+
 end Final
 
 end KSpec

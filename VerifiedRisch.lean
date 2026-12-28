@@ -532,3 +532,9 @@ import VerifiedRisch.R2RdeTSound
 import VerifiedRisch.R2HermL
 import VerifiedRisch.R2DerivSolve
 import VerifiedRisch.R2IntL
+import VerifiedRisch.ParSpan
+import VerifiedRisch.ParHermite
+import VerifiedRisch.ParProj
+import VerifiedRisch.ParExp
+import VerifiedRisch.ParPrim
+import VerifiedRisch.ParLevel

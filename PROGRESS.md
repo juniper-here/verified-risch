@@ -729,3 +729,24 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   milestone theorem's class with algebraic tops. Residues outside `K` make the `cᵢ` algebraic, so
   `derivSolve` will then run over a base change `K(c̄)` of the tower.
 
+
+## Parametric elementary integration (2026-12-28, branch `param-elem`)
+- **`ParLevel`** (`ParLevel`): a tower `Level` with `pe`, a basis of all constants `c` for which
+  `Σ cⱼ fⱼ` has an elementary integral (`pe_spec`). Base `C(x)` for any constant field `C` with a
+  `RischField` (`ParLevel.ofConst`; `base`, `baseNf`), steps `ext` and `ext?` as for `Level`.
+- **`ParLevel.elemMod f ωs`**: constants `d` and an antiderivative of `f − Σ dⱼ ωⱼ`
+  (`elemMod_some`), or `none`, exactly when no constants of the field work (`elemMod_eq_none`).
+- Method. Everything step 1.5 produces is linear in the integrand once the denominator is common:
+  - `ParSpan`: spanning lists for conditions on constants; conditions are added one at a time.
+  - `ParHermite`: Hermite reduction leaves one squarefree `s` for all `fⱼ`, and the residue test of
+    `Σ cⱼ fⱼ` is a linear system in `c` (`par_shape`, `resRows_iff`).
+  - `ParExp`, `ParPrim`: the coefficients of the polynomial part give one parametric Risch equation
+    each. What is left lies in `K`: `expProj_spec`, `primProj_spec` are the one-step projections
+    from `K(t)` to `K`. The primitive one holds for every primitive `t` without new constants.
+  - `ParProj`: a projection and the answer over `K` give the answer over `K(t)`.
+- Two lemmas are now shared with the integrator: `prim_logPart_elem` (`PrimDecide`) and
+  `expSplit_sem` (`ExpShape`).
+- `Examples/ParElem`: `∫ (eˣ/x² − d eˣ/x)` gives `d = 1`; `∫ (eˣ/x − d eˣ/(x + 1))` is not elementary
+  for any `d`; over `ℚ(√2)`, with `t = e^(√2 x)`, `∫ (t/x² − d t/x)` gives `d = √2`.
+- Limits: no curve at the bottom of the tower; the constants `d` are those of the tower's field. At
+  a second logarithm level the interpreter is slow, and so is the plain integrator (`prdeKt`).

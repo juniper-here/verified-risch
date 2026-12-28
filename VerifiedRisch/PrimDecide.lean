@@ -101,6 +101,24 @@ theorem normalPart_shape (w A D : GPoly α) (θ : GFrac α) {g : GFrac α}
   refine ⟨_, _, _, hsq, hdeg, hbez, ?_, hf⟩
   rw [hr, ← GPoly.residueCheck_iff M w b₀ s hsq.ne_zero]; exact ht
 
+/-- A log part with constant residues is elementary (`t′ = η`). -/
+theorem prim_logPart_elem [CharZero K] (η : K) (s b r : K[X]) (hsq : Squarefree s)
+    (hdeg : b.degree < s.degree)
+    (hbez : s ∣ r * implicitDeriv (C η) s - b) (hT : s ∣ residueTest r s) :
+    letI := ratFuncOfDeriv (C η)
+    HasElementaryIntegralIn (algebraMap K[X] (RatFunc K) b / algebraMap K[X] (RatFunc K) s) := by
+  let _ := ratFuncOfDeriv (C η)
+  have _ := differentialAlgebra_ratFuncOfDeriv (C η)
+  have haev : ∀ P : K[X], aeval (RatFunc.X : RatFunc K) P = algebraMap K[X] (RatFunc K) P :=
+    fun P ↦ by rw [← RatFunc.algebraMap_X, aeval_algebraMap_apply, aeval_X_left_apply]
+  have := hasElementaryIntegralIn_of_residueTest (RatFunc.X : RatFunc K) η 0
+    (by rw [ratFuncOfDeriv_X, map_zero, zero_mul, add_zero, RatFunc.algebraMap_C,
+      RatFunc.algebraMap_eq_C]) 1 one_ne_zero (by rw [logDeriv_one, map_zero]) s b r
+    (PerfectField.separable_iff_squarefree.2 hsq)
+    (by rw [haev]; exact RatFunc.algebraMap_ne_zero hsq.ne_zero) hdeg
+    (by simpa [implicitDeriv] using hbez) hT
+  rwa [haev, haev] at this
+
 /-- **After step 1.5, only the polynomial part matters** (`t′ = η`). -/
 theorem prim_elem_iff_poly [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η : K)
     (hw : GPoly.toPoly M w = C η) {g : GFrac α} {logs : List (LogTerm (GFrac α))} {q : GPoly α}
@@ -116,17 +134,7 @@ theorem prim_elem_iff_poly [CharZero K] (w A D : GPoly α) (θ : GFrac α) (η :
   intro hbez hf
   let _ := ratFuncOfDeriv (C η)
   have _ := differentialAlgebra_ratFuncOfDeriv (C η)
-  have hlog : HasElementaryIntegralIn
-      (algebraMap K[X] (RatFunc K) b₀ / algebraMap K[X] (RatFunc K) s) := by
-    have haev : ∀ P : K[X], aeval (RatFunc.X : RatFunc K) P = algebraMap K[X] (RatFunc K) P :=
-      fun P ↦ by rw [← RatFunc.algebraMap_X, aeval_algebraMap_apply, aeval_X_left_apply]
-    have := hasElementaryIntegralIn_of_residueTest (RatFunc.X : RatFunc K) η 0
-      (by rw [ratFuncOfDeriv_X, map_zero, zero_mul, add_zero, RatFunc.algebraMap_C,
-        RatFunc.algebraMap_eq_C]) 1 one_ne_zero (by rw [logDeriv_one, map_zero]) s b₀ r
-      (PerfectField.separable_iff_squarefree.2 hsq)
-      (by rw [haev]; exact RatFunc.algebraMap_ne_zero hsq.ne_zero) hdeg
-      (by simpa [implicitDeriv] using hbez) hT
-    rwa [haev, haev] at this
+  have hlog := prim_logPart_elem η s b₀ r hsq hdeg hbez hT
   rw [hf]
   constructor
   · intro hf'

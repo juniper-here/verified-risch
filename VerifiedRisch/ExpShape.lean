@@ -80,6 +80,26 @@ end HoldsAdd
 
 variable {α : Type*} {O : COps α} {K : Type u} [Field K] [Differential K] (M : CField α K O)
 
+/-- Splitting off the power of `t` from a denominator. -/
+lemma expSplit_sem (A D : GPoly α) (hD : GPoly.toPoly M D ≠ 0) :
+    GFrac.sem M (A, D) = GFrac.sem M ((GPoly.expSplit O A D).1, (GPoly.splitX O D).2) +
+      algebraMap K[X] (RatFunc K) (GPoly.toPoly M (GPoly.expSplit O A D).2.1) /
+        RatFunc.X ^ (GPoly.splitX O D).1 := by
+  obtain ⟨hA, hDk, -⟩ := GPoly.expSplit_spec M A D hD
+  change _ = GFrac.sem M ((GPoly.expSplit O A D).1, (GPoly.expSplit O A D).2.2.2) +
+    algebraMap K[X] (RatFunc K) (GPoly.toPoly M (GPoly.expSplit O A D).2.1) /
+      RatFunc.X ^ (GPoly.expSplit O A D).2.2.1
+  generalize GPoly.expSplit O A D = sp at hA hDk ⊢
+  have hd₁ : GPoly.toPoly M sp.2.2.2 ≠ 0 := fun h0 ↦ hD (by rw [hDk, h0, mul_zero])
+  simp only [GFrac.sem]
+  rw [← hA, hDk]
+  simp only [map_add, map_mul, map_pow, RatFunc.algebraMap_X]
+  have hd' := RatFunc.algebraMap_ne_zero hd₁
+  have hx : (RatFunc.X : RatFunc K) ^ sp.2.2.1 ≠ 0 := pow_ne_zero _ RatFunc.X_ne_zero
+  generalize algebraMap K[X] (RatFunc K) (GPoly.toPoly M sp.2.2.2) = d at hd' ⊢
+  generalize (RatFunc.X : RatFunc K) ^ sp.2.2.1 = x at hx ⊢
+  field_simp
+
 /-- **The shape left by `expNormalPart`.** -/
 theorem expNormalPart_shape (w A D : GPoly α) (θ : GFrac α) (hD : GPoly.toPoly M D ≠ 0)
     {g : GFrac α} {logs : List (LogTerm (GFrac α))} {q v : GPoly α} {k : ℕ}
@@ -116,15 +136,8 @@ theorem expNormalPart_shape (w A D : GPoly α) (θ : GFrac α) (hD : GPoly.toPol
     rw [← hsp] at hA hDk
     have hd₁ : GPoly.toPoly M sp.2.2.2 ≠ 0 := fun h0 ↦ hD (by rw [hDk, h0, mul_zero])
     have h1 : GFrac.sem M (A, D) = GFrac.sem M (sp.1, sp.2.2.2) +
-        algebraMap K[X] (RatFunc K) (GPoly.toPoly M sp.2.1) / RatFunc.X ^ sp.2.2.1 := by
-      simp only [GFrac.sem]
-      rw [← hA, hDk]
-      simp only [map_add, map_mul, map_pow, RatFunc.algebraMap_X]
-      have hd' := RatFunc.algebraMap_ne_zero hd₁
-      have hx : (RatFunc.X : RatFunc K) ^ sp.2.2.1 ≠ 0 := pow_ne_zero _ RatFunc.X_ne_zero
-      generalize algebraMap K[X] (RatFunc K) (GPoly.toPoly M sp.2.2.2) = d at hd' ⊢
-      generalize (RatFunc.X : RatFunc K) ^ sp.2.2.1 = x at hx ⊢
-      field_simp
+        algebraMap K[X] (RatFunc K) (GPoly.toPoly M sp.2.1) / RatFunc.X ^ sp.2.2.1 :=
+      expSplit_sem M A D hD
     rw [h1, hf]
     simp only [map_add, map_mul, map_pow, RatFunc.algebraMap_X]
     have hx : (RatFunc.X : RatFunc K) ^ sp.2.2.1 ≠ 0 := pow_ne_zero _ RatFunc.X_ne_zero

@@ -39,6 +39,16 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 - `.github/workflows/audit-rtb.yml` rebuilds RischTragerBronstein at a pinned commit and audits
   its headline theorems (manual trigger).
 
+## Parametric elementary integration
+
+For a tower of exponentials and logarithms over `C(x)`, `C` being ℚ or a number field, and
+elements `f₀, …, f_{m-1}` of its top field, `ParLevel.pe` returns a basis of all constants `c`
+for which `∫ Σ cⱼ fⱼ` is elementary (`ParLevel.pe_spec`). From it, `ParLevel.elemMod` finds
+constants `d` that make `f − Σ dⱼ ωⱼ` elementary for given `ωⱼ`, with an antiderivative, or shows
+that there are none (`ParLevel.elemMod_some`, `ParLevel.elemMod_eq_none`). It is total. Every
+other field of constants with a `RischField` instance works too (`ParLevel.ofConst`). Not covered:
+towers over an algebraic curve.
+
 ## Milestone 2: where it stands
 
 Milestone 2 is an algebraic curve over an exp or log level, like `√(eˣ + 1)` or

@@ -1,6 +1,7 @@
 import VerifiedRisch.R2ElTr
 import VerifiedRisch.R2HermL
 import VerifiedRisch.R2LogHaltCover
+import VerifiedRisch.CodeEval
 
 /-!
 # Integration on a curve over an exponential or logarithmic level
@@ -97,6 +98,21 @@ noncomputable def ntr (F : Type*) {L : Type*} [Field F] [Field L] [Algebra F L] 
 omit [Differential F] [Differential L] [CharZero F] [DifferentialAlgebra F L]
   [FiniteDimensional F L] in
 lemma traceless_eq (x : L) : traceless F x = x - algebraMap F L (ntr F x) := rfl
+
+omit [Differential F] [Differential L] [CharZero F] [DifferentialAlgebra F L]
+  [FiniteDimensional F L] in
+lemma ntr_mul (a : F) (x : L) : ntr F (algebraMap F L a * x) = a * ntr F x := by
+  rw [ntr, ntr, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_left_comm]
+
+omit [Differential F] [Differential L] [CharZero F] [DifferentialAlgebra F L]
+  [FiniteDimensional F L] in
+lemma ntr_neg (x : L) : ntr F (-x) = -ntr F x := by rw [ntr, ntr, map_neg, mul_neg]
+
+omit [Differential F] [Differential L] [CharZero F] [DifferentialAlgebra F L]
+  [FiniteDimensional F L] in
+lemma ntr_sum {ι : Type*} (s : Finset ι) (x : ι → L) :
+    ntr F (∑ i ∈ s, x i) = ∑ i ∈ s, ntr F (x i) := by
+  simp only [ntr, map_sum, Finset.mul_sum]
 
 lemma hasElementaryIntegral_ntr {x : L} (h : HasElementaryIntegral x) :
     HasElementaryIntegral (ntr F x) :=
@@ -199,13 +215,10 @@ def poleDen (O : COps α) (exp : Bool) (f : El α) : GPoly α :=
 def elLd (O : COps α) (n : ℕ) (fs : Row α) (w : GPoly α) (u : El α) : El α :=
   elMul O n fs (elDeriv O n fs w (thetaD O n fs w) u) (elInv O n fs u)
 
-/-- `Σ xᵢ`, over a field code. -/
-def sumC {β : Type*} (O : COps β) (xs : List β) : β := xs.foldr O.add O.zero
-
 /-- What is left for the level below: `Tr(f)/n − Σ cᵢ Tr(vᵢ)/n`. -/
 def restC (n : ℕ) (fs : Row α) (P : RischOps α) (Q : COps (GFrac α)) (f : El α) (vs : List (El α))
     (cs : List α) : GFrac α :=
-  Q.add (elTr P.O n fs f) (Q.neg (sumC Q ((List.range vs.length).map fun i ↦
+  Q.add (elTr P.O n fs f) (Q.neg (CodeEval.sumC Q ((List.range vs.length).map fun i ↦
     Q.mul ([cs.getD i P.O.zero], [P.O.one]) (elTr P.O n fs (vs.getD i ([], []))))))
 
 /-- The log terms of an answer: those of the level below, and `Σ cᵢ log uᵢ`. -/
@@ -231,12 +244,6 @@ def decideL (n : ℕ) (fs : Row α) (P : RischOps α)
 end Code
 
 /-! ### The specification -/
-
-lemma sem_sumC {β F : Type*} [Field F] [Differential F] {O : COps β} (M : CField β F O)
-    (xs : List β) : M.sem (sumC O xs) = (xs.map M.sem).sum := by
-  induction xs with
-  | nil => simp [sumC, M.sem_zero]
-  | cons a xs ih => rw [sumC, List.foldr_cons, M.sem_add, ← sumC, ih]; simp
 
 /-- `elLd` is the logarithmic derivative. -/
 lemma elLd_spec {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α}
@@ -264,6 +271,29 @@ section Values
 variable {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} (M : CField α K O)
   {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [Differential L]
   [Algebra (RatFunc K) L] [IsScalarTower K[X] (RatFunc K) L] {θ : L} {k : ℕ} {fs : Row α}
+
+omit [Algebra (RatFunc K) L] [IsScalarTower K[X] (RatFunc K) L] in
+/-- An element is integral away from every multiple of its denominator. -/
+lemma awayInt_esem (S : Setup M θ k fs) {f : El α} (hf : ElOk M k f) {e : K[X]}
+    (hfe : GPoly.toPoly M f.1 ∣ e) : AwayInt (algebraMap K[X] L) e (esem M θ k f) := by
+  classical
+  have : NzUnit K L := nzUnit_field
+  have : CharZero L :=
+    charZero_of_injective_algebraMap (FaithfulSMul.algebraMap_injective K[X] L)
+  obtain ⟨q, hq⟩ := hfe
+  have hf0 : algebraMap K[X] L (GPoly.toPoly M f.1) ≠ 0 :=
+    (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).2 hf.1
+  refine ⟨1, ?_⟩
+  have h1 : algebraMap K[X] L e ^ 1 * esem M θ k f =
+      algebraMap K[X] L q * ev M θ (k + 1) f.2 := by
+    rw [esem_eq_div, hq, map_mul]; field_simp
+  rw [h1]
+  have : NoZeroSMulDivisors K[X] L := NzUnit.noZeroSMulDivisors (K := K)
+  let _ := algKL K L
+  have := towerKL (K := K) (L := L)
+  have hθi : IsIntegral K[X] θ := S.isIntegral_theta fs
+  exact (isIntegral_algebraMap (R := K[X])).mul
+    (IsIntegral.sum _ fun j _ ↦ (isIntegral_algebraMap (R := K[X])).mul (hθi.pow j))
 
 /-- The logarithmic derivatives of the `uᵢ`, and these without their traces. -/
 lemma logs_spec (S : Setup M θ k fs)
@@ -307,7 +337,7 @@ lemma restC_spec (S : Setup M θ k fs)
   let _ := ratFuncOfDeriv (GPoly.toPoly M w)
   let N := CField.nmonomial M w
   change N.sem _ = _
-  rw [restC, N.sem_add, N.sem_neg, sem_sumC, List.map_map, ← sub_eq_add_neg]
+  rw [restC, N.sem_add, N.sem_neg, CodeEval.sem_sumC, List.map_map, ← sub_eq_add_neg]
   congr 1
   · exact elTr_spec M S hsp f hf
   · have h1 : ∀ i ∈ Finset.range vs.length, (N.sem ∘ fun i ↦ (P.O.nmonomial w).mul
@@ -430,20 +460,7 @@ theorem decideL_spec (exp : Bool) (u : T.α) (hu : exp = false → T.R.M.sem u �
       ∃ c : T.K, a = algebraMap T.K[X] (RatFunc T.K) (C c) := fun a ha ↦ by
     obtain ⟨c, rfl⟩ := hconst a ha
     exact ⟨c, (RatFunc.algebraMap_C c).symm⟩
-  have haway : AwayInt (algebraMap T.K[X] L) (tp e) (esem T.R.M θ k f) := by
-    obtain ⟨q, hq⟩ := hef
-    have hf0 : algebraMap T.K[X] L (tp f.1) ≠ 0 :=
-      (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective T.K[X] L)).2 hf.1
-    refine ⟨1, ?_⟩
-    have h1 : algebraMap T.K[X] L (tp e) ^ 1 * esem T.R.M θ k f =
-        algebraMap T.K[X] L q * ev T.R.M θ (k + 1) f.2 := by
-      rw [esem_eq_div, hq, map_mul]; field_simp
-    rw [h1]
-    have : CharZero L := charZero_of_injective_algebraMap (algebraMap (RatFunc T.K) L).injective
-    have := NzUnit.noZeroSMulDivisors (K := T.K) (L := L)
-    have hθi : IsIntegral T.K[X] θ := S.isIntegral_theta fs
-    exact (isIntegral_algebraMap (R := T.K[X])).mul
-      (IsIntegral.sum _ fun j _ ↦ (isIntegral_algebraMap (R := T.K[X])).mul (hθi.pow j))
+  have haway := awayInt_esem T.R.M S hf hef
   have hFL : ∀ c : T.K, algebraMap (RatFunc T.K) L (algebraMap T.K[X] (RatFunc T.K) (C c)) =
       algebraMap T.K[X] L (C c) := fun c ↦ (IsScalarTower.algebraMap_apply _ _ _ _).symm
   set vs := us.map (elLd T.P.O (k + 1) fs (ktW T.P.O exp η)) with hvs

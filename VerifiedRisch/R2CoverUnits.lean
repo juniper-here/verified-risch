@@ -52,37 +52,6 @@ theorem exists_galois_const_closure (E : Type) [Field E] [Differential E] [Algeb
 
 end Closure
 
-section AwayLemmas
-
-variable {R S A : Type*} [CommRing R] [CommRing S] [CommRing A]
-
-lemma awayInt_map (f : R →+* S) (g : S →+* A) (e : R) {x : S} (h : AwayInt f e x) :
-    AwayInt (g.comp f) e (g x) := by
-  obtain ⟨N, hN⟩ := h
-  exact ⟨N, by simpa using hN.map g⟩
-
-lemma awayInt_of_map (f : R →+* S) (g : S →+* A) (hg : Function.Injective g) (e : R) {x : S}
-    (h : AwayInt (g.comp f) e (g x)) : AwayInt f e x := by
-  obtain ⟨N, hN⟩ := h
-  exact ⟨N, .of_map hg (by simpa using hN)⟩
-
-lemma awayInt_mul (φ : R →+* A) (e : R) {x y : A} (hx : AwayInt φ e x) (hy : AwayInt φ e y) :
-    AwayInt φ e (x * y) := by
-  obtain ⟨N, hN⟩ := hx
-  obtain ⟨M, hM⟩ := hy
-  refine ⟨N + M, ?_⟩
-  have : φ e ^ (N + M) * (x * y) = (φ e ^ N * x) * (φ e ^ M * y) := by ring
-  rw [this]
-  exact RingHom.IsIntegralElem.mul _ hN hM
-
-lemma awayInt_one (φ : R →+* A) (e : R) : AwayInt φ e 1 := ⟨0, by simpa using φ.isIntegralElem_one⟩
-
-lemma awayInt_prod (φ : R →+* A) (e : R) {ι : Type*} (s : Finset ι) (x : ι → A)
-    (h : ∀ i ∈ s, AwayInt φ e (x i)) : AwayInt φ e (∏ i ∈ s, x i) :=
-  Finset.prod_induction x (AwayInt φ e) (fun _ _ ↦ awayInt_mul φ e) (awayInt_one φ e) h
-
-end AwayLemmas
-
 section Line
 
 variable {K E : Type} [Field K] [Field E] [Algebra K E]

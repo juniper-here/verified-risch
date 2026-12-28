@@ -236,6 +236,10 @@ lemma traceless_add (x y : L) : traceless F (x + y) = traceless F x + traceless 
   simp only [traceless, map_add, mul_add]; ring
 
 omit [Differential F] [Differential L] [DifferentialAlgebra F L] in
+lemma traceless_neg (x : L) : traceless F (-x) = -traceless F x := by
+  simp only [traceless, map_neg, mul_neg]; ring
+
+omit [Differential F] [Differential L] [DifferentialAlgebra F L] in
 lemma traceless_mul (a : F) (x : L) :
     traceless F (algebraMap F L a * x) = algebraMap F L a * traceless F x := by
   rw [traceless, traceless, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_left_comm, map_mul,

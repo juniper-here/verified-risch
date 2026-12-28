@@ -558,3 +558,5 @@ import VerifiedRisch.NewAlg
 import VerifiedRisch.LevelMap
 import VerifiedRisch.TowerMap
 import VerifiedRisch.BaseMap
+import VerifiedRisch.R2DerivSpan
+import VerifiedRisch.R2CurvePe

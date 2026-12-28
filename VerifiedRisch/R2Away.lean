@@ -33,6 +33,52 @@ def AwayInt {R A : Type*} [CommRing R] [CommRing A] (φ : R →+* A) (e : R) (x 
 def AwayUnit {R A : Type*} [CommRing R] [Field A] (φ : R →+* A) (e : R) (u : A) : Prop :=
   u ≠ 0 ∧ AwayInt φ e u ∧ AwayInt φ e u⁻¹
 
+section Closure
+
+variable {R S A : Type*} [CommRing R] [CommRing S] [CommRing A]
+
+lemma awayInt_map (f : R →+* S) (g : S →+* A) (e : R) {x : S} (h : AwayInt f e x) :
+    AwayInt (g.comp f) e (g x) := by
+  obtain ⟨N, hN⟩ := h
+  exact ⟨N, by simpa using hN.map g⟩
+
+lemma awayInt_of_map (f : R →+* S) (g : S →+* A) (hg : Function.Injective g) (e : R) {x : S}
+    (h : AwayInt (g.comp f) e (g x)) : AwayInt f e x := by
+  obtain ⟨N, hN⟩ := h
+  exact ⟨N, .of_map hg (by simpa using hN)⟩
+
+variable (φ : R →+* A) (e : R)
+
+lemma awayInt_base (c : R) : AwayInt φ e (φ c) := ⟨0, by simpa using φ.isIntegralElem_map⟩
+
+lemma awayInt_mul {x y : A} (hx : AwayInt φ e x) (hy : AwayInt φ e y) : AwayInt φ e (x * y) := by
+  obtain ⟨N, hN⟩ := hx
+  obtain ⟨M, hM⟩ := hy
+  refine ⟨N + M, ?_⟩
+  rw [show φ e ^ (N + M) * (x * y) = (φ e ^ N * x) * (φ e ^ M * y) by ring]
+  exact RingHom.IsIntegralElem.mul _ hN hM
+
+lemma awayInt_add {x y : A} (hx : AwayInt φ e x) (hy : AwayInt φ e y) : AwayInt φ e (x + y) := by
+  obtain ⟨N, hN⟩ := hx
+  obtain ⟨M, hM⟩ := hy
+  have hp : ∀ M, φ.IsIntegralElem (φ e ^ M) := fun M ↦ by
+    rw [← map_pow]; exact φ.isIntegralElem_map
+  refine ⟨N + M, ?_⟩
+  rw [show φ e ^ (N + M) * (x + y) = φ e ^ M * (φ e ^ N * x) + φ e ^ N * (φ e ^ M * y) by ring]
+  exact .add φ (.mul φ (hp M) hN) (.mul φ (hp N) hM)
+
+lemma awayInt_prod {ι : Type*} (s : Finset ι) (x : ι → A) (h : ∀ i ∈ s, AwayInt φ e (x i)) :
+    AwayInt φ e (∏ i ∈ s, x i) :=
+  Finset.prod_induction x (AwayInt φ e) (fun _ _ ↦ awayInt_mul φ e)
+    (by simpa using awayInt_base φ e 1) h
+
+lemma awayInt_sum {ι : Type*} (s : Finset ι) (x : ι → A) (h : ∀ i ∈ s, AwayInt φ e (x i)) :
+    AwayInt φ e (∑ i ∈ s, x i) :=
+  Finset.sum_induction x (AwayInt φ e) (fun _ _ ↦ awayInt_add φ e)
+    (by simpa using awayInt_base φ e 0) h
+
+end Closure
+
 private lemma mul_lt_one_of_le_of_lt' {a b : ℤᵐ⁰} (ha : a ≤ 1) (hb : b < 1) : a * b < 1 :=
   mul_comm b a ▸ mul_lt_one_of_lt_of_le hb ha
 

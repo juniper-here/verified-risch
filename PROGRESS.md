@@ -844,7 +844,7 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   conjugate units differ by constants. `logCover_ratFunc_X`: on the line, `t` covers.
 - Left: the `us` themselves, from the integer relations between the points over `e` and infinity.
 
-## Exp and log above roots, given the logarithms (branch `above-roots`)
+## Exp and log above roots, given the logarithms (2026-12-28, branch `above-roots`)
 - **`RootLevel`** (`ExtTower`): a level of a tower that carries procedures for all finite extensions `K[y]/(F)` of its field
   (`ExtOps`, specification `ExtSpec`): factoring, the parametric Risch equation, integration, the logarithmic derivative test.
   The base is a field of constants (`ExtSpec.const`). The steps are a root (`ExtSpec.alg`), `x` over constants (`ExtSpec.x`),

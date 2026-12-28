@@ -621,3 +621,5 @@ import VerifiedRisch.ConstLog
 import VerifiedRisch.ConstExpr
 import VerifiedRisch.RelationGuess
 import VerifiedRisch.ExtBase
+import VerifiedRisch.ExtStep
+import VerifiedRisch.ExtTower

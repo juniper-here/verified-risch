@@ -46,7 +46,7 @@ def closExt (P : RischOps α) (exp : Bool) (η : α) (Fc : GPoly (GFrac α)) : G
 /-- `K(t)[Z]/(F)` over `K₂(t)`: the polynomial. -/
 def stepPoly (P : RischOps α) (X : ExtOps α) (exp : Bool) (η : α) (D : StepData α) (Fc : GPoly (GFrac α)) : GPoly (GFrac (GPoly α)) :=
   let G := (closExt P exp η Fc).1
-  upPoly P.O (ktW P.O exp η) (ktW (P.O.algExt G) exp (D.eta G)) G (closExt P exp η Fc).2 (facKt (P.O.algExt G) (X.alg P.O G).fac) Fc
+  upPoly P.O (ktW P.O exp η) (closExt P exp η Fc).2 (facKt (P.O.algExt G) (X.alg P.O G).fac) Fc
 
 /-- The procedures over the finite extensions of `K(t)`. -/
 def ExtOps.step (P : RischOps α) (X : ExtOps α) (exp : Bool) (η : α) (D : StepData α) : ExtOps (GFrac α) where
@@ -186,7 +186,8 @@ lemma step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     (hS.cov (stepPoly P X exp η D Fc) k hk hcl) hcl (upCode f)
   have hd : ∀ z, (algM (R.M.nmonomial (ktW P.O exp η)) Fc).sem (downCode P.O (ktW P.O exp η) (closExt P exp η Fc).2 Fc z) =
       e.symm ((algM _ (stepPoly P X exp η D Fc)).sem z) := fun z ↦ by rw [← hdown z, e.symm_apply_apply]
-  have h' := h.transport e.symm (deriv_symm e he) hd (GPoly.toPoly_map_code _ _ _ hd)
+  have h' := h.transport (tp' := GPoly.toPoly (algM (R.M.nmonomial (ktW P.O exp η)) Fc)) e.symm (deriv_symm e he) hd
+    (toPoly_map_hom _ _ (RingHomClass.toRingHom e.symm) hd)
   have hu := hup f
   erw [hu, e.symm_apply_apply] at h'
   exact h'

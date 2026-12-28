@@ -116,7 +116,7 @@ theorem decideL_constExt (T T₁ : XLevel) (σ : LevelMap T.toLevel T₁.toLevel
       (implicitDeriv (GPoly.toPoly T₁.R.M (ktW T₁.P.O exp (ktEta T₁.P.O exp u))) p))
     (hcl : ∀ x : L₁, IsIntegral T₁.K x → ∃ c : T₁.K, x = algebraMap T₁.K[X] L₁ (C c))
     (f : El T.α) (hf : ElOk T.R.M k f) {us : List (El T₁.α)}
-    (hcover : Covers T₁ (j θ) k (poleDen T₁.P.O exp (elMap σ.code f)) us) :
+    (hcover : Covers T₁.R.M (j θ) k (poleDen T₁.P.O exp (elMap σ.code f)) us) :
     match decideL (k + 1) (fs.map (List.map σ.code)) T₁.P (T₁.orc exp (ktEta T₁.P.O exp u)) exp u us
       (elMap σ.code f) with
     | .elem g logs => Holds (j (esem T.R.M θ k f)) (esem T₁.R.M (j θ) k g)

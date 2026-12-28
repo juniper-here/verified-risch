@@ -216,10 +216,10 @@ def elLd (O : COps α) (n : ℕ) (fs : Row α) (w : GPoly α) (u : El α) : El �
   elMul O n fs (elDeriv O n fs w (thetaD O n fs w) u) (elInv O n fs u)
 
 /-- What is left for the level below: `Tr(f)/n − Σ cᵢ Tr(vᵢ)/n`. -/
-def restC (n : ℕ) (fs : Row α) (P : RischOps α) (Q : COps (GFrac α)) (f : El α) (vs : List (El α))
+def restC (O : COps α) (n : ℕ) (fs : Row α) (Q : COps (GFrac α)) (f : El α) (vs : List (El α))
     (cs : List α) : GFrac α :=
-  Q.add (elTr P.O n fs f) (Q.neg (CodeEval.sumC Q ((List.range vs.length).map fun i ↦
-    Q.mul ([cs.getD i P.O.zero], [P.O.one]) (elTr P.O n fs (vs.getD i ([], []))))))
+  Q.add (elTr O n fs f) (Q.neg (CodeEval.sumC Q ((List.range vs.length).map fun i ↦
+    Q.mul ([cs.getD i O.zero], [O.one]) (elTr O n fs (vs.getD i ([], []))))))
 
 /-- The log terms of an answer: those of the level below, and `Σ cᵢ log uᵢ`. -/
 def logsC (O : COps α) (n : ℕ) (logs : List (LogTerm (GFrac α))) (us : List (El α))
@@ -228,18 +228,23 @@ def logsC (O : COps α) (n : ℕ) (logs : List (LogTerm (GFrac α))) (us : List 
     (List.range us.length).map fun i ↦ ⟨[elPoly O n [], elPoly O n [O.one]],
       [elPoly O n [cs.getD i O.zero]], [us.getD i ([], [])]⟩
 
+/-- **An answer on `L`** from a solution `(Z, cs)` of `f − Tr(f)/n = Z′ + Σ cᵢ (uᵢ′/uᵢ − Tr(uᵢ′/uᵢ)/n)`: the rest lies in `K(t)`, with the arithmetic
+`Q` and the integrator `int`. -/
+def finishL (O : COps α) (n : ℕ) (fs : Row α) (w : GPoly α) (Q : COps (GFrac α)) (int : GFrac α → IntResult (GFrac α))
+    (us : List (El α)) (f : El α) : Option (El α × List α) → IntResult (El α)
+  | none => .nonElem
+  | some (Z, cs) =>
+    match int (restC O n fs Q f (us.map (elLd O n fs w)) cs) with
+    | .nonElem => .nonElem
+    | .elem g logs => .elem (elAdd O Z (elFrac O n g)) (logsC O n logs us cs)
+
 /-- **The integrator on `L`**, given the logarithms `us` to try. -/
 def decideL (n : ℕ) (fs : Row α) (P : RischOps α)
     (orc : ℕ → Row α → Ord α → List ℤ → α → List (List α) → List (List α) × List (List α))
     (exp : Bool) (u : α) (us : List (El α)) (f : El α) : IntResult (El α) :=
-  let vs := us.map (elLd P.O n fs (ktW P.O exp (ktEta P.O exp u)))
-  match integrateL n fs P orc exp (ktEta P.O exp u) (elTl P.O n fs f)
-    (vs.map (elTl P.O n fs)) with
-  | none => .nonElem
-  | some (Z, cs) =>
-    match (ktOps P exp u).integrate (restC n fs P (ktOps P exp u).O f vs cs) with
-    | .nonElem => .nonElem
-    | .elem g logs => .elem (elAdd P.O Z (elFrac P.O n g)) (logsC P.O n logs us cs)
+  let w := ktW P.O exp (ktEta P.O exp u)
+  finishL P.O n fs w (ktOps P exp u).O (ktOps P exp u).integrate us f
+    (integrateL n fs P orc exp (ktEta P.O exp u) (elTl P.O n fs f) ((us.map (elLd P.O n fs w)).map (elTl P.O n fs)))
 
 end Code
 
@@ -327,22 +332,21 @@ lemma logs_spec (S : Setup M θ k fs)
 /-- What is left for the level below. -/
 lemma restC_spec (S : Setup M θ k fs)
     (hsp : ⊤ ≤ Submodule.span (RatFunc K) (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
-    (w : GPoly α) (P : RischOps α) (hP : P.O = O) (f : El α) (hf : ElOk M k f) (vs : List (El α))
+    (w : GPoly α) (f : El α) (hf : ElOk M k f) (vs : List (El α))
     (hvs : ∀ v ∈ vs, ElOk M k v) (cs : List α) :
-    GFrac.sem M (restC (k + 1) fs P (O.nmonomial w) f vs cs) =
+    GFrac.sem M (restC O (k + 1) fs (O.nmonomial w) f vs cs) =
       ntr (RatFunc K) (esem M θ k f) - ∑ i ∈ Finset.range vs.length,
         algebraMap K[X] (RatFunc K) (C (M.sem (cs.getD i O.zero))) *
           ntr (RatFunc K) (esem M θ k (vs.getD i ([], []))) := by
-  subst hP
   let _ := ratFuncOfDeriv (GPoly.toPoly M w)
   let N := CField.nmonomial M w
   change N.sem _ = _
   rw [restC, N.sem_add, N.sem_neg, CodeEval.sem_sumC, List.map_map, ← sub_eq_add_neg]
   congr 1
   · exact elTr_spec M S hsp f hf
-  · have h1 : ∀ i ∈ Finset.range vs.length, (N.sem ∘ fun i ↦ (P.O.nmonomial w).mul
-        ([cs.getD i P.O.zero], [P.O.one]) (elTr P.O (k + 1) fs (vs.getD i ([], [])))) i =
-        algebraMap K[X] (RatFunc K) (C (M.sem (cs.getD i P.O.zero))) *
+  · have h1 : ∀ i ∈ Finset.range vs.length, (N.sem ∘ fun i ↦ (O.nmonomial w).mul
+        ([cs.getD i O.zero], [O.one]) (elTr O (k + 1) fs (vs.getD i ([], [])))) i =
+        algebraMap K[X] (RatFunc K) (C (M.sem (cs.getD i O.zero))) *
           ntr (RatFunc K) (esem M θ k (vs.getD i ([], []))) := fun i hi ↦ by
       rw [Function.comp_apply, N.sem_mul]
       congr 1
@@ -400,125 +404,147 @@ end Values
 
 section Spec
 
-variable (T : XLevel) {L : Type} [Field L] [Differential L] [Algebra T.K[X] L]
-  [FaithfulSMul T.K[X] L] [Algebra T.K L] [IsScalarTower T.K T.K[X] L]
-  [Algebra (RatFunc T.K) L] [IsScalarTower T.K[X] (RatFunc T.K) L]
-  [FiniteDimensional (RatFunc T.K) L] {θ : L} {k : ℕ} {fs : Row T.α}
+variable {α K : Type} [Field K] [Differential K] [CharZero K] {O : COps α} (M : CField α K O) {L : Type} [Field L] [Differential L]
+  [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra K L] [IsScalarTower K K[X] L] [Algebra (RatFunc K) L] [IsScalarTower K[X] (RatFunc K) L]
+  [FiniteDimensional (RatFunc K) L] {θ : L} {k : ℕ} {fs : Row α}
 
-local notation "tp" => GPoly.toPoly T.R.M
+local notation "tp" => GPoly.toPoly M
 
 /-- **What the logarithms have to do**: they are codes of elements that cover the units away
 from `e`. -/
-def Covers (θ : L) (k : ℕ) (e : GPoly T.α) (us : List (El T.α)) : Prop :=
-  (∀ u ∈ us, ElOk T.R.M k u) ∧
-    LogCover T.K (tp e) us.length fun i ↦ esem T.R.M θ k (us.getD i ([], []))
+def Covers (θ : L) (k : ℕ) (e : GPoly α) (us : List (El α)) : Prop :=
+  (∀ u ∈ us, ElOk M k u) ∧
+    LogCover K (tp e) us.length fun i ↦ esem M θ k (us.getD i ([], []))
 
-/-- **Integration on a curve over an exponential or logarithmic level is decided**, given the
-logarithms that cover the units away from the poles. -/
-theorem decideL_spec (exp : Bool) (u : T.α) (hu : exp = false → T.R.M.sem u ≠ 0)
-    (hconst : letI := ratFuncOfDeriv (tp (ktW T.P.O exp (ktEta T.P.O exp u)))
-      ∀ a : RatFunc T.K, a′ = 0 → a ∈ Set.range (algebraMap T.K (RatFunc T.K)))
-    (S : Setup T.R.M θ k fs)
-    (hsp : ⊤ ≤ Submodule.span (RatFunc T.K) (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
-    (hD : ∀ p : T.K[X], (algebraMap T.K[X] L p)′ =
-      algebraMap T.K[X] L (implicitDeriv (tp (ktW T.P.O exp (ktEta T.P.O exp u))) p))
-    (hcl : ∀ x : L, IsIntegral T.K x → ∃ c : T.K, x = algebraMap T.K[X] L (C c))
-    (f : El T.α) (hf : ElOk T.R.M k f) {us : List (El T.α)}
-    (hcover : Covers T θ k (poleDen T.P.O exp f) us) :
-    IntSpec (esem T.R.M θ k) (elPolyL T.R.M θ k) (esem T.R.M θ k f)
-      (decideL (k + 1) fs T.P (T.orc exp (ktEta T.P.O exp u)) exp u us f) := by
+/-- **Integration on a curve over `K(t)`**, given an integrator of `K(t)`, the logarithms that cover the units away from the poles, and
+a solver `r` for the traceless part. -/
+theorem finishL_spec (exp : Bool) (η : α) (hconst : NoNewConst (tp (ktW O exp η)))
+    (S : Setup M θ k fs)
+    (hsp : ⊤ ≤ Submodule.span (RatFunc K) (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
+    (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv (tp (ktW O exp η)) p))
+    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c))
+    {int : GFrac α → IntResult (GFrac α)}
+    (hint : letI := ratFuncOfDeriv (tp (ktW O exp η))
+      ∀ g, IntSpec (GFrac.sem M) (GPoly.toPoly (CField.nmonomial M (ktW O exp η))) (GFrac.sem M g) (int g))
+    (f : El α) (hf : ElOk M k f) {us : List (El α)} (hcover : Covers M θ k (poleDen O exp f) us) {r : Option (El α × List α)}
+    (hr : ∀ Z cs, r = some (Z, cs) → ElOk M k Z ∧ (∀ i, (M.sem (cs.getD i O.zero))′ = 0) ∧
+      traceless (RatFunc K) (esem M θ k f) = (esem M θ k Z)′ + ∑ i ∈ Finset.range us.length,
+        algebraMap K[X] L (C (M.sem (cs.getD i O.zero))) * traceless (RatFunc K) (Differential.logDeriv (esem M θ k (us.getD i ([], [])))))
+    (hr0 : ∀ (Z : L) (c : ℕ → K), (∀ i < us.length, (c i)′ = 0) →
+      traceless (RatFunc K) (esem M θ k f) = Z′ + ∑ i ∈ Finset.range us.length,
+        algebraMap K[X] L (C (c i)) * traceless (RatFunc K) (Differential.logDeriv (esem M θ k (us.getD i ([], [])))) → r.isSome) :
+    IntSpec (esem M θ k) (elPolyL M θ k) (esem M θ k f)
+      (finishL O (k + 1) fs (ktW O exp η) (O.nmonomial (ktW O exp η)) int us f r) := by
   classical
-  have : NzUnit T.K L := nzUnit_field
-  set η := ktEta T.P.O exp u with hη
-  let _ : Differential (RatFunc T.K) := ratFuncOfDeriv (tp (ktW T.P.O exp η))
-  have hDA : DifferentialAlgebra (RatFunc T.K) L := differentialAlgebra_ratFunc _ hD
-  have hinv := invOk_of_sep T.R.M (RatFunc T.K) S
+  have : NzUnit K L := nzUnit_field
+  let _ : Differential (RatFunc K) := ratFuncOfDeriv (tp (ktW O exp η))
+  have hDA : DifferentialAlgebra (RatFunc K) L := differentialAlgebra_ratFunc _ hD
+  have hinv := invOk_of_sep M (RatFunc K) S
   -- the logarithms
-  set e := poleDen T.P.O exp f with he
+  set e := poleDen O exp f with he
   have he0 : tp e ≠ 0 := by
     rw [he, poleDen]
     split_ifs
     · rw [toPoly_mul]
-      exact mul_ne_zero (by simp [T.R.M.sem_one, T.R.M.sem_zero]) hf.1
+      exact mul_ne_zero (by simp [M.sem_one, M.sem_zero]) hf.1
     · exact hf.1
   have heX : exp = true → X ∣ tp e := fun h ↦ by
     rw [he, poleDen, ite_eq_left h, toPoly_mul]
-    exact dvd_mul_of_dvd_left (by simp [T.R.M.sem_one, T.R.M.sem_zero]) _
+    exact dvd_mul_of_dvd_left (by simp [M.sem_one, M.sem_zero]) _
   have hef : tp f.1 ∣ tp e := by
     rw [he, poleDen]
     split_ifs
     · rw [toPoly_mul]; exact dvd_mul_left _ _
     · exact dvd_rfl
   obtain ⟨hus, hcov⟩ := hcover
-  obtain ⟨hvok, htok, hval⟩ := logs_spec T.R.M S hsp _ hD hinv us hus hcov.1
-  obtain ⟨hf1, hf2⟩ := elTl_spec T.R.M S hsp f hf
-  have hnorm : ∀ p : T.K[X], Irreducible p → ¬ p ∣ tp e →
-      ¬ p ∣ implicitDeriv (tp (ktW T.P.O exp η)) p := fun p hp hpe ↦
-    normal_of_not_X T.R.M exp η hconst p hp fun h hX ↦
+  obtain ⟨hvok, -, hval⟩ := logs_spec M S hsp _ hD hinv us hus hcov.1
+  have hnorm : ∀ p : K[X], Irreducible p → ¬ p ∣ tp e →
+      ¬ p ∣ implicitDeriv (tp (ktW O exp η)) p := fun p hp hpe ↦
+    normal_of_not_X M exp η hconst p hp fun h hX ↦
       hpe ((irreducible_X.associated_of_dvd hp hX).symm.dvd.trans (heX h))
-  have hconst' : ∀ a : RatFunc T.K, a′ = 0 →
-      ∃ c : T.K, a = algebraMap T.K[X] (RatFunc T.K) (C c) := fun a ha ↦ by
+  have hconst' : ∀ a : RatFunc K, a′ = 0 →
+      ∃ c : K, a = algebraMap K[X] (RatFunc K) (C c) := fun a ha ↦ by
     obtain ⟨c, rfl⟩ := hconst a ha
     exact ⟨c, (RatFunc.algebraMap_C c).symm⟩
-  have haway := awayInt_esem T.R.M S hf hef
-  have hFL : ∀ c : T.K, algebraMap (RatFunc T.K) L (algebraMap T.K[X] (RatFunc T.K) (C c)) =
-      algebraMap T.K[X] L (C c) := fun c ↦ (IsScalarTower.algebraMap_apply _ _ _ _).symm
-  set vs := us.map (elLd T.P.O (k + 1) fs (ktW T.P.O exp η)) with hvs
+  have haway := awayInt_esem M S hf hef
+  have hFL : ∀ c : K, algebraMap (RatFunc K) L (algebraMap K[X] (RatFunc K) (C c)) =
+      algebraMap K[X] L (C c) := fun c ↦ (IsScalarTower.algebraMap_apply _ _ _ _).symm
+  set vs := us.map (elLd O (k + 1) fs (ktW O exp η)) with hvs
   have hlen : vs.length = us.length := by simp [hvs]
-  have hlen' : (vs.map (elTl T.P.O (k + 1) fs)).length = us.length := by simp [hvs]
-  set cu : ℕ → L := fun i ↦ esem T.R.M θ k (us.getD i ([], [])) with hcu
-  rcases hI : integrateL (k + 1) fs T.P (T.orc exp η) exp η (elTl T.P.O (k + 1) fs f)
-    (vs.map (elTl T.P.O (k + 1) fs)) with _ | ⟨Z, cs⟩
+  set cu : ℕ → L := fun i ↦ esem M θ k (us.getD i ([], [])) with hcu
+  rcases r with _ | ⟨Z, cs⟩
   · -- no solution on `L`
-    have hdec : decideL (k + 1) fs T.P (T.orc exp η) exp u us f = .nonElem := by
-      simp only [decideL, ← hη, ← hvs, hI]
-    rw [hdec]
     intro hel
-    obtain ⟨Z, c, hc, hZ⟩ := exists_primitive (F := RatFunc T.K) (tp (ktW T.P.O exp η)) hD hconst'
+    obtain ⟨Z, c, hc, hZ⟩ := exists_primitive (F := RatFunc K) (tp (ktW O exp η)) hD hconst'
       hcl he0 hnorm hcov haway hel
-    have := integrateL_complete T (RatFunc T.K) S hsp exp η hD hconst
-      (fun _ ↦ ktEta_ok T.R exp u) _ hf1 _ htok Z c (fun i hi ↦ hc i (hlen' ▸ hi)) (by
-        rw [hf2, hZ, hlen']
-        congr 1
-        exact Finset.sum_congr rfl fun i hi ↦ by rw [(hval i (Finset.mem_range.1 hi)).2])
-    rw [hI] at this
-    exact absurd this (by simp)
-  obtain ⟨hZ1, hcl', hcs, hZ⟩ := integrateL_sound T.R.M θ k (RatFunc T.K) rfl S hsp (T.orc exp η)
-    exp η hD hconst _ hf1 _ htok hI
-  rw [hf2, hlen'] at hZ
-  have hZ' : traceless (RatFunc T.K) (esem T.R.M θ k f) = (esem T.R.M θ k Z)′ +
-      ∑ i ∈ Finset.range us.length, algebraMap (RatFunc T.K) L
-        (algebraMap T.K[X] (RatFunc T.K) (C (T.R.M.sem (cs.getD i T.P.O.zero)))) *
-          traceless (RatFunc T.K) (Differential.logDeriv (cu i)) := by
+    exact absurd (hr0 Z c hc hZ) (by simp)
+  obtain ⟨hZ1, hcs, hZ⟩ := hr Z cs rfl
+  have hZ' : traceless (RatFunc K) (esem M θ k f) = (esem M θ k Z)′ +
+      ∑ i ∈ Finset.range us.length, algebraMap (RatFunc K) L
+        (algebraMap K[X] (RatFunc K) (C (M.sem (cs.getD i O.zero)))) *
+          traceless (RatFunc K) (Differential.logDeriv (cu i)) := by
     rw [hZ]
-    congr 1
-    exact Finset.sum_congr rfl fun i hi ↦ by rw [hFL, (hval i (Finset.mem_range.1 hi)).2]
+    simp only [hFL, hcu]
   have hcF : ∀ i < us.length,
-      (algebraMap T.K[X] (RatFunc T.K) (C (T.R.M.sem (cs.getD i T.P.O.zero))))′ = 0 := fun i _ ↦ by
+      (algebraMap K[X] (RatFunc K) (C (M.sem (cs.getD i O.zero))))′ = 0 := fun i _ ↦ by
     rw [ratFuncOfDeriv_algebraMap, implicitDeriv_C, hcs i, C_0, map_zero]
-  have hrest := restC_spec T.R.M S hsp (ktW T.P.O exp η) T.P rfl f hf vs hvok cs
+  have hrest := restC_spec M S hsp (ktW O exp η) f hf vs hvok cs
   rw [hlen, Finset.sum_congr rfl fun i hi ↦ by
     rw [(hval i (Finset.mem_range.1 hi)).1]] at hrest
-  have hint := ktIntegrate_spec T.R exp u hu hconst
-    (restC (k + 1) fs T.P (ktOps T.P exp u).O f vs cs)
-  rw [show GFrac.sem T.R.M (restC (k + 1) fs T.P (ktOps T.P exp u).O f vs cs) = _ from hrest]
+  have hint := hint (restC O (k + 1) fs (O.nmonomial (ktW O exp η)) f vs cs)
+  rw [show GFrac.sem M (restC O (k + 1) fs (O.nmonomial (ktW O exp η)) f vs cs) = _ from hrest]
     at hint
-  rcases hJ : (ktOps T.P exp u).integrate (restC (k + 1) fs T.P (ktOps T.P exp u).O f vs cs) with
+  rcases hJ : int (restC O (k + 1) fs (O.nmonomial (ktW O exp η)) f vs cs) with
     ⟨g, logs⟩ | _
-  · have hdec : decideL (k + 1) fs T.P (T.orc exp η) exp u us f =
-        .elem (elAdd T.P.O Z (elFrac T.P.O (k + 1) g)) (logsC T.P.O (k + 1) logs us cs) := by
-      simp only [decideL, ← hη, ← hvs, hI, hJ]
+  · have hdec : finishL O (k + 1) fs (ktW O exp η) (O.nmonomial (ktW O exp η)) int us f (some (Z, cs)) =
+        .elem (elAdd O Z (elFrac O (k + 1) g)) (logsC O (k + 1) logs us cs) := by
+      simp only [finishL, ← hvs, hJ]
     rw [hJ] at hint
     rw [hdec]
-    obtain ⟨g1, g2⟩ := elFrac_spec T.R.M (θ := θ) (k := k) g
+    obtain ⟨g1, g2⟩ := elFrac_spec M (θ := θ) (k := k) g
     have h := holds_of_parts us.length _ cu hcF hZ' hint
-    rw [IntSpec, logsC_spec T.R.M (ktW T.P.O exp η), (elAdd_spec T.R.M θ k _ _ hZ1 g1).2, g2]
+    rw [IntSpec, logsC_spec M (ktW O exp η), (elAdd_spec M θ k _ _ hZ1 g1).2, g2]
     exact h
-  · have hdec : decideL (k + 1) fs T.P (T.orc exp η) exp u us f = .nonElem := by
-      simp only [decideL, ← hη, ← hvs, hI, hJ]
+  · have hdec : finishL O (k + 1) fs (ktW O exp η) (O.nmonomial (ktW O exp η)) int us f (some (Z, cs)) = .nonElem := by
+      simp only [finishL, ← hvs, hJ]
     rw [hJ] at hint
     rw [hdec]
     exact fun hel ↦ hint (hasElementaryIntegral_rest hel _ _ cu hcF hcov.1)
+
+/-- **Integration on a curve over an exponential or logarithmic level is decided**, given the
+logarithms that cover the units away from the poles. -/
+theorem decideL_spec (T : XLevel) {L : Type} [Field L] [Differential L] [Algebra T.K[X] L]
+    [FaithfulSMul T.K[X] L] [Algebra T.K L] [IsScalarTower T.K T.K[X] L]
+    [Algebra (RatFunc T.K) L] [IsScalarTower T.K[X] (RatFunc T.K) L]
+    [FiniteDimensional (RatFunc T.K) L] {θ : L} {k : ℕ} {fs : Row T.α}
+    (exp : Bool) (u : T.α) (hu : exp = false → T.R.M.sem u ≠ 0)
+    (hconst : letI := ratFuncOfDeriv (GPoly.toPoly T.R.M (ktW T.P.O exp (ktEta T.P.O exp u)))
+      ∀ a : RatFunc T.K, a′ = 0 → a ∈ Set.range (algebraMap T.K (RatFunc T.K)))
+    (S : Setup T.R.M θ k fs)
+    (hsp : ⊤ ≤ Submodule.span (RatFunc T.K) (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
+    (hD : ∀ p : T.K[X], (algebraMap T.K[X] L p)′ =
+      algebraMap T.K[X] L (implicitDeriv (GPoly.toPoly T.R.M (ktW T.P.O exp (ktEta T.P.O exp u))) p))
+    (hcl : ∀ x : L, IsIntegral T.K x → ∃ c : T.K, x = algebraMap T.K[X] L (C c))
+    (f : El T.α) (hf : ElOk T.R.M k f) {us : List (El T.α)}
+    (hcover : Covers T.R.M θ k (poleDen T.P.O exp f) us) :
+    IntSpec (esem T.R.M θ k) (elPolyL T.R.M θ k) (esem T.R.M θ k f)
+      (decideL (k + 1) fs T.P (T.orc exp (ktEta T.P.O exp u)) exp u us f) := by
+  have hinv := invOk_of_sep T.R.M (RatFunc T.K) S
+  obtain ⟨hus, hcov⟩ := id hcover
+  obtain ⟨-, htok, hval⟩ := logs_spec T.R.M S hsp _ hD hinv us hus hcov.1
+  obtain ⟨hf1, hf2⟩ := elTl_spec T.R.M S hsp f hf
+  set vt := (us.map (elLd T.P.O (k + 1) fs (ktW T.P.O exp (ktEta T.P.O exp u)))).map (elTl T.P.O (k + 1) fs) with hvt
+  have hlen : vt.length = us.length := by simp [hvt]
+  have hval' : ∀ c : ℕ → T.K, ∑ i ∈ Finset.range us.length, algebraMap T.K[X] L (C (c i)) * esem T.R.M θ k (vt.getD i ([], [])) =
+      ∑ i ∈ Finset.range us.length, algebraMap T.K[X] L (C (c i)) *
+        traceless (RatFunc T.K) (Differential.logDeriv (esem T.R.M θ k (us.getD i ([], [])))) := fun c ↦
+    Finset.sum_congr rfl fun i hi ↦ by rw [(hval i (Finset.mem_range.1 hi)).2]
+  refine finishL_spec T.R.M exp _ hconst S hsp hD hcl (ktIntegrate_spec T.R exp u hu hconst) f hf hcover (fun Z cs h ↦ ?_) fun Z c hc hZ ↦ ?_
+  · obtain ⟨h1, -, h2, h3⟩ := integrateL_sound T.R.M θ k (RatFunc T.K) rfl S hsp (T.orc exp _) exp _ hD hconst _ hf1 _ htok h
+    rw [hlen, hval', hf2] at h3
+    exact ⟨h1, h2, h3⟩
+  · exact integrateL_complete T (RatFunc T.K) S hsp exp _ hD hconst (fun _ ↦ ktEta_ok T.R exp u) _ hf1 _ htok Z c
+      (fun i hi ↦ hc i (hlen ▸ hi)) (by rw [hlen, hval', hf2, hZ])
 
 end Spec
 

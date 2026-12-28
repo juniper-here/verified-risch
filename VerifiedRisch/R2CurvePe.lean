@@ -167,7 +167,7 @@ theorem curvePe_spec (T : XLevel) {L : Type} [Field L] [Differential L] [Algebra
         (fun x ↦ HasElementaryIntegral (lin (GFrac.sem T.R.M) qs x)) (peF qs))
     (gs : List (El T.α)) (hgs : ∀ g ∈ gs, ElOk T.R.M k g) (us : List (El T.α))
     (e : GPoly T.α) (he : GPoly.toPoly T.R.M e ≠ 0) (heX : exp = true → X ∣ GPoly.toPoly T.R.M e)
-    (heg : ∀ g ∈ gs, GPoly.toPoly T.R.M g.1 ∣ GPoly.toPoly T.R.M e) (hcover : Covers T θ k e us) :
+    (heg : ∀ g ∈ gs, GPoly.toPoly T.R.M g.1 ∣ GPoly.toPoly T.R.M e) (hcover : Covers T.R.M θ k e us) :
     SpanSpec T.R.M gs.length (fun x ↦ HasElementaryIntegral (∑ m ∈ Finset.range gs.length,
         algebraMap T.K[X] L (C (x m)) * esem T.R.M θ k (gs.getD m ([], []))))
       (curvePe (k + 1) fs T.P (T.orc exp (ktEta T.P.O exp u)) peF exp (ktEta T.P.O exp u) us gs) := by

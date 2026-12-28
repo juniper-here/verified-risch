@@ -109,7 +109,7 @@ theorem decideCurve_spec (T : XLevel) (exp : Bool) (u : T.α) (hu : exp = false 
       ∃ c : T.K, x = algebraMap T.K[X] (CurveField T.R.M k fs) (C c))
     (f : El T.α) (hf : ElOk T.R.M k f) (us : List (El T.α)) :
     letI := curveDiff T exp u k fs
-    Covers T (curveRoot T.R.M k fs) k (poleDen T.P.O exp f) us →
+    Covers T.R.M (curveRoot T.R.M k fs) k (poleDen T.P.O exp f) us →
     IntSpec (esem T.R.M (curveRoot T.R.M k fs) k) (elPolyL T.R.M (curveRoot T.R.M k fs) k)
       (esem T.R.M (curveRoot T.R.M k fs) k f)
       (decideL (k + 1) fs T.P (T.orc exp (ktEta T.P.O exp u)) exp u us f) := by
@@ -254,7 +254,7 @@ theorem decideCurve_constExt (hfs : rsem T.R.M fs ∈ supp (k + 1))
     (f : El T.α) (hf : ElOk T.R.M k f) (us : List (El T₁.α)) :
     letI := curveDiff T exp u k fs
     letI := curveDiff T₁ exp (σ.code u) k (fs.map (List.map σ.code))
-    Covers T₁ (curveRoot T₁.R.M k (fs.map (List.map σ.code))) k
+    Covers T₁.R.M (curveRoot T₁.R.M k (fs.map (List.map σ.code))) k
       (poleDen T₁.P.O exp (elMap σ.code f)) us →
     match decideL (k + 1) (fs.map (List.map σ.code)) T₁.P
       (T₁.orc exp (ktEta T₁.P.O exp (σ.code u))) exp (σ.code u) us (elMap σ.code f) with

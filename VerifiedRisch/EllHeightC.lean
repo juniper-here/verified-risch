@@ -216,4 +216,68 @@ theorem ntPairing_eq_pairC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) (hn
     canonH_eq_canonHC A B hΔ hn Ac Bc hA hB _ _ hQ h2, pairC]
   push_cast; ring
 
+/-! ### Relations among points: the exact rational Gram matrix -/
+
+/-- A model that is not constant up to scaling is non-constant at infinity. -/
+lemma one_le_nInf (A B : K[X]) (hcs : ¬ConstScale A B) : 1 ≤ nInf A B := by
+  by_contra h
+  have h0 : nInf A B = 0 := by omega
+  have hA : A.natDegree = 0 := by
+    have : (A.natDegree + 3) / 4 ≤ 0 := h0 ▸ le_max_left _ _
+    omega
+  have hB : B.natDegree = 0 := by
+    have : (B.natDegree + 5) / 6 ≤ 0 := h0 ▸ le_max_right _ _
+    omega
+  apply hcs
+  refine ⟨1, A.coeff 0, B.coeff 0, one_ne_zero, ?_, ?_⟩
+  · rw [one_pow, one_mul, IsScalarTower.algebraMap_apply K K[X] (RatFunc K), Polynomial.algebraMap_eq,
+      ← eq_C_of_natDegree_eq_zero hA]
+  · rw [one_pow, one_mul, IsScalarTower.algebraMap_apply K K[X] (RatFunc K), Polynomial.algebraMap_eq,
+      ← eq_C_of_natDegree_eq_zero hB]
+
+/-- The exact Gram matrix of executable points. -/
+def gramC (Ac Bc : CPoly K) (n : ℕ) {r : ℕ} (o : Fin r → PtC K)
+    (h1 : ∀ i, ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) (o i)) = true)
+    (h2 : ∀ i j, ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) (addC Ac (o i) (o j))) = true) :
+    Matrix (Fin r) (Fin r) ℚ :=
+  fun i j ↦ pairC Ac Bc n (o i) (o j) (h1 i) (h1 j) (h2 i j)
+
+/-- **Relations among points, decided by exact rational linear algebra.** On a model minimal at
+every finite place and not constant up to scaling, an integer combination `∑ mᵢ Pᵢ` is torsion iff
+`m` is in the kernel of the exact rational Gram matrix. -/
+theorem torsion_comb_iff_gramC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
+    (hcs : ¬ConstScale A B) (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A)
+    (hB : CPoly.toPoly Bc = B) {r : ℕ} (o : Fin r → PtC K) (P : Fin r → (shortW A B).toAffine.Point)
+    (hR : ∀ i, FFHeight.Rel A B (o i) (P i))
+    (h1 : ∀ i, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (o i)) = true)
+    (h2 : ∀ i j, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (addC Ac (o i) (o j))) = true)
+    (m : Fin r → ℤ) :
+    (∃ k : ℕ, 0 < k ∧ k • GramKernel.comb P m = 0) ↔
+      (gramC Ac Bc (nInf A B) o h1 h2).mulVec (fun j ↦ (m j : ℚ)) = 0 := by
+  rw [EllRelKernel.torsion_comb_iff_gram A B hΔ hcs P m]
+  have hn := one_le_nInf A B hcs
+  have hg : GramKernel.gram (ntPairing A B hΔ) P =
+      (gramC Ac Bc (nInf A B) o h1 h2).map (fun q : ℚ ↦ (q : ℝ)) := by
+    ext i j
+    simp only [GramKernel.gram, Matrix.map_apply, gramC]
+    exact ntPairing_eq_pairC A B hΔ hn Ac Bc hA hB _ _ _ _ (hR i) (hR j) _ _ _
+  rw [hg]
+  have key : ∀ i, ((gramC Ac Bc (nInf A B) o h1 h2).map (fun q : ℚ ↦ (q : ℝ))).mulVec
+      (fun j ↦ ((m j : ℤ) : ℝ)) i =
+      (((gramC Ac Bc (nInf A B) o h1 h2).mulVec (fun j ↦ (m j : ℚ)) i : ℚ) : ℝ) := by
+    intro i
+    simp only [Matrix.mulVec, dotProduct, Matrix.map_apply]
+    push_cast; rfl
+  simp only [funext_iff, Pi.zero_apply, key, Rat.cast_eq_zero]
+
+/-- The searches in `gramC` end, on a model minimal at every finite place. -/
+theorem gramC_hyps (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
+    (hmin : ∀ p : K[X], Irreducible p → ¬(p ^ 4 ∣ A ∧ p ^ 6 ∣ B)) (Ac Bc : CPoly K)
+    (hA : CPoly.toPoly Ac = A) (hB : CPoly.toPoly Bc = B) {r : ℕ} (o : Fin r → PtC K)
+    (P : Fin r → (shortW A B).toAffine.Point) (hR : ∀ i, FFHeight.Rel A B (o i) (P i)) :
+    (∀ i, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (o i)) = true) ∧
+      (∀ i j, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (addC Ac (o i) (o j))) = true) :=
+  ⟨fun i ↦ exists_good A B hΔ hmin Ac Bc hA hB _ _ (hR i),
+    fun i j ↦ exists_good A B hΔ hmin Ac Bc hA hB _ _ (addC_spec Ac A B hA _ _ _ _ (hR i) (hR j))⟩
+
 end VerifiedRisch.EllHeightC

@@ -100,6 +100,20 @@ lemma exists_X_mul_of_val (y : BI)
   refine ⟨y', IsFractionRing.injective BI F ?_⟩
   rw [map_mul, hy', mul_div_cancel₀ _ hX0]
 
+/-- **An element without poles over `X`** becomes integral after multiplication by some `s ∈ K[X]` with `s(0) ≠ 0`. -/
+lemma exists_clear_X {Y : F} (hY : ∀ w ∈ placesX (K := K) (F := F), w.valuation F Y ≤ 1) :
+    ∃ (s : K[X]) (b : BI), s.coeff 0 ≠ 0 ∧ algebraMap K[X] F s * Y = ιB b := by
+  have hinj : Function.Injective (algebraMap K[X] BI) := fun p p' hp ↦
+    FaithfulSMul.algebraMap_injective K[X] F (by
+      rw [IsScalarTower.algebraMap_apply K[X] BI F, hp, ← IsScalarTower.algebraMap_apply])
+  have hP : Ideal.span {(X : K[X])} ≠ ⊥ := by
+    rw [Ne, Ideal.span_singleton_eq_bot]; exact X_ne_zero
+  have : (Ideal.span {(X : K[X])}).IsPrime := (Ideal.span_singleton_prime X_ne_zero).2 prime_X
+  obtain ⟨s, hs, b, hb⟩ := Seid.exists_mul_mem_of_val (B := BI) (L := F) hinj
+    (Ideal.span {X}) hP Y fun w hw ↦ hY w (mem_placesX.2 (by
+      rw [← Ideal.mem_comap, hw]; exact Ideal.subset_span rfl))
+  exact ⟨s, b, fun h0 ↦ hs (Ideal.mem_span_singleton.2 (X_dvd_iff.2 h0)), hb⟩
+
 /-- **In every place over `X` gives nilpotent mod `X`.** -/
 lemma exists_pow_eq_X_mul (x : BI) (hx : ∀ w ∈ placesX (K := K) (F := F), x ∈ w.asIdeal) :
     ∃ (N : ℕ) (y : BI), x ^ N = aX * y := by

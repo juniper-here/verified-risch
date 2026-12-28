@@ -103,27 +103,18 @@ lemma trace_small (k : ℕ) {Y : F} (hY : ∀ w' ∈ placesX (K := K) (F := F), 
     ∃ s g : K[X], s.coeff 0 ≠ 0 ∧ ι s * Algebra.trace Kz F Y = ι (X ^ (k + 1) * g) := by
   have hX0 : alg X ≠ 0 := (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] F)).2 X_ne_zero
   -- clear the denominators of `Y / X^k` away from `X`
-  have hinj : Function.Injective (algebraMap K[X] BI) := fun p p' hp ↦
-    FaithfulSMul.algebraMap_injective K[X] F (by
-      rw [IsScalarTower.algebraMap_apply K[X] BI F, hp, ← IsScalarTower.algebraMap_apply])
-  have hP : Ideal.span {(X : K[X])} ≠ ⊥ := by
-    rw [Ne, Ideal.span_singleton_eq_bot]; exact X_ne_zero
-  have : (Ideal.span {(X : K[X])}).IsPrime := (Ideal.span_singleton_prime X_ne_zero).2 prime_X
   have hxw : ∀ w' ∈ placesX (K := K) (F := F), w'.valuation F (Y / alg X ^ k) < 1 := by
     intro w' hw'
     rw [map_div₀, map_pow]
     refine (div_lt_one₀ ?_).2 (hY w' hw')
     rw [zero_lt_iff, ← map_pow, Ne, map_eq_zero]; exact pow_ne_zero _ hX0
-  obtain ⟨s, hs, b, hb⟩ := Seid.exists_mul_mem_of_val (B := BI) (L := F) hinj
-    (Ideal.span {X}) hP (Y / alg X ^ k) fun w' hw' ↦ (hxw w' (mem_placesX.2 (by
-      rw [← Ideal.mem_comap, hw']; exact Ideal.subset_span rfl))).le
-  have hs0 : s.coeff 0 ≠ 0 := fun h0 ↦ hs (Ideal.mem_span_singleton.2 (X_dvd_iff.2 h0))
+  obtain ⟨s, b, hs0, hb⟩ := exists_clear_X fun w' hw' ↦ (hxw w' hw').le
   have hbw : ∀ w' ∈ placesX (K := K) (F := F), b ∈ w'.asIdeal := by
     intro w' hw'
     refine (w'.valuation_lt_one_iff_mem (K := F) b).1 ?_
     change w'.valuation F (ιB b) < 1
     rw [← hb, Valuation.map_mul]
-    exact (mul_le_of_le_one_left' (w'.valuation_le_one _)).trans_lt (hxw w' hw')
+    exact (mul_le_of_le_one_left' (w'.valuation_le_one (K := F) (algebraMap K[X] BI s))).trans_lt (hxw w' hw')
   obtain ⟨N, y, hN⟩ := exists_pow_eq_X_mul b hbw
   let bas := Module.finBasis K[X] BI
   obtain ⟨g, hg⟩ : X ∣ Algebra.trace K[X] BI b :=

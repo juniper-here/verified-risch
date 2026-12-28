@@ -123,6 +123,8 @@ import VerifiedRisch.AlgCurve
 import VerifiedRisch.AlgLin
 import VerifiedRisch.R2SpecialBound
 import VerifiedRisch.PlaceInfBound
+import VerifiedRisch.R2NormBound
+import VerifiedRisch.PlaceInfTop
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

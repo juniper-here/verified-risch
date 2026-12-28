@@ -611,3 +611,11 @@ import VerifiedRisch.AlgLdr
 import VerifiedRisch.ResFields
 import VerifiedRisch.CurveClosure
 import VerifiedRisch.R2DenL
+import VerifiedRisch.CNum
+import VerifiedRisch.ExpRelation
+import VerifiedRisch.ConstTest
+import VerifiedRisch.ConstExtend
+import VerifiedRisch.ConstAdjoin
+import VerifiedRisch.ConstLog
+import VerifiedRisch.ConstExpr
+import VerifiedRisch.RelationGuess

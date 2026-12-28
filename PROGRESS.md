@@ -863,3 +863,19 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
     logarithms and an element of `K₂(t)`, so the test on `L` becomes the one on `K₂(t)`.
   - `facKt` (`FactorKt`): factoring over `K(t)`, by interpolation (Kronecker).
 - Left: the covering logarithms (`CovOk`), from the integer relations between the points over a denominator and infinity.
+
+## A zero test for constants built with exp and log (2026-12-28)
+- `CExpr.isZero_iff` (`ConstExpr`): for an expression in Gaussian rationals, field operations, `exp` and the principal `log`, the
+  program `CExpr.isZero` returns `true` exactly when the value is `0`. It takes a proof of Schanuel's conjecture (`RTB.Schanuel.Statement`) as an
+  argument, because a Lean function has to be total; the conjecture is used only to show that the search stops.
+- Method. The field of constants grows by one number `x` at a time (`CLevel`, `Rel.level`); whether `x` is transcendental is not asked.
+  For `c(x) = 0` the precision goes up until `c(x)` is visibly nonzero or an integer relation between the exponents gives a
+  squarefree `P` with root `x`. Then exactly one of `c(x)` and `(P / gcd(P, c))(x)` is `0` (`IsRel.cofactor_iff`), and the numerics shows which.
+- `exists_relation` (`ExpRelation`): under Schanuel, if `z` and `exp z` are both algebraic over the tower, then `n z = Σ mⱼ zⱼ` over
+  the earlier exponents. This is why no factoring, no triangular sets and no degree bounds are needed.
+- `RelationGuess`: suggestions by LLL. Nothing is proved about them; every suggestion is tested exactly.
+- `scripts/ConstZeroTests.lean` runs 22 identities and near misses. It passes RTB's axiom as the argument; the library never does.
+- Two things that made it a hundred times faster: balls at the usual precisions are kept in a field of `CNum` (a table bound by `let` in
+  front of a function is computed again at each call), and elements without a denominator skip the reduction of fractions.
+- Left: a version with a step limit that needs no conjecture; algebraic numbers given by a polynomial and an approximate value; the
+  operations that `constRischFieldOf` asks for (rational null spaces, roots), so that such constants can be used in integrands.

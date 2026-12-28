@@ -153,7 +153,7 @@ theorem special_rel (v : HeightOneSpectrum BI) (hv : aX ∈ v.asIdeal) (k : ℕ)
 section Bounds
 
 variable {c : K} (Kz) in
-include hD in
+omit hc0 in
 /-- **The bound at a special place with `X′ = c X`.** `f₀` is the value at `0` of `Tr(E a)`, and `B` bounds the rational `q` for which
 `-f₀` is `q c` plus a rational multiple of a logarithmic derivative. -/
 theorem special_exp (hw : w = C c * X) (v : HeightOneSpectrum BI) (hv : aX ∈ v.asIdeal) {y a E : F} (ha : v.valuation F a ≤ 1)
@@ -180,7 +180,7 @@ theorem special_exp (hw : w = C c * X) (v : HeightOneSpectrum BI) (hv : aX ∈ v
   linear_combination -hdvd
 
 variable {c : K} (Kz) in
-include hD in
+omit hc0 in
 /-- **The bound at a special place with `X′ = c X²`.** `f₀ + f₁ X` is the expansion at `0` of `Tr(E a)`, and `B` bounds the rational `q` for
 which `f₁ - q c` is a derivative. -/
 theorem special_prim (hw : w = C c * X ^ 2) (v : HeightOneSpectrum BI) (hv : aX ∈ v.asIdeal) {y a E : F} (ha : v.valuation F a ≤ 1)

@@ -600,3 +600,4 @@ import VerifiedRisch.FactorAlgCode
 import VerifiedRisch.FactorAlgNorm
 import VerifiedRisch.FactorAlgMath
 import VerifiedRisch.FactorAlg
+import VerifiedRisch.FactorKt

@@ -63,18 +63,22 @@ section Spec
 
 open scoped Classical
 
+/-- Subgroups of `E_{a,b}(L)`, for the group law with classical decidable equality (fixed here, so
+that a field with its own decidable equality does not change the group). -/
+abbrev SubG {L : Type*} [Field L] (a b : L) : Type _ := AddSubgroup (shortF a b).toAffine.Point
+
 /-- **Correctness of a relation procedure modulo a subgroup `H`**: for every curve and point codes, an
 integer vector lies in the `ℚ`-span of the output iff some positive multiple of the combination of
 the points lies in `H`. -/
 def RelSpec {L : Type*} [Field L] (rel : L → L → (r : ℕ) → (Fin r → Option (L × L)) →
-    List (Fin r → ℚ)) (H : (a b : L) → AddSubgroup (shortF a b).toAffine.Point) : Prop :=
+    List (Fin r → ℚ)) (H : (a b : L) → SubG a b) : Prop :=
   ∀ (a b : L), 4 * a ^ 3 + 27 * b ^ 2 ≠ 0 → ∀ (r : ℕ) (p : Fin r → Option (L × L))
     (P : Fin r → (shortF a b).toAffine.Point), (∀ i, RelC a b (p i) (P i)) → ∀ m : Fin r → ℤ,
     ((fun j ↦ (m j : ℚ)) ∈ Submodule.span ℚ {v | v ∈ rel a b r p} ↔
       ∃ k : ℕ, 0 < k ∧ k • GramKernel.comb P m ∈ H a b)
 
 /-- The base subgroup: everything. -/
-noncomputable def HBase {L : Type*} [Field L] (a b : L) : AddSubgroup (shortF a b).toAffine.Point := ⊤
+noncomputable def HBase {L : Type*} [Field L] (a b : L) : SubG a b := ⊤
 
 theorem relBase_spec {L : Type*} [Field L] : RelSpec (relBase (L := L)) HBase := by
   intro a b _ r p P _ m
@@ -90,8 +94,7 @@ variable (fr : K → Fr K') (hfr : ∀ z : K, Fr.ok (fr z) ∧ Fr.val (fr z) = a
 
 /-- **The subgroup at a level**: `0` when the lifted curve is not constant up to scaling; otherwise
 the points whose lift comes from the next level's subgroup. -/
-noncomputable def HStep (H' : (a b : K') → AddSubgroup (shortF a b).toAffine.Point) (a b : K) :
-    AddSubgroup (shortF a b).toAffine.Point :=
+noncomputable def HStep (H' : (a b : K') → SubG a b) (a b : K) : SubG a b :=
   match h : csData (liftM fr a b).1 (liftM fr a b).2.1 with
   | some (_, a', b') =>
     ((H' a' b').map (ΦCS (Fr.ι_ne (cs_eqs h).1) (cs_eqs h).2.1 (cs_eqs h).2.2)).comap
@@ -132,14 +135,14 @@ variable (fr : K → Fr K') (hfr : ∀ z : K, Fr.ok (fr z) ∧ Fr.val (fr z) = a
 
 local notation "ι" => algebraMap K'[X] (RatFunc K')
 
-lemma HStep_none (H' : (a b : K') → AddSubgroup (shortF a b).toAffine.Point) {a b : K}
+lemma HStep_none (H' : (a b : K') → SubG a b) {a b : K}
     (h : csData (liftM fr a b).1 (liftM fr a b).2.1 = none) : HStep fr hfr H' a b = ⊥ := by
   unfold HStep
   split
   · next h₀ => rw [h] at h₀; cases h₀
   · rfl
 
-lemma HStep_some (H' : (a b : K') → AddSubgroup (shortF a b).toAffine.Point) {a b : K}
+lemma HStep_some (H' : (a b : K') → SubG a b) {a b : K}
     {v : CPoly K'} {a' b' : K'} (h : csData (liftM fr a b).1 (liftM fr a b).2.1 = some (v, a', b')) :
     HStep fr hfr H' a b =
       ((H' a' b').map (ΦCS (Fr.ι_ne (cs_eqs h).1) (cs_eqs h).2.1 (cs_eqs h).2.2)).comap
@@ -155,7 +158,7 @@ lemma HStep_some (H' : (a b : K') → AddSubgroup (shortF a b).toAffine.Point) {
 
 /-- **One level is correct**, given a correct next level. -/
 theorem relStep_spec (rec : K' → K' → (r : ℕ) → (Fin r → Option (K' × K')) → List (Fin r → ℚ))
-    (H' : (a b : K') → AddSubgroup (shortF a b).toAffine.Point) (hrec : RelSpec rec H')
+    (H' : (a b : K') → SubG a b) (hrec : RelSpec rec H')
     [DecidableEq K'] :
     RelSpec (relStep fr rec) (HStep fr hfr H') := by
   intro a b hΔ r p P hRC m

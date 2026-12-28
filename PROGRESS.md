@@ -750,3 +750,15 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   for any `d`; over `ℚ(√2)`, with `t = e^(√2 x)`, `∫ (t/x² − d t/x)` gives `d = √2`.
 - Limits: no curve at the bottom of the tower; the constants `d` are those of the tower's field. At
   a second logarithm level the interpreter is slow, and so is the plain integrator (`prdeKt`).
+
+## Parameters as constants (2026-12-28, branch `param-const`)
+- **`paramField`** (`ParamField`): `C(a)`, `a′ = 0`, is a field of constants with procedures when
+  `C` is one. Repeating it gives `ℚ(a, b)`, …; `ParLevel.ofConst` then gives the base `ℚ(a)(x)`.
+- **`ktRoots`** (`KtRoots`): the roots in `K(t)` of a polynomial over `K(t)`, from the roots in `K`
+  of polynomials over `K`; exact (`ktRoots_spec`). Method: `l y` (`l` the leading coefficient) is a
+  root in `K[t]` of a monic polynomial, and roots in `K[t]` are found one coefficient at a time
+  (`exists_mem_polyRoots`). No factorization, no derivation.
+- `ConstField` now treats a field of constants on codes (`constOpsOf`, `constRischFieldOf`);
+  `constOps` and `constRischField` are the case where an element is its own code.
+- `Examples/Params`: roots in `ℚ(a)`; with `t = e^(a x)`, `∫ (t/x² − d t/x)` gives `d = a`.
+- An answer is about the indeterminate `a`. Particular values of `a` can behave differently.

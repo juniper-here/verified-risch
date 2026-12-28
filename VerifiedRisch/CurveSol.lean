@@ -4,12 +4,14 @@ import VerifiedRisch.CurveRde
 import VerifiedRisch.ResFields
 import VerifiedRisch.StepTable
 import VerifiedRisch.PrdeAlg
+import VerifiedRisch.R2DenL
 
 /-!
 # The parametric Risch equation over the finite extensions of `K(t)`
 
-* `curveSol`: `rdeCurve` with the data at infinity and at `t = 0` filled in: the basis from `normBasis`, the residue fields from `resFields`.
-* `ktSol`, `ktSol_spec`: `PrdeCl` goes from `K` to `K(t)`, given a denominator for the solutions at the finite places (`den`).
+* `curveSol`: `rdeCurve` with the data at infinity and at `t = 0` filled in: the basis from `normBasis`, the residue fields from `resFields`,
+  the denominator at the finite places from `rdeDenL`.
+* `ktSol`, `ktSol_spec`: `PrdeCl` goes from `K` to `K(t)`.
 -/
 
 open Polynomial Differential
@@ -28,9 +30,9 @@ variable {α β : Type*}
 def infData (O : COps α) (fac : GPoly α → List (GPoly α)) (n : ℕ) (fs : Row α) (T : ElCode α β) (o : Ord α) (es : List ℤ) : InfData α β :=
   ⟨infRes O n o es T, resFields O fac n (resTableG O n fs o es) (resOne O n o es)⟩
 
-/-- **All solutions of `y′ + a y = Σ cⱼ bⱼ`** on the curve; `den` gives a denominator at the finite places. -/
+/-- **All solutions of `y′ + a y = Σ cⱼ bⱼ`** on the curve. -/
 def curveSol (P : RischOps α) (fac : GPoly α → List (GPoly α)) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) (exp : Bool)
-    (η : α) (den : ℕ → Row α → El α → List (El α) → GPoly α) (n : ℕ) (fs : Row α) (E : LinOps α β) (T : ElCode α β) (a : β) (bs : List β) :
+    (η : α) (n : ℕ) (fs : Row α) (E : LinOps α β) (T : ElCode α β) (a : β) (bs : List β) :
     List (List α × β) :=
   match normBasis P.O n fs with
   | none => []
@@ -41,16 +43,16 @@ def curveSol (P : RischOps α) (fac : GPoly α → List (GPoly α)) (sol : GPoly
       | none => I
       | some (o₀, es₀) => infData P.O fac n (infFs P.O n fs) (flipCode P.O n (mInf fs) T) o₀ es₀
       else I
-    rdeCurve P sol exp η n fs E T o es I I₀ (den n fs (T.toEl a) (bs.map T.toEl)) a bs
+    rdeCurve P sol exp η n fs E T o es I I₀ (rdeDenL P n fs exp η (T.toEl a) (bs.map T.toEl)) a bs
 
 /-- **The equation over the extensions `K(t)[Z]/(F)`**; `O₁` are the operations of `K(t)`. -/
 def ktSol (P : RischOps α) (O₁ : COps (GFrac α)) (fac : GPoly α → List (GPoly α))
     (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) (exp : Bool) (η : α)
-    (den : ℕ → Row α → El α → List (El α) → GPoly α) (Fc a : GPoly (GFrac α)) (bs : List (GPoly (GFrac α))) :
+    (Fc a : GPoly (GFrac α)) (bs : List (GPoly (GFrac α))) :
     List (List (GFrac α) × GPoly (GFrac α)) :=
   let n := degOf O₁ Fc
   let l := scaleDen n P O₁ Fc
-  (curveSol P fac sol exp η den n (scaleRow n P O₁ l Fc) (ktLin P.O O₁ Fc) (algEl P O₁ Fc n l) a bs).map fun p ↦ (p.1.map (liftC P.O), p.2)
+  (curveSol P fac sol exp η n (scaleRow n P O₁ l Fc) (ktLin P.O O₁ Fc) (algEl P O₁ Fc n l) a bs).map fun p ↦ (p.1.map (liftC P.O), p.2)
 
 end Code
 
@@ -59,13 +61,6 @@ section Curve
 variable {α β K : Type*} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P) {L : Type*} [Field L] [Differential L]
   [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra K L] [IsScalarTower K K[X] L] [Algebra (RatFunc K) L]
   [IsScalarTower K[X] (RatFunc K) L] {E : LinOps α β} {N : CField β L E.Q} {T : ElCode α β} {θ : L} {k : ℕ} {fs : Row α}
-
-/-- **A denominator at the finite places** for the solutions on the curve, up to powers of `t` at an exponential level. -/
-def DenOk (exp : Bool) (θ : L) (k : ℕ) (den : El α → List (El α) → GPoly α) : Prop :=
-  ∀ (a : El α) (gs : List (El α)), ElOk R.M k a → (∀ g ∈ gs, ElOk R.M k g) → ∀ (c : ℕ → K) (y : L),
-    y′ + esem R.M θ k a * y = ∑ j ∈ Finset.range gs.length, algebraMap K L (c j) * esem R.M θ k (gs.getD j ([P.O.one], [])) →
-      GPoly.toPoly R.M (den a gs) ≠ 0 ∧ ∃ m : ℕ, (exp = false → m = 0) ∧
-        IsIntegral K[X] (algebraMap K[X] L (GPoly.toPoly R.M (den a gs) * X ^ m) * y)
 
 variable [NzUnit K L]
 
@@ -81,14 +76,14 @@ variable [DifferentialAlgebra K L]
 theorem curveSol_spec (hc : CurveOk R.M E N T θ k fs) {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
     {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
     (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv (GPoly.toPoly R.M (ktW P.O exp η)) p))
-    (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η))
-    {den : ℕ → Row α → El α → List (El α) → GPoly α} (hden : DenOk R exp θ k (den (k + 1) fs)) (a : β) (bs : List β) :
-    SolSpan R.M N a bs (curveSol P fac sol exp η den (k + 1) fs E T a bs) := by
+    (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η)) (a : β) (bs : List β) :
+    SolSpan R.M N a bs (curveSol P fac sol exp η (k + 1) fs E T a bs) := by
   obtain ⟨o, es, hN, hI, B, hB⟩ := infData_ok R hc hfac
   have hk : ∀ b ∈ bs.map T.toEl, ElOk R.M k b := fun b hb ↦ by
     obtain ⟨b, -, rfl⟩ := List.mem_map.1 hb
     exact hc.el.to_ok b
-  have hd := hden (T.toEl a) (bs.map T.toEl) (hc.el.to_ok a) hk
+  have := hc.finite
+  have hd := rdeDenL_spec R (F := RatFunc K) hc.setup hc.span exp η hD hW (T.toEl a) (hc.el.to_ok a) (bs.map T.toEl) hk
   have hsum : ∀ c : ℕ → K, ∑ j ∈ Finset.range (bs.map T.toEl).length, algebraMap K L (c j) * esem R.M θ k ((bs.map T.toEl).getD j ([P.O.one], [])) =
       ysum N c bs := fun c ↦ by
     rw [List.length_map]
@@ -132,15 +127,9 @@ lemma algDiffAlg {w : K[X]} {O : COps (GFrac α)} : letI := ratFuncOfDeriv w; �
 /-- **The parametric Risch equation over the finite extensions of `K(t)`.** -/
 theorem ktSol_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
     {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
-    (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η)) {den : ℕ → Row α → El α → List (El α) → GPoly α}
-    (hden : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-      ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly (CField.nmonomial R.M (ktW P.O exp η)) Fc))]
-        [Fact (GPoly.toPoly (CField.nmonomial R.M (ktW P.O exp η)) Fc).Monic] (k : ℕ),
-        (GPoly.toPoly (CField.nmonomial R.M (ktW P.O exp η)) Fc).natDegree = k + 1 →
-        DenOk R exp (algTheta R (CField.nmonomial R.M (ktW P.O exp η)) Fc k) k
-          (den (k + 1) (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η)) (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc))) :
+    (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-    PrdeCl (CField.nmonomial R.M (ktW P.O exp η)) (ktSol P (P.O.nmonomial (ktW P.O exp η)) fac sol exp η den) := by
+    PrdeCl (CField.nmonomial R.M (ktW P.O exp η)) (ktSol P (P.O.nmonomial (ktW P.O exp η)) fac sol exp η) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   set M₁ := CField.nmonomial R.M (ktW P.O exp η) with hM₁
   intro Fc h1 h2 a bs
@@ -151,7 +140,7 @@ theorem ktSol_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
   have := algDiffAlg M₁ Fc
   have : NzUnit K (AL M₁ Fc) := nzUnit_field
   have hc := algCurveOk R M₁ hsem Fc hk
-  have h := curveSol_spec R hc hfac hsol (algCurve_deriv M₁ Fc fun p ↦ ratFuncOfDeriv_algebraMap _ p) hW hη (hden Fc k hk) a bs
+  have h := curveSol_spec R hc hfac hsol (algCurve_deriv M₁ Fc fun p ↦ ratFuncOfDeriv_algebraMap _ p) hW hη a bs
   rw [ktSol]
   simp only [hn]
   exact solSpan_transport R.M M₁ (algM M₁ Fc) (algM M₁ Fc) AlgEquiv.refl (fun _ ↦ rfl) (fun c ↦ DifferentialAlgebra.deriv_algebraMap c) hW

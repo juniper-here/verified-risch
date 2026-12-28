@@ -47,7 +47,7 @@ Interfaces that are assumed, not built here: covering logarithms and generators 
 | 5: an answer over larger constants, written over the field | done |
 | 6: the logarithmic derivative test over K[y]/(F) | done |
 | 7: the residue fields of a finite algebra | done |
-| 8: denominators at the finite places, for a coefficient on the curve | 600–1,000 |
+| 8: denominators at the finite places, for a coefficient on the curve | done |
 | 9: the algebraic closure of K in an extension of K(t) | 400–700 |
 | 10: an extension of K(t) as an extension of K₂(t), K₂ that closure | 500–900 |
 
@@ -79,6 +79,6 @@ The open pieces do not depend on each other. The core (steps 2, 3 and 5 of the r
 | 5 | merged: `HoldsConstExt.lean` | |
 | 6 | merged: `AlgLdr.lean` | |
 | 7 | merged: `ResFields.lean` | |
-| 8 | `piece8_finite_denominators.md` | `above-roots-finite-den` |
+| 8 | merged: `R2DenL.lean` | |
 | 9 | `piece9_algebraic_closure.md` | `above-roots-closure` |
 | 10 | `piece10_change_of_base.md` | `above-roots-change-base` |

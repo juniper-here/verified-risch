@@ -205,7 +205,7 @@ section Kt
 
 /-- **Integration over `K(t)[Z]/(F)`**: `cov n fs e` lists logarithms that cover the units away from `e` on the curve `fs` of degree `n`. -/
 def ktInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α))
-    (exp : Bool) (η : α) (den : ℕ → Row α → El α → List (El α) → GPoly α) (int : GFrac α → IntResult (GFrac α))
+    (exp : Bool) (η : α) (int : GFrac α → IntResult (GFrac α))
     (cov : ℕ → Row α → GPoly α → List (El α)) (Fc f : GPoly (GFrac α)) : IntResult (GPoly (GFrac α)) :=
   let w := ktW P.O exp η
   let O₁ := P.O.nmonomial w
@@ -214,26 +214,24 @@ def ktInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (s
   let fs := scaleRow n P O₁ l Fc
   let T := algEl P O₁ Fc n l
   let E := ktLin P.O O₁ Fc
-  (intL P.O n fs w E T (curveSol P fac sol exp η den n fs E T) int (cov n fs (poleDen P.O exp (T.toEl f))) (T.toEl f)).map T.ofEl
+  (intL P.O n fs w E T (curveSol P fac sol exp η n fs E T) int (cov n fs (poleDen P.O exp (T.toEl f))) (T.toEl f)).map T.ofEl
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
 theorem ktInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
     {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
-    (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η)) {den : ℕ → Row α → El α → List (El α) → GPoly α}
+    (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η))
     {int : GFrac α → IntResult (GFrac α)} {cov : ℕ → Row α → GPoly α → List (El α)} :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     let M₁ := CField.nmonomial R.M (ktW P.O exp η)
     ∀ (_ : ∀ g, IntSpec M₁.sem (GPoly.toPoly M₁) (M₁.sem g) (int g)) (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))]
       [Fact (GPoly.toPoly M₁ Fc).Monic] (k : ℕ) (_ : (GPoly.toPoly M₁ Fc).natDegree = k + 1)
-      (_ : DenOk R exp (algTheta R M₁ Fc k) k (den (k + 1) (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η))
-        (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc)))
       (_ : ∀ e : GPoly α, GPoly.toPoly R.M e ≠ 0 → Covers R.M (algTheta R M₁ Fc k) k e (cov (k + 1) (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η))
         (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc) e))
       (_ : ∀ x : AL M₁ Fc, IsIntegral K x → ∃ c : K, x = algebraMap K[X] (AL M₁ Fc) (C c)) (f : GPoly (GFrac α)),
-      IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) (ktInt P fac sol exp η den int cov Fc f) := by
+      IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) (ktInt P fac sol exp η int cov Fc f) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-  intro M₁ hint Fc h1 h2 k hk hden hcov hcl f
+  intro M₁ hint Fc h1 h2 k hk hcov hcl f
   have hn : degOf (P.O.nmonomial (ktW P.O exp η)) Fc = k + 1 := (natDegree_eq_degOf M₁ Fc h2.out.ne_zero).symm.trans hk
   have := algDiffAlg M₁ Fc
   have : NzUnit K (AL M₁ Fc) := nzUnit_field
@@ -242,7 +240,7 @@ theorem ktInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
   have hf := hc.el.to_ok f
   rw [ktInt, ← hc.el.to_sem f]
   simp only [hn]
-  refine intL_spec hc (fun bs ↦ curveSol_spec R hc hfac hsol hD hW hη hden _ bs) exp η hW hD hcl hint hf (hcov _ ?_)
+  refine intL_spec hc (fun bs ↦ curveSol_spec R hc hfac hsol hD hW hη _ bs) exp η hW hD hcl hint hf (hcov _ ?_)
   rw [poleDen]
   split_ifs
   · rw [toPoly_mul]

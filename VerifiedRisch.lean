@@ -609,3 +609,4 @@ import VerifiedRisch.FactorKt
 import VerifiedRisch.HoldsConstExt
 import VerifiedRisch.AlgLdr
 import VerifiedRisch.ResFields
+import VerifiedRisch.R2DenL

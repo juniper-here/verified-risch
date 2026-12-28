@@ -21,17 +21,19 @@ set_option linter.unusedSectionVars false
 
 namespace VerifiedRisch
 
+instance nfk_isAlgebraic (f : CPoly ℚ) [Fact (Irreducible (toPoly f))] :
+    Algebra.IsAlgebraic ℚ (NFK.NF f) := ⟨fun _ ↦
+  (isAlgebraic_algHom_iff (nfConv f).toRingHom.toRatAlgHom (nfConv f).injective).mp
+    (CurveNF.nf_isAlgebraic f _)⟩
+
 namespace CurveBar
 
 open Nf
 
 variable (f : CPoly ℚ) [Fact (Irreducible (toPoly f))] (C0 : Curves.CurveProb (NFC.NF f))
 
-instance kbar_isAlgebraic : Algebra.IsAlgebraic ℚ (Kbar f) := by
-  have : Algebra.IsAlgebraic ℚ (NFK.NF f) := ⟨fun x ↦
-    (isAlgebraic_algHom_iff (nfConv f).toRingHom.toRatAlgHom (nfConv f).injective).mp
-      (CurveNF.nf_isAlgebraic f _)⟩
-  exact Algebra.IsAlgebraic.trans ℚ (NFK.NF f) (Kbar f)
+instance kbar_isAlgebraic : Algebra.IsAlgebraic ℚ (Kbar f) :=
+  Algebra.IsAlgebraic.trans ℚ (NFK.NF f) (Kbar f)
 
 /-- `u′/u` in `LR`, as a code. -/
 def dlogR {M : CPoly ℚ} (r : NFC.NF M) (u : αR f) : αR f :=

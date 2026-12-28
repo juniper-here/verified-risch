@@ -51,7 +51,7 @@ theorem Tower.map_constGen {B B' : Level} (σ : AlgMap B B') (hσ : ConstGen σ.
 
 open Nf in
 /-- `ℚ(α) → ℚ(β)`, given by the element of `ℚ(β)` that is a root of `α`'s polynomial. -/
-def nfCode (f g : CPoly ℚ) (b : NFK.NF g) (a : NFK.NF f) : NFK.NF g :=
+def nfCode (f g : CPoly ℚ) [Fact (Irreducible (CPoly.toPoly g))] (b : NFK.NF g) (a : NFK.NF f) : NFK.NF g :=
   sorry
 
 open Nf in

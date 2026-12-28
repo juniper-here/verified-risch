@@ -2,7 +2,7 @@ import VerifiedRisch.TowerMap
 import VerifiedRisch.ParLevel
 import VerifiedRisch.ParamField
 import VerifiedRisch.R2CurveField
-import VerifiedRisch.NfField
+import VerifiedRisch.CurveRatPart
 
 /-!
 # Larger constants at the base of a tower
@@ -31,14 +31,9 @@ lemma ratFuncMap_isIntegral {K K' : Type*} [Field K] [Field K'] (j : K →+* K')
 /-- A subfield of `K(x)` that contains `K` and `x` is everything. -/
 lemma ratFunc_mem_of_const_X {K : Type*} [Field K] (A : Subfield (RatFunc K))
     (hc : ∀ c : K, RatFunc.C c ∈ A) (hX : (RatFunc.X : RatFunc K) ∈ A) (z : RatFunc K) : z ∈ A := by
-  have hp : ∀ p : K[X], algebraMap K[X] (RatFunc K) p ∈ A := fun p ↦ by
-    induction p using Polynomial.induction_on' with
-    | add p q hp hq => rw [map_add]; exact add_mem hp hq
-    | monomial n c =>
-      rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, RatFunc.algebraMap_C, RatFunc.algebraMap_X]
-      exact mul_mem (hc c) (pow_mem hX n)
-  rw [← RatFunc.num_div_denom z]
-  exact div_mem (hp _) (hp _)
+  have h : (⊤ : IntermediateField K (RatFunc K)) ≤ A.toIntermediateField hc :=
+    RatFunc.adjoin_X (K := K) ▸ adjoin_simple_le_iff.2 hX
+  exact h trivial
 
 /-- Over `K(x)`, `K` constant: the closure of a set that contains `x`, with the constants, is all. -/
 lemma ratFunc_closure {K : Type*} [Field K] [Differential (RatFunc K)]
@@ -155,74 +150,21 @@ theorem Tower.map_constGen {B B' : Level} (σ : AlgMap B B') (hσ : ConstGen σ.
 
 open Nf CPoly
 
-/-- Horner's scheme for `a(b) mod g` on rational coefficient lists, reduced modulo `g` at each step. -/
-def nfHorner (g b : CPoly ℚ) (a : CPoly ℚ) : CPoly ℚ :=
-  a.foldr (fun c acc ↦ NFK.norm g (CPoly.add [c] (CPoly.mul b acc))) []
-
-/-- `ℚ(α) → ℚ(β)`, given by the element of `ℚ(β)` that is a root of `α`'s polynomial.
-The value is the Horner evaluation of `a` at `b` in `ℚ[y]/(g)`. The proof that it is in normal form needs `g` irreducible;
-the test `norm g L = L` is decidable, and answers `b` in the degenerate case, where the value is not used. -/
-def nfCode (f g : CPoly ℚ) (b : NFK.NF g) (a : NFK.NF f) : NFK.NF g :=
-  let L := NFK.norm g (nfHorner g b.1 a.1)
-  if h : NFK.norm g L = L then ⟨L, h⟩ else b
-
-section NfSpec
-
 variable (f g : CPoly ℚ) [Fact (Irreducible (toPoly f))] [Fact (Irreducible (toPoly g))]
 
-lemma nfHorner_spec (b a : CPoly ℚ) :
-    AdjoinRoot.mk (toPoly g) (toPoly (nfHorner g b a)) =
-      Polynomial.aeval (AdjoinRoot.mk (toPoly g) (toPoly b)) (toPoly a) := by
-  induction a with
-  | nil => simp [nfHorner, CPoly.toPoly]
-  | cons c a ih =>
-    rw [nfHorner, List.foldr_cons, ← nfHorner, AdjoinRoot.mk_eq_mk.mpr (NFK.norm_dvd g _),
-      toPoly_add, toPoly_mul, toPoly_cons, map_add, map_mul, ih]
-    simp [CPoly.toPoly]
-
-lemma nf_isAlgebraic (x : NFK.NF g) : IsAlgebraic ℚ x := by
-  have hM0 : toPoly g ≠ 0 := (Fact.out : Irreducible (toPoly g)).ne_zero
-  have : Module.Finite ℚ (AdjoinRoot (toPoly g)) := (AdjoinRoot.powerBasis hM0).finite
-  have h : IsAlgebraic ℚ ((NFK.toARHom g).toRatAlgHom x) := Algebra.IsAlgebraic.isAlgebraic _
-  exact (isAlgebraic_algHom_iff _ (NFK.toAR_injective g)).mp h
-
 omit [Fact (Irreducible (toPoly f))] in
-lemma nfCode_eq (b : NFK.NF g) (a : NFK.NF f) :
-    nfCode f g b a = Polynomial.aeval b (toPoly a.1) := by
-  have h := NFK.norm_idem g (nfHorner g b.1 a.1)
-  have e : nfCode f g b a = ⟨NFK.norm g (nfHorner g b.1 a.1), h⟩ := by
-    unfold nfCode; exact dite_eq_left_of_eq_true (eq_true h)
-  rw [e]
-  apply NFK.toAR_injective g
-  rw [show NFK.toAR g (Polynomial.aeval b (toPoly a.1)) =
-      Polynomial.aeval (NFK.toAR g b) (toPoly a.1) from
-    (Polynomial.aeval_algHom_apply (NFK.toARHom g).toRatAlgHom b (toPoly a.1)).symm]
-  change AdjoinRoot.mk (toPoly g) (toPoly (NFK.norm g (nfHorner g b.1 a.1))) =
-    Polynomial.aeval (AdjoinRoot.mk (toPoly g) (toPoly b.1)) (toPoly a.1)
-  rw [AdjoinRoot.mk_eq_mk.mpr (NFK.norm_dvd g _), nfHorner_spec]
+/-- `ℚ(α) → ℚ(β)`, given by the element of `ℚ(β)` that is a root of `α`'s polynomial. -/
+def nfCode (b : NFK.NF g) (a : NFK.NF f) : NFK.NF g := EllQuad.evalQK a.1 b
 
-theorem nfCode_spec (f g : CPoly ℚ) [Fact (Irreducible (toPoly f))] [Fact (Irreducible (toPoly g))]
-    (b : NFK.NF g)
-    (hb : Polynomial.aeval ((nfRischField g).M.sem b) (CPoly.toPoly f) = 0) :
+theorem nfCode_spec (b : NFK.NF g) (hb : aeval ((nfRischField g).M.sem b) (toPoly f) = 0) :
     ∃ i : NFK.NF f →+* NFK.NF g, i.IsIntegral ∧
       ∀ a, (nfRischField g).M.sem (nfCode f g b a) = i ((nfRischField f).M.sem a) := by
-  have hb' : Polynomial.eval₂ (algebraMap ℚ (NFK.NF g)) b (toPoly f) = 0 := hb
-  let ψ : AdjoinRoot (toPoly f) →+* NFK.NF g := AdjoinRoot.lift (algebraMap ℚ (NFK.NF g)) b hb'
-  have hψ : ∀ a : NFK.NF f, ψ (NFK.toARHom f a) = Polynomial.aeval b (toPoly a.1) := fun a ↦ by
-    change ψ (AdjoinRoot.mk (toPoly f) (toPoly a.1)) = _
-    rw [AdjoinRoot.lift_mk]; rfl
-  refine ⟨ψ.comp (NFK.toARHom f), ?_, fun a ↦ ?_⟩
-  · intro z
-    obtain ⟨p, hp, hpz⟩ := (nf_isAlgebraic g z).isIntegral
-    refine ⟨p.map (algebraMap ℚ (NFK.NF f)), hp.map _, ?_⟩
-    rw [Polynomial.eval₂_map]
-    have : (ψ.comp (NFK.toARHom f)).comp (algebraMap ℚ (NFK.NF f)) = algebraMap ℚ (NFK.NF g) :=
-      RingHom.ext_rat _ _
-    rw [this]
-    exact hpz
-  · change nfCode f g b a = ψ (NFK.toARHom f a)
-    rw [hψ, nfCode_eq]
-
-end NfSpec
+  have hb' : (toPoly f).eval₂ (algebraMap ℚ (NFK.NF g)) b = 0 := hb
+  let i := (AdjoinRoot.lift (algebraMap ℚ (NFK.NF g)) b hb').comp (NFK.toARHom f)
+  refine ⟨i, fun z ↦ ?_, fun a ↦ ?_⟩
+  · let _ : Algebra (NFK.NF f) (NFK.NF g) := i.toAlgebra
+    have _ : IsScalarTower ℚ (NFK.NF f) (NFK.NF g) := .of_algebraMap_eq' (RingHom.ext_rat _ _)
+    exact (Algebra.IsIntegral.isIntegral (R := ℚ) z).tower_top
+  · exact (EllQuad.evalQK_eq a.1 b).trans (AdjoinRoot.lift_mk hb' (toPoly a.1)).symm
 
 end VerifiedRisch

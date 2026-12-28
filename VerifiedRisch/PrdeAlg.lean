@@ -5,7 +5,8 @@ import VerifiedRisch.StepTable
 /-!
 # The equation over a finite extension of a finite extension
 
-`SolSpan` moves along a differential `K`-algebra isomorphism `A ≃ E` (`solSpan_transport`).
+`SolSpan` moves along a differential `K`-algebra isomorphism `A ≃ E` (`solSpan_transport`). A finite extension of a finite
+extension of `K` is one of `K` with one generator, by a primitive element, so the procedure for `K` applies (`algSol`, `algSol_spec`).
 -/
 
 open Polynomial Differential
@@ -119,22 +120,6 @@ theorem solSpan_transport (M : CField α K O) (M' : CField β L Q) (N : CField �
 
 end Transport
 
-/-- **A `K`-isomorphism of finite differential `K`-algebras commutes with the derivations**: the extension of a derivation
-to an algebraic element is forced by its minimal polynomial. -/
-theorem algEquiv_deriv {K A E : Type*} [Field K] [Differential K] [CharZero K] [Field A] [Differential A]
-    [Field E] [Differential E] [Algebra K A] [Algebra K E] [DifferentialAlgebra K A]
-    [DifferentialAlgebra K E] [FiniteDimensional K A] (e : A ≃ₐ[K] E) (x : A) : e x′ = (e x)′ := by
-  have hz : IsIntegral K x := Algebra.IsIntegral.isIntegral x
-  rw [deriv_eq_algDerivFun x hz, deriv_eq_algDerivFun (e x) (hz.map e)]
-  unfold algDerivFun
-  have h1 : minpoly K (e x) = minpoly K x := minpoly.algHom_eq (e : A →ₐ[K] E) e.injective x
-  have h2 : aeval (e x) (mapCoeffs (minpoly K x)) = e (aeval x (mapCoeffs (minpoly K x))) :=
-    Polynomial.aeval_algHom_apply (e : A →ₐ[K] E) x _
-  have h3 : aeval (e x) (derivative (minpoly K x)) = e (aeval x (derivative (minpoly K x))) :=
-    Polynomial.aeval_algHom_apply (e : A →ₐ[K] E) x _
-  rw [h1, h2, h3, map_div₀, map_neg]
-
-
 section Def
 
 variable {α : Type*}
@@ -169,19 +154,7 @@ variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [Char
 
 local notation "tp" => GPoly.toPoly
 
-omit [CharZero K] in
-lemma toPoly_eq_sum_range (l : GPoly α) :
-    tp M l = ∑ k ∈ Finset.range l.length, C (M.sem (l.getD k O.zero)) * X ^ k := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [GPoly.toPoly_cons, ih, List.length_cons, Finset.sum_range_succ' _ l.length, Finset.mul_sum]
-    simp only [List.getD_cons_succ, List.getD_cons_zero, pow_succ, pow_zero, mul_one]
-    rw [add_comm]
-    congr 1
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    ring
-
+/-- **The equation over all finite extensions of `K` gives it over all finite extensions of `K[y]/(F)`.** -/
 theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)}
     (hsol : PrdeCl M sol) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))]
     [Fact (GPoly.toPoly M Fc).Monic]
@@ -197,7 +170,7 @@ theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (L
   set b := towerBasis M Fc Gc m d hm hd with hbdef
   set c := towerTable O Fc Gc m d with hcdef
   have hc : R2.IsTable M (d * m) b c := towerTable_isTable M Fc Gc m d hm hd
-  haveI : Module.Finite K (AL (algM M Fc) Gc) := Module.Finite.of_basis b
+  have : Module.Finite K (AL (algM M Fc) Gc) := Module.Finite.of_basis b
   have hsome := R2.primEltC_isSome M (d * m) b c hc []
   obtain ⟨⟨v, H⟩, hp⟩ := Option.isSome_iff_exists.1 hsome
   obtain ⟨hch, hsq⟩ := R2.charpoly_of_primEltC M (d * m) b hc hp
@@ -207,15 +180,15 @@ theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (L
     have hF : IsField (AdjoinRoot (tp M H)) := MulEquiv.isField (Field.toIsField _) e.toRingEquiv.toMulEquiv
     have hmax : (Ideal.span {tp M H}).IsMaximal := Ideal.Quotient.maximal_of_isField _ hF
     exact ((Ideal.span_singleton_prime hHmon.ne_zero).1 hmax.isPrime).irreducible
-  haveI : Fact (Irreducible (tp M H)) := ⟨hirr⟩
-  haveI : Fact (tp M H).Monic := ⟨hHmon⟩
+  have : Fact (Irreducible (tp M H)) := ⟨hirr⟩
+  have : Fact (tp M H).Monic := ⟨hHmon⟩
   have hS := hsol H
-  haveI : FiniteDimensional K (AL M H) := (AdjoinRoot.powerBasis hHmon.ne_zero).finite
-  haveI : DifferentialAlgebra K (AL (algM M Fc) Gc) := ⟨fun k ↦ by
+  have : FiniteDimensional K (AL M H) := (AdjoinRoot.powerBasis hHmon.ne_zero).finite
+  have : DifferentialAlgebra K (AL (algM M Fc) Gc) := ⟨fun k ↦ by
     rw [IsScalarTower.algebraMap_apply K (AL M Fc) (AL (algM M Fc) Gc),
       DifferentialAlgebra.deriv_algebraMap, DifferentialAlgebra.deriv_algebraMap,
       ← IsScalarTower.algebraMap_apply]⟩
-  have he : ∀ x, e x′ = (e x)′ := algEquiv_deriv e
+  have he : ∀ x, e x′ = (e x)′ := Differential.algEquiv_deriv' e
   have hroot : e (AdjoinRoot.root (tp M H)) = R2.eltB M (d * m) b v := R2.presEquiv_root M (d * m) b hc hp
   set N := algM (algM M Fc) Gc with hN
   have hNs : ∀ u, N.sem u = semE M Fc Gc u := fun u ↦ rfl
@@ -251,7 +224,7 @@ theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (L
     rw [eltB_vecCoord M Fc Gc m d hm hd u] at h
     have hlen : (R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d u)).length = d * m := by
       simp [R2.toPowers]
-    rw [h, algM_sem, toPoly_eq_sum_range M (R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d u)), hlen,
+    rw [h, algM_sem, GPoly.toPoly_eq_sum_range M (R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d u)) O.zero, hlen,
       map_sum, map_sum, Fin.sum_univ_eq_sum_range
       (fun k ↦ M.sem ((R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d u)).getD k O.zero) •
         R2.eltB M (d * m) b v ^ k) (d * m)]

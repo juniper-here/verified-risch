@@ -1,6 +1,6 @@
 # Piece 3: factors over K[y]/(F)
 
-**Statements:** `facAlg`, `facAlg_spec`. **New file:** `VerifiedRisch/FactorAlg.lean`. **Imports:** `FinExt`, `R2PrimEltSpec`, and `StepTable` from piece 4.
+**Statements:** `facAlg`, `facAlg_spec`. **New file:** `VerifiedRisch/FactorAlg.lean`. **Imports:** `FinExt`, `R2PrimEltSpec`, and `StepTable` (in the library on `above-roots`).
 
 Trager's method, with the primitive element theorem of this library in place of a norm and a shift. L = K[y]/(F), p ∈ L[Z].
 

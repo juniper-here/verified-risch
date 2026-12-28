@@ -1,4 +1,4 @@
-import VerifiedRisch.FinExt
+import VerifiedRisch.PrdeAlg
 import VerifiedRisch.Base
 import VerifiedRisch.ParamField
 import VerifiedRisch.R2Decide
@@ -69,34 +69,6 @@ def facAlg (O : COps α) (fac : GPoly α → List (GPoly α)) (Fc : GPoly α) (p
 /-- Factoring passes from `K` to `K[y]/(F)`. The derivation plays no role. -/
 theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) (Fc : GPoly α)
     [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] : FacCl (algM M Fc) (facAlg O fac Fc) := by
-  sorry
-
-/-! ## Piece 4: a finite extension of a finite extension -/
-
-/-- The multiplication table of `K[y]/(F)[z]/(G)` over `K`, in the basis `yⁱ zʲ`, `yⁱ zʲ` at the index `i + n j`. Pieces 3 and 4 both use it. -/
-def stepTab (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) : List (List (List α)) :=
-  sorry
-
-theorem stepTab_spec (M : CField α K O) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic]
-    (Gc : GPoly (GPoly α)) (hm : (GPoly.toPoly (algM M Fc) Gc).Monic) :
-    ∃ b : Module.Basis (Fin ((GPoly.toPoly (algM M Fc) Gc).natDegree * (GPoly.toPoly M Fc).natDegree)) K
-        (AdjoinRoot (GPoly.toPoly (algM M Fc) Gc)),
-      (∀ (j : Fin (GPoly.toPoly (algM M Fc) Gc).natDegree) (i : Fin (GPoly.toPoly M Fc).natDegree),
-        b (finProdFinEquiv (j, i)) =
-          AdjoinRoot.of _ (AdjoinRoot.root (GPoly.toPoly M Fc) ^ (i : ℕ)) * AdjoinRoot.root _ ^ (j : ℕ)) ∧
-      R2.IsTable M _ b (stepTab O Fc Gc) := by
-  sorry
-
-/-- The equation over `K[y]/(F)[z]/(G)`, solved over a finite extension of `K` with one generator. -/
-def algSol (O : COps α) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) (Fc : GPoly α)
-    (Gc a : GPoly (GPoly α)) (bs : List (GPoly (GPoly α))) : List (List (GPoly α) × GPoly (GPoly α)) :=
-  sorry
-
-/-- The equation over all finite extensions of `K` gives it over all finite extensions of `K[y]/(F)`. -/
-theorem algSol_spec (M : CField α K O) {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)}
-    (hsol : PrdeCl M sol) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic]
-    (hconst : ∀ a : AL M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL M Fc))) :
-    PrdeCl (algM M Fc) (algSol O sol Fc) := by
   sorry
 
 /-! ## Piece 5: an answer over larger constants, written over the field -/

@@ -672,3 +672,45 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
     exact hmem
   · rw [toPoly_candCode M N hN l hl, hint, hG0, hG, ← mul_assoc, ← C_mul, ← mul_pow,
       inv_mul_cancel₀ hc, one_pow, C_1, one_mul, sc_sc, inv_mul_cancel₀ hc, sc_one]
+
+end Eval
+
+section Final
+
+variable {Q : COps (GFrac α)} [Differential (RatFunc K)] (N : CField (GFrac α) (RatFunc K) Q)
+  (hN : ∀ a, N.sem a = GFrac.sem M a)
+
+omit [Differential K] [CharZero K] in
+lemma monic_append_one {β K' : Type*} [Field K'] [Differential K'] {Q' : COps β} (N' : CField β K' Q')
+    (L : GPoly β) (x : β) (hx : N'.sem x = 1) :
+    (GPoly.toPoly N' (L ++ [x])).Monic ∧ (GPoly.toPoly N' (L ++ [x])).natDegree = L.length := by
+  have h : GPoly.toPoly N' (L ++ [x]) = GPoly.toPoly N' L + X ^ L.length := by
+    rw [GPoly.toPoly_append, GPoly.toPoly_cons, hx, GPoly.toPoly_nil]; simp
+  have hdeg : (GPoly.toPoly N' L).degree < (X ^ L.length : K'[X]).degree := by
+    rw [degree_X_pow]; exact GPoly.degree_toPoly_lt N' L
+  rw [h]
+  exact ⟨(monic_X_pow _).add_of_right hdeg, by rw [natDegree_add_eq_right_of_degree_lt hdeg, natDegree_X_pow]⟩
+
+include hN in
+/-- **A candidate is monic**, of the degree its length says, and of positive degree. -/
+lemma candList_props {fac : GPoly α → List (GPoly α)} {r : List (GPoly α)} {l : GPoly α}
+    {c : GPoly (GFrac α)} (hc : c ∈ candList O fac r l) :
+    (GPoly.toPoly N c).Monic ∧ c.length = (GPoly.toPoly N c).natDegree + 1 ∧
+      1 ≤ (GPoly.toPoly N c).natDegree := by
+  unfold candList at hc
+  obtain ⟨e', -, hc⟩ := List.mem_flatMap.1 hc
+  obtain ⟨ds, -, rfl⟩ := List.mem_map.1 hc
+  unfold candCode
+  have h1 : tp ([O.one] : GPoly α) = 1 := by simp [M.sem_one]
+  have hx : N.sem (([O.one], [O.one]) : GFrac α) = 1 := by
+    rw [hN]; simp [GFrac.sem, h1]
+  obtain ⟨hm, hd⟩ := monic_append_one N _ _ hx
+  refine ⟨hm, ?_, ?_⟩
+  · rw [hd]; simp
+  · rw [hd]; simp
+
+end Final
+
+end KSpec
+
+end VerifiedRisch.FKt

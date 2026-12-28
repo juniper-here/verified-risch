@@ -84,14 +84,14 @@ variable (M : CField α K O) {E : LinOps α β} (N : CField β L E.Q) (R : ResCo
 local notation "mkR" => Ideal.Quotient.mk (Ideal.span {zO K L})
 
 /-- What the codes of `ResCode` mean, for a basis `b` of `R̄`. -/
-structure ResModel {n : ℕ} (b : Module.Basis (Fin n) K (RBar K L)) : Prop where
+structure ResModel {Q : COps β} (N : CField β L Q) {n : ℕ} (b : Module.Basis (Fin n) K (RBar K L)) : Prop where
   z : N.sem R.z = (zO K L : L)
   len : R.wt.length = n
-  wt : ∀ i : Fin n, ∃ h : N.sem (R.wt.getD i E.Q.zero) ∈ oInf K L, mkR ⟨_, h⟩ = b i
+  wt : ∀ i : Fin n, ∃ h : N.sem (R.wt.getD i Q.zero) ∈ oInf K L, mkR ⟨_, h⟩ = b i
   bnd : ∀ y, (zO K L : L) ^ R.bnd y * N.sem y ∈ oInf K L
   lev : ∀ (y : β) (h : N.sem y ∈ oInf K L) (i : Fin n), M.sem ((R.lev y).getD i O.zero) = b.repr (mkR ⟨_, h⟩) i
 
-variable {M N R} {n : ℕ} {b : Module.Basis (Fin n) K (RBar K L)} (hR : ResModel M N R b) (hE : LinModel M E N)
+variable {M N R} {n : ℕ} {b : Module.Basis (Fin n) K (RBar K L)} (hR : ResModel M R N b) (hE : LinModel M E N)
 
 include hR in
 lemma isZ_iff (y : β) (h : N.sem y ∈ oInf K L) : R.isZ O y = true ↔ (⟨_, h⟩ : oInf K L) ∈ Ideal.span {zO K L} := by

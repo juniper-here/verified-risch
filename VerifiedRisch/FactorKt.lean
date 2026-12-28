@@ -269,21 +269,27 @@ def interpG (B e : ℕ) (ds : List (GPoly α)) : List (GPoly α) :=
 def candCode (l : GPoly α) (B e : ℕ) (ds : List (GPoly α)) : GPoly (GFrac α) :=
   (List.range e).map (fun j ↦ ((interpG O B e ds).getD j [], gpow O l (e - j))) ++ [([O.one], [O.one])]
 
+/-- **The candidates**: the monic divisors of positive degree, up to the choice of code. For each degree `e`
+and each choice of one monic divisor of degree `e` of `P(a, Y)` at `a = 0, …, B`, the interpolated divisor of
+`P`, scaled back. -/
+def candList (fac : GPoly α → List (GPoly α)) (r : List (GPoly α)) (l : GPoly α) : List (GPoly (GFrac α)) :=
+  let q := (scaleLow O l r).1
+  let B := (q.map List.length).foldr max 0
+  let Pa : ℕ → GPoly α := fun a ↦ q.map (evalAt O a) ++ [O.one]
+  (List.range q.length).flatMap fun e' ↦
+    (choices (fun a ↦ (divsK O fac (Pa a).length (Pa a)).filter
+      fun d ↦ (GPoly.trim O d).length == e' + 2) (B + 1)).map
+      fun ds ↦ candCode O l B (e' + 1) ds
+
 /-- **Factors over `K(t)`**, with the arithmetic of `K(t)` given by `Q`. -/
 def facKtG (Q : COps (GFrac α)) (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) :
     List (GPoly (GFrac α)) :=
   match splitLead O (comDen O (p.map (normFrac O))).2 with
   | none => []
   | some (r, l) =>
-    let q := (scaleLow O l r).1
-    let B := (q.map List.length).foldr max 0
-    let Pa : ℕ → GPoly α := fun a ↦ q.map (evalAt O a) ++ [O.one]
-    let cands := ((List.range q.length).flatMap fun e' ↦
-        (choices (fun a ↦ (divsK O fac (Pa a).length (Pa a)).filter
-          fun d ↦ (GPoly.trim O d).length == e' + 2) (B + 1)).map
-          fun ds ↦ candCode O l B (e' + 1) ds).filter
-        fun g ↦ GPoly.isZero Q (GPoly.divMod Q p g).2
-    cands.filter fun g ↦ cands.all fun h ↦ !(h.length < g.length && GPoly.isZero Q (GPoly.divMod Q g h).2)
+    let cands := (candList O fac r l).filter fun g ↦ GPoly.isZero Q (GPoly.divMod Q p g).2
+    cands.filter fun g ↦ cands.all fun h ↦
+      !(h.length < g.length && GPoly.isZero Q (GPoly.divMod Q g h).2)
 
 /-- **Factors over `K(t)`, from factors over `K`.** -/
 def facKt (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) : List (GPoly (GFrac α)) :=
@@ -520,6 +526,68 @@ theorem toPoly_candCode (l : GPoly α) (hl : tp l ≠ 0) (B e : ℕ) (ds : List 
       sorry
 
 end NSpec
+
+section Eval
+
+local notation "φ" => algebraMap K[X] (RatFunc K)
+
+/-- The polynomial `P(a, Y)` over `K`, as a code. -/
+lemma toPoly_evalAt_map (a : ℕ) : ∀ q : List (GPoly α),
+    tp (q.map (evalAt O a) ++ [O.one]) = (toPP M (q ++ [[O.one]])).map (evalRingHom (a : K))
+  | [] => by simp [GPoly.toPoly_cons, toPP, M.sem_one, M.sem_zero]
+  | N :: q => by
+    rw [List.map_cons, List.cons_append, List.cons_append, GPoly.toPoly_cons, toPP,
+      toPoly_evalAt_map a q, sem_evalAt]
+    simp
+
+/-- A coefficient of a monic polynomial over `K[t]` has degree at most the longest length. -/
+lemma tdeg_toPP_le (q : List (GPoly α)) : tdeg (toPP M (q ++ [[O.one]])) ≤ (q.map List.length).foldr max 0 := by
+  refine tdeg_le_of_coeff fun j ↦ ?_
+  rw [coeff_toPP]
+  by_cases hj : j < q.length
+  · rw [List.getD_append _ _ _ _ hj]
+    have h1 := GPoly.degree_toPoly_lt M (q.getD j [])
+    have h2 : (q.getD j []).length ≤ (q.map List.length).foldr max 0 :=
+      le_foldr_max' _ 0 _ (List.mem_map.2 ⟨q.getD j [], by
+        rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj, rfl⟩)
+    rcases eq_or_ne (tp (q.getD j [])) 0 with h0 | h0
+    · rw [h0]; simp
+    · have := (natDegree_lt_iff_degree_lt h0).2 (h1.trans_le (by exact_mod_cast h2))
+      omega
+  · rw [List.getD_append_right _ _ _ _ (by omega)]
+    rcases Nat.eq_zero_or_pos (j - q.length) with h0 | h0
+    · rw [h0]; simp [M.sem_one]
+    · rw [List.getD_eq_default _ _ (by simp; omega)]; simp
+
+/-- **The common denominator of `p`** clears it. -/
+lemma comDen_toPoly {Q : COps (GFrac α)} [Differential (RatFunc K)] (N : CField (GFrac α) (RatFunc K) Q)
+    (hN : ∀ a, N.sem a = GFrac.sem M a) (p : GPoly (GFrac α)) :
+    tp (comDen O (p.map (normFrac O))).1 ≠ 0 ∧
+      (toPP M (comDen O (p.map (normFrac O))).2).map φ =
+        C (φ (tp (comDen O (p.map (normFrac O))).1)) * GPoly.toPoly N p := by
+  have hd : ∀ b ∈ p.map (normFrac O), tp b.2 ≠ 0 := fun b hb ↦ by
+    obtain ⟨b0, _, rfl⟩ := List.mem_map.mp hb
+    exact (normFrac_spec M b0).2.1.ne_zero
+  obtain ⟨h0, hl, hm⟩ := comDen_spec M _ hd
+  refine ⟨h0, ?_⟩
+  have hD := RatFunc.algebraMap_ne_zero (K := K) h0
+  ext j
+  rw [coeff_map, coeff_toPP, coeff_C_mul, coeff_toPoly_sem]
+  have hlen : (comDen O (p.map (normFrac O))).2.length = p.length := by simpa using hl
+  by_cases hj : j < p.length
+  · have e1 := congrArg (fun L ↦ L.getD j 0) hm
+    rw [getD_map_lt (p.map (normFrac O)) _ (normFrac O Q.zero) 0 (by simpa using hj),
+      getD_map_lt p _ Q.zero _ hj, getD_map_lt _ _ [] 0 (by omega)] at e1
+    rw [← hN] at e1
+    have e2 : N.sem (normFrac O (p.getD j Q.zero)) = N.sem (p.getD j Q.zero) := by
+      rw [hN, hN]; exact (normFrac_spec M _).1
+    rw [e2] at e1
+    rw [e1]
+    field_simp
+  · rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega), N.sem_zero]
+    simp
+
+end Eval
 
 end KSpec
 end VerifiedRisch.FKt

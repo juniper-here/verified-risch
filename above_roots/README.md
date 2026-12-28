@@ -38,7 +38,7 @@ Interfaces that are assumed, not built here: covering logarithms and generators 
 
 | Piece | Size (guess, lines) |
 |---|---|
-| 1: the equation over constants, and the two forms of its answer | 250–450 |
+| 1: the equation over constants, and the two forms of its answer | done |
 | 2: factors over K(t) | 500–900 |
 | 3: factors over K[y]/(F) (Trager) | 350–700 |
 | 4: a finite extension of a finite extension | done |
@@ -68,7 +68,7 @@ The open pieces do not depend on each other. Piece 3 uses the table `stepTab` of
 
 | Piece | Brief | Branch |
 |---|---|---|
-| 1 | `piece1_constants_and_answers.md` | `above-roots-constants` |
+| 1 | merged: `SolSpanBase.lean` | |
 | 2 | `piece2_factor_ratfunc.md` | `above-roots-factor-kt` |
 | 3 | `piece3_factor_algebraic.md` | `above-roots-factor-alg` |
 | 4 | merged: `StepTable.lean`, `PrdeAlg.lean` | |

@@ -478,6 +478,25 @@ proved Puiseux layer that the mixed case needs anyway.
        torsion test T1–T4), the polynomial part through the Risch equation on `L` (step 7,
        `rdeAuto`, coefficient `f ∈ K(t)`). Several algebraic tops are merged into one by a
        primitive element (DESIGN 2c). Covers `∫ √(eˣ + 1)`, `∫ log x · √(x + log x)`.
+       First part done 2026-12-23 (branch `integrate-8a`): **`integrateL`** (`R2IntL`), the
+       integrator on `L` with the log part as a hook. It writes `f` in the basis of `normBasis`,
+       splits the special part off (`hermiteL`, `R2HermL`: at an exponential level
+       `D = tˢ D₀`, `t ∤ D₀`, and `u tˢ + v D₀ = 1` give a normal part over `D₀` and a special part
+       over `tˢ`), runs Hermite on the normal part, and then solves `Z′ = (h + s) − Σ cᵢ vᵢ` with
+       `derivSolve` (`R2DerivSolve`: `rdeAuto` with `f = 0` and the level's oracle, its conditions
+       solved in constants with `c₀ = 1` by `linSolve`). The `vᵢ` are the log derivatives the log
+       part is to propose (an argument `vs`, `[]` until it is built). Proved:
+       `hermiteL_spec` (no hypothesis on `D`), `rdeT_sound` (`R2RdeTSound`: constant solutions of
+       `rdeT`'s conditions are solutions, for any bounds and oracle), `derivSolve_sound`,
+       `derivSolve_complete`, `integrateL_sound` (`f = G′ + Σ cᵢ vᵢ`), `integrateL_complete` (over
+       an `XLevel`: if `f = Z′ + Σ cᵢ vᵢ` for some `Z ∈ L` and constants `cᵢ`, it answers), and
+       `invOk_of_sep` (`R2InvOkSep`: the inverse check passes on a separable curve, so these
+       theorems take no `hinv`). With `vs = []` this decides whether `∫ f ∈ L`
+       (`Examples/CurveIntL`). Left: the log part on `L` (the residues of `h`, of `s` at `t = 0`
+       and above infinity; the torsion test over a tower level, T4), and its contract, Liouville
+       on `L`: `f` elementary ⇒ `f = Z′ + Σ cᵢ vᵢ` for the proposed `vᵢ`. That gives the `nonElem`
+       answer and `IntSpec` on `L`. Residues outside `K` make the `cᵢ` algebraic over `K`; then
+       `derivSolve` has to run over `K(c̄)(t)(θ)` (a base change of the tower), not over `K`.
    (b) **Algebraic levels anywhere** (milestone 3, decided 2026-12-16: not dropped): a
        constructor `Level.alg`, so that `Level.ext` builds on `L`. Only needed when an exp or log
        argument involves `θ` (`∫ exp(√(log x))`); otherwise the exp or log moves below `θ`.

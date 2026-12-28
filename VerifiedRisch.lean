@@ -528,3 +528,7 @@ import VerifiedRisch.R2LogHaltCoord
 import VerifiedRisch.R2LogHalts
 import VerifiedRisch.R2XOracleRed
 import VerifiedRisch.R2XTower
+import VerifiedRisch.R2RdeTSound
+import VerifiedRisch.R2HermL
+import VerifiedRisch.R2DerivSolve
+import VerifiedRisch.R2IntL

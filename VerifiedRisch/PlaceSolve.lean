@@ -169,6 +169,18 @@ lemma dOp_sum [DifferentialAlgebra K L] (f : L) (π : ℕ → K) (hπ : ∀ p, (
   rw [Algebra.smul_def, Algebra.smul_def, Derivation.leibniz, deriv_algebraMap, hπ p, map_zero, smul_zero, add_zero, smul_eq_mul]
   ring
 
+/-- The right-hand sides of the state, combined. -/
+lemma StOk.comb [DifferentialAlgebra K L] {a : β} {bs : List β} {VV Vi Wi : Submodule K L} {S : List (List α × β × β)} {B : List β}
+    (h : StOk M N a bs VV Vi Wi S B) (π : ℕ → K) (hπ : ∀ p, (π p)′ = 0) : ysum N π (S.map fun s ↦ s.2.2) =
+      ysum N (bval M (S.map Prod.fst) π) bs -
+        ((ysum N π (S.map fun s ↦ s.2.1))′ + N.sem a * ysum N π (S.map fun s ↦ s.2.1)) := by
+  rw [ysum_map π S _ (([], E.Q.zero, E.Q.zero) : List α × β × β), ysum_map π S _ (([], E.Q.zero, E.Q.zero) : List α × β × β),
+    dOp_sum _ π hπ, ysum_bval, List.length_map, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun p hp ↦ ?_
+  have hp' := Finset.mem_range.1 hp
+  rw [h.res _ (by rw [List.getD_eq_getElem _ _ hp']; exact List.getElem_mem _), smul_sub,
+    List.getD_eq_getElem (S.map _) _ (by simpa using hp'), List.getElem_map, List.getD_eq_getElem S _ hp']
+
 /-- **One order is exact.** -/
 theorem placeStep_ok [DifferentialAlgebra K L] (hE : LinModel M E N) (hF : LinModel M F Nk) {a : β} {bs : List β}
     {VV Vi Vi' Wi Wi' : Submodule K L} (hVV : Vi ≤ VV) {lcL lcRL : L → k} (h1 : LcMap Vi Vi' lcL) (h2 : LcMap Wi Wi' lcRL)
@@ -202,15 +214,7 @@ theorem placeStep_ok [DifferentialAlgebra K L] (hE : LinModel M E N) (hF : LinMo
   have hYV : ∀ x : ℕ → K, ysum N x (S.map fun s ↦ s.2.1) ∈ VV := fun x ↦ by
     rw [ysum_map x S _ d₀]
     exact VV.sum_mem fun p hp ↦ VV.smul_mem _ (hmem _ (hget p (Finset.mem_range.1 hp)))
-  -- the residues of the state, combined
-  have hcomb : ∀ π : ℕ → K, (∀ p, (π p)′ = 0) → ysum N π (S.map fun s ↦ s.2.2) =
-      ysum N (bval M (S.map Prod.fst) π) bs -
-        ((ysum N π (S.map fun s ↦ s.2.1))′ + N.sem a * ysum N π (S.map fun s ↦ s.2.1)) := fun π hπ ↦ by
-    rw [ysum_map π S _ d₀, ysum_map π S _ d₀, dOp_sum _ π hπ, ysum_bval, List.length_map, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun p hp ↦ ?_
-    have hp' := Finset.mem_range.1 hp
-    rw [hres _ (hget p hp'), smul_sub, List.getD_eq_getElem (S.map _) _ (by simpa using hp'), List.getElem_map,
-      List.getD_eq_getElem S _ hp']
+  have hcomb := StOk.comb ⟨hc, hmem, hres, hord, hB, hspan, hcomp⟩
   unfold placeStep
   dsimp only
   set T := slv (S.map fun s ↦ lcR s.2.2)
@@ -360,6 +364,265 @@ theorem placeStep_ok [DifferentialAlgebra K L] (hE : LinModel M E N) (hF : LinMo
         rw [List.getD_eq_getElem _ _ (Finset.mem_range.1 hl)]; exact List.getElem_mem _
       exact (hrel _ hv).symm.trans (hBl _).symm
 
+/-- A place of `L` with residue field `k`: orders, leading coefficients and how they meet the operations. `ω` is the residue of `π′/π` for
+a uniformizer `π`. -/
+structure DPlace (K L k : Type*) [Field K] [Field L] [Differential L] [Algebra K L] [Field k] [Differential k] [Algebra K k] where
+  fil : ℤ → Submodule K L
+  lc : ℤ → L → k
+  ω : k
+  anti : ∀ i, fil (i + 1) ≤ fil i
+  map : ∀ i, LcMap (fil i) (fil (i + 1)) (lc i)
+  deriv : ∀ i, ∀ y ∈ fil i, y′ ∈ fil i ∧ lc i y′ = (lc i y)′ + i * ω * lc i y
+  mul : ∀ i j, ∀ x ∈ fil i, ∀ y ∈ fil j, x * y ∈ fil (i + j) ∧ lc (i + j) (x * y) = lc i x * lc j y
+
+namespace DPlace
+
+variable (P : DPlace K L k)
+
+omit [Differential K] in
+lemma anti_le {i j : ℤ} (h : i ≤ j) : P.fil j ≤ P.fil i := by
+  obtain ⟨n, rfl⟩ := Int.le.dest h
+  induction n with
+  | zero => simp
+  | succ n ih => exact (by simpa [add_assoc] using P.anti (i + n) : P.fil (i + ↑(n + 1)) ≤ _).trans (ih (by omega))
+
+/-- The operator on leading coefficients of order `i`, when `a` has order `≥ −d`, and `= −d` if `d > 0`. -/
+noncomputable def Λ (a : L) (d : ℕ) (i : ℤ) (z : k) : k :=
+  if d = 0 then z′ + (P.lc 0 a + i * P.ω) * z else P.lc (-d) a * z
+
+lemma Λ_sum [DifferentialAlgebra K k] (a : L) (d : ℕ) (i : ℤ) (c : ℕ → K) (z : ℕ → k) (n : ℕ) (hc : ∀ j, (c j)′ = 0) :
+    P.Λ a d i (∑ j ∈ Finset.range n, c j • z j) = ∑ j ∈ Finset.range n, c j • P.Λ a d i (z j) := by
+  unfold Λ
+  split_ifs
+  · exact dOp_sum _ c hc n z
+  · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by rw [mul_smul_comm]
+
+omit [Differential K] in
+lemma dOp_mem (a : L) (d : ℕ) (ha : a ∈ P.fil (-d)) (i : ℤ) (y : L) (hy : y ∈ P.fil i) :
+    y′ + a * y ∈ P.fil (i - d) ∧ P.lc (i - d) (y′ + a * y) = P.Λ a d i (P.lc i y) := by
+  obtain ⟨h1, h2⟩ := P.deriv i y hy
+  obtain ⟨h3, h4⟩ := P.mul (-d) i a ha y hy
+  rw [show -(d : ℤ) + i = i - d by ring] at h3 h4
+  have h1' : y′ ∈ P.fil (i - d) := P.anti_le (by omega) h1
+  refine ⟨add_mem h1' h3, ?_⟩
+  rw [(P.map _).add _ h1' _ h3, h4, Λ]
+  split_ifs with hd
+  · subst hd
+    simp only [Nat.cast_zero, sub_zero, neg_zero] at h2 ⊢
+    rw [h2]; ring
+  · rw [((P.map (i - d)).ker _ h1').2 (P.anti_le (by omega) h1), zero_add]
+
+end DPlace
+
 end Semantics
+
+section Loop
+
+variable {α β κ : Type*} (O : COps α)
+
+/-- An integer, as a code. -/
+def intC (Q : COps κ) (i : ℤ) : κ := if 0 ≤ i then Q.natCast i.toNat else Q.neg (Q.natCast (-i).toNat)
+
+/-- What the solver knows of a place: leading coefficients, `ω`, and the equation over the residue field. -/
+structure PlaceOps (α β κ : Type*) where
+  E : LinOps α β
+  F : LinOps α κ
+  lc : ℤ → β → κ
+  ω : κ
+  sol : κ → List κ → List (List α × κ)
+
+variable (P : PlaceOps α β κ)
+
+/-- The equation `Λ i z = Σ πₚ hₚ`. -/
+def PlaceOps.slv (a : β) (d : ℕ) (i : ℤ) (hs : List κ) : List (List α × κ) :=
+  if d = 0 then P.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) hs
+  else (constNull O hs.length []).map fun π ↦ (π, P.F.Q.mul (P.F.Q.inv (P.lc (-d) a)) (P.F.comb O π hs))
+
+/-- `n` orders, from `i` up. -/
+def PlaceOps.loop (a : β) (d m : ℕ) : ℕ → ℤ → List (List α × β × β) × List β → List (List α × β × β) × List β
+  | 0, _, st => st
+  | n + 1, i, st => loop a d m n (i + 1) (placeStep O P.E P.F a m (P.lc i) (P.lc (i - d)) (P.slv O a d i) st)
+
+/-- **All solutions of `y′ + a y = Σ cⱼ bⱼ` in the span of `B`**, whose elements have orders from `i` to `i + n − 1`. -/
+def PlaceOps.solve (a : β) (d : ℕ) (i : ℤ) (n : ℕ) (B bs : List β) : List (List α × β) :=
+  let S := (P.loop O a d bs.length n i ((constNull O bs.length []).map fun c ↦ (c, P.E.Q.zero, P.E.comb O c bs), B)).1
+  (constNull O S.length (P.E.rows (S.map fun s ↦ s.2.2))).map fun v ↦
+    (vcomb O bs.length (S.map Prod.fst) v, P.E.comb O v (S.map fun s ↦ s.2.1))
+
+/-- The pole order of `a` at the place, at most `D`. -/
+def PlaceOps.poleOrd (a : β) : ℕ → ℕ
+  | 0 => 0
+  | D + 1 => if P.F.Q.isZero (P.lc (-(D + 1 : ℕ)) a) then poleOrd a D else D + 1
+
+end Loop
+
+section LoopSpec
+
+variable {α β κ : Type*} {O : COps α} {K L k : Type*} [Field K] [Differential K] [Field L] [Differential L] [Algebra K L] [Field k]
+  [Differential k] [Algebra K k] {M : CField α K O} {P : PlaceOps α β κ} {N : CField β L P.E.Q} {Nk : CField κ k P.F.Q}
+
+lemma sem_intC {Q : COps κ} (Nq : CField κ k Q) (i : ℤ) : Nq.sem (intC Q i) = i := by
+  unfold intC
+  split_ifs with h
+  · rw [Nq.sem_natCast, ← Int.cast_natCast, Int.toNat_of_nonneg h]
+  · rw [Nq.sem_neg, Nq.sem_natCast, ← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]; simp
+
+variable (M N Nk) in
+/-- The codes describe the place `v`. -/
+structure PlaceModel (P : PlaceOps α β κ) (N : CField β L P.E.Q) (Nk : CField κ k P.F.Q) (v : DPlace K L k) : Prop where
+  E : LinModel M P.E N
+  F : LinModel M P.F Nk
+  lc : ∀ i y, N.sem y ∈ v.fil i → Nk.sem (P.lc i y) = v.lc i (N.sem y)
+  ω : Nk.sem P.ω = v.ω
+  sol : ∀ f hs, SolSpan M Nk f hs (P.sol f hs)
+
+/-- `π = Σ_q π_q e_q` for the unit vectors `constNull O n []`. -/
+lemma constNull_nil (n : ℕ) : (∀ v ∈ constNull O n [], ∀ j, (vec M v j)′ = 0) ∧ ∀ x : ℕ → K, (∀ j < n, (x j)′ = 0) →
+    ∃ z : ℕ → K, (∀ l, (z l)′ = 0) ∧ ∀ j < n, x j = bval M (constNull O n []) z j := by
+  obtain ⟨h1, -, h3⟩ := constNull_spec M n []
+  exact ⟨h1, fun x hx ↦ h3 x hx (by simp)⟩
+
+variable {v : DPlace K L k}
+
+/-- The equation in the residue field is solved in both cases. -/
+theorem slv_spec (hP : PlaceModel M P N Nk v) {a : β} {d : ℕ} (ha : N.sem a ∈ v.fil (-d)) (hφ : d ≠ 0 → v.lc (-d) (N.sem a) ≠ 0)
+    (i : ℤ) : SlvSpec M Nk (v.Λ (N.sem a) d i) (P.slv O a d i) := by
+  intro hs
+  unfold PlaceOps.slv DPlace.Λ
+  split_ifs with hd
+  · subst hd
+    obtain ⟨h1, h2⟩ := hP.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) hs
+    generalize P.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) hs = T at h1 h2 ⊢
+    have hf : Nk.sem (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) = v.lc 0 (N.sem a) + i * v.ω := by
+      rw [Nk.sem_add, Nk.sem_mul, sem_intC, hP.ω, hP.lc 0 a (by simpa using ha)]
+    have hsum : ∀ x : ℕ → K, ∑ j ∈ Finset.range hs.length, algebraMap K k (x j) * Nk.sem (hs.getD j P.F.Q.zero) = ysum Nk x hs :=
+      fun x ↦ Finset.sum_congr rfl fun _ _ ↦ (Algebra.smul_def _ _).symm
+    have hget1 : ∀ p < T.length, (T.map Prod.fst).getD p [] = (T.getD p ([], P.F.Q.zero)).1 := fun p hp ↦ by
+      rw [List.getD_eq_getElem _ _ (by simpa using hp), List.getElem_map, List.getD_eq_getElem _ _ hp]
+    have hb : ∀ (π : ℕ → K) (j : ℕ), ∑ p ∈ Finset.range T.length, π p * M.sem ((T.getD p ([], P.F.Q.zero)).1.getD j O.zero) =
+        bval M (T.map Prod.fst) π j := fun π j ↦ by
+      rw [bval, List.length_map]
+      exact Finset.sum_congr rfl fun p hp ↦ by rw [hget1 p (Finset.mem_range.1 hp), vec]
+    have hz : ∀ π : ℕ → K, ∑ p ∈ Finset.range T.length, algebraMap K k (π p) * Nk.sem (T.getD p ([], P.F.Q.zero)).2 =
+        ysum Nk π (T.map Prod.snd) := fun π ↦ by
+      rw [ysum_map π T _ (([], P.F.Q.zero) : List α × κ)]
+      exact Finset.sum_congr rfl fun _ _ ↦ (Algebra.smul_def _ _).symm
+    simp only [hf, hsum, hb, hz] at h2
+    refine ⟨fun s hsT ↦ ⟨h1 s hsT, ?_⟩, fun π z hπ h ↦ (h2 π z fun j _ ↦ hπ j).1 h⟩
+    obtain ⟨p, hp, rfl⟩ := List.getElem_of_mem hsT
+    have hsum1 : ∀ (g : ℕ → k), ∑ q ∈ Finset.range T.length, (if q = p then (1 : K) else 0) • g q = g p := fun g ↦ by
+      rw [Finset.sum_eq_single p (fun q _ hq ↦ by rw [ite_eq_right hq, zero_smul]) (fun h ↦ absurd (Finset.mem_range.2 hp) h),
+        ite_eq_left rfl, one_smul]
+    refine (h2 (vec M T[p].1) _ fun j _ ↦ h1 _ hsT j).2 ⟨fun q ↦ if q = p then 1 else 0, fun q ↦ by dsimp only; split_ifs <;> simp, fun j _ ↦ ?_, ?_⟩
+    · rw [bval, List.length_map, Finset.sum_eq_single p (fun q _ hq ↦ by rw [ite_eq_right hq, zero_mul])
+        (fun h ↦ absurd (Finset.mem_range.2 hp) h), ite_eq_left rfl, one_mul, hget1 p hp, List.getD_eq_getElem _ _ hp]
+    · rw [ysum_map _ T _ (([], P.F.Q.zero) : List α × κ), hsum1, List.getD_eq_getElem _ _ hp]
+  · have hφ' : v.lc (-d) (N.sem a) ≠ 0 := hφ hd
+    obtain ⟨h1, h3⟩ := constNull_nil (M := M) hs.length
+    have hsem : ∀ π : List α, Nk.sem (P.F.Q.mul (P.F.Q.inv (P.lc (-d) a)) (P.F.comb O π hs)) =
+        (v.lc (-d) (N.sem a))⁻¹ * ysum Nk (vec M π) hs := fun π ↦ by
+      rw [Nk.sem_mul, Nk.sem_inv, hP.lc _ _ ha, sem_comb hP.F]
+    have hfst : ((constNull O hs.length []).map fun π ↦ (π, P.F.Q.mul (P.F.Q.inv (P.lc (-d) a)) (P.F.comb O π hs))).map Prod.fst =
+        constNull O hs.length [] := by
+      rw [List.map_map]; exact List.map_id _
+    refine ⟨?_, fun π z hπ h ↦ ?_⟩
+    · simp only [List.mem_map]
+      rintro _ ⟨π, hπ, rfl⟩
+      exact ⟨h1 π hπ, by dsimp only; rw [hsem, mul_inv_cancel_left₀ hφ']⟩
+    · obtain ⟨σ, hσ, hσπ⟩ := h3 π fun j _ ↦ hπ j
+      refine ⟨σ, hσ, by rw [hfst]; exact hσπ, ?_⟩
+      rw [List.map_map, ysum_map σ _ _ ([] : List α), (eq_inv_mul_iff_mul_eq₀ hφ').2 h, ysum_congr hσπ, ysum_bval, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun l _ ↦ by rw [Function.comp_apply, hsem, mul_smul_comm]
+
+/-- **`n` orders.** -/
+theorem loop_ok [DifferentialAlgebra K L] [DifferentialAlgebra K k] (hP : PlaceModel M P N Nk v) {a : β} {d : ℕ}
+    (ha : N.sem a ∈ v.fil (-d)) (hφ : d ≠ 0 → v.lc (-d) (N.sem a) ≠ 0) {bs : List β} {VV : Submodule K L} (n : ℕ) :
+    ∀ (i : ℤ) (st : List (List α × β × β) × List β), StOk M N a bs VV (VV ⊓ v.fil i) (v.fil (i - d)) st.1 st.2 →
+      StOk M N a bs VV (VV ⊓ v.fil (i + n)) (v.fil (i + n - d)) (P.loop O a d bs.length n i st).1
+        (P.loop O a d bs.length n i st).2 := by
+  induction n with
+  | zero => intro i st h; simpa [PlaceOps.loop] using h
+  | succ n ih =>
+    intro i st h
+    have hstep := placeStep_ok (Vi' := VV ⊓ v.fil (i + 1)) (Wi' := v.fil (i - d + 1)) hP.E hP.F inf_le_left
+      (lcL := v.lc i) (lcRL := v.lc (i - d))
+      ⟨fun x hx y hy ↦ (v.map i).add x hx.2 y hy.2, fun c x hx ↦ (v.map i).smul c x hx.2,
+        fun x hx ↦ ((v.map i).ker x hx.2).trans ⟨fun h ↦ ⟨hx.1, h⟩, fun h ↦ h.2⟩⟩ (v.map _)
+      (inf_le_inf_left _ (v.anti i)) (lc := P.lc i) (lcR := P.lc (i - d)) (fun y hy ↦ hP.lc i y hy.2) (fun y hy ↦ hP.lc _ y hy)
+      (Λ := v.Λ (N.sem a) d i) (fun c z n hc ↦ v.Λ_sum _ d i c z n hc) (fun y hy ↦ v.dOp_mem _ d ha i y hy.2)
+      (slv_spec hP ha hφ i) h
+    have := ih (i + 1) _ (by rwa [show i - d + 1 = i + 1 - (d : ℤ) by ring] at hstep)
+    rwa [show i + 1 + (n : ℤ) = i + ((n + 1 : ℕ) : ℤ) by push_cast; ring] at this
+
+/-- **The solver is exact on `VV`.** `B` spans `VV`; the orders on `VV` lie between `i` and `i + n − 1`, those of the `bⱼ` are `≥ i − d`. -/
+theorem solve_spec [DifferentialAlgebra K L] [DifferentialAlgebra K k] (hP : PlaceModel M P N Nk v) {a : β} {d : ℕ}
+    (ha : N.sem a ∈ v.fil (-d)) (hφ : d ≠ 0 → v.lc (-d) (N.sem a) ≠ 0) {bs B : List β} {VV : Submodule K L} {i : ℤ} {n : ℕ}
+    (hB : ∀ b ∈ B, N.sem b ∈ VV) (hspan : ∀ y ∈ VV, ∃ x : ℕ → K, y = ysum N x B) (hi : VV ≤ v.fil i)
+    (hbs : ∀ b ∈ bs, N.sem b ∈ v.fil (i - d)) (hn : VV ⊓ v.fil (i + n) = ⊥) :
+    (∀ s ∈ P.solve O a d i n B bs, (∀ j, (vec M s.1 j)′ = 0) ∧ N.sem s.2 ∈ VV ∧
+        (N.sem s.2)′ + N.sem a * N.sem s.2 = ysum N (vec M s.1) bs) ∧
+      ∀ (c : ℕ → K) (y : L), (∀ j, (c j)′ = 0) → y ∈ VV → y′ + N.sem a * y = ysum N c bs →
+        ∃ π : ℕ → K, (∀ p, (π p)′ = 0) ∧ (∀ j < bs.length, c j = bval M ((P.solve O a d i n B bs).map Prod.fst) π j) ∧
+          y = ysum N π ((P.solve O a d i n B bs).map Prod.snd) := by
+  have h0 : StOk M N a bs VV (VV ⊓ v.fil i) (v.fil (i - d))
+      ((constNull O bs.length []).map fun c ↦ (c, P.E.Q.zero, P.E.comb O c bs)) B := by
+    obtain ⟨h1, h3⟩ := constNull_nil (M := M) bs.length
+    refine ⟨?_, ?_, ?_, ?_, fun b hb ↦ ⟨hB b hb, hi (hB b hb)⟩, fun y hy ↦ hspan y hy.1, fun c y hc hy _ ↦ ?_⟩
+    · simp only [List.mem_map]; rintro _ ⟨c, hc, rfl⟩; exact h1 c hc
+    · simp only [List.mem_map]; rintro _ ⟨c, -, rfl⟩; dsimp only; rw [N.sem_zero]; exact VV.zero_mem
+    · simp only [List.mem_map]; rintro _ ⟨c, -, rfl⟩; dsimp only
+      rw [N.sem_zero, sem_comb hP.E, map_zero, mul_zero, add_zero, sub_zero]
+    · simp only [List.mem_map]; rintro _ ⟨c, -, rfl⟩; dsimp only
+      rw [sem_comb hP.E]
+      exact Submodule.sum_mem _ fun j hj ↦ Submodule.smul_mem _ _ (hbs _ (by
+        rw [List.getD_eq_getElem _ _ (Finset.mem_range.1 hj)]; exact List.getElem_mem _))
+    · obtain ⟨π, hπ, hcπ⟩ := h3 c fun j _ ↦ hc j
+      have h0 : ysum N π (((constNull O bs.length []).map fun c ↦ (c, P.E.Q.zero, P.E.comb O c bs)).map fun s ↦ s.2.1) = 0 := by
+        rw [List.map_map, ysum_map π _ _ ([] : List α)]
+        exact Finset.sum_eq_zero fun j _ ↦ by rw [Function.comp_apply, N.sem_zero, smul_zero]
+      refine ⟨π, hπ, by rw [List.map_map]; simpa [Function.comp_def] using hcπ, ?_⟩
+      rw [h0, sub_zero]; exact ⟨hy, hi hy⟩
+  have hst := loop_ok hP ha hφ n i (_, B) h0
+  unfold PlaceOps.solve
+  dsimp only
+  generalize (P.loop O a d bs.length n i ((constNull O bs.length []).map fun c ↦ (c, P.E.Q.zero, P.E.comb O c bs), B)) = st at hst ⊢
+  obtain ⟨S, B'⟩ := st
+  dsimp only at hst ⊢
+  rw [hn] at hst
+  obtain ⟨hv1, hv2, hv3⟩ := constNull_spec M S.length (P.E.rows (S.map fun s ↦ s.2.2))
+  have hzero : ∀ π : ℕ → K, ysum N π (S.map fun s ↦ s.2.2) = 0 ↔
+      ∀ ρ ∈ P.E.rows (S.map fun s ↦ s.2.2), rapp M S.length ρ π = 0 := fun π ↦ by
+    have := hP.E.rows (S.map fun s ↦ s.2.2) π
+    rw [List.length_map] at this
+    rwa [ysum, List.length_map]
+  set V := constNull O S.length (P.E.rows (S.map fun s ↦ s.2.2))
+  refine ⟨?_, fun c y hc hy hD ↦ ?_⟩
+  · simp only [List.mem_map]
+    rintro _ ⟨w, hw, rfl⟩
+    dsimp only
+    refine ⟨fun j ↦ ?_, ?_, ?_⟩
+    · rw [vec_vcomb]; split_ifs
+      · refine deriv_bval (fun u hu ↦ ?_) (hv1 w hw) j
+        obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hu; exact hst.const s hs
+      · exact map_zero _
+    · rw [sem_comb hP.E, ysum_map _ S _ (([], P.E.Q.zero, P.E.Q.zero) : List α × β × β)]
+      exact VV.sum_mem fun p hp ↦ VV.smul_mem _ (hst.mem _ (by
+        rw [List.getD_eq_getElem _ _ (Finset.mem_range.1 hp)]; exact List.getElem_mem _))
+    · have h := hst.comb (vec M w) (hv1 w hw)
+      rw [(hzero _).2 (hv2 w hw)] at h
+      rw [sem_comb hP.E, ← sub_eq_zero.1 h.symm]
+      exact (ysum_congr fun j hj ↦ by rw [vec_vcomb, ite_eq_left hj]).symm
+  · obtain ⟨π, hπ, hcπ, hyπ⟩ := hst.complete c y hc hy hD
+    rw [Submodule.mem_bot, sub_eq_zero] at hyπ
+    obtain ⟨z, hz, hzπ⟩ := hv3 π (fun j _ ↦ hπ j) ((hzero π).1 (by
+      rw [hst.comb π hπ, ← hyπ, hD, ysum_congr hcπ, sub_self]))
+    refine ⟨z, hz, fun j hj ↦ ?_, ?_⟩
+    · rw [hcπ j hj, bval_congr (M := M) (S.map Prod.fst) π _ (fun p hp ↦ hzπ p (by simpa using hp)) j, List.map_map]
+      exact (bval_vcomb (M := M) bs.length (S.map Prod.fst) V z j hj).symm
+    · rw [hyπ, List.map_map, ysum_map z V _ ([] : List α), ysum_congr (N := N) (ys := S.map fun s ↦ s.2.1)
+        (fun p hp ↦ hzπ p (by simpa using hp)), ysum_bval]
+      exact Finset.sum_congr rfl fun l _ ↦ by rw [Function.comp_apply, sem_comb hP.E]
+
+end LoopSpec
 
 end VerifiedRisch

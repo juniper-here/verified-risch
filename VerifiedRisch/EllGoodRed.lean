@@ -150,4 +150,57 @@ theorem finite_good_iff {u w : K[X]} (hw : w ≠ 0) (hcop : IsCoprime u w) (y : 
     rw [sing_iff A B hw hcop y h hp] at hs
     exact hp.not_isUnit (hc.isUnit_of_dvd' hs.2.1 hs.2.2)
 
+/-! ### The place at infinity -/
+
+/-- Valuation at infinity of a quotient of polynomials. -/
+lemma vinf_div {G Q : K[X]} (hG : G ≠ 0) (hQ : Q ≠ 0) :
+    (Vinf (K := K)).v (ι G / ι Q) = (Q.natDegree : ℤ) - G.natDegree := by
+  rw [LVal.div _ (ι_ne' hG) (ι_ne' hQ), vinf_poly, vinf_poly]; ring
+
+/-- `Dv k` at infinity of `G / Q`, as a degree inequality. -/
+lemma dvinf_iff {G Q : K[X]} (hQ : Q ≠ 0) (k : ℤ) :
+    Dv (Vinf (K := K)) k (ι G / ι Q) ↔ G = 0 ∨ (G.natDegree : ℤ) + k ≤ Q.natDegree := by
+  by_cases hG : G = 0
+  · subst hG; simp [dv_zero]
+  have hx : ι G / ι Q ≠ 0 := div_ne_zero (ι_ne' hG) (ι_ne' hQ)
+  unfold Dv
+  rw [vinf_div hG hQ]
+  simp only [hx, hG, false_or]
+  constructor <;> intro h <;> omega
+
+lemma uInf_eq (n : ℕ) : (uInf n : RatFunc K) = (ι (X ^ n))⁻¹ := by
+  simp [uInf, map_pow, inv_pow]
+
+/-- **Singular reduction at infinity** (on the model scaled by `X⁻ⁿ`), as three degree conditions. -/
+theorem sing_inf_iff (n : ℕ) {u w : K[X]} (hw : w ≠ 0) (y : RatFunc K)
+    (h : (shortF (uInf n ^ 4 * ι A) (uInf n ^ 6 * ι B)).toAffine.Nonsingular
+      (uInf n ^ 2 * (ι u / ι w)) y) :
+    Sing Vinf (uInf n ^ 4 * ι A) (uInf n ^ 6 * ι B) (.some (uInf n ^ 2 * (ι u / ι w)) y h) ↔
+      (u = 0 ∨ (u.natDegree : ℤ) ≤ w.natDegree + 2 * n) ∧
+      (numF A B u w = 0 ∨ ((numF A B u w).natDegree : ℤ) + 1 ≤ 3 * w.natDegree + 6 * n) ∧
+      (numF' A u w = 0 ∨ ((numF' A u w).natDegree : ℤ) + 1 ≤ 2 * w.natDegree + 4 * n) := by
+  have hXn : ∀ k : ℕ, (X ^ k : K[X]) ≠ 0 := fun k ↦ pow_ne_zero _ X_ne_zero
+  have hw' := ι_ne' hw
+  have hX' : ∀ k : ℕ, ι (X ^ k : K[X]) ≠ 0 := fun k ↦ ι_ne' (hXn k)
+  have e0 : uInf n ^ 2 * (ι u / ι w) = ι u / ι (w * X ^ (2 * n)) := by
+    rw [uInf_eq, map_mul, map_pow, map_pow]; field_simp; ring
+  have e1 : (uInf n ^ 2 * (ι u / ι w)) ^ 3 + uInf n ^ 4 * ι A * (uInf n ^ 2 * (ι u / ι w)) +
+      uInf n ^ 6 * ι B = ι (numF A B u w) / ι (w ^ 3 * X ^ (6 * n)) := by
+    rw [uInf_eq]
+    simp only [numF, map_add, map_mul, map_pow]
+    field_simp; ring
+  have e2 : 3 * (uInf n ^ 2 * (ι u / ι w)) ^ 2 + uInf n ^ 4 * ι A =
+      ι (numF' A u w) / ι (w ^ 2 * X ^ (4 * n)) := by
+    rw [uInf_eq]
+    simp only [numF', map_add, map_mul, map_pow, map_ofNat]
+    field_simp; ring
+  show Dv _ 0 _ ∧ Dv _ 1 _ ∧ Dv _ 1 _ ↔ _
+  rw [e1, e2, e0, dvinf_iff (mul_ne_zero hw (hXn _)), dvinf_iff (mul_ne_zero (pow_ne_zero _ hw) (hXn _)),
+    dvinf_iff (mul_ne_zero (pow_ne_zero _ hw) (hXn _))]
+  simp only [natDegree_mul hw (hXn _), natDegree_mul (pow_ne_zero _ hw) (hXn _), natDegree_pow,
+    natDegree_X, mul_one]
+  push_cast
+  constructor <;> rintro ⟨h1, h2, h3⟩ <;>
+    exact ⟨h1.imp id (by omega), h2.imp id (by omega), h3.imp id (by omega)⟩
+
 end VerifiedRisch.EllGoodRed

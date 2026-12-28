@@ -546,3 +546,6 @@ import VerifiedRisch.KerGen
 import VerifiedRisch.Realize
 import VerifiedRisch.RelBasis
 import VerifiedRisch.Dependent
+import VerifiedRisch.NewAlg
+import VerifiedRisch.LevelMap
+import VerifiedRisch.TowerMap

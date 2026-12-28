@@ -1,4 +1,4 @@
-import VerifiedRisch.Dependent
+import VerifiedRisch.TowerMap
 import VerifiedRisch.RelBasis
 
 /-!
@@ -13,6 +13,9 @@ On `ℚ(x)(log x)`, `t = log x`:
 
 The rational relations between the derivatives of `t`, `t/2 + x` and `x` modulo logarithmic
 derivatives are spanned by `(5, −2, 2)` and `(0, 2, −2)`, that is by `(1, 0, 0)` and `(0, 1, −1)`.
+
+On `ℚ(x)(exp x)`, `exp (x/2)` is a proper root of `exp x`. In the tower with `s = exp (x/2)` in the
+place of `exp x`, the old exponential is `s²`, and `exp (x/2)` is in the field.
 -/
 
 namespace VerifiedRisch.Examples.Dependent
@@ -55,5 +58,26 @@ theorem exp_half_log : (expIn L (lin z1 (q1 (1 / 2)))).any (fun r ↦
 theorem relations :
     relBasis L ([lin z1 o1, lin x1 (q1 (1 / 2)), lin x1 z1].map L.O.deriv) =
       [[5, -2, 2], [0, 2, -2]] := by native_decide
+
+section Root
+
+private def X0 : RischOps Q1 := xOps ratOps
+/-- `ℚ(x)(exp x)`. -/
+private def E : RischOps (GFrac Q1) := ktOps X0 true x1
+/-- `ℚ(x)(exp (x/2))`. -/
+private def S : RischOps (GFrac Q1) := ktOps X0 true (divNat X0.O x1 2)
+private def eq (f g : GFrac Q1) : Bool := S.O.isZero (S.O.add f (S.O.neg g))
+
+theorem exp_half : (expIn E (divNat E.O (inclCode X0.O x1) 2)).any (·.1 == 2) = true := by
+  native_decide
+
+/-- `exp x ↦ s²`. -/
+theorem root_code : eq (extCode S.O (inclCode X0.O) (powCode X0.O 2) (powCode X0.O 1))
+    (powCode X0.O 2) = true := by native_decide
+
+theorem exp_half_new : (expIn S (divNat S.O (inclCode X0.O x1) 2)).any (·.1 == 1) = true := by
+  native_decide
+
+end Root
 
 end VerifiedRisch.Examples.Dependent

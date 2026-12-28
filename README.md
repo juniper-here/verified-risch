@@ -52,6 +52,10 @@ elements that satisfy the tower's equations, and the answers hold there (`Realiz
 field of constants with a `RischField` instance works too (`ParLevel.ofConst`), for example `ℚ(a)`
 with a parameter `a` (`paramField`, repeated for more parameters). Not covered: towers over an algebraic curve.
 
+A logarithm or exponential that is not new is expressed by the level below (`logIn`, `expIn`), and
+an exponential of the tower can be replaced by a root of it, with the levels above carried along
+(`Tower.root`).
+
 ## Milestone 2: where it stands
 
 Milestone 2 is an algebraic curve over an exp or log level, like `√(eˣ + 1)` or

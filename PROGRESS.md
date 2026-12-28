@@ -799,5 +799,12 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 - **`logIn`, `expIn`** (`Dependent`): when `newLevelOk` refuses `log u`, an element `y` of the field
   with `log u = y + c`; when it refuses `exp u`, `(exp u)ⁿ = c v` with `v` in the field, and `n = 1`
   whenever that is possible. `Realization.log_cases` and `Realization.exp_cases` state this for the
-  actual logarithm or exponential in any realization. Not done: replacing an earlier exponential of
-  the tower by a root of it, which `n ≠ 1` can ask for (`exp x`, then `exp (x/2)`).
+  actual logarithm or exponential in any realization.
+- **`Tower.root`** (`TowerMap`): replaces `exp u` anywhere in a tower by `exp (u/n)`, which `n ≠ 1`
+  asks for (`exp x`, then `exp (x/2)`), and carries the levels above along. They stay new, since a
+  derivative or a multiple of a logarithmic derivative over an algebraic extension already is one
+  below (`NewAlg`, by trace and norm). The map from the old tower to the new one computes on codes
+  (`LevelMap`), and every realization of the old tower with an `n`-th root of `exp u` realizes the
+  new one with the same values (`Tower.root_realization`).
+  Not done: a front end that builds the tower from an expression, and the proof that a root that
+  is left after this step is a true algebraic one (`exp (log x/2)`).

@@ -481,4 +481,122 @@ theorem exists_bound [CharZero K] [FiniteDimensional (IntermediateField.adjoin K
 
 end Bound
 
+section Descent
+
+variable {K L : Type*} [Field K] [Field L] [Algebra K L] {v : ValuationSubring L}
+  (hK : ∀ k : K, algebraMap K L k ∈ v) {π : L} (hπ : IsUnif v π)
+include hK hπ
+
+/-- **Descent.** If `π^(N+1) δ` maps `v` into `v`, so does `π^N δ`: with `g(x) = π u` and `g'(x)` a
+unit, `g'(x) δ x = δ (π u) = u + π δ u`. -/
+theorem descent_step [CharZero K] (δ : Derivation K L L) (hδ : δ π = 1) {N : ℕ}
+    (hN : ∀ x ∈ v, π ^ (N + 1) * δ x ∈ v)
+    (hres : ∀ x ∈ v, ∃ f : K[X], f ≠ 0 ∧ v.valuation (aeval x f) < 1) :
+    ∀ x ∈ v, π ^ N * δ x ∈ v := by
+  intro x hx
+  have hπv : π ∈ v := (v.valuation_le_one_iff _).1 hπ.2.1.le
+  obtain ⟨g, hg1, hg2⟩ := exists_poly_val_lt_one_deriv hK hx (hres x hx)
+  obtain ⟨u, hu, hgu⟩ := hπ.2.2 _ hg1
+  refine mem_of_val_mul hg2 ?_
+  have h := congrArg δ hgu
+  rw [Derivation.map_aeval, Derivation.leibniz, hδ, smul_eq_mul, smul_eq_mul, smul_eq_mul,
+    mul_one] at h
+  rw [mul_left_comm, h, mul_add, ← mul_assoc, ← pow_succ]
+  exact add_mem (hN u hu) (mul_mem (pow_mem hπv N) hu)
+
+/-- **A derivation with `δ π = 1` maps `v` into `v`.** -/
+theorem deriv_mem_of_isUnif [CharZero K] (hπt : Transcendental K π)
+    (hA : Algebra.IsAlgebraic (Algebra.adjoin K {π}) L)
+    [FiniteDimensional (IntermediateField.adjoin K {π}) L]
+    (δ : Derivation K L L) (hδ : δ π = 1) {x : L} (hx : x ∈ v) : δ x ∈ v := by
+  have hπv : π ∈ v := (v.valuation_le_one_iff _).1 hπ.2.1.le
+  obtain ⟨N, hN⟩ := exists_bound hK hπv hπ.2.1 hπt hA δ hδ
+  have hres : ∀ x ∈ v, ∃ f : K[X], f ≠ 0 ∧ v.valuation (aeval x f) < 1 := fun x hx ↦
+    let ⟨_, hP, hPx⟩ := exists_rel_primitive hπt hA x
+    exists_poly_val_lt_one hK hπv hπ.2.1 hx hP hPx
+  have key : ∀ n : ℕ, (∀ x ∈ v, π ^ n * δ x ∈ v) → ∀ x ∈ v, δ x ∈ v := by
+    intro n
+    induction n with
+    | zero => intro h x hx; simpa using h x hx
+    | succ n ih => intro h; exact ih (descent_step hK hπ δ hδ h hres)
+  exact key N hN x hx
+
+end Descent
+
+section Pieces
+
+variable {C K L : Type*} [Field C] [Field K] [Field L] [Algebra C K] [Algebra K L] [Algebra C L]
+  [IsScalarTower C K L]
+
+omit [Field C] [Algebra C K] [Algebra C L] [IsScalarTower C K L] in
+/-- The logarithmic derivative of an integer power. -/
+theorem deriv_zpow (D : Derivation K L L) {a : L} (ha : a ≠ 0) (n : ℤ) :
+    D (a ^ n) = (n * D a / a) * a ^ n := by
+  have hnat : ∀ m : ℕ, D (a ^ m) = (m * D a / a) * a ^ m := by
+    intro m
+    cases m with
+    | zero => simp
+    | succ m =>
+      rw [D.leibniz_pow, nsmul_eq_mul, smul_eq_mul, Nat.add_sub_cancel, pow_succ]
+      field_simp
+  cases n with
+  | ofNat m => simpa using hnat m
+  | negSucc m =>
+    rw [zpow_negSucc, Derivation.leibniz_inv, hnat, smul_eq_mul, Int.cast_negSucc]
+    field_simp
+
+-- `hXt` and `hdX` belong to the setting of the statement; the proof does not need them.
+set_option linter.unusedVariables false in
+/-- Piece 2: derivatives of regular functions with respect to a uniformizer are regular.
+`L` is a function field of one variable over `K`: algebraic over `K(X)` with `X` transcendental, and `dX X = 1`. -/
+theorem div_dX_mem [CharZero K] (dX : Derivation K L L) (hfg : (⊤ : IntermediateField K L).FG)
+    (X : L) (hXt : Transcendental K X) (hXalg : Algebra.IsAlgebraic (IntermediateField.adjoin K {X}) L)
+    (hdX : dX X = 1)
+    (v : ValuationSubring L) (hv : IsPlace (K := K) v) {π : L} (hπ : IsUnif v π) {x : L}
+    (hx : x ∈ v) : dX x / dX π ∈ v := by
+  by_cases h0 : dX π = 0
+  · simp [h0]
+  have hπv : π ∈ v := (v.valuation_le_one_iff _).1 hπ.2.1.le
+  have hπt := transcendental_of_val hv.1 hπv hπ.1 hπ.2.1
+  have hA := isAlgebraic_adjoin_of_transcendental hXalg hπt
+  have : Algebra.IsAlgebraic (IntermediateField.adjoin K {π}) L :=
+    isAlgebraic_adjoin_field_of_transcendental hXalg hπt
+  have : Algebra.EssFiniteType K L := IntermediateField.fg_top_iff.1 hfg
+  have : Algebra.EssFiniteType (IntermediateField.adjoin K {π}) L :=
+    Algebra.EssFiniteType.of_comp K _ L
+  have : Module.Finite (IntermediateField.adjoin K {π}) L :=
+    Algebra.finite_of_essFiniteType_of_isAlgebraic
+  have hδ : ((dX π)⁻¹ • dX) π = 1 := by
+    rw [Derivation.smul_apply, smul_eq_mul, inv_mul_cancel₀ h0]
+  have := deriv_mem_of_isUnif hv.1 hπ hπt hA _ hδ hx
+  rwa [Derivation.smul_apply, smul_eq_mul, ← div_eq_inv_mul] at this
+
+-- As in piece 2, `hXt` and `hdX` are part of the setting; the instances over `C` are those of the
+-- section's setting.
+set_option linter.unusedVariables false in
+set_option linter.unusedSectionVars false in
+/-- Piece 3: a logarithmic derivative has the order as its residue. Same setting as piece 2. -/
+theorem hasResidue_logDeriv [CharZero K] [CharZero C] (dX : Derivation K L L)
+    (hfg : (⊤ : IntermediateField K L).FG)
+    (X : L) (hXt : Transcendental K X) (hXalg : Algebra.IsAlgebraic (IntermediateField.adjoin K {X}) L)
+    (hdX : dX X = 1)
+    (v : ValuationSubring L) (hv : IsPlace (K := K) v)
+    {u : L} {n : ℤ} (hu : OrdEq v u n) :
+    HasResidue C dX v (dX u / u) (n : C) := by
+  obtain ⟨π, hπ, w, hw, rfl⟩ := hu
+  refine ⟨π, hπ, 0, ?_⟩
+  have hw0 := ne_zero_of_val_eq_one hw
+  have hπ0 := hπ.1
+  have hlog : dX (π ^ n * w) / (π ^ n * w) = n * dX π / π + dX w / w := by
+    rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, deriv_zpow dX hπ0 n]
+    have : π ^ n ≠ 0 := zpow_ne_zero n hπ0
+    field_simp
+    ring
+  rw [map_zero, sub_zero, map_intCast, hlog, add_sub_cancel_left,
+    show dX w / w / dX π = dX w / dX π * w⁻¹ by ring]
+  exact mul_mem (div_dX_mem dX hfg X hXt hXalg hdX v hv hπ (mem_of_val_eq_one hw))
+    (inv_mem_of_val_eq_one hw)
+
+end Pieces
+
 end VerifiedRisch.FlatResidue

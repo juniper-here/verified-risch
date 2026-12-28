@@ -563,6 +563,7 @@ import VerifiedRisch.R2DerivSpan
 import VerifiedRisch.R2CurvePe
 import VerifiedRisch.GramKernel
 import VerifiedRisch.FlatResidue
+import VerifiedRisch.FlatResidueUnif
 import VerifiedRisch.EllRelKernel
 import VerifiedRisch.EllGoodRed
 import VerifiedRisch.EllGoodRedC

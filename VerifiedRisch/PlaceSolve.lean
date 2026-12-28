@@ -136,7 +136,7 @@ structure StOk (a : β) (bs : List β) (VV Vi Wi : Submodule K L) (S : List (Lis
       y - ysum N π (S.map fun s ↦ s.2.1) ∈ Vi
 
 omit [Differential K] in
-lemma ysum_append (x : ℕ → K) (l₁ l₂ : List β) :
+lemma ysum_append {Q : COps β} {N : CField β L Q} (x : ℕ → K) (l₁ l₂ : List β) :
     ysum N x (l₁ ++ l₂) = ysum N x l₁ + ysum N (fun j ↦ x (l₁.length + j)) l₂ := by
   rw [ysum, List.length_append, Finset.sum_range_add]
   congr 1

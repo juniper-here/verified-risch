@@ -1,3 +1,4 @@
+import VerifiedRisch.LinSolve
 import VerifiedRisch.SolSpace
 import VerifiedRisch.CurveInf
 import VerifiedRisch.ResFields
@@ -93,11 +94,11 @@ section Prog
 
 variable {α β : Type*}
 
-/-- The coordinates of `z` in the list `bs`, from a solution of the relation `Σ xⱼ bⱼ + x z = 0` with `x ≠ 0`. -/
+/-- The coordinates of `z` in the list `bs`. -/
 def coordsOf (O : COps α) (E : LinOps α β) (bs : List β) (z : β) : List α :=
-  match (linNull O (bs.length + 1) (E.rows (bs ++ [z]))).find? (fun v ↦ !O.isZero (v.getD bs.length O.zero)) with
-  | none => List.replicate bs.length O.zero
-  | some v => (List.range bs.length).map fun k ↦ O.neg (O.mul (v.getD k O.zero) (O.inv (v.getD bs.length O.zero)))
+  match linSolve (zeroDeriv O) bs.length (E.rows (E.Q.neg z :: bs)) with
+  | some (some v) => v
+  | _ => []
 
 /-- The multiplication table of the span of `bs`. -/
 def closTab (O : COps α) (E : LinOps α β) (bs : List β) : List (List (List α)) :=
@@ -118,70 +119,26 @@ include hE in
 /-- **`coordsOf` computes coordinates.** -/
 lemma sem_coordsOf {bs : List β} {z : β} {x : ℕ → K} (hx : N.sem z = ysum N x bs) :
     N.sem z = ysum N (vec M (coordsOf O E bs z)) bs := by
-  set m := bs.length with hm
-  set vs := linNull O (m + 1) (E.rows (bs ++ [z])) with hvs
-  have hlen : (bs ++ [z]).length = m + 1 := by simp [hm]
-  have hgetD : ∀ j, j < m → (bs ++ [z]).getD j E.Q.zero = bs.getD j E.Q.zero := fun j hj ↦ by
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega), List.getD_eq_getElem _ _ hj]
-  have hgetD' : (bs ++ [z]).getD m E.Q.zero = z := by
-    rw [List.getD_eq_getElem _ _ (by simp [hm]), List.getElem_append_right (by omega)]; simp [hm]
-  -- the sum for a vector over `m + 1` entries
-  have hsum : ∀ y : ℕ → K, ∑ j ∈ Finset.range (m + 1), y j • N.sem ((bs ++ [z]).getD j E.Q.zero) =
-      ysum N y bs + y m • N.sem z := fun y ↦ by
-    rw [Finset.sum_range_succ, hgetD', ysum, ← hm]
-    congr 1
-    exact Finset.sum_congr rfl fun j hj ↦ by rw [hgetD j (Finset.mem_range.1 hj)]
-  obtain ⟨hs1, hs2⟩ := linNull_spec M (m + 1) (E.rows (bs ++ [z]))
-  -- the true solution
-  have hsol : ∀ ρ ∈ E.rows (bs ++ [z]), rapp M (m + 1) ρ (fun j ↦ if j < m then x j else -1) = 0 := by
-    have key := (hE.rows (bs ++ [z]) (fun j ↦ if j < m then x j else -1)).1
-    rw [hlen] at key
-    refine key ?_
-    rw [hsum]
-    have : ysum N (fun j ↦ if j < m then x j else -1) bs = ysum N x bs :=
-      ysum_congr fun j hj ↦ by have : j < m := hj; simp [this]
+  have hsum : ∀ v : List K, ∑ j ∈ Finset.range (bs.length + 1), (1 :: v).getD j 0 • N.sem ((E.Q.neg z :: bs).getD j E.Q.zero) =
+      ysum N (fun j ↦ v.getD j 0) bs - N.sem z := fun v ↦ by
+    rw [Finset.sum_range_succ', ysum]
+    simp only [List.getD_cons_succ, List.getD_cons_zero, one_smul, N.sem_neg, sub_eq_add_neg]
+  have hrow : ∀ v : List K, v.length = bs.length → ((∀ ρ ∈ E.rows (E.Q.neg z :: bs), combo (ρ.map M.sem) (1 :: v) = 0) ↔
+      N.sem z = ysum N (fun j ↦ v.getD j 0) bs) := fun v hv ↦ by
+    have := hE.rows (E.Q.neg z :: bs) fun j ↦ (1 :: v).getD j 0
+    rw [List.length_cons, hsum, sub_eq_zero, eq_comm] at this
     rw [this]
-    simp [hx]
-  obtain ⟨zz, hzz⟩ := hs2 _ hsol
-  have hm1 := hzz m (Nat.lt_succ_self m)
-  simp only [lt_self_iff_false, ↓reduceIte] at hm1
-  obtain ⟨l, hl, hne⟩ : ∃ l ∈ Finset.range vs.length, vec M (vs.getD l []) m ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    have : bval M vs zz m = 0 := Finset.sum_eq_zero fun l hl ↦ by rw [hcon l hl, mul_zero]
-    rw [← hm1] at this
-    exact absurd this (by simp)
-  have hvl : vs.getD l [] ∈ vs := by
-    rw [List.getD_eq_getElem _ _ (Finset.mem_range.1 hl)]; exact List.getElem_mem _
-  have hz : ∀ a, O.isZero a = false ↔ M.sem a ≠ 0 := fun a ↦ by rw [← Bool.not_eq_true, M.isZero_iff]
-  have hfind : ((vs.find? (fun v ↦ !O.isZero (v.getD m O.zero))).isSome) = true := by
-    rw [List.find?_isSome]
-    exact ⟨_, hvl, by simp only [Bool.not_eq_true']; exact (hz _).2 hne⟩
-  obtain ⟨v', hv'⟩ := Option.isSome_iff_exists.1 hfind
-  have hv'mem : v' ∈ vs := List.mem_of_find?_eq_some hv'
-  have hv'p := List.find?_some hv'
-  have hc : vec M v' m ≠ 0 := by
-    have := hv'p
-    simp only [Bool.not_eq_true'] at this
-    exact (hz _).1 this
-  have hrel := (hE.rows (bs ++ [z]) (vec M v')).2 (by rw [hlen]; exact fun ρ hρ ↦ hs1 v' hv'mem ρ hρ)
-  rw [hlen, hsum] at hrel
-  have hco : coordsOf O E bs z = (List.range m).map fun k ↦ O.neg (O.mul (v'.getD k O.zero) (O.inv (v'.getD m O.zero))) := by
-    simp only [coordsOf]
-    rw [← hm, ← hvs, hv']
-  have hcs : ∀ k < m, vec M (coordsOf O E bs z) k = -(vec M v' k * (vec M v' m)⁻¹) := fun k hk ↦ by
-    rw [hco, vec, List.getD_eq_getElem _ _ (by simpa using hk)]
-    simp [M.sem_neg, M.sem_mul, M.sem_inv, vec]
-  have hy : ysum N (vec M (coordsOf O E bs z)) bs = -(vec M v' m)⁻¹ • ysum N (vec M v') bs := by
-    rw [ysum, ysum, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun k hk ↦ ?_
-    rw [hcs k (Finset.mem_range.1 hk), smul_smul]
-    congr 1
-    ring
-  rw [hy]
-  have : ysum N (vec M v') bs = -(vec M v' m • N.sem z) := eq_neg_of_add_eq_zero_left hrel
-  rw [this, smul_neg, smul_smul, neg_mul, inv_mul_cancel₀ hc]
-  simp
+    exact forall₂_congr fun ρ _ ↦ by rw [combo_rapp M bs.length ρ _ (by simp [hv])]
+  rcases h : linSolve (zeroDeriv O) bs.length (E.rows (E.Q.neg z :: bs)) with _ | _ | v
+  · exact absurd h (linSolve_ne_none _ _ _)
+  · obtain ⟨ρ, hρ, hne⟩ := @linSolve_sound_none α (zeroDeriv O) K _ ⟨0⟩ (modelZeroDeriv M) _ _ h ((List.range bs.length).map x) (by simp)
+      fun _ _ ↦ rfl
+    refine absurd ((hrow _ (by simp)).2 ?_ ρ hρ) hne
+    rw [hx]
+    exact ysum_congr fun j hj ↦ by simp [List.getD_eq_getElem?_getD, hj]
+  · obtain ⟨h1, h2, -⟩ := @linSolve_sound_some α (zeroDeriv O) K _ ⟨0⟩ (modelZeroDeriv M) _ _ _ h
+    rw [coordsOf, h, (hrow (v.map M.sem) (by simp [h1])).1 h2]
+    exact ysum_congr fun j _ ↦ getD_map_sem M v j
 
 section Core
 
@@ -280,15 +237,6 @@ section Flat
 
 variable {β K : Type*} [Field K] [Differential K] {L : Type*} [Field L] [Differential L] [Algebra K L] {Q : COps β}
   (Nm : CField β L Q)
-
-lemma ysum_append (x : ℕ → K) (l₁ l₂ : List β) :
-    ysum Nm x (l₁ ++ l₂) = ysum Nm x l₁ + ysum Nm (fun j ↦ x (l₁.length + j)) l₂ := by
-  rw [ysum, ysum, ysum, List.length_append, Finset.sum_range_add]
-  congr 1
-  · refine Finset.sum_congr rfl fun j hj ↦ ?_
-    rw [List.getD_append _ _ _ _ (Finset.mem_range.1 hj)]
-  · refine Finset.sum_congr rfl fun j hj ↦ ?_
-    rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
 
 lemma ysum_map_range (x : ℕ → K) (len : ℕ) (h : ℕ → β) :
     ysum Nm x ((List.range len).map h) = ∑ j ∈ Finset.range len, x j • Nm.sem (h j) := by

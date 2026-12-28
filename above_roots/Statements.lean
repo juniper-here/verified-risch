@@ -11,43 +11,6 @@ namespace VerifiedRisch
 
 variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K]
 
-/-! ## Piece 1: the equation over constants, and the two forms of its answer -/
-
-/-- Over a field of constants the equation is linear algebra. -/
-def constSol (O : COps α) (Fc a : GPoly α) (bs : List (GPoly α)) : List (List α × GPoly α) :=
-  sorry
-
-theorem constSol_spec (M : CField α K O) (hK : ∀ a : K, a′ = 0) : PrdeCl M (constSol O) := by
-  sorry
-
-/-- The conditions `cⱼ = Σₚ dₚ cₚⱼ` on `(c, d)`, as rows over `K[y]/(F)`. -/
-def solRows (O : COps α) (Fc : GPoly α) (m : ℕ) (S : List (List α × GPoly α)) : List (List (GPoly α)) :=
-  sorry
-
-/-- A spanning list gives an answer in the form that `RischField.prde_spec` asks for. -/
-theorem prdeSpec_of_solSpan (M : CField α K O) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))]
-    [Fact (GPoly.toPoly M Fc).Monic]
-    (hconst : ∀ a : AL M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL M Fc))) (a : GPoly α) (bs : List (GPoly α))
-    (S : List (List α × GPoly α)) (h : SolSpan M (algM M Fc) a bs S) :
-    PRDESpec ((algM M Fc).sem a) (bs.map (algM M Fc).sem) ((S.map Prod.snd).map (algM M Fc).sem)
-      ((solRows O Fc bs.length S).map fun ρ ↦ ρ.map (algM M Fc).sem) := by
-  sorry
-
-/-- A spanning list over `K` itself, from the field's own procedure. -/
-def solOfPrde (P : RischOps α) (a : α) (bs : List α) : List (List α × α) :=
-  sorry
-
-theorem solOfPrde_spec {P : RischOps α} (R : RischField K P) (a : α) (bs : List α) :
-    SolSpan R.M R.M a bs (solOfPrde P a bs) := by
-  sorry
-
-/-- Factors over `ℚ`, from RTB's `Kron.factorQ`. -/
-def facRat (p : GPoly ℚ) : List (GPoly ℚ) :=
-  sorry
-
-theorem facRat_spec : FacCl ratRischField.M facRat := by
-  sorry
-
 /-! ## Piece 2: factors over `K(t)` -/
 
 /-- Factors over `K(t)`, from factors over `K`. -/

@@ -111,6 +111,7 @@ import VerifiedRisch.AlgRat
 import VerifiedRisch.AlgConst
 import VerifiedRisch.FinExt
 import VerifiedRisch.ResFields
+import VerifiedRisch.SolSpanBase
 import VerifiedRisch.MixNull
 import VerifiedRisch.PlaceSolve
 import VerifiedRisch.PlaceOfVal

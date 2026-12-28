@@ -12,7 +12,7 @@ that of `P`. So they are determined by their values at `t = 0, …, B`, which ar
 This file proves the part about the degree in `t`; the procedure follows.
 -/
 
-open Polynomial Polynomial.Bivariate
+open Polynomial Polynomial.Bivariate Differential
 
 set_option linter.unusedSectionVars false
 
@@ -522,8 +522,13 @@ theorem toPoly_candCode (l : GPoly α) (hl : tp l ≠ 0) (B e : ℕ) (ds : List 
         simp
       rw [h1]
       simp [hN, GFrac.sem, M.sem_one, hc]
-    · rw [List.getD_append_right _ _ _ _ (by simp; omega)]
-      sorry
+    · rw [List.getD_append_right _ _ _ _ (by simp; omega),
+        List.getD_eq_default _ _ (by simp; omega)]
+      have h2 : (interpG O B e ds).getD j [] = [] := by
+        unfold interpG
+        rw [List.getD_append_right _ _ _ _ (by simp; omega), List.getD_eq_default _ _ (by simp; omega)]
+      rw [h2]
+      simp [N.sem_zero]
 
 end NSpec
 
@@ -816,5 +821,35 @@ theorem facKtG_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) :
 end Final
 
 end KSpec
+
+section Transfer
+
+variable {β K' : Type*} [Field K'] {Q1 Q2 : COps β}
+set_option linter.style.haveILetI false
+
+/-- `FacCl` depends on the semantics only, not on the derivation or the operations. -/
+lemma facCl_of_sem (d1 d2 : Differential K') (N1 : @CField β K' _ d1 Q1) (N2 : @CField β K' _ d2 Q2)
+    (h : @CField.sem β K' _ d1 Q1 N1 = @CField.sem β K' _ d2 Q2 N2) {f : GPoly β → List (GPoly β)} (hf : @FacCl β Q1 K' _ d1 N1 f) :
+    @FacCl β Q2 K' _ d2 N2 f := by
+  have hq : ∀ p : GPoly β, @GPoly.toPoly β K' _ d1 Q1 N1 p = @GPoly.toPoly β K' _ d2 Q2 N2 p := by
+    intro p
+    induction p with
+    | nil => rfl
+    | cons a p ih => simp only [GPoly.toPoly]; rw [ih, h]
+  obtain ⟨h1, h2, h3, h4⟩ := hf
+  simp only [hq] at h1 h2 h3 h4
+  exact ⟨h1, h2, h3, h4⟩
+
+end Transfer
+
+/-- **Factoring passes from `K` to `K(t)`.** The derivation plays no role. -/
+theorem facKt_spec {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K]
+    (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) (w : GPoly α) :
+    letI := ratFuncOfDeriv (GPoly.toPoly M w)
+    FacCl (CField.nmonomial M w) (facKt O fac) := by
+  have h0 := @facKtG_spec α O K _ _ _ M (O.nmonomial []) (ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)))
+    (CField.nmonomial M []) (fun _ ↦ rfl) fac hfac
+  exact facCl_of_sem (ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)))
+    (ratFuncOfDeriv (GPoly.toPoly M w)) (CField.nmonomial M []) (CField.nmonomial M w) rfl h0
 
 end VerifiedRisch.FKt

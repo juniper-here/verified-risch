@@ -15,6 +15,8 @@ set_option linter.unusedSectionVars false
 
 namespace VerifiedRisch.R2
 
+open GPoly Ech
+
 section Away
 
 variable {R A : Type*} [CommRing R] [CommRing A] (φ : R →+* A) (e : R)
@@ -146,5 +148,197 @@ theorem elem_split (w : K[X])
     exact (hasElementaryIntegral_logDeriv (hus0 i hi')).const_mul _ (hcL i hi')
 
 end Split
+
+section Aux
+
+lemma lin_eq_sum {β V K : Type*} [Field K] [AddCommGroup V] [Module K V] (f : β → V) (l : List β)
+    (d : β) (x : ℕ → K) :
+    lin f l x = ∑ i ∈ Finset.range l.length, x i • f (l.getD i d) := by
+  induction l generalizing x with
+  | nil => simp
+  | cons b l ih =>
+    rw [lin_cons, ih, List.length_cons, Finset.sum_range_succ']
+    simp [add_comm]
+
+lemma getD_map' {β γ : Type*} (f : β → γ) (l : List β) (d : β) (d' : γ) (j : ℕ)
+    (hj : j < l.length) : (l.map f).getD j d' = f (l.getD j d) := by
+  rw [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map]
+
+lemma traceless_neg' {F L : Type*} [Field F] [Field L] [Algebra F L] (x : L) :
+    traceless F (-x) = -traceless F x := by
+  simp only [traceless, map_neg, mul_neg]; ring
+
+lemma take_of_len {α K : Type*} {O : COps α} [Field K] [Differential K] {M : CField α K O} {m n : ℕ}
+    (h : n ≤ m) {adm : (ℕ → K) → Prop} {Bs : List (List α)} (hs : SpanSpec M m adm Bs) :
+    SpanSpec M n (fun x ↦ ∃ y : ℕ → K, (∀ j, (y j)′ = 0) ∧
+      adm fun j ↦ if j < n then x j else y (j - n)) (Bs.map (List.take n)) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
+  exact spanSpec_take hs
+
+end Aux
+
+section Code
+
+variable {α : Type*}
+
+/-- `Σ bⱼ eⱼ` over the field of fractions, `bⱼ` constants of the base (codes of `α`) and `eⱼ` the elements. -/
+def lcFrac (O : COps α) (Q : COps (GFrac α)) (es : List (GFrac α)) (b : List α) : GFrac α :=
+  CodeEval.sumC Q ((List.range es.length).map fun j ↦ Q.mul ([b.getD j O.zero], [O.one]) (es.getD j ([], [O.one])))
+
+/-- A basis of the constants `x` for which `Σ xⱼ gⱼ` has an elementary integral, given the logarithms `us` and the procedure `peF`
+for the level `K(t)` below. -/
+def curvePe (n : ℕ) (fs : Row α) (P : RischOps α)
+    (orc : ℕ → Row α → Ord α → List ℤ → α → List (List α) → List (List α) × List (List α))
+    (peF : List (GFrac α) → List (List α)) (exp : Bool) (η : α) (us : List (El α))
+    (gs : List (El α)) : List (List α) :=
+  let es := gs ++ (us.map (elLd P.O n fs (ktW P.O exp η))).map (negEl P.O)
+  let Bs := derivSpan n fs P orc exp η (es.map (elTl P.O n fs))
+  let tr := es.map (elTr P.O n fs)
+  ((peF (Bs.map (lcFrac P.O (P.O.nmonomial (ktW P.O exp η)) tr))).map
+    (vcomb P.O es.length Bs)).map (List.take gs.length)
+
+end Code
+
+section SemCode
+
+variable {α : Type*} {K : Type*} {O : COps α} [Field K] [Differential K] [CharZero K] (M : CField α K O)
+
+/-- `lcFrac` is the combination `Σⱼ bⱼ eⱼ`. -/
+lemma sem_lcFrac (w : GPoly α) (es : List (GFrac α)) (b : List α) :
+    GFrac.sem M (lcFrac O (O.nmonomial w) es b) = ∑ j ∈ Finset.range es.length,
+      algebraMap K (RatFunc K) (M.sem (b.getD j O.zero)) *
+        GFrac.sem M (es.getD j ([], [O.one])) := by
+  unfold lcFrac
+  letI : Differential (RatFunc K) := ratFuncOfDeriv (GPoly.toPoly M w)
+  have := CodeEval.sem_sumC_range (O.nmonomial w) (CField.nmonomial M w) es.length
+    fun j ↦ (O.nmonomial w).mul ([b.getD j O.zero], [O.one]) (es.getD j ([], [O.one]))
+  refine this.trans (Finset.sum_congr rfl fun j _ ↦ ?_)
+  rw [(CField.nmonomial M w).sem_mul]
+  exact congrArg (· * _) (sem_liftC M _)
+
+end SemCode
+
+theorem curvePe_spec (T : XLevel) {L : Type} [Field L] [Differential L] [Algebra T.K[X] L]
+    [FaithfulSMul T.K[X] L] [Algebra T.K L] [IsScalarTower T.K T.K[X] L]
+    [Algebra (RatFunc T.K) L] [IsScalarTower T.K[X] (RatFunc T.K) L]
+    [FiniteDimensional (RatFunc T.K) L] {θ : L} {k : ℕ} {fs : Row T.α}
+    (exp : Bool) (u : T.α) (hu : exp = false → T.R.M.sem u ≠ 0)
+    (hconst : letI := ratFuncOfDeriv (GPoly.toPoly T.R.M (ktW T.P.O exp (ktEta T.P.O exp u)))
+      ∀ a : RatFunc T.K, a′ = 0 → a ∈ Set.range (algebraMap T.K (RatFunc T.K)))
+    (S : Setup T.R.M θ k fs)
+    (hsp : ⊤ ≤ Submodule.span (RatFunc T.K) (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
+    (hD : ∀ p : T.K[X], (algebraMap T.K[X] L p)′ = algebraMap T.K[X] L
+      (implicitDeriv (GPoly.toPoly T.R.M (ktW T.P.O exp (ktEta T.P.O exp u))) p))
+    (hcl : ∀ x : L, IsIntegral T.K x → ∃ c : T.K, x = algebraMap T.K[X] L (C c))
+    (peF : List (GFrac T.α) → List (List T.α))
+    (hpeF : letI := ratFuncOfDeriv (GPoly.toPoly T.R.M (ktW T.P.O exp (ktEta T.P.O exp u)))
+      ∀ qs : List (GFrac T.α), SpanSpec T.R.M qs.length
+        (fun x ↦ HasElementaryIntegral (lin (GFrac.sem T.R.M) qs x)) (peF qs))
+    (gs : List (El T.α)) (hgs : ∀ g ∈ gs, ElOk T.R.M k g) (us : List (El T.α))
+    (e : GPoly T.α) (he : GPoly.toPoly T.R.M e ≠ 0) (heX : exp = true → X ∣ GPoly.toPoly T.R.M e)
+    (heg : ∀ g ∈ gs, GPoly.toPoly T.R.M g.1 ∣ GPoly.toPoly T.R.M e) (hcover : Covers T θ k e us) :
+    SpanSpec T.R.M gs.length (fun x ↦ HasElementaryIntegral (∑ m ∈ Finset.range gs.length,
+        algebraMap T.K[X] L (C (x m)) * esem T.R.M θ k (gs.getD m ([], []))))
+      (curvePe (k + 1) fs T.P (T.orc exp (ktEta T.P.O exp u)) peF exp (ktEta T.P.O exp u) us gs) := by
+  classical
+  have : NzUnit T.K L := nzUnit_field
+  set η := ktEta T.P.O exp u with hη
+  let _ : Differential (RatFunc T.K) := ratFuncOfDeriv (GPoly.toPoly T.R.M (ktW T.P.O exp η))
+  have hDA : DifferentialAlgebra (RatFunc T.K) L := differentialAlgebra_ratFunc _ hD
+  have hinv := invOk_of_sep T.R.M (RatFunc T.K) S
+  obtain ⟨hus, hcov⟩ := hcover
+  obtain ⟨hvok, htok, hval⟩ := logs_spec T.R.M S hsp _ hD hinv us hus hcov.1
+  have hnorm : ∀ p : T.K[X], Irreducible p → ¬ p ∣ GPoly.toPoly T.R.M e →
+      ¬ p ∣ implicitDeriv (GPoly.toPoly T.R.M (ktW T.P.O exp η)) p := fun p hp hpe ↦
+    normal_of_not_X T.R.M exp η hconst p hp fun h hX ↦
+      hpe ((irreducible_X.associated_of_dvd hp hX).symm.dvd.trans (heX h))
+  have hconst' : ∀ a : RatFunc T.K, a′ = 0 →
+      ∃ c : T.K, a = algebraMap T.K[X] (RatFunc T.K) (C c) := fun a ha ↦ by
+    obtain ⟨c, rfl⟩ := hconst a ha
+    exact ⟨c, (RatFunc.algebraMap_C c).symm⟩
+  have hcF : ∀ c : T.K, c′ = 0 → (algebraMap T.K[X] (RatFunc T.K) (C c))′ = 0 := fun c hc ↦ by
+    rw [ratFuncOfDeriv_algebraMap, implicitDeriv_C, hc, C_0, map_zero]
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap (RatFunc T.K) L).injective
+  have hAway : ∀ g ∈ gs, AwayInt (algebraMap T.K[X] L) (GPoly.toPoly T.R.M e)
+      (esem T.R.M θ k g) := by
+    intro f hfg
+    have hf := hgs f hfg
+    obtain ⟨q, hq⟩ := heg f hfg
+    have hf0 : algebraMap T.K[X] L (GPoly.toPoly T.R.M f.1) ≠ 0 :=
+      (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective T.K[X] L)).2 hf.1
+    refine ⟨1, ?_⟩
+    have h1 : algebraMap T.K[X] L (GPoly.toPoly T.R.M e) ^ 1 * esem T.R.M θ k f =
+        algebraMap T.K[X] L q * ev T.R.M θ (k + 1) f.2 := by
+      rw [esem_eq_div, hq, map_mul]; field_simp
+    rw [h1]
+    have := NzUnit.noZeroSMulDivisors (K := T.K) (L := L)
+    have hθi : IsIntegral T.K[X] θ := S.isIntegral_theta fs
+    exact (isIntegral_algebraMap (R := T.K[X])).mul
+      (IsIntegral.sum _ fun j _ ↦ (isIntegral_algebraMap (R := T.K[X])).mul (hθi.pow j))
+  set vs := us.map (elLd T.P.O (k + 1) fs (ktW T.P.O exp η)) with hvs
+  set cu : ℕ → L := fun i ↦ esem T.R.M θ k (us.getD i ([], [])) with hcu
+  set es := gs ++ vs.map (negEl T.P.O) with hes
+  have hr : vs.length = us.length := by simp [hvs]
+  have hN : es.length = gs.length + us.length := by simp [hes, hr]
+  have hesok : ∀ g ∈ es, ElOk T.R.M k g := by
+    intro g hg
+    rcases List.mem_append.1 hg with h | h
+    · exact hgs g h
+    · obtain ⟨v, hv, rfl⟩ := List.mem_map.1 h
+      exact (negEl_spec T.R.M θ k v (hvok v hv)).1
+  have hEg : ∀ j < gs.length, esem T.R.M θ k (es.getD j ([], [])) =
+      esem T.R.M θ k (gs.getD j ([], [])) := by
+    intro j hj
+    rw [hes, List.getD_append _ _ _ _ hj]
+  have hEu : ∀ i < us.length, esem T.R.M θ k (es.getD (gs.length + i) ([], [])) =
+      -Differential.logDeriv (cu i) := by
+    intro i hi
+    have hi' : i < vs.length := hr ▸ hi
+    rw [hes, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left,
+      getD_map' _ vs ([], []) _ i hi', (negEl_spec T.R.M θ k _ (hvok _ (by rw [List.getD_eq_getElem _ _ hi']; exact List.getElem_mem hi'))).2,
+      (hval i hi).1]
+  have hlenTl : (es.map (elTl T.P.O (k + 1) fs)).length = es.length := List.length_map _
+  have hesm : ∀ j < es.length, esem T.R.M θ k ((es.map (elTl T.P.O (k + 1) fs)).getD j ([], [])) =
+      traceless (RatFunc T.K) (esem T.R.M θ k (es.getD j ([], []))) := by
+    intro j hj
+    rw [getD_map' _ es ([], []) _ j hj]
+    exact (elTl_spec T.R.M S hsp _ (hesok _ (by
+      rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj))).2
+  have hB := derivSpan_spec T (RatFunc T.K) S hsp exp η hD hconst (fun _ ↦ ktEta_ok T.R exp u)
+    (es.map (elTl T.P.O (k + 1) fs)) (by
+      intro g hg
+      obtain ⟨g0, hg0, rfl⟩ := List.mem_map.1 hg
+      exact (elTl_spec T.R.M S hsp g0 (hesok g0 hg0)).1)
+  set Bs := derivSpan (k + 1) fs T.P (T.orc exp η) exp η (es.map (elTl T.P.O (k + 1) fs)) with hBs
+  set tr := es.map (elTr T.P.O (k + 1) fs) with htr
+  have hlentr : tr.length = es.length := List.length_map _
+  have hsemtr : ∀ j < es.length, GFrac.sem T.R.M (tr.getD j ([], [T.P.O.one])) =
+      ntr (RatFunc T.K) (esem T.R.M θ k (es.getD j ([], []))) := by
+    intro j hj
+    rw [htr, getD_map' _ es ([], []) _ j hj]
+    exact elTr_spec T.R.M S hsp _ (hesok _ (by
+      rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj))
+  rw [hlenTl] at hB
+  set Pr : (ℕ → T.K) → Prop := fun x ↦ HasElementaryIntegral (lin (GFrac.sem T.R.M) tr x) with hPr
+  have hPcong : ∀ x y : ℕ → T.K, (∀ j < es.length, x j = y j) → (Pr x ↔ Pr y) := fun x y hxy ↦ by
+    simp only [hPr]
+    rw [lin_congr (fun _ _ ↦ rfl) (fun j hj ↦ hxy j (hlentr ▸ hj))]
+  set qs := Bs.map (lcFrac T.P.O (T.P.O.nmonomial (ktW T.P.O exp η)) tr) with hqs
+  have hlcF : ∀ v : List T.α, GFrac.sem T.R.M (lcFrac T.P.O (T.P.O.nmonomial (ktW T.P.O exp η)) tr v) =
+      lin (GFrac.sem T.R.M) tr (vec T.R.M v) := by
+    intro v
+    rw [sem_lcFrac, lin_eq_sum _ tr ([], [T.P.O.one]), hlentr]
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [Algebra.smul_def]; rfl
+  have hCs : SpanSpec T.R.M Bs.length (fun z ↦ Pr (bval T.R.M Bs z)) (peF qs) := by
+    have h0 := hpeF qs
+    have hl : qs.length = Bs.length := List.length_map _
+    rw [hl] at h0
+    refine h0.congr fun z _ ↦ ?_
+    simp only [hPr]
+    rw [lin_bval T.R.M, hqs, lin_map]
+    simp only [hlcF]
+  have hcomb := spanSpec_comp hB hPcong hCs
+  have hT := take_of_len (n := gs.length) (by omega) hcomb
+  sorry
 
 end VerifiedRisch.R2

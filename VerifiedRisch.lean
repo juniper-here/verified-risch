@@ -113,6 +113,7 @@ import VerifiedRisch.FinExt
 import VerifiedRisch.MixNull
 import VerifiedRisch.PlaceSolve
 import VerifiedRisch.PlaceOfVal
+import VerifiedRisch.PlaceInf
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

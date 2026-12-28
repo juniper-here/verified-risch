@@ -23,17 +23,6 @@ theorem facKt_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfa
     FacCl (CField.nmonomial M w) (facKt O fac) := by
   sorry
 
-/-! ## Piece 3: factors over `K[y]/(F)` -/
-
-/-- Factors over `K[y]/(F)`, from factors over `K` (Trager). -/
-def facAlg (O : COps α) (fac : GPoly α → List (GPoly α)) (Fc : GPoly α) (p : GPoly (GPoly α)) : List (GPoly (GPoly α)) :=
-  sorry
-
-/-- Factoring passes from `K` to `K[y]/(F)`. The derivation plays no role. -/
-theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) (Fc : GPoly α)
-    [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] : FacCl (algM M Fc) (facAlg O fac Fc) := by
-  sorry
-
 /-! ## Piece 5: an answer over larger constants, written over the field -/
 
 universe u in

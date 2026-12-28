@@ -615,6 +615,19 @@ theorem solve_spec [DifferentialAlgebra K L] [DifferentialAlgebra K k] (hP : Pla
         (fun p hp ↦ hzπ p (by simpa using hp)), ysum_bval]
       exact Finset.sum_congr rfl fun l _ ↦ by rw [Function.comp_apply, sem_comb hP.E]
 
+/-- `poleOrd` is the pole order. -/
+lemma poleOrd_spec (hP : PlaceModel M P N Nk v) (a : β) (D : ℕ) (h : N.sem a ∈ v.fil (-D)) :
+    N.sem a ∈ v.fil (-P.poleOrd a D) ∧ (P.poleOrd a D ≠ 0 → v.lc (-P.poleOrd a D) (N.sem a) ≠ 0) := by
+  induction D with
+  | zero => exact ⟨h, fun h ↦ absurd rfl h⟩
+  | succ D ih =>
+    rw [PlaceOps.poleOrd]
+    split_ifs with h0
+    · rw [Nk.isZero_iff, hP.lc _ _ h, (v.map _).ker _ h] at h0
+      exact ih (by rwa [show -((D + 1 : ℕ) : ℤ) + 1 = -D by push_cast; ring] at h0)
+    · rw [Nk.isZero_iff, hP.lc _ _ h] at h0
+      exact ⟨h, fun _ ↦ h0⟩
+
 end LoopSpec
 
 end VerifiedRisch

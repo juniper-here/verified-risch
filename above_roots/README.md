@@ -40,14 +40,14 @@ Interfaces that are assumed, not built here: covering logarithms and generators 
 |---|---|
 | 1: the equation over constants, and the two forms of its answer | done |
 | 2: factors over K(t) | 500–900 |
-| 3: factors over K[y]/(F) (Trager) | 350–700 |
+| 3: factors over K[y]/(F) (Trager) | done |
 | 4: a finite extension of a finite extension | done |
 | 5: an answer over larger constants, written over the field | 150–350 |
 | 6: the logarithmic derivative test over K[y]/(F) | 300–600 |
 | 7: the residue fields of a finite algebra | 400–700 |
 | 8: denominators at the finite places, for a coefficient on the curve | 600–1,000 |
 
-The open pieces do not depend on each other. Piece 3 uses the table `stepTab` of piece 4, now in the library (`StepTable.lean`; `vecDec`, `vecCoord`, `semE` for the coordinates). The core (steps 2, 3 and 5 of the route) is not among them.
+The open pieces do not depend on each other. The core (steps 2, 3 and 5 of the route) is not among them.
 
 ## Rules for all pieces
 
@@ -70,7 +70,7 @@ The open pieces do not depend on each other. Piece 3 uses the table `stepTab` of
 |---|---|---|
 | 1 | merged: `SolSpanBase.lean` | |
 | 2 | `piece2_factor_ratfunc.md` | `above-roots-factor-kt` |
-| 3 | `piece3_factor_algebraic.md` | `above-roots-factor-alg` |
+| 3 | merged: `FactorAlg.lean` and the files it imports | |
 | 4 | merged: `StepTable.lean`, `PrdeAlg.lean` | |
 | 5 | `piece5_constants_to_sums.md` | `above-roots-constant-sums` |
 | 6 | `piece6_log_derivative_test.md` | `above-roots-ldr` |

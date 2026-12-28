@@ -556,3 +556,4 @@ import VerifiedRisch.Dependent
 import VerifiedRisch.NewAlg
 import VerifiedRisch.LevelMap
 import VerifiedRisch.TowerMap
+import VerifiedRisch.BaseMap

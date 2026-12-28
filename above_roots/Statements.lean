@@ -129,4 +129,24 @@ theorem algLdr_spec {P : RischOps α} (R : RischField K P) (hEC : ∀ a : K, IsE
       ((algLdr P Fc us f ws).map fun r ↦ (r.1, r.2.1, (algM R.M Fc).sem r.2.2)) := by
   sorry
 
+/-! ## Piece 7: the residue fields of a finite algebra -/
+
+/-- **The residue fields of a finite algebra**, from its multiplication table `c` in a basis `b₀, …, b_{n-1}` and the coordinates `one` of
+`1`: for every maximal ideal a triple `(m, z, u)`. The residue field is `K[Y]/(m)`, `zᵢ` is the image of `bᵢ` in it, and `u` are the coordinates
+of an element that is `1` in this residue field and `0` in all others. -/
+def resFields (O : COps α) (fac : GPoly α → List (GPoly α)) (n : ℕ) (c : List (List (List α))) (one : List α) :
+    List (GPoly α × List (GPoly α) × List α) :=
+  sorry
+
+theorem resFields_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {A : Type*} [CommRing A] [Algebra K A]
+    {n : ℕ} (b : Module.Basis (Fin n) K A) (c : List (List (List α))) (hc : R2.IsTable M n b c) (one : List α)
+    (h1 : ∀ i : Fin n, M.sem (one.getD i O.zero) = b.repr 1 i) :
+    ∃ ρ : ∀ j : Fin (resFields O fac n c one).length, A →ₐ[K] AdjoinRoot (GPoly.toPoly M ((resFields O fac n c one).get j).1),
+      (∀ j, (GPoly.toPoly M ((resFields O fac n c one).get j).1).Monic ∧ Irreducible (GPoly.toPoly M ((resFields O fac n c one).get j).1) ∧
+        Function.Surjective (ρ j) ∧
+        (∀ i : Fin n, ρ j (b i) = AdjoinRoot.mk _ (GPoly.toPoly M (((resFields O fac n c one).get j).2.1.getD i []))) ∧
+        ∀ j', ρ j' (R2.eltB M n b ((resFields O fac n c one).get j).2.2) = if j' = j then 1 else 0) ∧
+      ∀ I : Ideal A, I.IsMaximal → ∃ j, RingHom.ker (ρ j) = I := by
+  sorry
+
 end VerifiedRisch

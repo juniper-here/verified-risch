@@ -1,5 +1,6 @@
 import VerifiedRisch.FinExt
 import VerifiedRisch.MixNull
+import VerifiedRisch.LdrRows
 
 /-!
 # The Risch equation at one place, order by order
@@ -420,9 +421,6 @@ section Loop
 
 variable {α β κ : Type*} (O : COps α)
 
-/-- An integer, as a code. -/
-def intC (Q : COps κ) (i : ℤ) : κ := if 0 ≤ i then Q.natCast i.toNat else Q.neg (Q.natCast (-i).toNat)
-
 /-- What the solver knows of a place: leading coefficients, `ω`, and the equation over the residue field. -/
 structure PlaceOps (α β κ : Type*) where
   E : LinOps α β
@@ -435,7 +433,7 @@ variable (P : PlaceOps α β κ)
 
 /-- The equation `Λ i z = Σ πₚ hₚ`. -/
 def PlaceOps.slv (a : β) (d : ℕ) (i : ℤ) (hs : List κ) : List (List α × κ) :=
-  if d = 0 then P.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) hs
+  if d = 0 then P.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intCode P.F.Q i) P.ω)) hs
   else (constNull O hs.length []).map fun π ↦ (π, P.F.Q.mul (P.F.Q.inv (P.lc (-d) a)) (P.F.comb O π hs))
 
 /-- `n` orders, from `i` up. -/
@@ -461,12 +459,6 @@ section LoopSpec
 variable {α β κ : Type*} {O : COps α} {K L k : Type*} [Field K] [Differential K] [Field L] [Differential L] [Algebra K L] [Field k]
   [Differential k] [Algebra K k] {M : CField α K O} {P : PlaceOps α β κ} {N : CField β L P.E.Q} {Nk : CField κ k P.F.Q}
 
-lemma sem_intC {Q : COps κ} (Nq : CField κ k Q) (i : ℤ) : Nq.sem (intC Q i) = i := by
-  unfold intC
-  split_ifs with h
-  · rw [Nq.sem_natCast, ← Int.cast_natCast, Int.toNat_of_nonneg h]
-  · rw [Nq.sem_neg, Nq.sem_natCast, ← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]; simp
-
 variable (M N Nk) in
 /-- The codes describe the place `v`. -/
 structure PlaceModel (P : PlaceOps α β κ) (N : CField β L P.E.Q) (Nk : CField κ k P.F.Q) (v : DPlace K L k) : Prop where
@@ -491,10 +483,10 @@ theorem slv_spec (hP : PlaceModel M P N Nk v) {a : β} {d : ℕ} (ha : N.sem a �
   unfold PlaceOps.slv DPlace.Λ
   split_ifs with hd
   · subst hd
-    obtain ⟨h1, h2⟩ := hP.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) hs
-    generalize P.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) hs = T at h1 h2 ⊢
-    have hf : Nk.sem (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intC P.F.Q i) P.ω)) = v.lc 0 (N.sem a) + i * v.ω := by
-      rw [Nk.sem_add, Nk.sem_mul, sem_intC, hP.ω, hP.lc 0 a (by simpa using ha)]
+    obtain ⟨h1, h2⟩ := hP.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intCode P.F.Q i) P.ω)) hs
+    generalize P.sol (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intCode P.F.Q i) P.ω)) hs = T at h1 h2 ⊢
+    have hf : Nk.sem (P.F.Q.add (P.lc 0 a) (P.F.Q.mul (intCode P.F.Q i) P.ω)) = v.lc 0 (N.sem a) + i * v.ω := by
+      rw [Nk.sem_add, Nk.sem_mul, sem_intCode Nk, hP.ω, hP.lc 0 a (by simpa using ha)]
     have hsum : ∀ x : ℕ → K, ∑ j ∈ Finset.range hs.length, algebraMap K k (x j) * Nk.sem (hs.getD j P.F.Q.zero) = ysum Nk x hs :=
       fun x ↦ Finset.sum_congr rfl fun _ _ ↦ (Algebra.smul_def _ _).symm
     have hget1 : ∀ p < T.length, (T.map Prod.fst).getD p [] = (T.getD p ([], P.F.Q.zero)).1 := fun p hp ↦ by

@@ -2,6 +2,7 @@ import VerifiedRisch.FinExt
 import VerifiedRisch.Base
 import VerifiedRisch.ParamField
 import VerifiedRisch.R2Decide
+import VerifiedRisch.R2PrimEltSpec
 
 open Polynomial Differential IntermediateField
 
@@ -70,6 +71,20 @@ theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hf
   sorry
 
 /-! ## Piece 4: a finite extension of a finite extension -/
+
+/-- The multiplication table of `K[y]/(F)[z]/(G)` over `K`, in the basis `yⁱ zʲ`, `yⁱ zʲ` at the index `i + n j`. Pieces 3 and 4 both use it. -/
+def stepTab (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) : List (List (List α)) :=
+  sorry
+
+theorem stepTab_spec (M : CField α K O) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic]
+    (Gc : GPoly (GPoly α)) (hm : (GPoly.toPoly (algM M Fc) Gc).Monic) :
+    ∃ b : Module.Basis (Fin ((GPoly.toPoly (algM M Fc) Gc).natDegree * (GPoly.toPoly M Fc).natDegree)) K
+        (AdjoinRoot (GPoly.toPoly (algM M Fc) Gc)),
+      (∀ (j : Fin (GPoly.toPoly (algM M Fc) Gc).natDegree) (i : Fin (GPoly.toPoly M Fc).natDegree),
+        b (finProdFinEquiv (j, i)) =
+          AdjoinRoot.of _ (AdjoinRoot.root (GPoly.toPoly M Fc) ^ (i : ℕ)) * AdjoinRoot.root _ ^ (j : ℕ)) ∧
+      R2.IsTable M _ b (stepTab O Fc Gc) := by
+  sorry
 
 /-- The equation over `K[y]/(F)[z]/(G)`, solved over a finite extension of `K` with one generator. -/
 def algSol (O : COps α) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) (Fc : GPoly α)

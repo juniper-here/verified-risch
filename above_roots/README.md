@@ -39,13 +39,13 @@ Interfaces that are assumed, not built here: covering logarithms and generators 
 | Piece | Size (guess, lines) |
 |---|---|
 | 1: the equation over constants, and the two forms of its answer | 250–450 |
-| 2: factors over K(t) | 350–700 |
+| 2: factors over K(t) | 500–900 |
 | 3: factors over K[y]/(F) (Trager) | 350–700 |
-| 4: a finite extension of a finite extension | 300–600 |
+| 4: a finite extension of a finite extension | 400–800 |
 | 5: an answer over larger constants, written over the field | 150–350 |
 | 6: the logarithmic derivative test over K[y]/(F) | 300–600 |
 
-They do not depend on each other. The core (steps 2, 3 and 5 of the route) is not among them.
+Only piece 3 depends on another one: it uses the table `stepTab` that piece 4 writes first. One worker can take 4 and then 3. The core (steps 2, 3 and 5 of the route) is not among them.
 
 ## Rules for all pieces
 

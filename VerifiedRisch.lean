@@ -110,6 +110,7 @@ import VerifiedRisch.AlgLevel
 import VerifiedRisch.AlgRat
 import VerifiedRisch.AlgConst
 import VerifiedRisch.FinExt
+import VerifiedRisch.MixNull
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

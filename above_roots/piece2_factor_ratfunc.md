@@ -1,17 +1,21 @@
 # Piece 2: factors over K(t)
 
-**Statements:** `facKt`, `facKt_spec`. **New file:** `VerifiedRisch/FactorKt.lean`. **Imports:** `FinExt`, `KtRoots`, `R2NormStep` or RTB's polynomial gcd over fields.
+**Statements:** `facKt`, `facKt_spec`. **New file:** `VerifiedRisch/FactorKt.lean`. **Imports:** `FinExt`, `KtRoots`.
 
-Any correct total procedure will do. It has to be usable: no enumeration of all combinations of factors at many points.
+Interpolation at the points t = 0, 1, …, B. It needs no squarefree polynomial, no search for a good point, no lifting and no resultant.
+Neither this library nor RTB has factoring over K(t); RTB's `Kron.factorQ` works over ℚ in the same way.
 
-**Suggested way**, for p over K(t):
-1. Make p squarefree (p / gcd(p, p′)) and, as in `KtRoots` (`splitLead`, `scaleLow`), monic with coefficients in K[t]. Monic factors then have coefficients in
-   K[t] (Gauss, `IsIntegrallyClosed`), of bounded degree in t.
-2. Find an integer a with p(a, Y) squarefree: all but finitely many work (the discriminant is a nonzero polynomial in t; its degree bounds the search).
-3. Factor p(a, Y) over K. For an irreducible factor m₁ let K₁ = K[Y]/(m₁) (`algM`). The class of Y is a simple root of p(a, Y), so it lifts to a root θ̂ of p modulo
-   (t − a)^N by linear lifting, one coefficient at a time.
-4. The irreducible factor g of p with m₁ | g(a, Y) is the polynomial of least degree in Y, with coefficients in K[t] of bounded degree, that θ̂ kills modulo
-   (t − a)^N: linear algebra over K, after writing elements of K₁ in the basis 1, Y, …. N is larger than the degree in t of the resultant of two such polynomials.
-5. Each factor is checked by division, so soundness is immediate; the statement also needs irreducibility and completeness.
+**Route**, for p ≠ 0 over K(t) of degree d in Y:
+1. Clear denominators and scale, as `ktRoots` does (`comDen`, `splitLead`, `scaleLow`): P(Y) = lᵈ p(Y/l)/lead is monic with coefficients in K[t]. A monic divisor g of p of degree e
+   corresponds to the monic divisor G(Y) = lᵉ g(Y/l) of P over K(t).
+2. G has coefficients in K[t] (Gauss: `IsIntegrallyClosed.eq_map_mul_C_of_dvd`). With P = G·H in K[t][Y], the degree in t of G is at most that of P, call it B (degrees in t add up;
+   `Polynomial.Bivariate.swap`).
+3. For a = 0, …, B the value G(a, Y) is a monic divisor of P(a, Y) in K[Y]. List all monic divisors of a monic q ∈ K[Y] from `fac`: a monic divisor is 1, or f·D with f ∈ fac q and D a monic
+   divisor of q/f. Recursion on the degree. No squarefree condition is needed.
+4. For each e ≥ 1 and each choice of one divisor of degree e at every point, interpolate the coefficients in t (Newton: G = D₀ + t·G₁, where G₁ takes the values (Dₐ − D₀)/a at a = 1, …, B, and recursion over
+   the list of points). Scale back to g and keep it if it is monic and divides p (`GPoly.divMod` over K(t)). These are **all** monic divisors of p of positive degree, up to the choice of code.
+5. A divisor is irreducible exactly when no listed divisor of smaller degree divides it. Return those.
 
-A recombination of lifted factors over subsets is fine too, if it is easier to prove.
+**Cost.** Only equal degrees are combined, so one point where P(a, Y) is irreducible settles the matter. In bad cases the number of choices is exponential in B. That is accepted
+here; the statement does not fix the method, so a faster one can replace it. Two cheap improvements, if they stay short: leave out degrees e that
+some point excludes before any interpolation, and avoid listing a divisor once per order of its factors.

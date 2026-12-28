@@ -10,3 +10,5 @@
    (`sem_singleton` for the codes).
 3. `solOfPrde`: `P.prde a bs = (hs, rows)`; `constNull P.O (m + hs.length) rows`; a vector v gives the pair (first m entries, Σ v_{m+l} h_l).
 4. `facRat`: `Kron.factorQ` with `factorQ_spec`; make the factors monic. Its input conditions (positive degree, integer coefficients) are met by scaling.
+
+`SolSpan` also asks that every entry of a listed `c`, at every index, is a constant; `constNull_spec` gives this for its vectors.

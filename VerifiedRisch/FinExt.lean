@@ -19,10 +19,11 @@ namespace VerifiedRisch
 
 variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K]
 
-/-- **`S` spans the solutions** `(c, z)` of `z′ + a z = Σⱼ cⱼ bⱼ`, `z ∈ E` and `cⱼ` constants of `K`, over the constants of `K`. -/
+/-- **`S` spans the solutions** `(c, z)` of `z′ + a z = Σⱼ cⱼ bⱼ`, `z ∈ E` and `cⱼ` constants of `K`, over the constants of `K`. The listed `c`
+are constants. -/
 def SolSpan (M : CField α K O) {β : Type*} {Q : COps β} {E : Type*} [Field E] [Differential E] [Algebra K E] (N : CField β E Q)
     (a : β) (bs : List β) (S : List (List α × β)) : Prop :=
-  ∀ (c : ℕ → K) (z : E), (∀ j < bs.length, (c j)′ = 0) →
+  (∀ s ∈ S, ∀ j, (M.sem (s.1.getD j O.zero))′ = 0) ∧ ∀ (c : ℕ → K) (z : E), (∀ j < bs.length, (c j)′ = 0) →
     (z′ + N.sem a * z = ∑ j ∈ Finset.range bs.length, algebraMap K E (c j) * N.sem (bs.getD j Q.zero) ↔
       ∃ π : ℕ → K, (∀ p, (π p)′ = 0) ∧
         (∀ j < bs.length, c j = ∑ p ∈ Finset.range S.length, π p * M.sem ((S.getD p ([], Q.zero)).1.getD j O.zero)) ∧

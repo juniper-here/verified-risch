@@ -400,6 +400,85 @@ theorem exists_bound_integral [CharZero K] [FiniteDimensional (IntermediateField
     · rw [show π ^ N * ((a : L) * δ x + x * δ a) = a * (π ^ N * δ x) + δ a * (π ^ N * x) by ring]
       exact add_mem (mul_mem ha hx.2) (mul_mem hda hx.1)
 
+/-- **Uniform bound on `v`.** Every `x ∈ v` is `b / s` with `b, s` integral over `K[π]` and `s` a
+unit of `v`: with `P(π, x) = 0` primitive and `j` the last index whose coefficient does not vanish
+at `π = 0`, take the partial sums `s = t_j` and `b = x t_j = t_{j-1} - c_{j-1}`. -/
+theorem exists_bound [CharZero K] [FiniteDimensional (IntermediateField.adjoin K {π}) L]
+    (δ : Derivation K L L) (hδ : δ π = 1) : ∃ N : ℕ, ∀ x ∈ v, π ^ N * δ x ∈ v := by
+  classical
+  obtain ⟨N, hN⟩ := exists_bound_integral hK hπv hπ1 hπt hA δ hδ
+  refine ⟨N, fun x hx ↦ ?_⟩
+  obtain ⟨P, hP, hPx⟩ := exists_rel_primitive hπt hA x
+  set d := P.natDegree with hd
+  set e := algEquivOfTranscendental K π hπt
+  let c : ℕ → Algebra.adjoin K {π} := fun i ↦ e (P.coeff i)
+  have hc : ∀ i, algebraMap (Algebra.adjoin K {π}) L (c i) = aeval π (P.coeff i) := fun i ↦
+    (aeval_algHom_apply (Algebra.adjoin K {π}).val
+      (⟨π, Algebra.self_mem_adjoin_singleton K π⟩ : Algebra.adjoin K {π}) _).symm
+  have hrel : ∑ i ∈ Finset.range (d + 1), algebraMap _ L (c i) * x ^ i = 0 := by
+    rw [eval₂_eq_sum_range' _ (Nat.lt_succ_self d)] at hPx
+    simpa [hc] using hPx
+  -- the last index whose coefficient does not vanish at `π = 0`
+  obtain ⟨i₀, hi₀⟩ := exists_coeff_coeff_zero_ne hP
+  have hle : ∀ i, (P.coeff i).coeff 0 ≠ 0 → i ≤ d := fun i hi ↦
+    le_natDegree_of_ne_zero (fun h ↦ hi (by rw [h, coeff_zero]))
+  set J := (Finset.range (d + 1)).filter (fun i ↦ (P.coeff i).coeff 0 ≠ 0)
+  have hJ : J.Nonempty :=
+    ⟨i₀, Finset.mem_filter.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le (hle _ hi₀)), hi₀⟩⟩
+  set j := J.max' hJ
+  have hj : (P.coeff j).coeff 0 ≠ 0 := (Finset.mem_filter.1 (J.max'_mem hJ)).2
+  have hjd : j ≤ d := hle _ hj
+  have hgt : ∀ i, j < i → (P.coeff i).coeff 0 = 0 := fun i hi ↦ by
+    by_contra h
+    have : i ∈ J := Finset.mem_filter.2 ⟨Finset.mem_range.2 (Nat.lt_succ_of_le (hle _ h)), h⟩
+    exact absurd (J.le_max' i this) (not_le.2 hi)
+  -- partial sums
+  let t : ℕ → L := fun k ↦ ∑ i ∈ Finset.range (d + 1 - k), algebraMap _ L (c (k + i)) * x ^ i
+  have hsplit : ∀ k, k ≤ d → t k = algebraMap _ L (c k) + x * t (k + 1) := by
+    intro k hk
+    simp only [t]
+    rw [show d + 1 - k = (d + 1 - (k + 1)) + 1 by omega, Finset.sum_range_succ', Finset.mul_sum,
+      add_comm]
+    congr 1
+    · simp
+    · refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [show k + (i + 1) = k + 1 + i by ring, pow_succ]
+      ring
+  have hint : ∀ k, k ≤ d → IsIntegral (Algebra.adjoin K {π}) (t k) := fun k hk ↦
+    isIntegral_partialSum c d x hrel hk
+  obtain ⟨w, hwv, hwt⟩ : ∃ w ∈ v, t (j + 1) = π * w := by
+    refine ⟨∑ i ∈ Finset.range (d + 1 - (j + 1)), aeval π (divX (P.coeff (j + 1 + i))) * x ^ i,
+      sum_mem fun i _ ↦ mul_mem (aeval_mem hK hπv _) (pow_mem hx _), ?_⟩
+    simp only [t, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [hc, aeval_eq_coeff_zero_add (P.coeff (j + 1 + i)), hgt _ (by omega), map_zero, zero_add]
+    ring
+  have hcj : v.valuation (algebraMap _ L (c j)) = 1 := by
+    rw [hc]
+    exact val_aeval_eq_one hK hπv hπ1 hj
+  have ht1 : v.valuation (t j) = 1 := by
+    rw [hsplit j hjd, hwt, add_comm, Valuation.map_add_eq_of_lt_right, hcj]
+    rw [hcj, mul_left_comm]
+    exact val_mul_lt_one hπ1 (mul_mem hx hwv)
+  have hj0 : j ≠ 0 := by
+    intro h0
+    have h00 : t 0 = 0 := by simpa [t] using hrel
+    rw [h0, h00, map_zero] at ht1
+    exact zero_ne_one ht1
+  have hb : x * t j = t (j - 1) - algebraMap _ L (c (j - 1)) := by
+    have := hsplit (j - 1) (by omega)
+    rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hj0)] at this
+    rw [this]
+    ring
+  have hbint : IsIntegral (Algebra.adjoin K {π}) (x * t j) :=
+    hb ▸ (hint _ (by omega)).sub isIntegral_algebraMap
+  refine mem_of_val_mul ht1 ?_
+  have : t j * (π ^ N * δ x) = π ^ N * δ (x * t j) - x * (π ^ N * δ (t j)) := by
+    rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+    ring
+  rw [this]
+  exact sub_mem (hN _ hbint) (mul_mem hx (hN _ (hint j hjd)))
+
 end Bound
 
 end VerifiedRisch.FlatResidue

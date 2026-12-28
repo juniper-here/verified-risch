@@ -116,6 +116,7 @@ import VerifiedRisch.PlaceOfVal
 import VerifiedRisch.PlaceInf
 import VerifiedRisch.PlaceInfRes
 import VerifiedRisch.PlaceInfUni
+import VerifiedRisch.PlaceInfCode
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

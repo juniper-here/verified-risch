@@ -572,3 +572,11 @@ import VerifiedRisch.EllRelCS
 import VerifiedRisch.KerBasis
 import VerifiedRisch.EllRelStep
 import VerifiedRisch.EllRelTower
+import VerifiedRisch.CNum
+import VerifiedRisch.ExpRelation
+import VerifiedRisch.ConstTest
+import VerifiedRisch.ConstExtend
+import VerifiedRisch.ConstAdjoin
+import VerifiedRisch.ConstLog
+import VerifiedRisch.ConstExpr
+import VerifiedRisch.RelationGuess

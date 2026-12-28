@@ -1,0 +1,329 @@
+import VerifiedRisch.ConstExtend
+import Mathlib.Logic.Equiv.List
+
+/-!
+# Adjoining an exponential or a logarithm
+
+`base` is the field `ℚ(i)`. `adjoinExp z` gives a level with a code for `exp z`, for any `z` of a
+level, `adjoinLog w l` one with a code for a given logarithm `l` of `w`. Neither asks whether the
+new number is algebraic over the level.
+
+The search (`Rel`) looks for integers `n > 0`, `mⱼ` with `n z = Σ mⱼ zⱼ` over the exponents `zⱼ` of
+the level. Every candidate is tested exactly, so candidates may come from anywhere: `guess i` is a
+list of suggestions for step `i`, and one vector of an enumeration of all vectors is added, so that
+no vector is missed. That the search ends when it has to is where Schanuel's conjecture is used
+(`exists_relation`); it is an argument of both functions.
+-/
+
+open Polynomial RTB.Schanuel
+
+namespace VerifiedRisch.ExpLog
+
+attribute [local instance] zeroDiff
+
+/-! ### The base field -/
+
+/-- The operations of `ℚ(i)`. -/
+def baseOps : COps QI where
+  zero := 0
+  one := (1, 0)
+  add := (· + ·)
+  neg := (-·)
+  mul := QI.mul
+  inv := QI.inv
+  deriv _ := 0
+  isZero a := decide (a = 0)
+  natCast n := (n, 0)
+
+/-- `ℚ(i)`, with no generator. -/
+def base : CLevel where
+  α := QI
+  O := baseOps
+  num q := .of (CSeq.const q) ⟨_, CSeq.to_const q⟩
+  gs := []
+  model := by
+    have e : (fun a : QI ↦ (CNum.of (CSeq.const a) ⟨_, CSeq.to_const a⟩).val) = QI.toC :=
+      funext fun a ↦ CNum.val_of (CSeq.to_const a)
+    rw [e]
+    constructor <;> intros <;> simp [baseOps]
+    rw [← QI.toC_zero, QI.toC_injective.eq_iff]
+  exp_gs := by simp
+  tower := trivial
+  alg a := by
+    rw [CNum.val_of (CSeq.to_const a)]
+    have hI : Complex.I ∈ AC (gens []) := AC_of_pow two_pos (by rw [Complex.I_sq]; simp)
+    have e : QI.toC a = (a.1 : ℂ) + (a.2 : ℂ) * Complex.I := by
+      apply Complex.ext <;> simp [QI.toC]
+    have hq (q : ℚ) : (q : ℂ) ∈ AC (gens []) := by
+      simp
+    simpa [e] using add_mem (hq a.1) (mul_mem (hq a.2) hI)
+
+@[simp] lemma sem_base (q : QI) : base.sem q = q.toC := CNum.val_of (CSeq.to_const q)
+
+/-! ### Combinations of generators, on codes -/
+
+section Codes
+
+variable {α : Type} (O : COps α)
+
+/-- `aⁿ`. -/
+def powCode (a : α) : ℕ → α
+  | 0 => O.one
+  | 1 => a
+  | n + 2 => O.mul a (powCode a (n + 1))
+
+/-- `aⁿ` for an integer `n`. -/
+def zpowCode (a : α) : ℤ → α
+  | .ofNat n => powCode O a n
+  | .negSucc n => O.inv (powCode O a (n + 1))
+
+/-- `Σ mⱼ zⱼ` over the generators. -/
+def dotCode : List ℤ → List (α × α) → α
+  | m :: ms, g :: gs =>
+    if m = 0 then dotCode ms gs else O.add (O.mul (intCode O m) g.1) (dotCode ms gs)
+  | _, _ => O.zero
+
+/-- `∏ (exp zⱼ) ^ mⱼ` over the generators. -/
+def prodCode : List ℤ → List (α × α) → α
+  | m :: ms, g :: gs => if m = 0 then prodCode ms gs else O.mul (zpowCode O g.2 m) (prodCode ms gs)
+  | _, _ => O.one
+
+/-- `Xⁿ - b`, for `n > 0`. -/
+def binom (n : ℕ) (b : α) : GPoly α := O.neg b :: GPoly.monomial O (n - 1) O.one
+
+end Codes
+
+section Sem
+
+variable {L : CLevel}
+
+lemma sem_powCode (a : L.α) (n : ℕ) : L.sem (powCode L.O a n) = L.sem a ^ n := by
+  induction n using powCode.induct with
+  | case1 => simp [powCode]
+  | case2 => simp [powCode]
+  | case3 n ih => rw [powCode, CLevel.sem_mul, ih, pow_succ' _ (n + 1)]
+
+lemma sem_zpowCode (a : L.α) (m : ℤ) : L.sem (zpowCode L.O a m) = L.sem a ^ m := by
+  cases m with
+  | ofNat n => simp [zpowCode, sem_powCode]
+  | negSucc n => simp [zpowCode, sem_powCode, zpow_negSucc]
+
+lemma sem_dotCode (ms : List ℤ) (gs : List (L.α × L.α)) :
+    L.sem (dotCode L.O ms gs) = zdot ms (gs.map fun g ↦ L.sem g.1) := by
+  induction ms generalizing gs with
+  | nil => simp [dotCode, zdot]
+  | cons m ms ih =>
+    cases gs with
+    | nil => simp [dotCode, zdot]
+    | cons g gs =>
+      have hi : L.sem (intCode L.O m) = m := sem_intCode L.M m
+      rw [dotCode, List.map_cons, zdot_cons]
+      split_ifs with h
+      · simp [ih, h]
+      · simp [ih, hi]
+
+lemma sem_prodCode (ms : List ℤ) {gs : List (L.α × L.α)} (h : ∀ g ∈ gs, g ∈ L.gs) :
+    L.sem (prodCode L.O ms gs) = Complex.exp (zdot ms (gs.map fun g ↦ L.sem g.1)) := by
+  induction ms generalizing gs with
+  | nil => simp [prodCode, zdot]
+  | cons m ms ih =>
+    cases gs with
+    | nil => simp [prodCode, zdot]
+    | cons g gs =>
+      have h1 := CLevel.exp_sem (h g List.mem_cons_self)
+      have h2 := ih fun g hg ↦ h g (List.mem_cons_of_mem _ hg)
+      rw [prodCode, List.map_cons, zdot_cons]
+      split_ifs with h
+      · simp [h2, h]
+      · simp [h2, sem_zpowCode, ← h1, Complex.exp_add, Complex.exp_int_mul]
+
+lemma toPoly_binom {n : ℕ} (hn : 0 < n) (b : L.α) :
+    GPoly.toPoly L.M (binom L.O n b) = X ^ n - C (L.sem b) := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  simp [binom, pow_succ']; ring
+
+lemma squarefree_X_pow_sub {b : ℂ} (hb : b ≠ 0) {n : ℕ} (hn : 0 < n) :
+    Squarefree (X ^ n - C b : ℂ[X]) :=
+  (separable_X_pow_sub_C b (by exact_mod_cast hn.ne') hb).squarefree
+
+end Sem
+
+/-! ### The search -/
+
+/-- Suggestions for relations between the exponents, given their values: for step `i` vectors
+`(n, m)` that may satisfy `n z = Σ mⱼ zⱼ`. -/
+abbrev Guess := CSeq → List CSeq → ℕ → List (ℕ × List ℤ)
+
+/-- Step `i` of a search: the suggestions, then the `i`-th of all candidates. -/
+def searchStep {γ β : Type} [Encodable γ] (guess : ℕ → List γ) (test : γ → Option β) (i : ℕ) :
+    Option β :=
+  (guess i ++ (Encodable.decode (α := γ) i).toList).findSome? test
+
+lemma test_of_searchStep {γ β : Type} [Encodable γ] {guess : ℕ → List γ} {test : γ → Option β}
+    {i : ℕ} {b : β} (h : searchStep guess test i = some b) : ∃ r, test r = some b := by
+  obtain ⟨r, -, h⟩ := List.exists_of_findSome?_eq_some h
+  exact ⟨r, h⟩
+
+lemma exists_searchStep {γ β : Type} [Encodable γ] (guess : ℕ → List γ) {test : γ → Option β}
+    {r : γ} (h : (test r).isSome = true) : ∃ i, (searchStep guess test i).isSome = true := by
+  refine ⟨Encodable.encode r, ?_⟩
+  rw [searchStep, List.findSome?_isSome_iff, Encodable.encodek]
+  exact ⟨r, by simp, h⟩
+
+/-! ### Exponentials -/
+
+section Exp
+
+variable (L : CLevel) (z : L.α)
+
+/-- `exp z`, computed. -/
+def expNum : CNum := .mk' (L.num z).f.exp.round ⟨_, (L.num z).to_val.exp.round⟩
+
+lemma val_expNum : (expNum L z).val = Complex.exp (L.sem z) := CNum.val_mk' (L.num z).to_val.exp.round
+
+/-- The test of `n z = Σ mⱼ zⱼ`; it gives `Xⁿ - ∏ (exp zⱼ) ^ mⱼ`. -/
+def expTest (r : ℕ × List ℤ) : Option (GPoly L.α) :=
+  if 0 < r.1 ∧ r.2.length = L.gs.length ∧
+      L.O.isZero (L.O.add (L.O.mul (L.O.natCast r.1) z) (L.O.neg (dotCode L.O r.2 L.gs))) = true
+  then some (binom L.O r.1 (prodCode L.O r.2 L.gs)) else none
+
+lemma expTest_iff (r : ℕ × List ℤ) :
+    (expTest L z r).isSome = true ↔
+      0 < r.1 ∧ r.2.length = L.gs.length ∧ (r.1 : ℂ) * L.sem z = zdot r.2 L.zs := by
+  have : L.O.isZero (L.O.add (L.O.mul (L.O.natCast r.1) z) (L.O.neg (dotCode L.O r.2 L.gs))) = true ↔
+      (r.1 : ℂ) * L.sem z = zdot r.2 L.zs := by
+    rw [CLevel.isZero_iff]
+    simp [sem_dotCode, CLevel.zs, ← sub_eq_add_neg, sub_eq_zero]
+  rw [expTest, ← this]
+  split_ifs with h <;> simp [h]
+
+/-- The search for `exp z`. -/
+def expRel (hS : Statement) (G : Guess) : Rel L (expNum L z) where
+  rel := searchStep (G (L.num z).f (L.gs.map fun g ↦ (L.num g.1).f)) (expTest L z)
+  root i P h := by
+    obtain ⟨r, h⟩ := test_of_searchStep h
+    obtain ⟨hn, -, hr⟩ := (expTest_iff L z r).1 (by simp [h])
+    rw [expTest] at h
+    split_ifs at h
+    cases h
+    have hb := sem_prodCode r.2 (gs := L.gs) fun _ h ↦ h
+    rw [IsRel, CLevel.ev, toPoly_binom hn, hb]
+    refine ⟨squarefree_X_pow_sub (Complex.exp_ne_zero _) hn, ?_⟩
+    rw [val_expNum, eval_sub, eval_pow, eval_X, eval_C, ← Complex.exp_nat_mul, hr]
+    exact sub_self _
+  ex c h0 hc := by
+    have hx := CLevel.mem_of_root L.sem_mem c h0 hc
+    rw [val_expNum] at hx
+    obtain ⟨n, ms, hn, hl, h⟩ := exists_relation hS L.tower_zs (L.sem_mem z) hx
+    exact exists_searchStep _ (r := (n, ms))
+      ((expTest_iff L z _).2 ⟨hn, by simpa [CLevel.zs] using hl, h⟩)
+
+/-- **A level with a code for `exp z`.** -/
+def adjoinExp (hS : Statement) (G : Guess) : Ext L (expNum L z).val :=
+  (expRel L z hS G).adjoin (.up z, .gen) (by simp [val_expNum]) (.inl (by simpa using L.sem_mem z)) (by
+    rw [val_expNum]; exact subset_AC _ ⟨_, List.mem_cons_self, .inr (by simp)⟩)
+
+end Exp
+
+/-! ### Logarithms -/
+
+lemma _root_.VerifiedRisch.CSeq.To.exists_small {f : CSeq} {x : ℂ} (hf : f.To x) :
+    ∃ i, (f (prec i)).any (fun b ↦ b.2 < 1) = true := by
+  obtain ⟨i, b, hb, h, -⟩ := (tendsto_prec.eventually (hf.eventually one_pos)).exists
+  exact ⟨i, (Option.any_eq_true _ _).2 ⟨b, hb, decide_eq_true (by exact_mod_cast h)⟩⟩
+
+/-- Tells `0` from the other multiples of `2 π i`. -/
+def _root_.VerifiedRisch.CNum.small (a : CNum) : Bool :=
+  (a.f (prec (Nat.find a.to_val.exists_small))).any fun b ↦ QI.nrm b.1 < 3
+
+lemma small_iff {a : CNum} (h : Complex.exp a.val = 1) : a.small = true ↔ a.val = 0 := by
+  obtain ⟨b, hb, h1⟩ := (Option.any_eq_true _ _).1 (Nat.find_spec a.to_val.exists_small)
+  have h1' : (b.2 : ℝ) < 1 := by exact_mod_cast of_decide_eq_true h1
+  have hm := a.to_val.1 _ b hb
+  have hn := QI.norm_le b.1
+  have e : a.small = decide (QI.nrm b.1 < 3) := by rw [CNum.small, hb]; rfl
+  rw [e, decide_eq_true_eq]
+  constructor
+  · intro h3
+    have h3' : (QI.nrm b.1 : ℝ) < 3 := by exact_mod_cast h3
+    refine eq_zero_of_exp_eq_one h ?_
+    have := norm_le_norm_add_norm_sub (QI.toC b.1) a.val
+    linarith
+  · intro h0
+    rw [h0, sub_zero] at hm
+    have := QI.nrm_le b.1
+    have : (QI.nrm b.1 : ℝ) < 3 := by linarith
+    exact_mod_cast this
+
+section Log
+
+variable (L : CLevel) (w : L.α) (l : CNum) (hl : Complex.exp l.val = L.sem w)
+
+/-- `n l - Σ mⱼ zⱼ`, computed. -/
+def logDiff (r : ℕ × List ℤ) : CNum :=
+  .of (((CSeq.const (r.1, 0)).mul l.f).add (L.num (dotCode L.O r.2 L.gs)).f.neg)
+    ⟨_, ((CSeq.to_const _).mul l.to_val).add (L.num _).to_val.neg⟩
+
+lemma val_logDiff (r : ℕ × List ℤ) : (logDiff L l r).val = r.1 * l.val - zdot r.2 L.zs := by
+  refine (CNum.val_of (((CSeq.to_const _).mul l.to_val).add (L.num _).to_val.neg)).trans ?_
+  have := sem_dotCode r.2 L.gs
+  rw [CLevel.sem] at this
+  rw [this, CLevel.zs, sub_eq_add_neg]; simp
+
+/-- The test of `n l = Σ mⱼ zⱼ`: exactly for the exponentials, then roughly for the numbers. It gives
+`X - (Σ mⱼ zⱼ) / n`. -/
+def logTest (r : ℕ × List ℤ) : Option (GPoly L.α) :=
+  if 0 < r.1 ∧ r.2.length = L.gs.length ∧
+      L.O.isZero (L.O.add (powCode L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ∧
+      (logDiff L l r).small = true
+  then some (binom L.O 1 (L.O.mul (dotCode L.O r.2 L.gs) (L.O.inv (L.O.natCast r.1)))) else none
+
+include hl in
+lemma logTest_iff (r : ℕ × List ℤ) :
+    (logTest L w l r).isSome = true ↔
+      0 < r.1 ∧ r.2.length = L.gs.length ∧ (r.1 : ℂ) * l.val = zdot r.2 L.zs := by
+  have h1 : L.O.isZero (L.O.add (powCode L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ↔
+      Complex.exp (logDiff L l r).val = 1 := by
+    rw [CLevel.isZero_iff, val_logDiff, Complex.exp_sub, div_eq_one_iff_eq (Complex.exp_ne_zero _),
+      Complex.exp_nat_mul, hl]
+    simp [sem_powCode, sem_prodCode r.2 (gs := L.gs) fun _ h ↦ h, CLevel.zs, ← sub_eq_add_neg,
+      sub_eq_zero]
+  have h2 : (r.1 : ℂ) * l.val = zdot r.2 L.zs ↔ Complex.exp (logDiff L l r).val = 1 ∧
+      (logDiff L l r).small = true := by
+    rw [← sub_eq_zero, ← val_logDiff]
+    exact ⟨fun h ↦ ⟨by simp [h], (small_iff (by simp [h])).2 h⟩, fun h ↦ (small_iff h.1).1 h.2⟩
+  rw [logTest, h2, ← h1]
+  split_ifs with h <;> simp [h]
+
+/-- The search for `l`. -/
+def logRel (hS : Statement) (G : Guess) : Rel L l where
+  rel := searchStep (G l.f (L.gs.map fun g ↦ (L.num g.1).f)) (logTest L w l)
+  root i P h := by
+    obtain ⟨r, h⟩ := test_of_searchStep h
+    obtain ⟨hn, -, hr⟩ := (logTest_iff L w l hl r).1 (by simp [h])
+    rw [logTest] at h
+    split_ifs at h
+    cases h
+    have hn' : (r.1 : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+    rw [IsRel, CLevel.ev, toPoly_binom one_pos, pow_one]
+    refine ⟨(irreducible_X_sub_C _).squarefree, ?_⟩
+    have := sem_dotCode r.2 L.gs
+    rw [← CLevel.zs, ← hr] at this
+    simp only [eval_sub, eval_X, eval_C, CLevel.sem_mul, CLevel.sem_inv, CLevel.sem_natCast, this]
+    field_simp
+    ring
+  ex c h0 hc := by
+    have hx := CLevel.mem_of_root L.sem_mem c h0 hc
+    obtain ⟨n, ms, hn, hlen, h⟩ := exists_relation hS L.tower_zs hx (hl ▸ L.sem_mem w)
+    exact exists_searchStep _ (r := (n, ms))
+      ((logTest_iff L w l hl _).2 ⟨hn, by simpa [CLevel.zs] using hlen, h⟩)
+
+/-- **A level with a code for the logarithm `l` of `w`.** -/
+def adjoinLog (hS : Statement) (G : Guess) : Ext L l.val :=
+  (logRel L w l hl hS G).adjoin (.gen, .up w) (by simp [hl])
+    (.inr (by simpa [hl] using L.sem_mem w))
+    (subset_AC _ ⟨_, List.mem_cons_self, .inl (by simp)⟩)
+
+end Log
+
+end VerifiedRisch.ExpLog

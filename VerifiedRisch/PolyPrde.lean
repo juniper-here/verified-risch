@@ -88,7 +88,7 @@ lemma getD_set_of_lt {β : Type*} (l : List β) (j k : ℕ) (u d : β) (hj : j <
 
 lemma getD_set_ne {β : Type*} (l : List β) (j k : ℕ) (u d : β) (h : k ≠ j) :
     (l.set j u).getD k d = l.getD k d := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_set, Ne.symm h]
+  simp [List.getD_eq_getElem?_getD, Ne.symm h]
 
 lemma length_set_getD_le {β : Type*} (l : List (List β)) (j : ℕ) (u : List β) (N : ℕ)
     (hl : ∀ k, (l.getD k []).length ≤ N) (hu : u.length ≤ N) (k : ℕ) :

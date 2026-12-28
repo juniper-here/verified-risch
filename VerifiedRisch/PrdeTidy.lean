@@ -66,8 +66,8 @@ lemma rapp_swapRow (np m : ℕ) (ρ : List α) (cs ds : List K) (hcs : cs.length
   congr 1
   · refine Finset.sum_congr rfl fun i hi ↦ ?_
     have hi := Finset.mem_range.1 hi
-    rw [hget _ (by omega), ite_eq_right (by omega), ite_eq_right (by omega), Nat.add_sub_cancel_left,
-      getD_map_sem, List.getD_append _ _ _ _ (by omega)]
+    rw [hget _ (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      Nat.add_sub_cancel_left, getD_map_sem, List.getD_append _ _ _ _ (by omega)]
   · refine Finset.sum_congr rfl fun q hq ↦ ?_
     have hq := Finset.mem_range.1 hq
     rw [hget _ (by omega), ite_eq_left hq, ite_eq_left hq, getD_map_sem,

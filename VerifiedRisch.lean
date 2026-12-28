@@ -619,3 +619,4 @@ import VerifiedRisch.ConstAdjoin
 import VerifiedRisch.ConstLog
 import VerifiedRisch.ConstExpr
 import VerifiedRisch.RelationGuess
+import VerifiedRisch.ExtBase

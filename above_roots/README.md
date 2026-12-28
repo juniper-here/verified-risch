@@ -23,9 +23,11 @@ constant procedures over K[y]/(F) are done (`AlgRat`, `AlgConst`). Missing are `
      given directly when a has a pole at P). That field is finite over K, so `PrdeCl M` applies. Then the order goes up by one. The orders that occur in V are finite in number.
    - Every candidate is tested in the equation at the end, so only the bounds and the loop need a completeness proof.
    No Puiseux series, no ramified base change and no products of fields are needed.
-3. **`integrate` on L.** The normalized trace goes to K(t). For the rest, `prde` with coefficient 0 on L and the covering logarithms (`LogCover`)
+3. **`integrate` on L** (done for K algebraically closed in L: `ExtInt.lean`, `ktInt_spec`). The normalized trace goes to K(t). For the rest, `prde` with coefficient 0 on L and the covering logarithms (`LogCover`)
    replace Hermite reduction. An answer over larger constants comes back as sums over the roots of a polynomial (piece 5).
-4. **`logDerivRel` on L** from K(t)'s, given generators of the units up to powers (piece 6).
+   If K is not algebraically closed in L, its closure K₂ is a finite extension of K (piece 9), and L is an extension of K₂(t) in which K₂ is
+   closed (piece 10).
+4. **`logDerivRel` on L** (`ExtLdr.lean`, `ktLdr_spec`) from K(t)'s, given generators of the units up to powers (piece 6).
 5. **Towers.** Levels closed under exp, log and roots.
 
 This follows step 8(b) of `docs/M2_PLAN.md`, with two changes. The residue algebra at infinity is split by factoring over K instead of by dynamic
@@ -46,6 +48,8 @@ Interfaces that are assumed, not built here: covering logarithms and generators 
 | 6: the logarithmic derivative test over K[y]/(F) | done |
 | 7: the residue fields of a finite algebra | done |
 | 8: denominators at the finite places, for a coefficient on the curve | 600–1,000 |
+| 9: the algebraic closure of K in an extension of K(t) | 400–700 |
+| 10: an extension of K(t) as an extension of K₂(t), K₂ that closure | 500–900 |
 
 The open pieces do not depend on each other. The core (steps 2, 3 and 5 of the route) is not among them.
 
@@ -76,3 +80,5 @@ The open pieces do not depend on each other. The core (steps 2, 3 and 5 of the r
 | 6 | merged: `AlgLdr.lean` | |
 | 7 | merged: `ResFields.lean` | |
 | 8 | `piece8_finite_denominators.md` | `above-roots-finite-den` |
+| 9 | `piece9_algebraic_closure.md` | `above-roots-closure` |
+| 10 | `piece10_change_of_base.md` | `above-roots-change-base` |

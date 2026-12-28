@@ -95,11 +95,8 @@ theorem curvePrde_spec_of (k : ℕ) (expx : Bool) (ηx : β)
   have : NzUnit κ A := nzUnit_of_tower (K := κ) (L := A) (RatFunc κ)
   have : Algebra.IsSeparable (RatFunc κ) A := isSeparable_of_reduced (RatFunc κ) A
   let : Differential A := mkDiff A δ hres.add hres.leibniz
-  set L : GPoly β := (List.range (k + 1)).foldl
-    (fun l i ↦ lcmP Pi.O l (fixDen Pi (m.getD i O.zero)).2) [Pi.O.one] with hL
-  set fs : Row β := (List.range (k + 1)).map (fun i ↦ GPoly.trim Pi.O (GPoly.mul Pi.O
-    (GPoly.mul Pi.O (fixDen Pi (m.getD i O.zero)).1
-      (GPoly.div Pi.O L (fixDen Pi (m.getD i O.zero)).2)) (gpow Pi.O L (k + 1 - i - 1)))) with hfs
+  set L : GPoly β := scaleDen (k + 1) Pi O m with hL
+  set fs : Row β := scaleRow (k + 1) Pi O L m with hfs
   have hL0 : tp L ≠ 0 := (tp_foldl_lcm Pi (k + 1) R _
     (fun i ↦ toPoly_fixDen_snd_ne Pi R.M _)).1
   have S := inner_setup Pi (k + 1) R M b k hsem rfl hc hp L hL fs hfs

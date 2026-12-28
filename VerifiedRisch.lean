@@ -118,6 +118,8 @@ import VerifiedRisch.PlaceInfRes
 import VerifiedRisch.PlaceInfUni
 import VerifiedRisch.PlaceInfCode
 import VerifiedRisch.PlaceInfCurve
+import VerifiedRisch.AlgCurve
+import VerifiedRisch.AlgLin
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

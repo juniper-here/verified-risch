@@ -580,4 +580,5 @@ import VerifiedRisch.ConstAdjoin
 import VerifiedRisch.ConstLog
 import VerifiedRisch.ConstExpr
 import VerifiedRisch.ConstFunctions
+import VerifiedRisch.ConstOfExpr
 import VerifiedRisch.RelationGuess

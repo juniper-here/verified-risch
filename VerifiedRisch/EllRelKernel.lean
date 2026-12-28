@@ -67,4 +67,18 @@ theorem torsion_iff_self_pairing (A B : Polynomial K) (hΔ : 4 * A ^ 3 + 27 * B 
     (∃ k : ℕ, 0 < k ∧ k • P = 0) ↔ ntPairing A B hΔ P P = 0 := by
   rw [ntPairing_self]; exact (canonH_eq_zero_iff A B hΔ hcs P).symm
 
+/-- **The canonical height read off one multiple.** If `m • P` has non-singular reduction at every
+place and is not `2`-power torsion, then `ĥ(P) = sP(m • P) / m²`, where `sP` is RTB's weighted
+(natural-number) height. Points of everywhere non-singular reduction form a subgroup of finite
+index (`ExH.exists_exponent`), and membership is a condition at the finitely many bad places, so the
+least such `m` is found by trying `m = 1, 2, …`. -/
+theorem canonH_eq_sP_div (A B : Polynomial K) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
+    (P : (shortW A B).toAffine.Point) (m : ℕ) (hm : 0 < m) (hE : m • P ∈ ExH.E0g A B)
+    (hnt : ∀ j, MWPair.dbl^[j] (m • P) ≠ 0) :
+    canonH A B P = (ExH.sP A B (ExH.nInf A B) (m • P) : ℝ) / (m : ℝ) ^ 2 := by
+  have e := canonH_zsmul A B hΔ P (m : ℤ)
+  rw [natCast_zsmul, ExH.canonH_eq_sP hΔ hE hnt] at e
+  have hm' : (m : ℝ) ^ 2 ≠ 0 := by positivity
+  rw [e]; push_cast; field_simp
+
 end VerifiedRisch.EllRelKernel

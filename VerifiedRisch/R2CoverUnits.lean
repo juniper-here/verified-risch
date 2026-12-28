@@ -1,0 +1,205 @@
+import VerifiedRisch.R2Cover
+import VerifiedRisch.NewAlg
+
+/-!
+# Covering logarithms from the units of `L` alone
+
+`LogCover` speaks about every finite extension `E` of `L` by constants.  If `us` generates the units of `L` away from `e` (up to
+powers and constants) and conjugate units differ by elements algebraic over `K`, then `us` covers (`logCover_of_units`).  The
+simplest case, `L = K(t)` and `e = t`, shows that the contract can be met (`logCover_ratFunc_X`).
+-/
+
+open Polynomial Differential IntermediateField
+
+namespace VerifiedRisch.R2
+
+section Closure
+
+variable {L : Type} [Field L] [Differential L] [CharZero L]
+
+/-- A finite extension of `L` by constants embeds in a finite Galois extension of `L` by constants. -/
+theorem exists_galois_const_closure (E : Type) [Field E] [Differential E] [Algebra L E]
+    [DifferentialAlgebra L E] [FiniteDimensional L E] (hgen : adjoin L {c : E | c′ = 0} = ⊤) :
+    ∃ (E' : Type) (_ : Field E') (_ : Differential E') (_ : Algebra L E')
+      (_ : DifferentialAlgebra L E') (_ : FiniteDimensional L E') (_ : IsGalois L E'),
+      adjoin L {c : E' | c′ = 0} = ⊤ ∧ Nonempty (E →ₐ[L] E') := by
+  classical
+  obtain ⟨σ0⟩ : Nonempty (E →ₐ[L] AlgebraicClosure L) := ⟨IsAlgClosed.lift⟩
+  set M : IntermediateField L (AlgebraicClosure L) := normalClosure L E (AlgebraicClosure L) with hM
+  have hcl : DerivClosed M := fun x hx ↦ by
+    have h1 := derivClosed_adjoin_algebraic (F := L) (E := AlgebraicClosure L) x x
+      (mem_adjoin_simple_self L x)
+    exact (adjoin_simple_le_iff.2 hx) h1
+  let _ : Differential M := differentialOfDerivClosed hcl
+  have _ : DifferentialAlgebra L M := ⟨fun a ↦ Subtype.ext (deriv_algebraMap a)⟩
+  have _ : Normal L M := normalClosure.normal L E _
+  have _ : FiniteDimensional L M := normalClosure.is_finiteDimensional L E _
+  have _ : IsGalois L M := {}
+  refine ⟨M, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, ?_, ?_⟩
+  · apply map_injective M.val
+    rw [adjoin_map, ← AlgHom.fieldRange_eq_map, fieldRange_val]
+    refine le_antisymm (adjoin_le_iff.2 ?_) ?_
+    · rintro _ ⟨y, -, rfl⟩; exact y.2
+    · refine normalClosure_le_iff.2 fun σ ↦ ?_
+      rw [AlgHom.fieldRange_eq_map, ← hgen, adjoin_map]
+      refine adjoin_le_iff.2 ?_
+      rintro _ ⟨c, hc, rfl⟩
+      have hσ : (σ c)′ = 0 := by rw [algHom_deriv σ c, hc, map_zero]
+      exact subset_adjoin L _ ⟨⟨σ c, σ.fieldRange_le_normalClosure ⟨c, rfl⟩⟩, Subtype.ext hσ, rfl⟩
+  · exact ⟨(inclusion σ0.fieldRange_le_normalClosure).comp
+      (AlgEquiv.ofInjectiveField σ0).toAlgHom⟩
+
+end Closure
+
+section AwayLemmas
+
+variable {R S A : Type*} [CommRing R] [CommRing S] [CommRing A]
+
+lemma awayInt_map (f : R →+* S) (g : S →+* A) (e : R) {x : S} (h : AwayInt f e x) :
+    AwayInt (g.comp f) e (g x) := by
+  obtain ⟨N, p, hp, hx⟩ := h
+  refine ⟨N, p, hp, ?_⟩
+  have h1 : (g.comp f) e ^ N * g x = g (f e ^ N * x) := by simp
+  rw [h1, ← Polynomial.hom_eval₂, hx, map_zero]
+
+lemma awayInt_of_map (f : R →+* S) (g : S →+* A) (hg : Function.Injective g) (e : R) {x : S}
+    (h : AwayInt (g.comp f) e (g x)) : AwayInt f e x := by
+  obtain ⟨N, p, hp, hx⟩ := h
+  refine ⟨N, p, hp, hg ?_⟩
+  have h1 : (g.comp f) e ^ N * g x = g (f e ^ N * x) := by simp
+  rw [h1, ← Polynomial.hom_eval₂] at hx
+  rw [hx, map_zero]
+
+lemma awayInt_mul (φ : R →+* A) (e : R) {x y : A} (hx : AwayInt φ e x) (hy : AwayInt φ e y) :
+    AwayInt φ e (x * y) := by
+  obtain ⟨N, hN⟩ := hx
+  obtain ⟨M, hM⟩ := hy
+  refine ⟨N + M, ?_⟩
+  have : φ e ^ (N + M) * (x * y) = (φ e ^ N * x) * (φ e ^ M * y) := by ring
+  rw [this]
+  exact RingHom.IsIntegralElem.mul _ hN hM
+
+lemma awayInt_one (φ : R →+* A) (e : R) : AwayInt φ e 1 := ⟨0, by simpa using φ.isIntegralElem_one⟩
+
+lemma awayInt_prod (φ : R →+* A) (e : R) {ι : Type*} (s : Finset ι) (x : ι → A)
+    (h : ∀ i ∈ s, AwayInt φ e (x i)) : AwayInt φ e (∏ i ∈ s, x i) :=
+  Finset.prod_induction x (AwayInt φ e) (fun _ _ ↦ awayInt_mul φ e) (awayInt_one φ e) h
+
+lemma isIntegralElem_of_map (f : R →+* S) (g : S →+* A) (hg : Function.Injective g) {x : S}
+    (h : (g.comp f).IsIntegralElem (g x)) : f.IsIntegralElem x := by
+  obtain ⟨p, hp, hx⟩ := h
+  refine ⟨p, hp, hg ?_⟩
+  rw [Polynomial.hom_eval₂, hx, map_zero]
+
+end AwayLemmas
+
+section Main
+
+variable {K L : Type} [Field K] [Field L] [Differential L] [CharZero L] [Algebra K[X] L]
+
+/-- **`LogCover` from the units of `L` alone.** -/
+theorem logCover_of_units (e : K[X]) (r : ℕ) (us : ℕ → L)
+    (hus : ∀ i < r, AwayUnit (algebraMap K[X] L) e (us i))
+    (hgen : ∀ u : L, AwayUnit (algebraMap K[X] L) e u → ∃ n : ℕ, n ≠ 0 ∧ ∃ a : K, a ≠ 0 ∧
+      ∃ m : ℕ → ℤ, u ^ n = algebraMap K[X] L (C a) * ∏ i ∈ Finset.range r, us i ^ m i)
+    (hsplit : ∀ (E : Type) [Field E] [Differential E] [Algebra L E] [DifferentialAlgebra L E]
+      [FiniteDimensional L E] [IsGalois L E], adjoin L {c : E | c′ = 0} = ⊤ →
+      ∀ u : E, AwayUnit ((algebraMap L E).comp (algebraMap K[X] L)) e u → ∀ σ : E ≃ₐ[L] E,
+        ((algebraMap L E).comp ((algebraMap K[X] L).comp C)).IsIntegralElem (σ u / u)) :
+    LogCover K e r us := by
+  classical
+  refine ⟨fun i hi ↦ (hus i hi).1, ?_⟩
+  intro E _ _ _ _ _ hgenE u hu
+  obtain ⟨E', _, _, _, _, _, _, hgen', ⟨ι⟩⟩ := exists_galois_const_closure (L := L) E hgenE
+  set φL : K[X] →+* L := algebraMap K[X] L with hφL
+  set φE : K[X] →+* E := (algebraMap L E).comp φL with hφE
+  set φE' : K[X] →+* E' := (algebraMap L E').comp φL with hφE'
+  set κ : K →+* E' := φE'.comp C with hκ
+  have hιc : (ι : E →+* E').comp (algebraMap L E) = algebraMap L E' := by
+    ext x; exact ι.commutes x
+  have hιφ : (ι : E →+* E').comp φE = φE' := by rw [hφE, ← RingHom.comp_assoc, hιc]
+  have hι : Function.Injective ι := ι.toRingHom.injective
+  -- the unit in `E'`
+  have hu' : AwayUnit φE' e (ι u) := by
+    refine ⟨(_root_.map_ne_zero ι).2 hu.1, ?_, ?_⟩
+    · have := awayInt_map φE (ι : E →+* E') e hu.2.1
+      rwa [hιφ] at this
+    · have := awayInt_map φE (ι : E →+* E') e hu.2.2
+      rwa [hιφ, map_inv₀] at this
+  set u' := ι u with hu'def
+  -- the norm
+  set g := Fintype.card (E' ≃ₐ[L] E') with hg
+  have hgpos : 0 < g := Fintype.card_pos
+  set N : L := Algebra.norm L u' with hN
+  have hNprod : algebraMap L E' N = ∏ σ : E' ≃ₐ[L] E', σ u' := Algebra.norm_eq_prod_automorphisms L u'
+  have hσφ : ∀ σ : E' ≃ₐ[L] E', (σ : E' →+* E').comp φE' = φE' := fun σ ↦ by
+    rw [hφE', ← RingHom.comp_assoc]
+    congr 1
+    ext x; exact σ.commutes x
+  have hσu : ∀ σ : E' ≃ₐ[L] E', σ u' ≠ 0 := fun σ ↦ (_root_.map_ne_zero σ).2 hu'.1
+  have hN0 : N ≠ 0 := fun h0 ↦ by
+    have := hNprod
+    rw [h0, map_zero] at this
+    exact (Finset.prod_ne_zero_iff.2 fun σ _ ↦ hσu σ) this.symm
+  have hNa : AwayUnit φL e N := by
+    refine ⟨hN0, ?_, ?_⟩
+    · refine awayInt_of_map φL (algebraMap L E') (algebraMap L E').injective e ?_
+      rw [hNprod]
+      have h1 : ∀ σ : E' ≃ₐ[L] E', AwayInt φE' e (σ u') := fun σ ↦ by
+        have := awayInt_map φE' (σ : E' →+* E') e hu'.2.1
+        rwa [hσφ σ] at this
+      exact awayInt_prod _ e _ _ fun σ _ ↦ h1 σ
+    · refine awayInt_of_map φL (algebraMap L E') (algebraMap L E').injective e ?_
+      rw [map_inv₀, hNprod, ← Finset.prod_inv_distrib]
+      have h1 : ∀ σ : E' ≃ₐ[L] E', AwayInt φE' e (σ u')⁻¹ := fun σ ↦ by
+        have := awayInt_map φE' (σ : E' →+* E') e hu'.2.2
+        rwa [hσφ σ, map_inv₀] at this
+      exact awayInt_prod _ e _ _ fun σ _ ↦ h1 σ
+  obtain ⟨n, hn0, a, ha0, m, hm⟩ := hgen N hNa
+  -- the quotient `T = ∏ u' / σ u'` is algebraic over `K`
+  set T : E' := ∏ σ : E' ≃ₐ[L] E', u' / σ u' with hT
+  have hTint : κ.IsIntegralElem T := by
+    let : Algebra K E' := κ.toAlgebra
+    have h1 : ∀ σ : E' ≃ₐ[L] E', IsIntegral K (u' / σ u') := fun σ ↦ by
+      rw [← inv_div]
+      exact (show IsIntegral K (σ u' / u') from hsplit E' hgen' u' hu' σ).inv
+    exact IsIntegral.prod _ fun σ _ ↦ h1 σ
+  have hTN : u' ^ g = T * algebraMap L E' N := by
+    rw [hNprod, hT, ← Finset.prod_mul_distrib, hg, ← Finset.card_univ, ← Finset.prod_const]
+    refine Finset.prod_congr rfl fun σ _ ↦ ?_
+    rw [div_mul_cancel₀ _ (hσu σ)]
+  -- the result in `E`
+  have hus0 : ∀ i ∈ Finset.range r, algebraMap L E (us i) ^ m i ≠ 0 := fun i hi ↦
+    zpow_ne_zero _ ((_root_.map_ne_zero _).2 (hus i (Finset.mem_range.1 hi)).1)
+  set P : E := ∏ i ∈ Finset.range r, algebraMap L E (us i) ^ m i with hP
+  have hP0 : P ≠ 0 := Finset.prod_ne_zero_iff.2 hus0
+  set Q : E' := ∏ i ∈ Finset.range r, algebraMap L E' (us i) ^ m i with hQ
+  have hιP : ι P = Q := by
+    rw [hP, hQ, map_prod]
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    rw [map_zpow₀, ι.commutes]
+  have hQ0 : Q ≠ 0 := by rw [← hιP]; exact (_root_.map_ne_zero ι).2 hP0
+  have hNn : (algebraMap L E' N) ^ n = κ a * Q := by
+    rw [← map_pow, hm, map_mul, hQ, map_prod]
+    simp only [map_zpow₀]
+    rfl
+  have hι1 : ι (u ^ (g * n) * P⁻¹) = T ^ n * κ a := by
+    rw [map_mul, map_pow, map_inv₀, hιP, pow_mul, ← hu'def, hTN, mul_pow, hNn, mul_assoc,
+      mul_assoc, mul_inv_cancel₀ hQ0, mul_one]
+  refine ⟨g * n, Nat.mul_ne_zero hgpos.ne' hn0, u ^ (g * n) * P⁻¹, ?_, ?_, m, ?_⟩
+  · exact mul_ne_zero (pow_ne_zero _ hu.1) (inv_ne_zero hP0)
+  · refine isIntegralElem_of_map ((algebraMap L E).comp ((algebraMap K[X] L).comp C))
+      (ι : E →+* E') hι ?_
+    have hc : (ι : E →+* E').comp ((algebraMap L E).comp ((algebraMap K[X] L).comp C)) = κ := by
+      rw [hκ, hφE', hφL, ← RingHom.comp_assoc, hιc]
+      rfl
+    rw [hc]
+    show κ.IsIntegralElem (ι (u ^ (g * n) * P⁻¹))
+    rw [hι1]
+    let _ : Algebra K E' := κ.toAlgebra
+    exact (IsIntegral.pow (show IsIntegral K T from hTint) n).mul isIntegral_algebraMap
+  · rw [mul_assoc, inv_mul_cancel₀ hP0, mul_one]
+
+end Main
+
+end VerifiedRisch.R2

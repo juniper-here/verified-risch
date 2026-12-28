@@ -793,3 +793,11 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   `Realization.integrate_spec` for the integrator, `Realization.elemMod_eq_none_iff` for `elemMod`.
 - **`kerGen`** (`KerGen`): a nonzero solution of `y′ + a y = 0`, of which all others are constant
   multiples, or `none` when `0` is the only one (`kerGen_spec`).
+- **`relBasis`** (`RelBasis`): all rational vectors `r` for which `Σ rⱼ zⱼ` is a logarithmic
+  derivative up to an integer factor, from `logDerivRel` (`relBasis_spec`). For `zⱼ = uⱼ′` these are
+  the `r` for which `exp (Σ rⱼ uⱼ)` is algebraic over the field.
+- **`logIn`, `expIn`** (`Dependent`): when `newLevelOk` refuses `log u`, an element `y` of the field
+  with `log u = y + c`; when it refuses `exp u`, `(exp u)ⁿ = c v` with `v` in the field, and `n = 1`
+  whenever that is possible. `Realization.log_cases` and `Realization.exp_cases` state this for the
+  actual logarithm or exponential in any realization. Not done: replacing an earlier exponential of
+  the tower by a root of it, which `n ≠ 1` can ask for (`exp x`, then `exp (x/2)`).

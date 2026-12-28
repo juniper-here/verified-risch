@@ -48,9 +48,9 @@ constants `d` that make `f − Σ dⱼ ωⱼ` elementary for given `ωⱼ`, with
 that there are none (`ParLevel.elemMod_some`, `ParLevel.elemMod_eq_none`). It is total, and "none"
 stays true in every differential field that adds only constants
 (`ParLevel.elemMod_eq_none_iff_ext`). A tower's field embeds in every differential field with
-elements that satisfy the tower's equations, and the answers hold there (`Realization`). Every other field of constants with a `RischField` instance
-works too (`ParLevel.ofConst`), for example `ℚ(a)` with a parameter `a` (`paramField`, repeated for
-more parameters). Not covered: towers over an algebraic curve.
+elements that satisfy the tower's equations, and the answers hold there (`Realization`). Every other
+field of constants with a `RischField` instance works too (`ParLevel.ofConst`), for example `ℚ(a)`
+with a parameter `a` (`paramField`, repeated for more parameters). Not covered: towers over an algebraic curve.
 
 ## Milestone 2: where it stands
 

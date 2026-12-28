@@ -7,12 +7,12 @@ residues stated through valuation subrings, flat classes, and the kernel stateme
 residues are those of a flat class with no flat part of the second kind is the divisor of a function, up to a multiple.
 RTB's `Manin.MKT` is the case C = K with one derivation.
 
-The three pieces below are small lemmas in the same file. Exact statements are in `Statements.lean` (they compile with
+The three pieces below are small lemmas in the same file. Exact statements of the open pieces are in `Statements.lean` (they compile with
 `sorry` against this branch; do not add that file to the build).
 
 | Piece | Statement | New branch | Size (lines) | Brief |
 |---|---|---|---|---|
-| 1 | `comm_of_separable` | `flat-residues-commute` | 60–200 | `piece1_commute.md` |
+| 1 | `comm_of_separable` (done, merged) | `flat-residues-commute` | 85 | `piece1_commute.md` |
 | 2 | `div_dX_mem` | `flat-residues-unif` | 150–500 | `piece2_uniformizer.md` |
 | 3 | `hasResidue_logDeriv` (needs piece 2) | `flat-residues-logres` | 40–120 | `piece3_log_residue.md` |
 

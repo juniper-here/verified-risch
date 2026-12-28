@@ -376,7 +376,7 @@ lemma pi_free {p : ℕ} (hp : p < (nilIdx O n c).length) :
     rw [Finset.sum_eq_single p]
     · rw [vec_nilIdx hc hp hp]; simp
     · intro q hq hne
-      rw [vec_nilIdx hc hp (Finset.mem_range.1 hq), if_neg (Ne.symm hne)]; simp
+      rw [vec_nilIdx hc hp (Finset.mem_range.1 hq), ite_eq_right (Ne.symm hne)]; simp
     · intro h; exact absurd (Finset.mem_range.2 hp) h
   rw [h2] at h0
   simp only [map_smul] at h0
@@ -424,11 +424,11 @@ lemma quot_li : LinearIndependent K fun s : Fin (keptIdx O n c).length ↦
     intro p hp
     have h1 := hz (fr O n c p) (fr_lt O n c hp)
     rw [hcx _ (fr_lt O n c hp), Finset.sum_eq_zero fun s _ ↦ by
-      rw [if_neg (kp_ne_fr O n c s.2 hp)]; simp] at h1
+      rw [ite_eq_right (kp_ne_fr O n c s.2 hp)]; simp] at h1
     rw [Finset.sum_eq_single p] at h1
     · rw [vec_nilIdx hc hp hp] at h1; simpa using h1.symm
     · intro q hq hne
-      rw [vec_nilIdx hc (Finset.mem_range.1 hq) hp, if_neg hne]; simp
+      rw [vec_nilIdx hc (Finset.mem_range.1 hq) hp, ite_eq_right hne]; simp
     · intro h; exact absurd (Finset.mem_range.2 hp) h
   have h1 := hz (kp O n c s0) (kp_lt O n c s0.2)
   have hR : ∑ l ∈ Finset.range (nilIdx O n c).length,
@@ -437,7 +437,7 @@ lemma quot_li : LinearIndependent K fun s : Fin (keptIdx O n c).length ↦
   rw [hR, hcx _ (kp_lt O n c s0.2), Finset.sum_eq_single s0] at h1
   · simpa using h1
   · intro t _ hne
-    rw [if_neg (fun h ↦ hne (Fin.ext (kp_inj O n c t.2 s0.2 h)))]; simp
+    rw [ite_eq_right (fun h ↦ hne (Fin.ext (kp_inj O n c t.2 s0.2 h)))]; simp
   · intro h; exact absurd (Finset.mem_univ _) h
 
 lemma quot_span : ⊤ ≤ Submodule.span K (Set.range fun s : Fin (keptIdx O n c).length ↦
@@ -523,7 +523,7 @@ lemma pi_liftC (e : List α) :
   have hfree : ∀ p ∈ Finset.range (nilIdx O n c).length, Ideal.Quotient.mkₐ K (nilradical A)
       (vec M (liftC O n c e) (fr O n c p) • bb b (fr O n c p)) = 0 := fun p hp ↦ by
     rw [vec_liftC hc (fr_lt O n c (Finset.mem_range.1 hp)),
-      Finset.sum_eq_zero fun s hs ↦ by rw [if_neg (kp_ne_fr O n c (Finset.mem_range.1 hs) (Finset.mem_range.1 hp))]]
+      Finset.sum_eq_zero fun s hs ↦ by rw [ite_eq_right (kp_ne_fr O n c (Finset.mem_range.1 hs) (Finset.mem_range.1 hp))]]
     simp
   rw [Finset.sum_eq_zero hfree, add_zero, R2.eltB, ← Fin.sum_univ_eq_sum_range (fun s ↦
     Ideal.Quotient.mkₐ K (nilradical A) (vec M (liftC O n c e) (kp O n c s) • bb b (kp O n c s))) _]
@@ -532,7 +532,7 @@ lemma pi_liftC (e : List α) :
     Finset.sum_eq_single (s : ℕ)]
   · simp
   · intro t ht hne
-    rw [if_neg (fun h ↦ hne (kp_inj O n c (Finset.mem_range.1 ht) s.2 h))]
+    rw [ite_eq_right (fun h ↦ hne (kp_inj O n c (Finset.mem_range.1 ht) s.2 h))]
   · intro h; exact absurd (Finset.mem_range.2 s.2) h
 
 omit hc in
@@ -805,9 +805,18 @@ def resFields (O : COps α) (fac : GPoly α → List (GPoly α)) (n : ℕ) (c : 
   | none => []
   | some (v, m) => (ResF.dedupP O (fac m)).map (ResF.entry O n c one v m)
 
-
-
 variable {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K]
+
+omit [Field K] [Differential K] [CharZero K] in
+/-- Each residue field comes with the images of all `n` basis elements. -/
+lemma length_resFields (fac : GPoly α → List (GPoly α)) (n : ℕ) (c : List (List (List α))) (one : List α) :
+    ∀ p ∈ resFields O fac n c one, p.2.1.length = n := by
+  intro p hp
+  unfold resFields at hp
+  split at hp
+  · exact absurd hp (by simp)
+  · obtain ⟨q, -, rfl⟩ := List.mem_map.1 hp
+    simp [ResF.entry]
 
 /-- **`resFields` is correct.** -/
 theorem resFields_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {A : Type*}
@@ -905,9 +914,9 @@ theorem resFields_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} 
     rw [key, ResF.projFac_mk]
     by_cases hjj : j' = j
     · subst hjj
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact ResF.idemP_one M m _ hsq (hfac.irr m _ (hq_mem _ (hLmem j'))) (hdvdL j')
-    · rw [if_neg hjj]
+    · rw [ite_eq_right hjj]
       have hne : GPoly.toPoly M ((resFields O fac n c one).get j').1 ≠
           GPoly.toPoly M ((resFields O fac n c one).get j).1 := by
         obtain ⟨_, e1⟩ := hLq j

@@ -33,6 +33,11 @@ def powC (a : α) : ℕ → α
   | 0 => O.one
   | k + 1 => O.mul (powC a k) a
 
+/-- Integer powers. -/
+def zpowC (y : α) : ℤ → α
+  | .ofNat n => powC O y n
+  | .negSucc n => O.inv (powC O y (n + 1))
+
 /-- `Σ aᵢ`. -/
 def sumC : List α → α
   | [] => O.zero
@@ -63,6 +68,11 @@ lemma sem_powC (a : α) (k : ℕ) : M.sem (powC O a k) = M.sem a ^ k := by
   induction k with
   | zero => simp [powC, M.sem_one]
   | succ k ih => simp [powC, M.sem_mul, ih, pow_succ]
+
+lemma sem_zpowC (y : α) (i : ℤ) : M.sem (zpowC O y i) = M.sem y ^ i := by
+  cases i with
+  | ofNat n => rw [zpowC, sem_powC]; exact (zpow_natCast _ _).symm
+  | negSucc n => rw [zpowC, M.sem_inv, sem_powC, zpow_negSucc]
 
 omit [CommRing R] in
 lemma sem_sumC (l : List α) : M.sem (sumC O l) = (l.map M.sem).sum := by

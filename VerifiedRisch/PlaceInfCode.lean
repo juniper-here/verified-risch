@@ -20,11 +20,6 @@ section Code
 
 variable {α β κ : Type*} (O : COps α)
 
-/-- Integer powers. -/
-def zpowC (Q : COps β) (y : β) : ℤ → β
-  | .ofNat n => powC Q y n
-  | .negSucc n => Q.inv (powC Q y (n + 1))
-
 /-- The codes of `z = 1/t` and of elements over a basis of `R̄`; `bnd y`: some `m` with `zᵐ y ∈ O_∞`; `lev y`: the coordinates of the class of
 `y ∈ O_∞`. -/
 structure ResCode (α β : Type*) where
@@ -73,11 +68,6 @@ section Semantics
 
 variable {α β κ : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K] {L : Type*} [Field L] [Differential L]
   [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] [Algebra K L] [IsScalarTower K K[X] L]
-
-lemma sem_zpowC {Q : COps β} (N : CField β L Q) (y : β) (i : ℤ) : N.sem (zpowC Q y i) = N.sem y ^ i := by
-  cases i with
-  | ofNat n => rw [zpowC, sem_powC]; exact (zpow_natCast _ _).symm
-  | negSucc n => rw [zpowC, N.sem_inv, sem_powC, zpow_negSucc]
 
 variable (M : CField α K O) {E : LinOps α β} (N : CField β L E.Q) (R : ResCode α β)
 

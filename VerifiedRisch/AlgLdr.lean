@@ -1,3 +1,4 @@
+import VerifiedRisch.CodeEval
 import VerifiedRisch.FinExt
 import VerifiedRisch.LdrBasic
 import VerifiedRisch.R2Decide
@@ -14,9 +15,9 @@ is the element `κ x` of `K` (`constY` of the coefficients), and `x ↦ κ x` is
 with `n = 0` reduce the test over `L` to `K`'s `logDerivRel`.
 -/
 
-open Polynomial Differential
-
 namespace VerifiedRisch
+
+open Polynomial Differential CodeEval
 
 variable {α : Type*}
 
@@ -246,26 +247,6 @@ section Pow
 
 variable {β : Type*} {O : COps β} {K : Type*} [Field K] [Differential K] [CharZero K] (M : CField β K O)
 
-/-- `a ^ n`. -/
-def npowCode (O : COps β) (a : β) : ℕ → β
-  | 0 => O.one
-  | n + 1 => O.mul a (npowCode O a n)
-
-/-- `a ^ z`. -/
-def zpowCode (O : COps β) (a : β) (z : ℤ) : β :=
-  if 0 ≤ z then npowCode O a z.toNat else npowCode O (O.inv a) (-z).toNat
-
-lemma sem_npowCode (a : β) (n : ℕ) : M.sem (npowCode O a n) = M.sem a ^ n := by
-  induction n with
-  | zero => simp [npowCode, M.sem_one]
-  | succ n ih => rw [npowCode, M.sem_mul, ih, pow_succ']
-
-lemma sem_zpowCode (a : β) (z : ℤ) : M.sem (zpowCode O a z) = M.sem a ^ z := by
-  unfold zpowCode
-  split_ifs with h
-  · rw [sem_npowCode, ← zpow_natCast, Int.toNat_of_nonneg h]
-  · rw [sem_npowCode, M.sem_inv, ← zpow_natCast, Int.toNat_of_nonneg (by omega), inv_zpow', neg_neg]
-
 lemma sem_foldr_mul (t : ℕ → β) (n : ℕ) (z : β) :
     M.sem ((List.range n).foldr (fun j acc ↦ O.mul (t j) acc) z) = (∏ j ∈ Finset.range n, M.sem (t j)) * M.sem z := by
   induction n generalizing z with
@@ -283,9 +264,9 @@ variable (P : RischOps α) (Fc : GPoly α)
 
 /-- The element `v^D · Π uᵢ^(D mᵢ)` of `L`, with `v ∈ K`; the exponents `D mᵢ` are integers. -/
 def ldrV (us : List (GPoly α)) (v : α) (D : ℕ) (m : ℕ → ℚ) : GPoly α :=
-  (P.O.algExt Fc).mul (npowCode (P.O.algExt Fc) [v] D)
+  (P.O.algExt Fc).mul (powC (P.O.algExt Fc) [v] D)
     ((List.range us.length).foldr (fun i acc ↦
-      (P.O.algExt Fc).mul (zpowCode (P.O.algExt Fc) (us.getD i []) ((D : ℚ) * m i).num) acc) (P.O.algExt Fc).one)
+      (P.O.algExt Fc).mul (zpowC (P.O.algExt Fc) (us.getD i []) ((D : ℚ) * m i).num) acc) (P.O.algExt Fc).one)
 
 /-- The solution with `n = 1`: `v1 / v1₀`, on the first `N` entries. -/
 def ldrX1 (N : ℕ) (v1 : List ℚ) : List ℚ := (List.range N).map fun j ↦ v1.getD j 0 / v1.getD 0 0
@@ -443,9 +424,9 @@ lemma sem_ldrV (P : RischOps α) (hP : P.O = O) (us : List (GPoly α)) (v : α) 
     (algM M Fc).sem (ldrV P Fc us v D m) = algebraMap K (AL M Fc) (M.sem v) ^ D *
       ∏ i ∈ Finset.range us.length, (algM M Fc).sem (us.getD i []) ^ (((D : ℚ) * m i).num) := by
   subst hP
-  rw [ldrV, (algM M Fc).sem_mul, sem_npowCode, sem_singleton, sem_foldr_mul, (algM M Fc).sem_one, mul_one]
+  rw [ldrV, (algM M Fc).sem_mul, sem_powC, sem_singleton, sem_foldr_mul, (algM M Fc).sem_one, mul_one]
   congr 1
-  exact Finset.prod_congr rfl fun i _ ↦ sem_zpowCode _ _ _
+  exact Finset.prod_congr rfl fun i _ ↦ sem_zpowC _ _ _ _
 
 end Sem2
 

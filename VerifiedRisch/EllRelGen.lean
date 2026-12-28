@@ -9,7 +9,6 @@ For `y² = x³ + A x + B` over `K(X)` with `Δ ≠ 0`, not constant up to scalin
 (`EllHeightC.gramC`).
 
 **`torsion_comb_iff_gramC_gen`**: `∑ mᵢ Pᵢ` is torsion iff `m` is in the kernel of that matrix.
-`gramC_gen_hyps` supplies the termination facts the matrix needs.
 -/
 
 open Polynomial WeierstrassCurve WeierstrassCurve.Affine
@@ -90,61 +89,10 @@ theorem torsion_comb_iff_gramC_gen (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 �
     (hcs : ¬ConstScale A B) (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A)
     (hB : CPoly.toPoly Bc = B) (f : ℕ) (hf : A.natDegree + B.natDegree < f) {r : ℕ}
     (o : Fin r → PtC K) (P : Fin r → (shortW A B).toAffine.Point)
-    (hR : ∀ i, FFHeight.Rel A B (o i) (P i))
-    (h1 : ∀ i, ∃ m, goodC (minC f Ac Bc).1 (minC f Ac Bc).2.1
-      (nInf (CPoly.toPoly (minC f Ac Bc).1) (CPoly.toPoly (minC f Ac Bc).2.1))
-      (nsmulC (minC f Ac Bc).1 (m + 1) (scalePtC (minC f Ac Bc).2.2 (o i))) = true)
-    (h2 : ∀ i j, ∃ m, goodC (minC f Ac Bc).1 (minC f Ac Bc).2.1
-      (nInf (CPoly.toPoly (minC f Ac Bc).1) (CPoly.toPoly (minC f Ac Bc).2.1))
-      (nsmulC (minC f Ac Bc).1 (m + 1) (addC (minC f Ac Bc).1
-        (scalePtC (minC f Ac Bc).2.2 (o i)) (scalePtC (minC f Ac Bc).2.2 (o j)))) = true)
-    (m : Fin r → ℤ) :
+    (hR : ∀ i, FFHeight.Rel A B (o i) (P i)) (m : Fin r → ℤ) :
     (∃ k : ℕ, 0 < k ∧ k • GramKernel.comb P m = 0) ↔
       (gramC (minC f Ac Bc).1 (minC f Ac Bc).2.1
-        (nInf (CPoly.toPoly (minC f Ac Bc).1) (CPoly.toPoly (minC f Ac Bc).2.1))
-        (fun i ↦ scalePtC (minC f Ac Bc).2.2 (o i)) h1 h2).mulVec (fun j ↦ (m j : ℚ)) = 0 := by
-  have hnz : CPoly.toPoly Ac ≠ 0 ∨ CPoly.toPoly Bc ≠ 0 := by
-    by_contra h
-    push Not at h
-    apply hΔ; rw [← hA, ← hB, h.1, h.2]; ring
-  obtain ⟨eA, eB, hw, -⟩ := minC_spec f Ac Bc (by rw [hA, hB]; exact hf) hnz
-  rw [hA] at eA
-  rw [hB] at eB
-  generalize minC f Ac Bc = res at h1 h2 eA eB hw ⊢
-  generalize hA' : CPoly.toPoly res.1 = A' at h1 h2 eA eB hw ⊢
-  generalize hB' : CPoly.toPoly res.2.1 = B' at h1 h2 eA eB hw ⊢
-  generalize hw' : CPoly.toPoly res.2.2 = w at h1 h2 eA eB hw ⊢
-  have hΔ' : 4 * A' ^ 3 + 27 * B' ^ 2 ≠ 0 := by
-    intro h0; apply hΔ; rw [disc_scale A B A' B' w eA eB, h0, mul_zero]
-  have hcs' := not_constScale_of hw eA eB hcs
-  obtain ⟨φ, hφ⟩ : ∃ φ : (shortW A B).toAffine.Point →+ (shortW A' B').toAffine.Point,
-      φ = scaleHomEq (ι A) (ι B) (ι A') (ι B') (ι w)⁻¹ (inv_ne_zero (Fr.ι_ne hw)) (ha_of hw eA)
-    (hb_of hw eB) := ⟨_, rfl⟩
-  have hR' : ∀ i, FFHeight.Rel A' B' (scalePtC res.2.2 (o i)) (φ (P i)) := by
-    intro i; rw [hφ]; exact scalePtC_spec _ hw' hw eA eB _ _ (hR i)
-  rw [← torsion_comb_iff_gramC A' B' hΔ' hcs' _ _ hA' hB' _ (fun i ↦ φ (P i)) hR' h1 h2 m]
-  have hc : GramKernel.comb (fun i ↦ φ (P i)) m = φ (GramKernel.comb P m) := by
-    simp only [GramKernel.comb, map_sum, map_zsmul]
-  have hinj : Function.Injective φ := by
-    rw [hφ]; exact scaleHomEq_injective (ι A) (ι B) (ι A') (ι B') (ι w)⁻¹ (inv_ne_zero (Fr.ι_ne hw))
-      (ha_of hw eA) (hb_of hw eB)
-  rw [hc]
-  refine exists_congr fun k ↦ and_congr_right fun _ ↦ ?_
-  rw [← map_nsmul]
-  exact ⟨fun h ↦ by rw [h, map_zero], fun h ↦ hinj (by rw [h, map_zero])⟩
-
-/-- The termination facts for `torsion_comb_iff_gramC_gen`. -/
-theorem gramC_gen_hyps (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) (Ac Bc : CPoly K)
-    (hA : CPoly.toPoly Ac = A) (hB : CPoly.toPoly Bc = B) (f : ℕ)
-    (hf : A.natDegree + B.natDegree < f) {r : ℕ} (o : Fin r → PtC K)
-    (P : Fin r → (shortW A B).toAffine.Point) (hR : ∀ i, FFHeight.Rel A B (o i) (P i)) :
-    (∀ i, ∃ m, goodC (minC f Ac Bc).1 (minC f Ac Bc).2.1
-      (nInf (CPoly.toPoly (minC f Ac Bc).1) (CPoly.toPoly (minC f Ac Bc).2.1))
-      (nsmulC (minC f Ac Bc).1 (m + 1) (scalePtC (minC f Ac Bc).2.2 (o i))) = true) ∧
-    (∀ i j, ∃ m, goodC (minC f Ac Bc).1 (minC f Ac Bc).2.1
-      (nInf (CPoly.toPoly (minC f Ac Bc).1) (CPoly.toPoly (minC f Ac Bc).2.1))
-      (nsmulC (minC f Ac Bc).1 (m + 1) (addC (minC f Ac Bc).1
-        (scalePtC (minC f Ac Bc).2.2 (o i)) (scalePtC (minC f Ac Bc).2.2 (o j)))) = true) := by
+        (fun i ↦ scalePtC (minC f Ac Bc).2.2 (o i))).mulVec (fun j ↦ (m j : ℚ)) = 0 := by
   have hnz : CPoly.toPoly Ac ≠ 0 ∨ CPoly.toPoly Bc ≠ 0 := by
     by_contra h
     push Not at h
@@ -153,9 +101,21 @@ theorem gramC_gen_hyps (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) (Ac Bc 
   rw [hA] at eA
   rw [hB] at eB
   generalize minC f Ac Bc = res at eA eB hw hmin ⊢
-  have hΔ' : 4 * (CPoly.toPoly res.1) ^ 3 + 27 * (CPoly.toPoly res.2.1) ^ 2 ≠ 0 := by
-    intro h0; apply hΔ; rw [disc_scale A B _ _ _ eA eB, h0, mul_zero]
-  exact gramC_hyps _ _ hΔ' hmin _ _ rfl rfl _ _
-    (fun i ↦ scalePtC_spec _ rfl hw eA eB _ _ (hR i))
+  generalize hA' : CPoly.toPoly res.1 = A' at eA eB hw hmin ⊢
+  generalize hB' : CPoly.toPoly res.2.1 = B' at eA eB hw hmin ⊢
+  generalize hw' : CPoly.toPoly res.2.2 = w at eA eB hw hmin ⊢
+  have hΔ' : 4 * A' ^ 3 + 27 * B' ^ 2 ≠ 0 := by
+    intro h0; apply hΔ; rw [disc_scale A B A' B' w eA eB, h0, mul_zero]
+  have hcs' := not_constScale_of hw eA eB hcs
+  obtain ⟨φ, hφ⟩ : ∃ φ : (shortW A B).toAffine.Point →+ (shortW A' B').toAffine.Point,
+      φ = scaleHomEq (ι A) (ι B) (ι A') (ι B') (ι w)⁻¹ (inv_ne_zero (Fr.ι_ne hw)) (ha_of hw eA)
+    (hb_of hw eB) := ⟨_, rfl⟩
+  have hR' : ∀ i, FFHeight.Rel A' B' (scalePtC res.2.2 (o i)) (φ (P i)) := by
+    intro i; rw [hφ]; exact scalePtC_spec _ hw' hw eA eB _ _ (hR i)
+  rw [← torsion_comb_iff_gramC A' B' hΔ' hmin hcs' _ _ hA' hB' _ (fun i ↦ φ (P i)) hR' m]
+  have hinj : Function.Injective φ := by
+    rw [hφ]; exact scaleHomEq_injective (ι A) (ι B) (ι A') (ι B') (ι w)⁻¹ (inv_ne_zero (Fr.ι_ne hw))
+      (ha_of hw eA) (hb_of hw eB)
+  exact (GramKernel.torsion_comb_map φ hinj P (fun i ↦ φ (P i)) (fun _ ↦ rfl) m).symm
 
 end VerifiedRisch.EllRelGen

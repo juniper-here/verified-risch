@@ -36,19 +36,6 @@ lemma relC_unique {a b : K} {p : Option (K × K)} {P Q : (shortF a b).toAffine.P
   · rfl
   · obtain ⟨rfl, rfl⟩ := hP; obtain ⟨rfl, rfl⟩ := hQ; rfl
 
-/-- Torsion relations are unchanged along an injective hom. -/
-theorem torsion_comb_map {G H : Type*} [AddCommGroup G] [AddCommGroup H] (φ : G →+ H)
-    (hφ : Function.Injective φ) {r : ℕ} (P' : Fin r → G) (P : Fin r → H) (h : ∀ i, φ (P' i) = P i)
-    (m : Fin r → ℤ) :
-    (∃ k : ℕ, 0 < k ∧ k • GramKernel.comb P m = 0) ↔
-      (∃ k : ℕ, 0 < k ∧ k • GramKernel.comb P' m = 0) := by
-  have hc : GramKernel.comb P m = φ (GramKernel.comb P' m) := by
-    simp only [GramKernel.comb, map_sum, map_zsmul, h]
-  rw [hc]
-  refine exists_congr fun k ↦ and_congr_right fun _ ↦ ?_
-  rw [← map_nsmul]
-  exact ⟨fun h ↦ hφ (by rw [h, map_zero]), fun h ↦ by rw [h, map_zero]⟩
-
 /-- The scaling data from `csData`, in the form `ΦCS` takes. -/
 lemma cs_eqs {Ac Bc v : CPoly K} {a b : K} (h : csData Ac Bc = some (v, a, b)) :
     CPoly.toPoly v ≠ 0 ∧ ι (CPoly.toPoly Ac) = ι (CPoly.toPoly v) ^ 4 * κ a ∧
@@ -102,6 +89,6 @@ theorem torsion_comb_iff_desc (Ac Bc : CPoly K) {v : CPoly K} {a b : K}
       (shortW (CPoly.toPoly Ac) (CPoly.toPoly Bc)).toAffine.Point, φ = ΦCS hu hA hB := ⟨_, rfl⟩
   have hφ' : ∀ i, φ (P' i) = P i := by intro i; rw [hφd]; exact hφ i
   have hinj : Function.Injective φ := by rw [hφd]; exact ΦCS_injective hu hA hB
-  exact torsion_comb_map φ hinj P' P hφ' m
+  exact GramKernel.torsion_comb_map φ hinj P' P hφ' m
 
 end VerifiedRisch.EllRelCS

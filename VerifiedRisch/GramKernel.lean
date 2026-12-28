@@ -128,4 +128,17 @@ theorem comb_mem_iff (hnn : ∀ x, 0 ≤ f x) (H : AddSubgroup G) (hH : ∀ x, f
 
 end Height
 
+/-- Torsion relations are unchanged along an injective hom. -/
+theorem torsion_comb_map {G H : Type*} [AddCommGroup G] [AddCommGroup H] (φ : G →+ H)
+    (hφ : Function.Injective φ) {r : ℕ} (P' : Fin r → G) (P : Fin r → H) (h : ∀ i, φ (P' i) = P i)
+    (m : Fin r → ℤ) :
+    (∃ k : ℕ, 0 < k ∧ k • comb P m = 0) ↔
+      (∃ k : ℕ, 0 < k ∧ k • comb P' m = 0) := by
+  have hc : comb P m = φ (comb P' m) := by
+    simp only [comb, map_sum, map_zsmul, h]
+  rw [hc]
+  refine exists_congr fun k ↦ and_congr_right fun _ ↦ ?_
+  rw [← map_nsmul]
+  exact ⟨fun h ↦ hφ (by rw [h, map_zero]), fun h ↦ by rw [h, map_zero]⟩
+
 end VerifiedRisch.GramKernel

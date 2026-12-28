@@ -11,8 +11,8 @@ For `y² = x³ + A x + B` over `K(X)`, minimal at every finite place and non-con
   In fact `E0g` is torsion-free, but only this case is needed.
 * `sPC`: RTB's weighted height `ExH.sP` on executable points, read off the reduced fraction
   (`sPC_spec`).
-* **`canonHC`** finds the least `m ≥ 1` with `m • P ∈ E0g` (by `goodC`; it exists by
-  `ExH.exists_exponent`) and returns the rational number `sP(m • P) / m²`.
+* **`canonHC`** finds the least `m ≥ 1` with `m • P ∈ E0g` (by `goodC`, searching at most `M!` steps, with
+  `M` the bound of `ExH.exists_exponent`) and returns the rational number `sP(m • P) / m²`.
   **`canonH_eq_canonHC`**: this is exactly the canonical height. Torsion gives `0`.
 * `pairC`: the exact Néron–Tate pairing, `(ĥ(P + Q) − ĥ(P) − ĥ(Q)) / 2` (`ntPairing_eq_pairC`).
 -/
@@ -137,26 +137,113 @@ lemma sPC_spec (A B : K[X]) (n : ℕ) (o : PtC K) (P : (shortW A B).toAffine.Poi
   rw [Fr.val, ← reduce_div _ _ ox,
     sH_div_coprime _ _ _ (reduce_ne_zero _ _ ox) (reduce_coprime _ _ ox), sPC, cdeg_spec, cdeg_spec]
 
-/-- The least `m ≥ 1` with `m • P` of non-singular reduction everywhere. -/
-def mE (Ac Bc : CPoly K) (n : ℕ) (o : PtC K)
-    (hex : ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) o) = true) : ℕ :=
-  Nat.find hex + 1
+/-! ### The exponent, explicitly -/
 
-/-- **The exact canonical height**, as a rational number. -/
-def canonHC (Ac Bc : CPoly K) (n : ℕ) (o : PtC K)
-    (hex : ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) o) = true) : ℚ :=
-  (sPC n (nsmulC Ac (mE Ac Bc n o hex) o) : ℚ) / (mE Ac Bc n o hex : ℚ) ^ 2
+/-- The bound `M` of `ExH.exists_exponent`: `M! • P` has non-singular reduction everywhere. -/
+noncomputable def expM (A B : K[X]) : ℕ :=
+  2 * ((4 * A ^ 3 + 27 * B ^ 2).natDegree + 12 * nInf A B) + 14
 
-/-- The search in `canonHC` ends, on a model minimal at every finite place. -/
-theorem exists_good (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
-    (hmin : ∀ p : K[X], Irreducible p → ¬(p ^ 4 ∣ A ∧ p ^ 6 ∣ B)) (Ac Bc : CPoly K)
-    (hA : CPoly.toPoly Ac = A) (hB : CPoly.toPoly Bc = B) (o : PtC K)
-    (P : (shortW A B).toAffine.Point) (hR : FFHeight.Rel A B o P) :
-    ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) o) = true := by
-  obtain ⟨N, hN, hmem⟩ := exists_exponent hΔ hmin
-  refine ⟨N - 1, ?_⟩
-  rw [Nat.sub_add_cancel hN, goodC_spec Ac Bc A B hA hB _ (N • P) (nsmulC_spec Ac A B hA o P hR N)]
-  exact hmem _
+/-- **`ExH.exists_exponent` with its exponent named**: `M! • P ∈ E0g` (same proof). -/
+theorem fact_nsmul_mem_E0g {A B : K[X]} (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
+    (hmin : ∀ p : K[X], Irreducible p → ¬(p ^ 4 ∣ A ∧ p ^ 6 ∣ B))
+    (P : (shortF (ι A) (ι B)).toAffine.Point) : (expM A B).factorial • P ∈ E0g A B := by
+  obtain ⟨M, hM⟩ : ∃ M, M = expM A B := ⟨_, rfl⟩
+  rw [← hM]
+  have step : ∀ (G : Type _) [AddCommGroup G] (H : AddSubgroup G) (Q : G),
+      (∃ m : ℕ, 0 < m ∧ m ≤ M ∧ m • Q ∈ H) → M.factorial • Q ∈ H := by
+    rintro G _ H Q ⟨m, h1, h2, h3⟩
+    obtain ⟨c, hc⟩ := Nat.dvd_factorial h1 h2
+    rw [hc, mul_nsmul]
+    exact H.nsmul_mem h3 c
+  have hΔ' : 4 * (ι A) ^ 3 + 27 * (ι B) ^ 2 ≠ 0 := by rw [ιΔ]; exact Fr.ι_ne hΔ
+  refine AddSubgroup.mem_inf.mpr ⟨?_, ?_⟩
+  · rw [AddSubgroup.mem_iInf]
+    rintro ⟨p, hp⟩
+    apply step
+    obtain ⟨m, h1, h2, h3⟩ := local_index (V := Vp p hp) (dv_vp_int hp A) (dv_vp_int hp B) hΔ'
+      (fun h ↦ hmin p hp ⟨(dv_vp_poly hp A 4).mp (by simpa using h.1),
+        (dv_vp_poly hp B 6).mp (by simpa using h.2)⟩) P
+    refine ⟨m, h1, ?_, h3⟩
+    have hv : (Vp p hp).v (4 * (ι A) ^ 3 + 27 * (ι B) ^ 2) ≤
+        (4 * A ^ 3 + 27 * B ^ 2).natDegree := by
+      rw [ιΔ]; exact vp_le_natDegree hp hΔ
+    rw [hM, expM]
+    omega
+  · rw [E0inf, AddSubgroup.mem_comap, map_nsmul]
+    apply step
+    have e12 : 4 * (uInf (nInf A B) ^ 4 * ι A) ^ 3 + 27 * (uInf (nInf A B) ^ 6 * ι B) ^ 2 =
+        uInf (nInf A B) ^ 12 * ι (4 * A ^ 3 + 27 * B ^ 2) := by
+      rw [← ιΔ]; ring
+    have hEx := ex_inf (K := K) (n := nInf A B) (k := 12) hΔ
+    obtain ⟨m, h1, h2, h3⟩ := local_index (V := Vinf) (haInf A B) (hbInf A B)
+      (by rw [e12]; exact hEx.ne) (min_inf hΔ)
+      (scaleHom (ι A) (ι B) (uInf (nInf A B)) (uInf_ne _) P)
+    refine ⟨m, h1, ?_, h3⟩
+    rw [e12, hEx.2] at h2
+    push_cast at h2
+    rw [hM, expM]
+    omega
+
+/-- The discriminant `4A³ + 27B²`, executable. -/
+def discC (Ac Bc : CPoly K) : CPoly K :=
+  CPoly.add (CPoly.smul 4 (CPoly.mul Ac (CPoly.mul Ac Ac))) (CPoly.smul 27 (CPoly.mul Bc Bc))
+
+/-- `nInf`, executable. -/
+def nInfC (Ac Bc : CPoly K) : ℕ := max ((cdeg Ac + 3) / 4) ((cdeg Bc + 5) / 6)
+
+/-- `expM`, executable. -/
+def expMC (Ac Bc : CPoly K) : ℕ := 2 * (cdeg (discC Ac Bc) + 12 * nInfC Ac Bc) + 14
+
+lemma nInfC_spec {Ac Bc : CPoly K} {A B : K[X]} (hA : CPoly.toPoly Ac = A)
+    (hB : CPoly.toPoly Bc = B) : nInfC Ac Bc = nInf A B := by
+  rw [nInfC, nInf, cdeg_spec, cdeg_spec, hA, hB]
+
+lemma expMC_spec {Ac Bc : CPoly K} {A B : K[X]} (hA : CPoly.toPoly Ac = A)
+    (hB : CPoly.toPoly Bc = B) : expMC Ac Bc = expM A B := by
+  have hd : CPoly.toPoly (discC Ac Bc) = 4 * A ^ 3 + 27 * B ^ 2 := by
+    simp only [discC, CPoly.toPoly_add, CPoly.toPoly_smul, CPoly.toPoly_mul, hA, hB]
+    rw [show (C (4 : K)) = 4 from map_ofNat C 4, show (C (27 : K)) = 27 from map_ofNat C 27]
+    ring
+  rw [expMC, expM, cdeg_spec, hd, nInfC_spec hA hB]
+
+/-! ### The search for a good multiple -/
+
+/-- From `q = m • P`, step through `m, m + 1, …` until the multiple is good (at most `F` steps). -/
+def searchM (Ac Bc : CPoly K) (n : ℕ) (o : PtC K) : ℕ → ℕ → PtC K → ℕ × PtC K
+  | 0, m, q => (m, q)
+  | F + 1, m, q => if goodC Ac Bc n q then (m, q) else searchM Ac Bc n o F (m + 1) (addC Ac o q)
+
+theorem searchM_spec (A B : K[X]) (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A)
+    (hB : CPoly.toPoly Bc = B) (o : PtC K) (P : (shortW A B).toAffine.Point)
+    (hR : FFHeight.Rel A B o P) :
+    ∀ (F m : ℕ) (q : PtC K), 0 < m → FFHeight.Rel A B q (m • P) →
+      0 < (searchM Ac Bc (nInf A B) o F m q).1 ∧
+      FFHeight.Rel A B (searchM Ac Bc (nInf A B) o F m q).2
+        ((searchM Ac Bc (nInf A B) o F m q).1 • P) ∧
+      ((∃ j ≤ F, (show (shortF (ι A) (ι B)).toAffine.Point from (m + j) • P) ∈ E0g A B) →
+        goodC Ac Bc (nInf A B) (searchM Ac Bc (nInf A B) o F m q).2 = true)
+  | 0, m, q, hm, hq => by
+    refine ⟨hm, hq, fun ⟨j, hj, hE⟩ ↦ ?_⟩
+    obtain rfl : j = 0 := by omega
+    exact (goodC_spec Ac Bc A B hA hB q _ hq).mpr hE
+  | F + 1, m, q, hm, hq => by
+    unfold searchM
+    split_ifs with hg
+    · exact ⟨hm, hq, fun _ ↦ hg⟩
+    · have hq' : FFHeight.Rel A B (addC Ac o q) ((m + 1) • P) := by
+        rw [succ_nsmul']; exact addC_spec Ac A B hA _ _ _ _ hR hq
+      obtain ⟨h1, h2, h3⟩ := searchM_spec A B Ac Bc hA hB o P hR F (m + 1) _ (by omega) hq'
+      refine ⟨h1, h2, fun ⟨j, hj, hE⟩ ↦ h3 ?_⟩
+      rcases j with _ | j
+      · exact absurd ((goodC_spec Ac Bc A B hA hB q _ hq).mpr hE) hg
+      · exact ⟨j, by omega, by rw [show m + 1 + j = m + (j + 1) by omega]; exact hE⟩
+
+/-! ### The executable height -/
+
+/-- **The exact canonical height**, as a rational number: `sP(m • P) / m²` for the least good `m`. -/
+def canonHC (Ac Bc : CPoly K) (o : PtC K) : ℚ :=
+  let r := searchM Ac Bc (nInfC Ac Bc) o (expMC Ac Bc).factorial 1 o
+  (sPC (nInfC Ac Bc) r.2 : ℚ) / (r.1 : ℚ) ^ 2
 
 lemma canonH_zero (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) : canonH A B 0 = 0 := by
   have e := canonH_zsmul A B hΔ 0 2
@@ -164,25 +251,31 @@ lemma canonH_zero (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) : canonH A B
   push_cast at e
   linarith
 
-/-- **`canonHC` is the canonical height** (non-constant model; `0` exactly on torsion). -/
-theorem canonH_eq_canonHC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) (hn : 1 ≤ nInf A B)
+set_option linter.constructorNameAsVariable false in
+/-- **`canonHC` is the canonical height**, on a model minimal at every finite place and
+non-constant at infinity. It is `0` exactly on torsion. -/
+theorem canonH_eq_canonHC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
+    (hmin : ∀ p : K[X], Irreducible p → ¬(p ^ 4 ∣ A ∧ p ^ 6 ∣ B)) (hn : 1 ≤ nInf A B)
     (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A) (hB : CPoly.toPoly Bc = B) (o : PtC K)
-    (P : (shortW A B).toAffine.Point) (hR : FFHeight.Rel A B o P)
-    (hex : ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) o) = true) :
-    canonH A B P = (canonHC Ac Bc (nInf A B) o hex : ℝ) := by
-  have hm0 : 0 < mE Ac Bc (nInf A B) o hex := Nat.succ_pos _
-  have hg : goodC Ac Bc (nInf A B) (nsmulC Ac (mE Ac Bc (nInf A B) o hex) o) = true :=
-    Nat.find_spec hex
-  have hRm := nsmulC_spec Ac A B hA o P hR (mE Ac Bc (nInf A B) o hex)
+    (P : (shortW A B).toAffine.Point) (hR : FFHeight.Rel A B o P) :
+    canonH A B P = (canonHC Ac Bc o : ℝ) := by
+  unfold canonHC
+  rw [nInfC_spec hA hB, expMC_spec hA hB]
+  obtain ⟨hm0, hRm, hgood⟩ := searchM_spec A B Ac Bc hA hB o P hR (expM A B).factorial 1 o
+    one_pos (by rw [one_nsmul]; exact hR)
+  generalize searchM Ac Bc (nInf A B) o (expM A B).factorial 1 o = r at hm0 hRm hgood ⊢
+  have hg := hgood ⟨(expM A B).factorial - 1, le_refl _ |>.trans' (Nat.sub_le _ _), by
+    rw [Nat.add_sub_cancel' (Nat.factorial_pos _)]
+    exact fact_nsmul_mem_E0g hΔ hmin _⟩
   have hE := (goodC_spec Ac Bc A B hA hB _ _ hRm).mp hg
   have hs := sPC_spec A B (nInf A B) _ _ hRm
-  unfold canonHC
+  dsimp only
   push_cast
   rw [hs]
-  by_cases h0 : mE Ac Bc (nInf A B) o hex • P = 0
-  · have e := canonH_zsmul A B hΔ P (mE Ac Bc (nInf A B) o hex : ℤ)
+  by_cases h0 : r.1 • P = 0
+  · have e := canonH_zsmul A B hΔ P (r.1 : ℤ)
     rw [natCast_zsmul, h0, canonH_zero A B hΔ] at e
-    have hm2 : ((mE Ac Bc (nInf A B) o hex : ℤ) : ℝ) ^ 2 ≠ 0 := by positivity
+    have hm2 : ((r.1 : ℤ) : ℝ) ^ 2 ≠ 0 := by positivity
     have hP : canonH A B P = 0 := by
       rcases mul_eq_zero.mp e.symm with h | h
       · exact absurd h hm2
@@ -196,24 +289,20 @@ theorem canonH_eq_canonHC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) (hn 
 /-! ### The exact pairing -/
 
 /-- **The exact Néron–Tate pairing**, as a rational number. -/
-def pairC (Ac Bc : CPoly K) (n : ℕ) (o1 o2 : PtC K)
-    (h1 : ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) o1) = true)
-    (h2 : ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) o2) = true)
-    (h12 : ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) (addC Ac o1 o2)) = true) : ℚ :=
-  (canonHC Ac Bc n (addC Ac o1 o2) h12 - canonHC Ac Bc n o1 h1 - canonHC Ac Bc n o2 h2) / 2
+def pairC (Ac Bc : CPoly K) (o1 o2 : PtC K) : ℚ :=
+  (canonHC Ac Bc (addC Ac o1 o2) - canonHC Ac Bc o1 - canonHC Ac Bc o2) / 2
 
-theorem ntPairing_eq_pairC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) (hn : 1 ≤ nInf A B)
+theorem ntPairing_eq_pairC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
+    (hmin : ∀ p : K[X], Irreducible p → ¬(p ^ 4 ∣ A ∧ p ^ 6 ∣ B)) (hn : 1 ≤ nInf A B)
     (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A) (hB : CPoly.toPoly Bc = B) (o1 o2 : PtC K)
-    (P Q : (shortW A B).toAffine.Point) (hP : FFHeight.Rel A B o1 P) (hQ : FFHeight.Rel A B o2 Q)
-    (h1 : ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) o1) = true)
-    (h2 : ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) o2) = true)
-    (h12 : ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (addC Ac o1 o2)) = true) :
-    ntPairing A B hΔ P Q = (pairC Ac Bc (nInf A B) o1 o2 h1 h2 h12 : ℝ) := by
+    (P Q : (shortW A B).toAffine.Point) (hP : FFHeight.Rel A B o1 P)
+    (hQ : FFHeight.Rel A B o2 Q) :
+    ntPairing A B hΔ P Q = (pairC Ac Bc o1 o2 : ℝ) := by
   have hPQ := addC_spec Ac A B hA _ _ _ _ hP hQ
   have e : ntPairing A B hΔ P Q = (canonH A B (P + Q) - canonH A B P - canonH A B Q) / 2 := rfl
-  rw [e, canonH_eq_canonHC A B hΔ hn Ac Bc hA hB _ _ hPQ h12,
-    canonH_eq_canonHC A B hΔ hn Ac Bc hA hB _ _ hP h1,
-    canonH_eq_canonHC A B hΔ hn Ac Bc hA hB _ _ hQ h2, pairC]
+  rw [e, canonH_eq_canonHC A B hΔ hmin hn Ac Bc hA hB _ _ hPQ,
+    canonH_eq_canonHC A B hΔ hmin hn Ac Bc hA hB _ _ hP,
+    canonH_eq_canonHC A B hΔ hmin hn Ac Bc hA hB _ _ hQ, pairC]
   push_cast; ring
 
 /-! ### Relations among points: the exact rational Gram matrix -/
@@ -236,48 +325,33 @@ lemma one_le_nInf (A B : K[X]) (hcs : ¬ConstScale A B) : 1 ≤ nInf A B := by
       ← eq_C_of_natDegree_eq_zero hB]
 
 /-- The exact Gram matrix of executable points. -/
-def gramC (Ac Bc : CPoly K) (n : ℕ) {r : ℕ} (o : Fin r → PtC K)
-    (h1 : ∀ i, ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) (o i)) = true)
-    (h2 : ∀ i j, ∃ m, goodC Ac Bc n (nsmulC Ac (m + 1) (addC Ac (o i) (o j))) = true) :
-    Matrix (Fin r) (Fin r) ℚ :=
-  fun i j ↦ pairC Ac Bc n (o i) (o j) (h1 i) (h1 j) (h2 i j)
+def gramC (Ac Bc : CPoly K) {r : ℕ} (o : Fin r → PtC K) : Matrix (Fin r) (Fin r) ℚ :=
+  fun i j ↦ pairC Ac Bc (o i) (o j)
 
 /-- **Relations among points, decided by exact rational linear algebra.** On a model minimal at
 every finite place and not constant up to scaling, an integer combination `∑ mᵢ Pᵢ` is torsion iff
 `m` is in the kernel of the exact rational Gram matrix. -/
 theorem torsion_comb_iff_gramC (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
+    (hmin : ∀ p : K[X], Irreducible p → ¬(p ^ 4 ∣ A ∧ p ^ 6 ∣ B))
     (hcs : ¬ConstScale A B) (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A)
     (hB : CPoly.toPoly Bc = B) {r : ℕ} (o : Fin r → PtC K) (P : Fin r → (shortW A B).toAffine.Point)
-    (hR : ∀ i, FFHeight.Rel A B (o i) (P i))
-    (h1 : ∀ i, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (o i)) = true)
-    (h2 : ∀ i j, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (addC Ac (o i) (o j))) = true)
-    (m : Fin r → ℤ) :
+    (hR : ∀ i, FFHeight.Rel A B (o i) (P i)) (m : Fin r → ℤ) :
     (∃ k : ℕ, 0 < k ∧ k • GramKernel.comb P m = 0) ↔
-      (gramC Ac Bc (nInf A B) o h1 h2).mulVec (fun j ↦ (m j : ℚ)) = 0 := by
+      (gramC Ac Bc o).mulVec (fun j ↦ (m j : ℚ)) = 0 := by
   rw [EllRelKernel.torsion_comb_iff_gram A B hΔ hcs P m]
   have hn := one_le_nInf A B hcs
   have hg : GramKernel.gram (ntPairing A B hΔ) P =
-      (gramC Ac Bc (nInf A B) o h1 h2).map (fun q : ℚ ↦ (q : ℝ)) := by
+      (gramC Ac Bc o).map (fun q : ℚ ↦ (q : ℝ)) := by
     ext i j
     simp only [GramKernel.gram, Matrix.map_apply, gramC]
-    exact ntPairing_eq_pairC A B hΔ hn Ac Bc hA hB _ _ _ _ (hR i) (hR j) _ _ _
+    exact ntPairing_eq_pairC A B hΔ hmin hn Ac Bc hA hB _ _ _ _ (hR i) (hR j)
   rw [hg]
-  have key : ∀ i, ((gramC Ac Bc (nInf A B) o h1 h2).map (fun q : ℚ ↦ (q : ℝ))).mulVec
+  have key : ∀ i, ((gramC Ac Bc o).map (fun q : ℚ ↦ (q : ℝ))).mulVec
       (fun j ↦ ((m j : ℤ) : ℝ)) i =
-      (((gramC Ac Bc (nInf A B) o h1 h2).mulVec (fun j ↦ (m j : ℚ)) i : ℚ) : ℝ) := by
+      (((gramC Ac Bc o).mulVec (fun j ↦ (m j : ℚ)) i : ℚ) : ℝ) := by
     intro i
     simp only [Matrix.mulVec, dotProduct, Matrix.map_apply]
     push_cast; rfl
   simp only [funext_iff, Pi.zero_apply, key, Rat.cast_eq_zero]
-
-/-- The searches in `gramC` end, on a model minimal at every finite place. -/
-theorem gramC_hyps (A B : K[X]) (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
-    (hmin : ∀ p : K[X], Irreducible p → ¬(p ^ 4 ∣ A ∧ p ^ 6 ∣ B)) (Ac Bc : CPoly K)
-    (hA : CPoly.toPoly Ac = A) (hB : CPoly.toPoly Bc = B) {r : ℕ} (o : Fin r → PtC K)
-    (P : Fin r → (shortW A B).toAffine.Point) (hR : ∀ i, FFHeight.Rel A B (o i) (P i)) :
-    (∀ i, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (o i)) = true) ∧
-      (∀ i j, ∃ m, goodC Ac Bc (nInf A B) (nsmulC Ac (m + 1) (addC Ac (o i) (o j))) = true) :=
-  ⟨fun i ↦ exists_good A B hΔ hmin Ac Bc hA hB _ _ (hR i),
-    fun i j ↦ exists_good A B hΔ hmin Ac Bc hA hB _ _ (addC_spec Ac A B hA _ _ _ _ (hR i) (hR j))⟩
 
 end VerifiedRisch.EllHeightC

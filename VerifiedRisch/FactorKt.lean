@@ -587,7 +587,88 @@ lemma comDen_toPoly {Q : COps (GFrac α)} [Differential (RatFunc K)] (N : CField
   · rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega), N.sem_zero]
     simp
 
-end Eval
-
-end KSpec
-end VerifiedRisch.FKt
+/-- **Every monic divisor of positive degree is among the candidates.** -/
+theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : COps (GFrac α)}
+    [Differential (RatFunc K)] (N : CField (GFrac α) (RatFunc K) Q) (hN : ∀ a, N.sem a = GFrac.sem M a)
+    (p : GPoly (GFrac α)) {r : List (GPoly α)} {l : GPoly α}
+    (hs : splitLead O (comDen O (p.map (normFrac O))).2 = some (r, l))
+    (hp : GPoly.toPoly N p ≠ 0) (g : (RatFunc K)[X]) (hg : g.Monic) (hgd : g ∣ GPoly.toPoly N p)
+    (h1 : 1 ≤ g.natDegree) : ∃ c ∈ candList O fac r l, GPoly.toPoly N c = g := by
+  classical
+  obtain ⟨hD, hcl⟩ := comDen_toPoly M N hN p
+  obtain ⟨hl, hsp⟩ := splitLead_some M hs
+  have hd : φ (tp (comDen O (p.map (normFrac O))).1) ≠ 0 := RatFunc.algebraMap_ne_zero hD
+  have hA : (toPP M (r ++ [l])).map φ =
+      C (φ (tp (comDen O (p.map (normFrac O))).1)) * GPoly.toPoly N p := by
+    rw [← hsp]; exact hcl
+  have hc : φ (tp l) ≠ 0 := RatFunc.algebraMap_ne_zero hl
+  obtain ⟨u, hu, hrel⟩ := sc_rel M r hl hd hA
+  set q := (scaleLow O l r).1 with hq
+  have hqlen : q.length = r.length := length_scaleLow (O := O) l r
+  set e := g.natDegree with he
+  obtain ⟨hGm, hGd⟩ := monic_dvd_big hc hu hrel hg hgd
+  set G := C (φ (tp l) ^ e) * sc (φ (tp l))⁻¹ g with hG
+  have hP0 : (toPP M (q ++ [[O.one]])).Monic := monic_toPP_concat_one M q
+  obtain ⟨G0, H0, hG0m, hG0, hP0eq, htd⟩ := exists_integral_divisor _ hP0 G hGm hGd
+  have hinj : Function.Injective φ := IsFractionRing.injective _ _
+  have hnp : (GPoly.toPoly N p).natDegree ≤ r.length := by
+    have h1 : (C (φ (tp (comDen O (p.map (normFrac O))).1)) * GPoly.toPoly N p).natDegree =
+        (GPoly.toPoly N p).natDegree := natDegree_C_mul hd
+    rw [← h1, ← hA]
+    exact natDegree_map_le.trans (natDegree_toPP_concat_le M r l)
+  have heN : e ≤ r.length := (natDegree_le_of_dvd hgd hp).trans hnp
+  have hGe : G.natDegree = e := by
+    rw [hG, natDegree_C_mul (pow_ne_zero _ hc), natDegree_sc (inv_ne_zero hc)]
+  have hG0e : G0.natDegree = e := by
+    rw [← hGe, ← hG0, natDegree_map_eq_of_injective hinj]
+  set B := (q.map List.length).foldr max 0 with hB
+  have hP0B : tdeg (toPP M (q ++ [[O.one]])) ≤ B := tdeg_toPP_le M q
+  have hG0B : tdeg G0 ≤ B := htd.trans hP0B
+  -- the values at `a ≤ B`
+  have hval : ∀ a : ℕ, a ≤ B → ∃ d : GPoly α, d ∈ (divsK O fac (q.map (evalAt O a) ++ [O.one]).length
+      (q.map (evalAt O a) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1) ∧
+      tp d = G0.map (evalRingHom (a : K)) := by
+    intro a _
+    have hPa := toPoly_evalAt_map M a q
+    have hmon : (G0.map (evalRingHom (a : K))).Monic := hG0m.map _
+    have hnd : (G0.map (evalRingHom (a : K))).natDegree = e := by
+      rw [hG0m.natDegree_map, hG0e]
+    have hP0m : (tp (q.map (evalAt O a) ++ [O.one])).Monic := by
+      rw [hPa]; exact hP0.map _
+    have hdvd : G0.map (evalRingHom (a : K)) ∣ tp (q.map (evalAt O a) ++ [O.one]) := by
+      rw [hPa, hP0eq, Polynomial.map_mul]; exact dvd_mul_right _ _
+    have hlt : (tp (q.map (evalAt O a) ++ [O.one])).natDegree <
+        (q.map (evalAt O a) ++ [O.one]).length :=
+      (natDegree_lt_iff_degree_lt hP0m.ne_zero).2 (GPoly.degree_toPoly_lt M _)
+    obtain ⟨d, hd, hdeq⟩ := divsK_complete M hfac _ _ hP0m.ne_zero _ hmon hdvd
+      ((natDegree_le_of_dvd hdvd hP0m.ne_zero).trans hlt.le)
+    refine ⟨d, List.mem_filter.2 ⟨hd, ?_⟩, hdeq⟩
+    have hd0 : tp d ≠ 0 := by rw [hdeq]; exact hmon.ne_zero
+    have hne : GPoly.trim O d ≠ [] := fun h ↦ hd0 ((GPoly.trim_eq_nil_iff M d).1 h)
+    rw [beq_iff_eq, GPoly.length_trim M hne, hdeq, hnd]
+  choose! dfun hdf using hval
+  set ds : List (GPoly α) := (List.range (B + 1)).map dfun with hds
+  have hdsl : ds.length = B + 1 := by simp [hds]
+  have hdsa : ∀ a ≤ B, ds.getD a [] = dfun a := fun a ha ↦ by
+    rw [hds, getD_map_lt _ _ 0 [] (by simpa using Nat.lt_succ_of_le ha), List.getD_eq_getElem _ _
+      (by simpa using Nat.lt_succ_of_le ha), List.getElem_range]
+  have hmem : ds ∈ choices (fun a ↦ (divsK O fac (q.map (evalAt O a) ++ [O.one]).length
+      (q.map (evalAt O a) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1)) (B + 1) :=
+    mem_choices (B + 1) _ dfun fun a ha ↦ (hdf a (Nat.lt_succ_iff.1 ha)).1
+  have hmon : ∀ a ≤ B, (tp (ds.getD a [])).Monic ∧ (tp (ds.getD a [])).natDegree = e := fun a ha ↦ by
+    rw [hdsa a ha, (hdf a ha).2]
+    exact ⟨hG0m.map _, by rw [hG0m.natDegree_map, hG0e]⟩
+  obtain ⟨hdeg, hev⟩ := interpG_spec M hdsl hmon
+  have hint : toPP M (interpG O B e ds) = G0 := by
+    refine eq_of_eval_eq hdeg hG0B fun a ha ↦ ?_
+    rw [hev a ha, hdsa a ha, (hdf a ha).2]
+  obtain ⟨e', he'⟩ : ∃ e', e = e' + 1 := ⟨e - 1, by omega⟩
+  refine ⟨candCode O l B e ds, ?_, ?_⟩
+  · unfold candList
+    rw [List.mem_flatMap]
+    have hq' : (scaleLow O l r).1.length = r.length := length_scaleLow (O := O) l r
+    refine ⟨e', List.mem_range.2 (by omega), List.mem_map.2 ⟨ds, ?_, by rw [he']⟩⟩
+    rw [he'] at hmem
+    exact hmem
+  · rw [toPoly_candCode M N hN l hl, hint, hG0, hG, ← mul_assoc, ← C_mul, ← mul_pow,
+      inv_mul_cancel₀ hc, one_pow, C_1, one_mul, sc_sc, inv_mul_cancel₀ hc, sc_one]

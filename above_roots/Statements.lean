@@ -1,0 +1,117 @@
+import VerifiedRisch.FinExt
+import VerifiedRisch.Base
+import VerifiedRisch.ParamField
+import VerifiedRisch.R2Decide
+
+open Polynomial Differential IntermediateField
+
+namespace VerifiedRisch
+
+variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K]
+
+/-! ## Piece 1: the equation over constants, and the two forms of its answer -/
+
+/-- Over a field of constants the equation is linear algebra. -/
+def constSol (O : COps α) (Fc a : GPoly α) (bs : List (GPoly α)) : List (List α × GPoly α) :=
+  sorry
+
+theorem constSol_spec (M : CField α K O) (hK : ∀ a : K, a′ = 0) : PrdeCl M (constSol O) := by
+  sorry
+
+/-- The conditions `cⱼ = Σₚ dₚ cₚⱼ` on `(c, d)`, as rows over `K[y]/(F)`. -/
+def solRows (O : COps α) (Fc : GPoly α) (m : ℕ) (S : List (List α × GPoly α)) : List (List (GPoly α)) :=
+  sorry
+
+/-- A spanning list gives an answer in the form that `RischField.prde_spec` asks for. -/
+theorem prdeSpec_of_solSpan (M : CField α K O) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))]
+    [Fact (GPoly.toPoly M Fc).Monic]
+    (hconst : ∀ a : AL M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL M Fc))) (a : GPoly α) (bs : List (GPoly α))
+    (S : List (List α × GPoly α)) (h : SolSpan M (algM M Fc) a bs S) :
+    PRDESpec ((algM M Fc).sem a) (bs.map (algM M Fc).sem) ((S.map Prod.snd).map (algM M Fc).sem)
+      ((solRows O Fc bs.length S).map fun ρ ↦ ρ.map (algM M Fc).sem) := by
+  sorry
+
+/-- A spanning list over `K` itself, from the field's own procedure. -/
+def solOfPrde (P : RischOps α) (a : α) (bs : List α) : List (List α × α) :=
+  sorry
+
+theorem solOfPrde_spec {P : RischOps α} (R : RischField K P) (a : α) (bs : List α) :
+    SolSpan R.M R.M a bs (solOfPrde P a bs) := by
+  sorry
+
+/-- Factors over `ℚ`, from RTB's `Kron.factorQ`. -/
+def facRat (p : GPoly ℚ) : List (GPoly ℚ) :=
+  sorry
+
+theorem facRat_spec : FacCl ratRischField.M facRat := by
+  sorry
+
+/-! ## Piece 2: factors over `K(t)` -/
+
+/-- Factors over `K(t)`, from factors over `K`. -/
+def facKt (O : COps α) (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) : List (GPoly (GFrac α)) :=
+  sorry
+
+/-- Factoring passes from `K` to `K(t)`. The derivation plays no role. -/
+theorem facKt_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) (w : GPoly α) :
+    letI := ratFuncOfDeriv (GPoly.toPoly M w)
+    FacCl (CField.nmonomial M w) (facKt O fac) := by
+  sorry
+
+/-! ## Piece 3: factors over `K[y]/(F)` -/
+
+/-- Factors over `K[y]/(F)`, from factors over `K` (Trager). -/
+def facAlg (O : COps α) (fac : GPoly α → List (GPoly α)) (Fc : GPoly α) (p : GPoly (GPoly α)) : List (GPoly (GPoly α)) :=
+  sorry
+
+/-- Factoring passes from `K` to `K[y]/(F)`. The derivation plays no role. -/
+theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) (Fc : GPoly α)
+    [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] : FacCl (algM M Fc) (facAlg O fac Fc) := by
+  sorry
+
+/-! ## Piece 4: a finite extension of a finite extension -/
+
+/-- The equation over `K[y]/(F)[z]/(G)`, solved over a finite extension of `K` with one generator. -/
+def algSol (O : COps α) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) (Fc : GPoly α)
+    (Gc a : GPoly (GPoly α)) (bs : List (GPoly (GPoly α))) : List (List (GPoly α) × GPoly (GPoly α)) :=
+  sorry
+
+/-- The equation over all finite extensions of `K` gives it over all finite extensions of `K[y]/(F)`. -/
+theorem algSol_spec (M : CField α K O) {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)}
+    (hsol : PrdeCl M sol) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic]
+    (hconst : ∀ a : AL M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL M Fc))) :
+    PrdeCl (algM M Fc) (algSol O sol Fc) := by
+  sorry
+
+/-! ## Piece 5: an answer over larger constants, written over the field -/
+
+universe u in
+/-- `f = Z(γ)′ + Σ cᵢ(γ) uᵢ(γ)′/uᵢ(γ)` over `L(γ)`, `γ` a constant with minimal polynomial `R`, gives `∫ f` over `L`: the normalized trace
+of `Z(γ)`, and for each `i` one sum over the roots of `R`. -/
+theorem holds_of_constExt {L E : Type u} [Field L] [Differential L] [CharZero L] [Field E] [Differential E] [Algebra L E]
+    [DifferentialAlgebra L E] (γ : E) (hγ : γ′ = 0) (R : L[X]) (hm : R.Monic) (hi : Irreducible R) (hR : aeval γ R = 0)
+    (htop : L⟮γ⟯ = ⊤) (f : L) (Z : L[X]) (l : List (L[X] × L[X])) (hl : ∀ p ∈ l, (aeval γ p.1)′ = 0 ∧ aeval γ p.2 ≠ 0)
+    (h : algebraMap L E f = (aeval γ Z)′ + (l.map fun p ↦ aeval γ p.1 * logDeriv (aeval γ p.2)).sum) :
+    Holds f (R2.ntr L (aeval γ Z)) (l.map fun p ↦ ⟨R, C (R.natDegree : L)⁻¹ * p.1, p.2⟩) := by
+  sorry
+
+/-! ## Piece 6: the logarithmic derivative test over `K[y]/(F)`, given generators of the units -/
+
+/-- `n f = v′/v + Σ cᵢ wᵢ` over `K[y]/(F)`, for `v` among the products of the `us` and an element of `K`, up to powers. -/
+def algLdr (P : RischOps α) (Fc : GPoly α) (us : List (GPoly α)) (f : GPoly α) (ws : List (GPoly α)) :
+    Option (ℤ × List ℚ × GPoly α) :=
+  sorry
+
+theorem algLdr_spec {P : RischOps α} (R : RischField K P) (hEC : ∀ a : K, IsEC K a → R.ldrOk a) (Fc : GPoly α)
+    [Fact (Irreducible (GPoly.toPoly R.M Fc))] [Fact (GPoly.toPoly R.M Fc).Monic]
+    (hconst : ∀ a : AL R.M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL R.M Fc))) (us : List (GPoly α)) (f : GPoly α)
+    (ws : List (GPoly α)) (hws : ∀ w ∈ ws, IsEC (AL R.M Fc) ((algM R.M Fc).sem w))
+    (hus0 : ∀ u ∈ us, (algM R.M Fc).sem u ≠ 0)
+    (hus : ∀ n c v, IsLogDerivRel ((algM R.M Fc).sem f) (ws.map (algM R.M Fc).sem) n c v →
+      ∃ N : ℕ, N ≠ 0 ∧ ∃ a : K, a ≠ 0 ∧ ∃ m : ℕ → ℤ,
+        v ^ N = algebraMap K (AL R.M Fc) a * ∏ i ∈ Finset.range us.length, (algM R.M Fc).sem (us.getD i []) ^ m i) :
+    LogDerivRelSpec ((algM R.M Fc).sem f) (ws.map (algM R.M Fc).sem)
+      ((algLdr P Fc us f ws).map fun r ↦ (r.1, r.2.1, (algM R.M Fc).sem r.2.2)) := by
+  sorry
+
+end VerifiedRisch

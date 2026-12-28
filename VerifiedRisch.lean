@@ -109,6 +109,7 @@ import VerifiedRisch.CurveWitK
 import VerifiedRisch.AlgLevel
 import VerifiedRisch.AlgRat
 import VerifiedRisch.AlgConst
+import VerifiedRisch.FinExt
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

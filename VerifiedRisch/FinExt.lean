@@ -1,0 +1,44 @@
+import VerifiedRisch.ParSpan
+import VerifiedRisch.AlgConst
+
+/-!
+# Procedures for all finite extensions of a field
+
+A root above an exponential or a logarithm brings residue fields that are finite extensions of the field below. So the recursion on
+towers with roots is not on `K` alone but on `K` with all its finite extensions `K[y]/(F)` (`AL M Fc`, modelled by `algM M Fc`):
+
+* `FacCl M fac`: `fac` factors polynomials over `K`;
+* `PrdeCl M sol`: `sol` solves the parametric Risch equation `z′ + a z = Σ cⱼ bⱼ` over every `K[y]/(F)`, for `a`, `bⱼ` in it and `cⱼ` constants of
+  `K`. Its answer is a list of pairs `(c, z)` that spans all solutions over the constants of `K` (`SolSpan`). The constants of
+  `K[y]/(F)` may be more than those of `K`; solutions that differ by them are separate members of the list.
+-/
+
+open Polynomial Differential
+
+namespace VerifiedRisch
+
+variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K]
+
+/-- **`S` spans the solutions** `(c, z)` of `z′ + a z = Σⱼ cⱼ bⱼ`, `z ∈ E` and `cⱼ` constants of `K`, over the constants of `K`. -/
+def SolSpan (M : CField α K O) {β : Type*} {Q : COps β} {E : Type*} [Field E] [Differential E] [Algebra K E] (N : CField β E Q)
+    (a : β) (bs : List β) (S : List (List α × β)) : Prop :=
+  ∀ (c : ℕ → K) (z : E), (∀ j < bs.length, (c j)′ = 0) →
+    (z′ + N.sem a * z = ∑ j ∈ Finset.range bs.length, algebraMap K E (c j) * N.sem (bs.getD j Q.zero) ↔
+      ∃ π : ℕ → K, (∀ p, (π p)′ = 0) ∧
+        (∀ j < bs.length, c j = ∑ p ∈ Finset.range S.length, π p * M.sem ((S.getD p ([], Q.zero)).1.getD j O.zero)) ∧
+        z = ∑ p ∈ Finset.range S.length, algebraMap K E (π p) * N.sem (S.getD p ([], Q.zero)).2)
+
+/-- **`sol` solves the parametric Risch equation over every finite extension** `K[y]/(F)`; its arguments are `F`, `a` and the `bⱼ`. -/
+def PrdeCl [CharZero K] (M : CField α K O) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) : Prop :=
+  ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] (a : GPoly α)
+    (bs : List (GPoly α)), SolSpan M (algM M Fc) a bs (sol Fc a bs)
+
+/-- **`fac` lists the monic irreducible factors** of a nonzero polynomial over `K`. -/
+structure FacCl (M : CField α K O) (fac : GPoly α → List (GPoly α)) : Prop where
+  monic : ∀ p, ∀ q ∈ fac p, (GPoly.toPoly M q).Monic
+  irr : ∀ p, ∀ q ∈ fac p, Irreducible (GPoly.toPoly M q)
+  dvd : ∀ p, ∀ q ∈ fac p, GPoly.toPoly M q ∣ GPoly.toPoly M p
+  complete : ∀ p, GPoly.toPoly M p ≠ 0 → ∀ g : K[X], g.Monic → Irreducible g → g ∣ GPoly.toPoly M p →
+    ∃ q ∈ fac p, GPoly.toPoly M q = g
+
+end VerifiedRisch

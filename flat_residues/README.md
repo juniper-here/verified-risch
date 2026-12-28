@@ -1,0 +1,27 @@
+# Flat residues: open pieces
+
+Working files for the branch `flat-residues`; to be removed when the pieces are proved.
+
+`VerifiedRisch/FlatResidue.lean` sets up a curve over a function field K/C (`CurveData`), places, uniformizers, orders and
+residues stated through valuation subrings, flat classes, and the kernel statement `MKICurve0`: a degree-0 divisor whose
+residues are those of a flat class with no flat part of the second kind is the divisor of a function, up to a multiple.
+RTB's `Manin.MKT` is the case C = K with one derivation.
+
+The three pieces below are small lemmas in the same file. Exact statements are in `Statements.lean` (they compile with
+`sorry` against this branch; do not add that file to the build).
+
+| Piece | Statement | New branch | Size (lines) | Brief |
+|---|---|---|---|---|
+| 1 | `comm_of_separable` | `flat-residues-commute` | 60–200 | `piece1_commute.md` |
+| 2 | `div_dX_mem` | `flat-residues-unif` | 150–500 | `piece2_uniformizer.md` |
+| 3 | `hasResidue_logDeriv` (needs piece 2) | `flat-residues-logres` | 40–120 | `piece3_log_residue.md` |
+
+Common rules for every piece:
+- Branch off `flat-residues`; add the theorem to `VerifiedRisch/FlatResidue.lean`, before `end VerifiedRisch.FlatResidue`,
+  with the exact statement from `Statements.lean` (move it into the namespace; do not change hypotheses or conclusion).
+- No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `partial`.
+- Import and reuse Mathlib, RTB and verified-risch; no copies of existing lemmas.
+- `lake build VerifiedRisch.FlatResidue` must pass; run `./check.sh` before pushing.
+- Push only your own new branch; never push to `flat-residues` or `main`.
+- Commit messages and files describe the mathematics only.
+- Report the commit hash, line count, and anything that blocked you.

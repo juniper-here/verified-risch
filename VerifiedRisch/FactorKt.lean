@@ -112,6 +112,63 @@ lemma map_eval_dvd {P G H : K[X][X]} (hG : G.Monic) (hP : P = G * H) (a : K) :
 end Math
 
 
+/-! ## Scaling the variable -/
+
+section Scale
+
+variable {F : Type*} [Field F]
+
+/-- `p(a X)`. -/
+noncomputable def sc (a : F) (p : F[X]) : F[X] := p.comp (C a * X)
+
+lemma sc_coeff (a : F) (p : F[X]) (j : ℕ) : (sc a p).coeff j = p.coeff j * a ^ j := comp_C_mul_X_coeff
+
+lemma sc_sc (a b : F) (p : F[X]) : sc b (sc a p) = sc (a * b) p := by
+  simp only [sc, comp_assoc, mul_comp, C_comp, X_comp, ← mul_assoc, ← C_mul]
+
+lemma sc_one (p : F[X]) : sc 1 p = p := by simp [sc]
+
+lemma sc_mul (a : F) (p q : F[X]) : sc a (p * q) = sc a p * sc a q := mul_comp _ _ _
+
+lemma sc_C_mul (a b : F) (p : F[X]) : sc a (C b * p) = C b * sc a p := by simp [sc, mul_comp]
+
+lemma sc_dvd (a : F) {p q : F[X]} (h : p ∣ q) : sc a p ∣ sc a q := by
+  obtain ⟨r, rfl⟩ := h
+  exact ⟨sc a r, sc_mul _ _ _⟩
+
+lemma natDegree_sc {a : F} (ha : a ≠ 0) (p : F[X]) : (sc a p).natDegree = p.natDegree := by
+  rw [sc, natDegree_comp, natDegree_C_mul_X a ha, mul_one]
+
+lemma leadingCoeff_sc {a : F} (ha : a ≠ 0) (p : F[X]) :
+    (sc a p).leadingCoeff = p.leadingCoeff * a ^ p.natDegree := by
+  rw [leadingCoeff, natDegree_sc ha, sc_coeff]; rfl
+
+/-- A monic divisor of the scaled polynomial, scaled back. -/
+lemma sc_inv {a : F} (ha : a ≠ 0) (p : F[X]) : sc a⁻¹ (sc a p) = p := by
+  rw [sc_sc, mul_inv_cancel₀ ha, sc_one]
+
+/-- **Monic divisors correspond** under `p ↦ a^e p(X / a)` when `sc a P = C(a^m) A`. -/
+theorem monic_dvd_big {c : F} (hc : c ≠ 0) {A P : F[X]} {m : ℕ} (hrel : sc c P = C (c ^ m) * A)
+    {g : F[X]} (hg : g.Monic) (hd : g ∣ A) :
+    (C (c ^ g.natDegree) * sc c⁻¹ g).Monic ∧ C (c ^ g.natDegree) * sc c⁻¹ g ∣ P := by
+  have hc' : c⁻¹ ≠ 0 := inv_ne_zero hc
+  refine ⟨?_, ?_⟩
+  · rw [Monic, leadingCoeff_mul, leadingCoeff_C, leadingCoeff_sc hc', hg.leadingCoeff, one_mul,
+      ← mul_pow, mul_inv_cancel₀ hc, one_pow]
+  · have h1 : sc c⁻¹ g ∣ sc c⁻¹ A := sc_dvd _ hd
+    have h2 : sc c⁻¹ (sc c P) = P := sc_inv hc P
+    have h3 : sc c⁻¹ A = C (c⁻¹ ^ m) * P := by
+      have := congrArg (sc c⁻¹) hrel
+      rw [h2, sc_C_mul] at this
+      rw [this, ← mul_assoc, ← C_mul, ← mul_pow, inv_mul_cancel₀ hc, one_pow, C_1, one_mul]
+    rw [h3] at h1
+    have hCC : C (c⁻¹ ^ m) * C (c ^ m) = 1 := by
+      rw [← C_mul, ← mul_pow, inv_mul_cancel₀ hc, one_pow, C_1]
+    have h4 : C (c⁻¹ ^ m) * P ∣ P := ⟨C (c ^ m), by linear_combination (-P) * hCC⟩
+    exact (isUnit_C.2 (pow_ne_zero _ hc).isUnit).mul_left_dvd.2 (h1.trans h4)
+
+end Scale
+
 /-! ## The program -/
 
 section Code

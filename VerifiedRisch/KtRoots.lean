@@ -272,19 +272,22 @@ lemma eval_scaleLow (l : GPoly α) (y : RatFunc K) : ∀ r : List (GPoly α),
       pow_succ]
     linear_combination φ (tp l) * y * ih
 
+/-- The monic polynomial with the roots `l y`, at `l y`. -/
+lemma eval_scaled {l : GPoly α} (r : List (GPoly α)) (y : RatFunc K) :
+    φ (tp l) * (toPP M ((scaleLow O l r).1 ++ [[O.one]])).eval₂ φ (φ (tp l) * y) =
+      φ (tp l) ^ r.length * (toPP M (r ++ [l])).eval₂ φ y := by
+  have h1 : tp [O.one] = 1 := by simp [M.sem_one]
+  rw [toPP_concat, toPP_concat, eval₂_add, eval₂_add, mul_add, mul_add, eval_scaleLow, h1,
+    length_scaleLow]
+  simp only [eval₂_mul, eval₂_C, eval₂_pow, eval₂_X, map_one, mul_pow, eval₂_one]
+  ring
+
 /-- `l y` is a root of the monic polynomial exactly when `y` is a root. -/
 lemma eval_monic_iff {l : GPoly α} (hl : tp l ≠ 0) (r : List (GPoly α)) (y : RatFunc K) :
     (toPP M ((scaleLow O l r).1 ++ [[O.one]])).eval₂ φ (φ (tp l) * y) = 0 ↔
       (toPP M (r ++ [l])).eval₂ φ y = 0 := by
   have hφ : φ (tp l) ≠ 0 := RatFunc.algebraMap_ne_zero hl
-  have h1 : tp [O.one] = 1 := by simp [M.sem_one]
-  have key : φ (tp l) * (toPP M ((scaleLow O l r).1 ++ [[O.one]])).eval₂ φ (φ (tp l) * y) =
-      φ (tp l) ^ r.length * (toPP M (r ++ [l])).eval₂ φ y := by
-    rw [toPP_concat, toPP_concat, eval₂_add, eval₂_add, mul_add, mul_add, eval_scaleLow, h1,
-      length_scaleLow]
-    simp only [eval₂_mul, eval₂_C, eval₂_pow, eval₂_X, map_one, mul_pow, eval₂_one]
-    ring
-  rw [← mul_eq_zero_iff_left hφ, key, mul_eq_zero, or_iff_right (pow_ne_zero _ hφ)]
+  rw [← mul_eq_zero_iff_left hφ, eval_scaled, mul_eq_zero, or_iff_right (pow_ne_zero _ hφ)]
 
 /-- A root of a monic polynomial over `K[t]` has a degree below the length of the longest
 coefficient. -/

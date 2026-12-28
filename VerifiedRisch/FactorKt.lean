@@ -1,5 +1,6 @@
 import VerifiedRisch.FinExt
 import VerifiedRisch.KtRoots
+import VerifiedRisch.LdrRows
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Algebra.Polynomial.Bivariate
 
@@ -260,6 +261,34 @@ def newton : ℕ → ℕ → List α → GPoly α
     GPoly.add O [v] (GPoly.mul O [O.neg (O.natCast s), O.one]
       (newton n (s + 1) (vs.mapIdx fun i x ↦ O.mul (O.add x (O.neg v)) (O.inv (O.natCast (i + 1))))))
 
+/-- The polynomial over `K[t]` interpolating one divisor of degree `e` at each of the points `0, …, B`. -/
+def interpG (B e : ℕ) (ds : List (GPoly α)) : List (GPoly α) :=
+  (List.range e).map (fun j ↦ newton O (B + 1) 0 (ds.map fun d ↦ d.getD j O.zero)) ++ [[O.one]]
+
+/-- A divisor over `K(t)` from the interpolated one: `G(l y) / lᵉ`. -/
+def candCode (l : GPoly α) (B e : ℕ) (ds : List (GPoly α)) : GPoly (GFrac α) :=
+  (List.range e).map (fun j ↦ ((interpG O B e ds).getD j [], gpow O l (e - j))) ++ [([O.one], [O.one])]
+
+/-- **Factors over `K(t)`**, with the arithmetic of `K(t)` given by `Q`. -/
+def facKtG (Q : COps (GFrac α)) (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) :
+    List (GPoly (GFrac α)) :=
+  match splitLead O (comDen O (p.map (normFrac O))).2 with
+  | none => []
+  | some (r, l) =>
+    let q := (scaleLow O l r).1
+    let B := (q.map List.length).foldr max 0
+    let Pa : ℕ → GPoly α := fun a ↦ q.map (evalAt O a) ++ [O.one]
+    let cands := ((List.range q.length).flatMap fun e' ↦
+        (choices (fun a ↦ (divsK O fac (Pa a).length (Pa a)).filter
+          fun d ↦ (GPoly.trim O d).length == e' + 2) (B + 1)).map
+          fun ds ↦ candCode O l B (e' + 1) ds).filter
+        fun g ↦ GPoly.isZero Q (GPoly.divMod Q p g).2
+    cands.filter fun g ↦ cands.all fun h ↦ !(h.length < g.length && GPoly.isZero Q (GPoly.divMod Q g h).2)
+
+/-- **Factors over `K(t)`, from factors over `K`.** -/
+def facKt (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) : List (GPoly (GFrac α)) :=
+  facKtG O (O.nmonomial []) fac p
+
 end Code
 
 section KSpec
@@ -408,6 +437,89 @@ theorem newton_spec : ∀ (n s : ℕ) (vs : List α), vs.length = n →
         push_cast
         field_simp
         ring
+
+lemma coeff_toPP_interpG (B e : ℕ) (ds : List (GPoly α)) (j : ℕ) :
+    (toPP M (interpG O B e ds)).coeff j =
+      if j < e then tp (newton O (B + 1) 0 (ds.map fun d ↦ d.getD j O.zero))
+      else if j = e then 1 else 0 := by
+  rw [coeff_toPP]
+  unfold interpG
+  by_cases hj : j < e
+  · rw [if_pos hj, List.getD_append _ _ _ _ (by simpa using hj),
+      List.getD_eq_getElem _ _ (by simpa using hj)]
+    simp
+  · rw [if_neg hj]
+    by_cases he : j = e
+    · subst he
+      rw [if_pos rfl, List.getD_append_right _ _ _ _ (by simp)]
+      simp [M.sem_one]
+    · rw [if_neg he, List.getD_append_right _ _ _ _ (by simp; omega)]
+      have : j - (List.map (fun j ↦ newton O (B + 1) 0 (List.map (fun d ↦ d.getD j O.zero) ds))
+          (List.range e)).length ≥ 1 := by simp; omega
+      rw [List.getD_eq_default _ _ (by simp; omega)]
+      simp
+
+/-- **The interpolated polynomial** has degree at most `B` in `t`, and its value at `a ≤ B` is the chosen divisor. -/
+theorem interpG_spec {B e : ℕ} {ds : List (GPoly α)} (hds : ds.length = B + 1)
+    (hmon : ∀ a ≤ B, (tp (ds.getD a [])).Monic ∧ (tp (ds.getD a [])).natDegree = e) :
+    tdeg (toPP M (interpG O B e ds)) ≤ B ∧
+      ∀ a ≤ B, (toPP M (interpG O B e ds)).map (evalRingHom (a : K)) = tp (ds.getD a []) := by
+  refine ⟨tdeg_le_of_coeff fun j ↦ ?_, fun a ha ↦ ?_⟩
+  · rw [coeff_toPP_interpG]
+    split_ifs
+    · have := (newton_spec M (B + 1) 0 (ds.map fun d ↦ d.getD j O.zero) (by simp [hds])).1
+      rcases eq_or_ne (tp (newton O (B + 1) 0 (ds.map fun d ↦ d.getD j O.zero))) 0 with h0 | h0
+      · rw [h0]; simp
+      · exact Nat.lt_succ_iff.1 ((natDegree_lt_iff_degree_lt h0).2 (by exact_mod_cast this))
+    · simp
+    · simp
+  · ext j
+    rw [coeff_map, coe_evalRingHom, coeff_toPP_interpG]
+    obtain ⟨hm, hn⟩ := hmon a ha
+    split_ifs with h1 h2
+    · have := (newton_spec M (B + 1) 0 (ds.map fun d ↦ d.getD j O.zero) (by simp [hds])).2 a
+        (Nat.lt_succ_of_le ha)
+      rw [zero_add] at this
+      rw [this, getD_map_lt ds _ [] O.zero (by omega), coeff_toPoly_sem]
+    · rw [eval_one, h2, ← hn]; exact hm.coeff_natDegree.symm
+    · rw [eval_zero]; exact (coeff_eq_zero_of_natDegree_lt (by omega)).symm
+
+section NSpec
+
+variable {Q : COps (GFrac α)} [Differential (RatFunc K)] (N : CField (GFrac α) (RatFunc K) Q)
+  (hN : ∀ a, N.sem a = GFrac.sem M a)
+
+local notation "φ" => algebraMap K[X] (RatFunc K)
+
+include hN in
+/-- **The candidate over `K(t)`** is the interpolated polynomial with the variable scaled. -/
+theorem toPoly_candCode (l : GPoly α) (hl : tp l ≠ 0) (B e : ℕ) (ds : List (GPoly α)) :
+    GPoly.toPoly N (candCode O l B e ds) =
+      sc (φ (tp l)) (C ((φ (tp l))⁻¹ ^ e) * (toPP M (interpG O B e ds)).map φ) := by
+  have hc : φ (tp l) ≠ 0 := RatFunc.algebraMap_ne_zero hl
+  ext j
+  rw [coeff_toPoly_sem, sc_coeff, coeff_C_mul, coeff_map, coeff_toPP]
+  unfold candCode
+  by_cases hj : j < e
+  · rw [List.getD_append _ _ _ _ (by simpa using hj), List.getD_eq_getElem _ _ (by simpa using hj)]
+    simp only [List.getElem_map, List.getElem_range, hN, GFrac.sem, toPoly_gpow]
+    rw [map_pow]
+    have : (φ (tp l)) ^ e = φ (tp l) ^ j * φ (tp l) ^ (e - j) := by rw [← pow_add]; congr 1; omega
+    rw [inv_pow, this]
+    field_simp
+  · by_cases he : j = e
+    · subst he
+      rw [List.getD_append_right _ _ _ _ (by simp)]
+      have h1 : (interpG O B j ds).getD j [] = [O.one] := by
+        unfold interpG
+        rw [List.getD_append_right _ _ _ _ (by simp)]
+        simp
+      rw [h1]
+      simp [hN, GFrac.sem, M.sem_one, hc]
+    · rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      sorry
+
+end NSpec
 
 end KSpec
 end VerifiedRisch.FKt

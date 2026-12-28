@@ -23,8 +23,7 @@ They do not depend on each other. One worker can take both.
 - `Statements.lean` holds the exact statements and compiles with `sorry`. It is not part of the library. Do not change a statement; if one looks
   false, stop and say why.
 - Search Mathlib, RTB (`.lake/packages/RischTragerBronstein`) and this library before proving a step, and import what exists. No copies.
-- Do not edit `CNum`, `ConstAdjoin`, `ConstLog` or `RelationGuess`: their numerics and search are being made faster on `zero-test`. No statement used by
-  the pieces changes with that.
+- Do not edit `CNum`, `ConstAdjoin`, `ConstLog` or `RelationGuess`.
 - Programs are plain `def`s, without `noncomputable` or `Classical`; proofs are separate theorems.
 - No `sorry`, `axiom`, `partial`, `native_decide` in the library; no new packages.
 - Files, commit messages and branch names hold only the mathematics and code of this library. Commit trailers name no model version.

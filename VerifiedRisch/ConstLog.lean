@@ -33,7 +33,9 @@ def logTestQ (f : CSeq) (r : ℕ × QI) : Option QI :=
 def newtonLog (c : QI) : ℕ → QI → QI
   | 0, q => q
   | n + 1, q =>
-    let e := expT (-q) (24 + 4 * ⌈nrm q⌉₊) 0
+    let t := top q
+    let f := fun v ↦ expT (40 + 2 * t) v (24 + 4 * t) 0
+    let e := if 0 < q.1 then QI.inv (f q) else f (-q)
     newtonLog c n (rnd 24 (q + QI.mul c e + (-1, 0)))
 
 /-- A number near `log u`, for step `i`. -/

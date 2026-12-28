@@ -857,5 +857,11 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 - `scripts/ConstZeroTests.lean` runs 22 identities and near misses. It passes RTB's axiom as the argument; the library never does.
 - Two things that made it a hundred times faster: balls at the usual precisions are kept in a field of `CNum` (a table bound by `let` in
   front of a function is computed again at each call), and elements without a denominator skip the reduction of fractions.
+- Rounding: each step of the series for `exp` and `log` is rounded to a little more than the precision asked for (`expT_round`, `logH_round`), so
+  a value at precision `k` has about `k` bits instead of `k²`. `log(2^1000 · 3^700 · 5^300) = 1000 log 2 + 700 log 3 + 300 log 5` takes about 20 s;
+  before it did not finish.
+- Fallback: step `i` of the search tries every relation with number below `4^i` (`window`, `exists_window`), not only the `i`-th one. With almost all
+  suggestions switched off, `log 4 = 2 log 2`, `log 8 = 3 log 2` and `log 6 = log 2 + log 3` are found in at most a second, but `√2 · √3 = √6` is
+  not found in 40 s. So for relations between several numbers, or with large coefficients, a zero is still reached in practice only through a suggestion.
 - Left: a version with a step limit that needs no conjecture; algebraic numbers given by a polynomial and an approximate value; the
   operations that `constRischFieldOf` asks for (rational null spaces, roots), so that such constants can be used in integrands.

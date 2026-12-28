@@ -591,3 +591,8 @@ import VerifiedRisch.EllRelStep
 import VerifiedRisch.EllRelTower
 import VerifiedRisch.StepTable
 import VerifiedRisch.PrdeAlg
+import VerifiedRisch.TragerLemmas
+import VerifiedRisch.FactorAlgCode
+import VerifiedRisch.FactorAlgNorm
+import VerifiedRisch.FactorAlgMath
+import VerifiedRisch.FactorAlg

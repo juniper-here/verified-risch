@@ -10,6 +10,7 @@ simplest case, `L = K(t)` and `e = t`, shows that the contract can be met (`logC
 -/
 
 open Polynomial Differential IntermediateField
+open VerifiedRisch (NoNewConst)
 
 namespace VerifiedRisch.R2
 
@@ -275,5 +276,74 @@ theorem logCover_of_units (e : K[X]) (r : ℕ) (us : ℕ → L)
   · rw [mul_assoc, inv_mul_cancel₀ hP0, mul_one]
 
 end Main
+
+section Line2
+
+/-- The contract is met on the line: `t` covers the units away from `t`. -/
+theorem logCover_ratFunc_X {K : Type} [Field K] [Differential K] [CharZero K] (W : K[X])
+    (hW : NoNewConst W) :
+    letI := ratFuncOfDeriv W
+    LogCover K (X : K[X]) 1 (fun _ ↦ (RatFunc.X : RatFunc K)) := by
+  classical
+  let := ratFuncOfDeriv W
+  have _ : DifferentialAlgebra K (RatFunc K) := differentialAlgebra_ratFuncOfDeriv W
+  refine ⟨fun _ _ ↦ RatFunc.X_ne_zero, ?_⟩
+  intro E _ _ _ _ _ hgen u hu
+  let _ : Algebra K E := ((algebraMap (RatFunc K) E).comp (algebraMap K (RatFunc K))).toAlgebra
+  have _ : IsScalarTower K (RatFunc K) E := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have _ : DifferentialAlgebra K E := ⟨fun c ↦ by
+    rw [IsScalarTower.algebraMap_apply K (RatFunc K) E, deriv_algebraMap, deriv_algebraMap,
+      ← IsScalarTower.algebraMap_apply]⟩
+  set t : E := algebraMap (RatFunc K) E RatFunc.X with htdef
+  have ht : Transcendental K t :=
+    (transcendental_algebraMap_iff (algebraMap (RatFunc K) E).injective).2 RatFunc.transcendental_X
+  -- the constants of `E` are algebraic over `K`
+  have hconst : ∀ a : RatFunc K, a′ = 0 → a ∈ Set.range (algebraMap K (RatFunc K)) := hW
+  have hcint : ∀ c : E, c′ = 0 → c ∈ algebraicClosure K E := fun c hc ↦
+    mem_algebraicClosure_iff.2 (isIntegral_of_const (F := RatFunc K) hconst hc
+      (Algebra.IsIntegral.isIntegral c)).isAlgebraic
+  -- `E = K'(t)`
+  set K' := algebraicClosure K E with hK'
+  have hφ : (algebraMap (RatFunc K) E).comp (algebraMap K[X] (RatFunc K)) =
+      ((aeval t : K[X] →ₐ[K] E) : K[X] →+* E) := by
+    refine Polynomial.ringHom_ext (fun a ↦ ?_) ?_
+    · simp [RatFunc.algebraMap_C]
+      rfl
+    · simp [htdef, RatFunc.algebraMap_X]
+  have hmemS : ∀ p : K[X], ((aeval t : K[X] →ₐ[K] E) p) ∈ K'⟮t⟯ := fun p ↦
+    (mem_adjoin_simple_iff K' _).2 ⟨p.map (algebraMap K K'), 1, by simp [aeval_map_algebraMap]⟩
+  have hfrac : K'⟮t⟯ = ⊤ := by
+    let S : IntermediateField (RatFunc K) E :=
+      Subfield.toIntermediateField (K'⟮t⟯).toSubfield (fun y ↦ by
+        have h1 : algebraMap (RatFunc K) E y =
+            algebraMap (RatFunc K) E (algebraMap K[X] (RatFunc K) y.num) /
+              algebraMap (RatFunc K) E (algebraMap K[X] (RatFunc K) y.denom) := by
+          rw [← map_div₀, RatFunc.num_div_denom]
+        have h2 : ∀ p : K[X], algebraMap (RatFunc K) E (algebraMap K[X] (RatFunc K) p) =
+            (aeval t : K[X] →ₐ[K] E) p := fun p ↦ by
+          have := congrArg (fun f : K[X] →+* E ↦ f p) hφ
+          exact this
+        show algebraMap (RatFunc K) E y ∈ K'⟮t⟯
+        rw [h1, h2, h2]
+        exact div_mem (hmemS _) (hmemS _))
+    have hle : adjoin (RatFunc K) {c : E | c′ = 0} ≤ S := by
+      refine adjoin_le_iff.2 fun c hc ↦ ?_
+      exact (K'⟮t⟯).algebraMap_mem (⟨c, hcint c hc⟩ : K')
+    rw [eq_top_iff]
+    intro x _
+    exact hle (by rw [hgen]; trivial)
+  have hu' : AwayUnit ((aeval t : K[X] →ₐ[K] E) : K[X] →+* E) X u := by
+    rw [← hφ]; exact hu
+  obtain ⟨c, m, hc, hc0, hum⟩ := awayUnit_X_form t ht hfrac hu'
+  refine ⟨1, one_ne_zero, c, hc0, ?_, fun _ ↦ m, ?_⟩
+  · have : ((algebraMap (RatFunc K) E).comp ((algebraMap K[X] (RatFunc K)).comp C)) = algebraMap K E := by
+      ext a
+      simp
+      rfl
+    rw [this]
+    exact (mem_algebraicClosure_iff.1 hc).isIntegral
+  · simp [hum, htdef]
+
+end Line2
 
 end VerifiedRisch.R2

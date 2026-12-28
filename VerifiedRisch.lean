@@ -536,6 +536,7 @@ import VerifiedRisch.R2IntL
 import VerifiedRisch.R2Away
 import VerifiedRisch.R2AlgConst
 import VerifiedRisch.R2Cover
+import VerifiedRisch.R2CoverUnits
 import VerifiedRisch.R2ElTr
 import VerifiedRisch.R2Decide
 import VerifiedRisch.R2ConstExt

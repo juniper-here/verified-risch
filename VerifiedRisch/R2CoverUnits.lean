@@ -93,6 +93,80 @@ lemma isIntegralElem_of_map (f : R →+* S) (g : S →+* A) (hg : Function.Injec
 
 end AwayLemmas
 
+section Line
+
+variable {K E : Type} [Field K] [Field E] [Algebra K E]
+
+/-- **Units away from `t` over a transcendental.**  If `E = K'(t)` for the algebraic closure `K'` of `K` in `E`, a unit of `E` away
+from `t` (integral over `K[t]` after a power of `t`, and so is its inverse) is a constant times a power of `t`. -/
+theorem awayUnit_X_form (t : E) (ht : Transcendental K t)
+    (hfrac : (algebraicClosure K E)⟮t⟯ = ⊤) {u : E}
+    (hu : AwayUnit ((aeval t : K[X] →ₐ[K] E) : K[X] →+* E) X u) :
+    ∃ (c : E) (m : ℤ), c ∈ algebraicClosure K E ∧ c ≠ 0 ∧ u = c * t ^ m := by
+  classical
+  set K' := algebraicClosure K E with hK'
+  have ht' : Transcendental K' t := ht.algebraicClosure
+  have hinj : Function.Injective (aeval t : K'[X] →ₐ[K'] E) := transcendental_iff_injective.1 ht'
+  have ht0 : t ≠ 0 := fun h0 ↦ ht (by rw [h0]; exact isAlgebraic_zero)
+  let _ : Algebra K'[X] E := (aeval t : K'[X] →ₐ[K'] E).toRingHom.toAlgebra
+  have hfr : IsFractionRing K'[X] E := by
+    refine ⟨fun y ↦ ?_, fun z ↦ ?_, fun {x y} hxy ↦ ?_⟩
+    · have hy : (y : K'[X]) ≠ 0 := nonZeroDivisors.coe_ne_zero y
+      refine isUnit_iff_ne_zero.2 fun h0 ↦ hy (hinj ?_)
+      rw [map_zero]; exact h0
+    · have hz : z ∈ K'⟮t⟯ := by rw [hfrac]; trivial
+      obtain ⟨r, s, hrs⟩ := (mem_adjoin_simple_iff K' z).1 hz
+      by_cases hs : aeval t s = 0
+      · refine ⟨(0, 1), ?_⟩
+        rw [hrs, hs, div_zero]; simp
+      · refine ⟨(r, ⟨s, mem_nonZeroDivisors_of_ne_zero fun h0 ↦ hs (by rw [h0, map_zero])⟩), ?_⟩
+        show z * aeval t s = aeval t r
+        rw [hrs, div_mul_cancel₀ _ hs]
+    · exact ⟨1, by rw [hinj hxy]⟩
+  have hmap : (algebraMap K'[X] E).comp (Polynomial.mapRingHom (algebraMap K K')) =
+      ((aeval t : K[X] →ₐ[K] E) : K[X] →+* E) := by
+    refine Polynomial.ringHom_ext (fun a ↦ ?_) ?_
+    · simp only [RingHom.comp_apply, coe_mapRingHom, Polynomial.map_C]
+      show (aeval t : K'[X] →ₐ[K'] E) (Polynomial.C (algebraMap K K' a)) =
+        (aeval t : K[X] →ₐ[K] E) (Polynomial.C a)
+      rw [aeval_C, aeval_C]
+      exact (IsScalarTower.algebraMap_apply K K' E a).symm
+    · simp only [RingHom.comp_apply, coe_mapRingHom, Polynomial.map_X]
+      show (aeval t : K'[X] →ₐ[K'] E) X = (aeval t : K[X] →ₐ[K] E) X
+      rw [aeval_X, aeval_X]
+  have hint : ∀ x : E, ((aeval t : K[X] →ₐ[K] E) : K[X] →+* E).IsIntegralElem x →
+      ∃ p : K'[X], aeval t p = x := fun x hx ↦ by
+    have h1 : IsIntegral K'[X] x := by
+      refine RingHom.IsIntegralElem.of_comp (f := Polynomial.mapRingHom (algebraMap K K')) ?_
+      rw [hmap]; exact hx
+    exact IsIntegrallyClosed.algebraMap_eq_of_integral h1
+  obtain ⟨hu0, ⟨N, hN⟩, ⟨M, hM⟩⟩ := hu
+  have hXt : ((aeval t : K[X] →ₐ[K] E) : K[X] →+* E) X = t := by simp
+  rw [hXt] at hN hM
+  obtain ⟨p, hp⟩ := hint _ hN
+  obtain ⟨q, hq⟩ := hint _ hM
+  have hpq : p * q = X ^ (N + M) := by
+    apply hinj
+    rw [map_mul, hp, hq, map_pow, aeval_X, pow_add]
+    field_simp
+  obtain ⟨i, hi, v, hv⟩ := (dvd_prime_pow Polynomial.prime_X (N + M)).1 ⟨q, hpq.symm⟩
+  obtain ⟨r, hr, hrv⟩ := Polynomial.isUnit_iff.1 v.isUnit
+  have hr0 : r ≠ 0 := hr.ne_zero
+  have hpX : p = Polynomial.C r⁻¹ * X ^ i := by
+    have h1 : p * Polynomial.C r = X ^ i := by rw [← hv, ← hrv]
+    calc p = p * Polynomial.C r * Polynomial.C r⁻¹ := by
+          rw [mul_assoc, ← Polynomial.C_mul, mul_inv_cancel₀ hr0, Polynomial.C_1, mul_one]
+      _ = _ := by rw [h1, mul_comm]
+  refine ⟨(r⁻¹ : K') , (i : ℤ) - N, (r⁻¹ : K').2, ?_, ?_⟩
+  · exact (_root_.map_ne_zero (algebraMap K' E)).2 (inv_ne_zero hr0)
+  · have h2 : t ^ N * u = (r⁻¹ : K') * t ^ i := by
+      rw [← hp, hpX]; simp
+    have htN : t ^ N ≠ 0 := pow_ne_zero _ ht0
+    rw [zpow_sub₀ ht0, zpow_natCast, zpow_natCast, ← mul_div_assoc, ← h2]
+    field_simp
+
+end Line
+
 section Main
 
 variable {K L : Type} [Field K] [Field L] [Differential L] [CharZero L] [Algebra K[X] L]

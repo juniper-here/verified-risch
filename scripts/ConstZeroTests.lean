@@ -1,0 +1,77 @@
+import VerifiedRisch.ConstExpr
+import VerifiedRisch.RelationGuess
+
+/-!
+Runs the zero test for constants (`CExpr.isZero`) on known identities and near misses, with timings:
+`lake env lean --run scripts/ConstZeroTests.lean`. Fails if an answer is wrong.
+
+`CExpr.isZero` takes a proof of Schanuel's conjecture as an argument, because a function has to be shown to
+stop. To run it here that argument is `RTB.Schanuel.schanuel`, RTB's axiom. This script is the only place
+that does so; the library uses the conjecture as a hypothesis only.
+-/
+
+open VerifiedRisch VerifiedRisch.ExpLog
+
+namespace ConstZeroTests
+
+def q (a : ℚ) : CExpr := .num (a, 0)
+def I : CExpr := .num (0, 1)
+def sub (a b : CExpr) : CExpr := a.add b.neg
+def dv (a b : CExpr) : CExpr := a.mul b.inv
+def sum (l : List CExpr) : CExpr := l.foldl .add (q 0)
+def lg (a : ℚ) : CExpr := (q a).log
+/-- `a ^ (1 / n)`, for `a ≠ 0`. -/
+def root (a : CExpr) (n : ℕ) : CExpr := (a.log.mul (q (1 / n))).exp
+def rt (a : ℚ) (n : ℕ) : CExpr := root (q a) n
+/-- `a π`. -/
+def pi (a : ℚ) : CExpr := (lg (-1)).mul (.num (0, -a))
+def cos (z : CExpr) : CExpr := ((I.mul z).exp.add (I.mul z).neg.exp).mul (q (1 / 2))
+def sin (z : CExpr) : CExpr := (sub (I.mul z).exp (I.mul z).neg.exp).mul (.num (0, -1 / 2))
+def arctan (z : CExpr) : CExpr :=
+  (sub (sub (q 1) (I.mul z)).log ((q 1).add (I.mul z)).log).mul (.num (0, 1 / 2))
+
+/-- Expressions, and whether they are `0`. -/
+def tests : List (String × CExpr × Bool) := [
+  ("log 4 = 2 log 2", sub (lg 4) ((q 2).mul (lg 2)), true),
+  ("log 12! = log 2 + ... + log 12", sub (lg 479001600) (sum ((List.range 11).map fun k ↦ lg (k + 2))), true),
+  ("log 2^97 3^55", sub (lg (2 ^ 97 * 3 ^ 55)) (((q 97).mul (lg 2)).add ((q 55).mul (lg 3))), true),
+  ("exp(i pi) = -1", (I.mul (pi 1)).exp.add (q 1), true),
+  ("log exp(4 i) = 4 i - 2 pi i", (sub (I.mul (q 4)).exp.log (I.mul (q 4))).add (I.mul (pi 2)), true),
+  ("log(-1 - i) = log(2)/2 - 3 pi i/4", sub (CExpr.num (-1, -1)).log
+    (sub ((lg 2).mul (q (1 / 2))) (I.mul (pi (3 / 4)))), true),
+  ("Machin", sub (sub ((q 4).mul (arctan (q (1 / 5)))) (arctan (q (1 / 239)))) (pi (1 / 4)), true),
+  ("Gauss, arctan 1/18, 1/57, 1/239", sub (sum [(q 12).mul (arctan (q (1 / 18))),
+    (q 8).mul (arctan (q (1 / 57))), (q (-5)).mul (arctan (q (1 / 239)))]) (pi (1 / 4)), true),
+  ("sqrt 2 sqrt 3 = sqrt 6", sub ((rt 2 2).mul (rt 3 2)) (rt 6 2), true),
+  ("sqrt(5 + 2 sqrt 6) = sqrt 2 + sqrt 3", sub (root ((q 5).add ((q 2).mul (rt 6 2))) 2)
+    ((rt 2 2).add (rt 3 2)), true),
+  ("Ramanujan, (2^(1/3) - 1)^(1/3)", sub (root (sub (rt 2 3) (q 1)) 3)
+    (sum [rt (1 / 9) 3, (rt (2 / 9) 3).neg, rt (4 / 9) 3]), true),
+  ("log(1 + sqrt 2) = -log(sqrt 2 - 1)", ((q 1).add (rt 2 2)).log.add (sub (rt 2 2) (q 1)).log, true),
+  ("cos(pi/5) = (1 + sqrt 5)/4", sub (cos (pi (1 / 5))) (((q 1).add (rt 5 2)).mul (q (1 / 4))), true),
+  ("sum of cos(2 k pi/17) = -1/2", sum (q (1 / 2) :: (List.range 8).map fun k ↦ cos (pi (2 * (k + 1) / 17))), true),
+  ("tan(3 pi/11) + 4 sin(2 pi/11) = sqrt 11", sub ((dv (sin (pi (3 / 11))) (cos (pi (3 / 11)))).add
+    ((q 4).mul (sin (pi (2 / 11))))) (rt 11 2), true),
+  ("(e^2 - 1)/(e + 1) = e - 1", sub (dv (sub (q 2).exp (q 1)) ((q 1).exp.add (q 1))) (sub (q 1).exp (q 1)), true),
+  ("log(e^2 - 1) = log(e - 1) + log(e + 1)", sub (sub (q 2).exp (q 1)).log
+    ((sub (q 1).exp (q 1)).log.add ((q 1).exp.add (q 1)).log), true),
+  ("e^(log 2 log 3) = 3^(log 2)", sub ((lg 2).mul (lg 3)).exp ((lg 3).mul (lg 2)).exp, true),
+  ("e + pi", (q 1).exp.add (pi 1), false),
+  ("e^(pi sqrt 163) is not an integer", sub ((pi 1).mul (rt 163 2)).exp (q 262537412640768744), false),
+  ("exp(10^-30) is not 1", sub (q (1 / 10 ^ 30)).exp (q 1), false),
+  ("sqrt 2 + 10^-40 is not sqrt 2", sub ((rt 2 2).add (q (1 / 10 ^ 40))) (rt 2 2), false)]
+
+def main : IO UInt32 := do
+  let mut bad := 0
+  for (s, e, b) in tests do
+    let t ← IO.monoMsNow
+    let ok := e.isZero RTB.Schanuel.schanuel lllGuess == b
+    unless ok do bad := bad + 1
+    IO.print (if ok then "ok    " else "WRONG ")
+    let t' ← IO.monoMsNow
+    IO.println s!"{s}: {t' - t} ms"
+  return bad
+
+end ConstZeroTests
+
+def main : IO UInt32 := ConstZeroTests.main

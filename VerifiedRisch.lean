@@ -561,3 +561,14 @@ import VerifiedRisch.TowerMap
 import VerifiedRisch.BaseMap
 import VerifiedRisch.R2DerivSpan
 import VerifiedRisch.R2CurvePe
+import VerifiedRisch.GramKernel
+import VerifiedRisch.EllRelKernel
+import VerifiedRisch.EllGoodRed
+import VerifiedRisch.EllGoodRedC
+import VerifiedRisch.EllHeightC
+import VerifiedRisch.EllMinModel
+import VerifiedRisch.EllRelGen
+import VerifiedRisch.EllRelCS
+import VerifiedRisch.KerBasis
+import VerifiedRisch.EllRelStep
+import VerifiedRisch.EllRelTower

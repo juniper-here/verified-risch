@@ -133,6 +133,8 @@ import VerifiedRisch.CurveRde
 import VerifiedRisch.CurveSol
 import VerifiedRisch.ExtInt
 import VerifiedRisch.ExtLdr
+import VerifiedRisch.ExtTransport
+import VerifiedRisch.ExtLevel
 import VerifiedRisch.NfConv
 import VerifiedRisch.CurveProbOf
 import VerifiedRisch.DiffMaps

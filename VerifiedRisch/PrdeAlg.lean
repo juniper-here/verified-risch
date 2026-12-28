@@ -130,21 +130,29 @@ def vecEval (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) (m d : ℕ) (v
   w.foldr (fun x acc ↦ ((O.algExt Fc).algExt Gc).add [[x]]
     (((O.algExt Fc).algExt Gc).mul (vecDec (O := O) m d v) acc)) []
 
+/-- A primitive element of `K[y]/(F)[z]/(G)` over `K`, as a vector, and its minimal polynomial. -/
+def towerPrim (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) : Option (List α × GPoly α) :=
+  let N := degOf (O.algExt Fc) Gc * degOf O Fc
+  R2.primEltC N O (towerTable O Fc Gc (degOf O Fc) (degOf (O.algExt Fc) Gc)) [] (N ^ 3)
+
+/-- An element of `K[y]/(F)[z]/(G)` as a polynomial in the primitive element `v`. -/
+def towerDown (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) (v : List α) (u : GPoly (GPoly α)) : GPoly α :=
+  let m := degOf O Fc
+  let d := degOf (O.algExt Fc) Gc
+  R2.toPowers O (d * m) (towerTable O Fc Gc m d) (vecCoord O Fc Gc m d ((O.algExt Fc).algExt Gc).one) v (vecCoord O Fc Gc m d u)
+
+/-- A polynomial in the primitive element `v` as an element of `K[y]/(F)[z]/(G)`. -/
+def towerUp (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) (v : List α) (w : GPoly α) : GPoly (GPoly α) :=
+  vecEval O Fc Gc (degOf O Fc) (degOf (O.algExt Fc) Gc) v w
+
 /-- The equation over `K[y]/(F)[z]/(G)`, solved over `K[Y]/(H)` for a primitive element `v` of
 `K[y]/(F)[z]/(G)` over `K` with minimal polynomial `H`. -/
 def algSol (O : COps α) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)) (Fc : GPoly α)
     (Gc a : GPoly (GPoly α)) (bs : List (GPoly (GPoly α))) :
     List (List (GPoly α) × GPoly (GPoly α)) :=
-  let m := degOf O Fc
-  let d := degOf (O.algExt Fc) Gc
-  let c := towerTable O Fc Gc m d
-  let one := vecCoord O Fc Gc m d ((O.algExt Fc).algExt Gc).one
-  match R2.primEltC (d * m) O c [] ((d * m) ^ 3) with
+  match towerPrim O Fc Gc with
   | none => []
-  | some (v, H) =>
-    (sol H (R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d a))
-      (bs.map fun b ↦ R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d b))).map fun p ↦
-        (p.1.map fun x ↦ [x], vecEval O Fc Gc m d v p.2)
+  | some (v, H) => (sol H (towerDown O Fc Gc v a) (bs.map (towerDown O Fc Gc v))).map fun p ↦ (p.1.map fun x ↦ [x], towerUp O Fc Gc v p.2)
 
 end Def
 
@@ -154,13 +162,12 @@ variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [Char
 
 local notation "tp" => GPoly.toPoly
 
-/-- **The equation over all finite extensions of `K` gives it over all finite extensions of `K[y]/(F)`.** -/
-theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)}
-    (hsol : PrdeCl M sol) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))]
-    [Fact (GPoly.toPoly M Fc).Monic]
-    (hconst : ∀ a : AL M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL M Fc))) :
-    PrdeCl (algM M Fc) (algSol O sol Fc) := by
-  intro Gc _ _ a bs
+/-- **`K[y]/(F)[z]/(G)` as `K[Y]/(H)`**, for the primitive element of `towerPrim`. -/
+theorem tower_iso (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] (Gc : GPoly (GPoly α))
+    [Fact (Irreducible (GPoly.toPoly (algM M Fc) Gc))] [Fact (GPoly.toPoly (algM M Fc) Gc).Monic] :
+    ∃ v H, towerPrim O Fc Gc = some (v, H) ∧ ∃ (_ : Fact (Irreducible (tp M H))) (_ : Fact (tp M H).Monic) (e : AL M H ≃ₐ[K] AL (algM M Fc) Gc),
+      (∀ x, e x′ = (e x)′) ∧ (∀ w, (algM (algM M Fc) Gc).sem (towerUp O Fc Gc v w) = e ((algM M H).sem w)) ∧
+      ∀ u, e ((algM M H).sem (towerDown O Fc Gc v u)) = (algM (algM M Fc) Gc).sem u := by
   have hm : (tp M Fc).natDegree = degOf O Fc :=
     natDegree_eq_degOf M Fc (Fact.out : (tp M Fc).Monic).ne_zero
   have hd : (tp (algM M Fc) Gc).natDegree = degOf (O.algExt Fc) Gc :=
@@ -182,7 +189,6 @@ theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (L
     exact ((Ideal.span_singleton_prime hHmon.ne_zero).1 hmax.isPrime).irreducible
   have : Fact (Irreducible (tp M H)) := ⟨hirr⟩
   have : Fact (tp M H).Monic := ⟨hHmon⟩
-  have hS := hsol H
   have : FiniteDimensional K (AL M H) := (AdjoinRoot.powerBasis hHmon.ne_zero).finite
   have : DifferentialAlgebra K (AL (algM M Fc) Gc) := ⟨fun k ↦ by
     rw [IsScalarTower.algebraMap_apply K (AL M Fc) (AL (algM M Fc) Gc),
@@ -231,15 +237,24 @@ theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (L
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [map_mul, map_pow, AdjoinRoot.mk_C, AdjoinRoot.mk_X, map_mul, map_pow, hroot, Algebra.smul_def]
     exact congrArg (· * _) (e.commutes _)
-  have hdef : algSol O sol Fc Gc a bs = (sol H (R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d a))
-      (bs.map fun b ↦ R2.toPowers O (d * m) c one v (vecCoord O Fc Gc m d b))).map fun p ↦
-        (p.1.map fun x ↦ [x], vecEval O Fc Gc m d v p.2) := by
-    unfold algSol
-    simp only [← hmdef, ← hddef, ← hcdef, ← hone, hp]
+  exact ⟨v, H, hp, ‹_›, ‹_›, e, he, hzc, hcoord⟩
+
+/-- **The equation over all finite extensions of `K` gives it over all finite extensions of `K[y]/(F)`.** -/
+theorem algSol_spec {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)}
+    (hsol : PrdeCl M sol) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))]
+    [Fact (GPoly.toPoly M Fc).Monic]
+    (hconst : ∀ a : AL M Fc, a′ = 0 → a ∈ Set.range (algebraMap K (AL M Fc))) :
+    PrdeCl (algM M Fc) (algSol O sol Fc) := by
+  intro Gc _ _ a bs
+  obtain ⟨v, H, hp, h1, h2, e, he, hzc, hcoord⟩ := tower_iso M Fc Gc
+  have : FiniteDimensional K (AL M H) := (AdjoinRoot.powerBasis h2.out.ne_zero).finite
+  have hdef : algSol O sol Fc Gc a bs = (sol H (towerDown O Fc Gc v a) (bs.map (towerDown O Fc Gc v))).map fun p ↦
+      (p.1.map fun x ↦ [x], towerUp O Fc Gc v p.2) := by
+    rw [algSol, hp]
   rw [hdef]
-  refine solSpan_transport M (algM M Fc) N (algM M H) e he
+  refine solSpan_transport M (algM M Fc) (algM (algM M Fc) Gc) (algM M H) e he
     (fun k ↦ DifferentialAlgebra.deriv_algebraMap k) hconst (fun x ↦ [x]) (sem_singleton M Fc)
-    (vecEval O Fc Gc m d v) hzc (hS _ _) ((e.eq_symm_apply).2 (hcoord a)) (List.length_map _) ?_
+    (towerUp O Fc Gc v) hzc (hsol H _ _) ((e.eq_symm_apply).2 (hcoord a)) (List.length_map _) ?_
   intro j hj
   rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getD_eq_getElem _ _ hj, List.getElem_map]
   exact (e.eq_symm_apply).2 (hcoord _)

@@ -396,6 +396,85 @@ theorem ext_core
     rw [aeval_def]
     exact (AdjoinRoot.lift_mk ..).symm
 
+include hM₁ hM₂ in
+lemma exists_factor {fac : GPoly (GFrac (GPoly α)) → List (GPoly (GFrac (GPoly α)))}
+    (hfac : FacCl M₂ fac) :
+    ∃ q ∈ fac (upCode Fc), (GPoly.toPoly M₂ q).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) = 0 := by
+  have hF0 : (GPoly.toPoly M₂ (upCode Fc)).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) = 0 := by
+    rw [lift_upCode M w G M₁ Fc γ hγ w₂ hM₁ hM₂, algM_sem, AdjoinRoot.mk_self]
+  have hne : GPoly.toPoly M₂ (upCode Fc) ≠ 0 := by
+    intro h0
+    have h := toPoly_map_ring M₁ M₂ ι (algebraMap (RatFunc K) (AL M₁ Fc))
+      (fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a]))
+      (fun c ↦ ebι_sem_up M w G M₁ Fc γ hγ w₂ hM₁ hM₂ c) Fc
+    rw [← upCode_eq, h0, Polynomial.map_zero] at h
+    exact (Fact.out : (GPoly.toPoly M₁ Fc).Monic).ne_zero
+      ((Polynomial.map_injective (algebraMap (RatFunc K) (AL M₁ Fc))
+        (algebraMap (RatFunc K) (AL M₁ Fc)).injective) (by rw [← h, Polynomial.map_zero]))
+  letI : Algebra (RatFunc (AL M G)) (AL M₁ Fc) := (ebι M w G M₁ Fc γ hγ).toAlgebra
+  have hint : IsIntegral (RatFunc (AL M G)) (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) :=
+    IsAlgebraic.isIntegral ⟨_, hne, by rw [aeval_def]; exact hF0⟩
+  obtain ⟨q, hq, hqe⟩ := hfac.complete (upCode Fc) hne (minpoly (RatFunc (AL M G))
+    (AdjoinRoot.root (GPoly.toPoly M₁ Fc))) (minpoly.monic hint) (minpoly.irreducible hint)
+    (minpoly.dvd _ _ (by rw [aeval_def]; exact hF0))
+  refine ⟨q, hq, ?_⟩
+  rw [hqe]
+  have := minpoly.aeval (RatFunc (AL M G)) (AdjoinRoot.root (GPoly.toPoly M₁ Fc))
+  rwa [aeval_def] at this
+
 end Setup
+
+section Final
+
+variable {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K] (M : CField α K O)
+
+/-- **The extension over `K₂(t)`**, `K₂ = K[y]/(G)` the algebraic closure of `K` in it. -/
+theorem upPoly_spec (w : GPoly α) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly M G))]
+    [Fact (GPoly.toPoly M G).Monic] (w₂ : GPoly (GPoly α))
+    (hw₂ : GPoly.toPoly (algM M G) w₂ = (GPoly.toPoly M w).map (algebraMap K (AL M G))) :
+    letI := ratFuncOfDeriv (GPoly.toPoly M w)
+    letI := ratFuncOfDeriv (GPoly.toPoly (algM M G) w₂)
+    let M₁ := CField.nmonomial M w
+    let M₂ := CField.nmonomial (algM M G) w₂
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic]
+      (γ : GPoly (GFrac α)) (_ : aeval ((algM M₁ Fc).sem γ) (GPoly.toPoly M G) = 0)
+      (_ : ∀ x : AL M₁ Fc, IsIntegral K x → ∃ q : K[X], x = aeval ((algM M₁ Fc).sem γ) q)
+      {fac : GPoly (GFrac (GPoly α)) → List (GPoly (GFrac (GPoly α)))} (_ : FacCl M₂ fac),
+      ∃ (_ : Fact (Irreducible (GPoly.toPoly M₂ (upPoly O w w₂ G γ fac Fc))))
+        (_ : Fact (GPoly.toPoly M₂ (upPoly O w w₂ G γ fac Fc)).Monic)
+        (e : AL M₁ Fc ≃+* AL M₂ (upPoly O w w₂ G γ fac Fc)),
+        (∀ x, e x′ = (e x)′) ∧ (∀ z, (algM M₂ (upPoly O w w₂ G γ fac Fc)).sem (upCode z) = e ((algM M₁ Fc).sem z)) ∧
+        (∀ z, e ((algM M₁ Fc).sem (downCode O w γ Fc z)) = (algM M₂ (upPoly O w w₂ G γ fac Fc)).sem z) ∧
+        ∀ x : AL M₂ (upPoly O w w₂ G γ fac Fc), IsIntegral (AL M G) x →
+          ∃ c : AL M G, x = algebraMap (AL M G)[X] _ (C c) := by
+  letI D₁ := ratFuncOfDeriv (GPoly.toPoly M w)
+  letI D₂ := ratFuncOfDeriv (GPoly.toPoly (algM M G) w₂)
+  intro M₁ M₂ Fc _ _ γ hγ hint fac hfac
+  have hD₁ : ∀ p : K[X], (algebraMap K[X] (RatFunc K) p)′ =
+      algebraMap K[X] (RatFunc K) (implicitDeriv (GPoly.toPoly M w) p) :=
+    fun p ↦ ratFuncOfDeriv_algebraMap _ p
+  have hD₂ : ∀ p : (AL M G)[X], (algebraMap (AL M G)[X] (RatFunc (AL M G)) p)′ =
+      algebraMap (AL M G)[X] (RatFunc (AL M G)) (implicitDeriv (GPoly.toPoly (algM M G) w₂) p) :=
+    fun p ↦ ratFuncOfDeriv_algebraMap _ p
+  obtain ⟨q, hq, hz⟩ := exists_factor (M₂ := M₂) M w G M₁ Fc γ hγ w₂ (fun _ ↦ rfl) (fun _ ↦ rfl) hfac
+  have hex : ∃ x ∈ fac (upCode Fc), (ebA O w Fc).isZero (downCode O w γ Fc x) = true :=
+    ⟨q, hq, ((algM M₁ Fc).isZero_iff _).2 (by
+      rw [sem_downCode (M₂ := M₂) M w G M₁ Fc γ hγ w₂ (fun _ ↦ rfl) (fun _ ↦ rfl)]; exact hz)⟩
+  obtain ⟨q', hq'⟩ := Option.isSome_iff_exists.1 (List.find?_isSome.2 hex)
+  have hmem := List.mem_of_find?_eq_some hq'
+  have hpred := List.find?_some hq'
+  have hup : upPoly O w w₂ G γ fac Fc = q' := by
+    unfold upPoly; rw [hq']; rfl
+  have hz' : (GPoly.toPoly M₂ q').eval₂ (ebι M w G M₁ Fc γ hγ)
+      (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) = 0 := by
+    rw [← sem_downCode (M₂ := M₂) M w G M₁ Fc γ hγ w₂ (fun _ ↦ rfl) (fun _ ↦ rfl)]
+    exact ((algM M₁ Fc).isZero_iff _).1 hpred
+  rw [hup]
+  haveI : Fact (Irreducible (GPoly.toPoly M₂ q')) := ⟨hfac.irr _ _ hmem⟩
+  haveI : Fact (GPoly.toPoly M₂ q').Monic := ⟨hfac.monic _ _ hmem⟩
+  exact ⟨inferInstance, inferInstance, ext_core (M₂ := M₂) M w G M₁ hD₁ Fc γ hγ w₂ (fun _ ↦ rfl) (fun _ ↦ rfl)
+    hw₂ hD₂ hint q' hz'⟩
+
+end Final
 
 end VerifiedRisch

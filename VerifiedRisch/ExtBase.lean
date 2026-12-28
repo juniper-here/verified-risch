@@ -50,6 +50,16 @@ def ebZ : GPoly (GFrac α) := [(O.nmonomial w).zero, (O.nmonomial w).one]
 def downCode (z : GPoly (GFrac (GPoly α))) : GPoly (GFrac α) :=
   faEval (ebA O w Fc) (z.map (ebCoef O w γ Fc)) (ebZ O w)
 
+/-- An element of `K(t)[Z]/(F)` as an element of `K₂(t)[Z]/(F₂)`. -/
+def upCode (z : GPoly (GFrac α)) : GPoly (GFrac (GPoly α)) :=
+  z.map fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a])
+
+/-- The factor over `K₂(t)` that defines the extension: the first factor of `F` that vanishes at the root. -/
+def upPoly (O : COps α) (w : GPoly α) (w₂ : GPoly (GPoly α)) (G : GPoly α) (γ : GPoly (GFrac α))
+    (fac : GPoly (GFrac (GPoly α)) → List (GPoly (GFrac (GPoly α)))) (Fc : GPoly (GFrac α)) :
+    GPoly (GFrac (GPoly α)) :=
+  ((fac (upCode Fc)).find? fun q ↦ (ebA O w Fc).isZero (downCode O w γ Fc q)).getD []
+
 end Code
 
 section Abstract
@@ -279,6 +289,28 @@ lemma sem_downCode (z : GPoly (GFrac (GPoly α))) :
     rw [algM_sem]
     simp [ebZ, GPoly.toPoly_cons, M₁.sem_zero, M₁.sem_one, AdjoinRoot.mk_X]
   rw [h, hZ, eval_map]
+
+lemma upCode_eq (z : GPoly (GFrac α)) : upCode z = z.map fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a]) := rfl
+
+include hM₁ hM₂ in
+lemma ebι_sem_up (c : GFrac α) : ι (M₂.sem ((c.1.map fun a ↦ [a], c.2.map fun a ↦ [a]) : GFrac (GPoly α))) =
+    algebraMap (RatFunc K) (AL M₁ Fc) (M₁.sem c) := by
+  have hf : ∀ (u : GPoly α), GPoly.toPoly (algM M G) (u.map fun a ↦ [a]) =
+      (GPoly.toPoly M u).map (algebraMap K (AL M G)) := fun u ↦ by
+    have h := toPoly_map_ring M (algM M G) (RingHom.id _) (algebraMap K (AL M G)) (fun a ↦ [a])
+      (fun a ↦ by
+        rw [algM_sem]
+        simp [GPoly.toPoly_cons, AdjoinRoot.mk_C]) u
+    rwa [Polynomial.map_id] at h
+  rw [hM₂, hM₁, GFrac.sem, GFrac.sem, map_div₀, hf, hf, ebι_map, ebι_map, map_div₀]
+
+include hM₁ hM₂ in
+lemma lift_upCode (z : GPoly (GFrac α)) :
+    (GPoly.toPoly M₂ (upCode z)).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) = (N₁).sem z := by
+  have h := toPoly_map_ring M₁ M₂ ι (algebraMap (RatFunc K) (AL M₁ Fc))
+    (fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a]))
+    (fun c ↦ ebι_sem_up M w G M₁ Fc γ hγ w₂ hM₁ hM₂ c) z
+  rw [upCode_eq, ← eval_map, h, eval_map_algebraMap, AdjoinRoot.aeval_eq, algM_sem]
 
 end Setup
 

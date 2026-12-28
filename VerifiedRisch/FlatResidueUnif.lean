@@ -332,4 +332,74 @@ theorem isIntegral_partialSum (c : ℕ → R) (d : ℕ) (x : L)
 
 end PartialSums
 
+section Bound
+
+variable {K L : Type*} [Field K] [Field L] [Algebra K L] {v : ValuationSubring L}
+  (hK : ∀ k : K, algebraMap K L k ∈ v) {π : L} (hπv : π ∈ v) (hπ1 : v.valuation π < 1)
+  (hπt : Transcendental K π) (hA : Algebra.IsAlgebraic (Algebra.adjoin K {π}) L)
+include hK hπv hπ1 hπt hA
+
+theorem eventually_pow_mul_mem (z : L) : ∀ᶠ M in Filter.atTop, π ^ M * z ∈ v := by
+  obtain ⟨N, hN⟩ := exists_pow_mul_mem hK hπv hπ1 hπt hA z
+  refine Filter.eventually_atTop.2 ⟨N, fun M hM ↦ ?_⟩
+  rw [← Nat.sub_add_cancel hM, pow_add, mul_assoc]
+  exact mul_mem (pow_mem hπv _) hN
+
+omit hπ1 hπt hA in
+/-- A `K`-derivation with `δ π = 1` maps `K[π]` into `v`. -/
+theorem deriv_mem_of_mem_adjoin (δ : Derivation K L L) (hδ : δ π = 1) {a : L}
+    (ha : a ∈ Algebra.adjoin K {π}) : δ a ∈ v := by
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
+  obtain ⟨q, rfl⟩ := ha
+  change δ (aeval π q) ∈ v
+  rw [Derivation.map_aeval, hδ, smul_eq_mul, mul_one]
+  exact aeval_mem hK hπv _
+
+omit hπ1 hπt hA in
+theorem mem_of_mem_adjoin {a : L} (ha : a ∈ Algebra.adjoin K {π}) : a ∈ v := by
+  rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
+  obtain ⟨q, rfl⟩ := ha
+  exact aeval_mem hK hπv q
+
+open scoped IntermediateField.algebraAdjoinAdjoin in
+/-- **`δ` is bounded on elements integral over `K[π]`**: they lie in the `K[π]`-span of a
+trace-dual basis of `L/K(π)`. -/
+theorem exists_bound_integral [CharZero K] [FiniteDimensional (IntermediateField.adjoin K {π}) L]
+    (δ : Derivation K L L) (hδ : δ π = 1) :
+    ∃ N : ℕ, ∀ y : L, IsIntegral (Algebra.adjoin K {π}) y → π ^ N * δ y ∈ v := by
+  classical
+  have : IsIntegrallyClosed (Algebra.adjoin K {π}) :=
+    IsIntegrallyClosed.of_equiv (algEquivOfTranscendental K π hπt).toRingEquiv
+  obtain ⟨s, b, hb⟩ := FiniteDimensional.exists_is_basis_integral (Algebra.adjoin K {π})
+    (IntermediateField.adjoin K {π}) L
+  have hspan := integralClosure_le_span_dualBasis b hb
+  set b' := (Algebra.traceForm (IntermediateField.adjoin K {π}) L).dualBasis
+    (traceForm_nondegenerate _ L) b
+  have hev : ∀ i : s, ∀ᶠ M in Filter.atTop, π ^ M * b' i ∈ v ∧ π ^ M * δ (b' i) ∈ v := fun i ↦
+    (eventually_pow_mul_mem hK hπv hπ1 hπt hA _).and (eventually_pow_mul_mem hK hπv hπ1 hπt hA _)
+  obtain ⟨N, hN⟩ := (Filter.eventually_all.2 hev).exists
+  refine ⟨N, fun y hy ↦ ?_⟩
+  have hy' : y ∈ Submodule.span (Algebra.adjoin K {π}) (Set.range b') :=
+    hspan ((mem_integralClosure_iff _ _).2 hy)
+  refine (Submodule.span_induction (p := fun y _ ↦ π ^ N * y ∈ v ∧ π ^ N * δ y ∈ v)
+    ?_ ?_ ?_ ?_ hy').2
+  · rintro _ ⟨i, rfl⟩
+    exact hN i
+  · simp
+  · intro x y _ _ hx hy
+    rw [map_add, mul_add, mul_add]
+    exact ⟨add_mem hx.1 hy.1, add_mem hx.2 hy.2⟩
+  · intro a x _ hx
+    have hsm : a • x = (a : L) * x := by rw [Subalgebra.smul_def, smul_eq_mul]
+    have ha : (a : L) ∈ v := mem_of_mem_adjoin hK hπv a.2
+    have hda := deriv_mem_of_mem_adjoin hK hπv δ hδ a.2
+    rw [hsm, Derivation.leibniz, smul_eq_mul, smul_eq_mul]
+    refine ⟨?_, ?_⟩
+    · rw [mul_left_comm]
+      exact mul_mem ha hx.1
+    · rw [show π ^ N * ((a : L) * δ x + x * δ a) = a * (π ^ N * δ x) + δ a * (π ^ N * x) by ring]
+      exact add_mem (mul_mem ha hx.2) (mul_mem hda hx.1)
+
+end Bound
+
 end VerifiedRisch.FlatResidue

@@ -1,6 +1,6 @@
 import VerifiedRisch.FactorKt
 import VerifiedRisch.FactorAlgNorm
-import VerifiedRisch.AlgLevel
+import VerifiedRisch.AlgConst
 import VerifiedRisch.NormMono
 import VerifiedRisch.Realize
 
@@ -25,15 +25,12 @@ variable (O : COps α) (w : GPoly α) (γ : GPoly (GFrac α)) (Fc : GPoly (GFrac
 /-- The operations of `L = K(t)[Z]/(F)`. -/
 abbrev ebA : COps (GPoly (GFrac α)) := (O.nmonomial w).algExt Fc
 
-/-- A constant of `K` as an element of `K(t)`. -/
-def ebConst (a : α) : GFrac α := ([a], [O.one])
-
 /-- The element `t` of `L`. -/
-def ebT : GPoly (GFrac α) := [(([O.zero, O.one] : GPoly α), ([O.one] : GPoly α))]
+def ebT : GPoly (GFrac α) := [tC O]
 
 /-- A polynomial in `y` over `K`, evaluated at `γ ∈ L` (Horner's scheme). -/
 def ebY (p : GPoly α) : GPoly (GFrac α) :=
-  faEval (ebA O w Fc) (p.map fun a ↦ [ebConst O a]) γ
+  faEval (ebA O w Fc) (p.map fun a ↦ [liftC O a]) γ
 
 /-- A polynomial in `t` over `K₂`, evaluated at `y = γ`, `t = t`. -/
 def ebN (n : GPoly (GPoly α)) : GPoly (GFrac α) :=
@@ -55,7 +52,7 @@ def upCode (z : GPoly (GFrac α)) : GPoly (GFrac (GPoly α)) :=
   z.map fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a])
 
 /-- The factor over `K₂(t)` that defines the extension: the first factor of `F` that vanishes at the root. -/
-def upPoly (O : COps α) (w : GPoly α) (w₂ : GPoly (GPoly α)) (G : GPoly α) (γ : GPoly (GFrac α))
+def upPoly (O : COps α) (w : GPoly α) (γ : GPoly (GFrac α))
     (fac : GPoly (GFrac (GPoly α)) → List (GPoly (GFrac (GPoly α)))) (Fc : GPoly (GFrac α)) :
     GPoly (GFrac (GPoly α)) :=
   ((fac (upCode Fc)).find? fun q ↦ (ebA O w Fc).isZero (downCode O w γ Fc q)).getD []
@@ -95,20 +92,6 @@ lemma ebLift_deriv (hι : ∀ a, (ι a)′ = ι a′) (x : AdjoinRoot F) :
   exact algHom_deriv' (AdjoinRoot.liftAlgHom F (Algebra.ofId E L) z hz') (RingHom.injective _) x
 
 end Deriv
-
-section MapPoly
-
-variable {α' β : Type*} {A' : COps α'} {B' : COps β} {K' L' E' : Type*} [Field K'] [Differential K'] [Field L']
-  [Differential L'] [CommRing E'] (M' : CField α' K' A') (N' : CField β L' B') (h : L' →+* E') (j : K' →+* E')
-  (f : α' → β) (hf : ∀ a, h (N'.sem (f a)) = j (M'.sem a))
-
-include hf in
-lemma toPoly_map_ring (p : GPoly α') : (GPoly.toPoly N' (p.map f)).map h = (GPoly.toPoly M' p).map j := by
-  induction p with
-  | nil => simp
-  | cons a p ih => simp [GPoly.toPoly_cons, ih, hf]
-
-end MapPoly
 
 end Abstract
 
@@ -227,34 +210,19 @@ local notation "ι₀" => ebι₀ M w G M₁ Fc γ hγ
 local notation "ι" => ebι M w G M₁ Fc γ hγ
 local notation "N₁" => algM M₁ Fc
 
-omit hM₁ in
-lemma sem_const1 (c : GFrac α) (c' : RatFunc K) (hc : M₁.sem c = c') :
-    (N₁).sem [c] = algebraMap (RatFunc K) (AL M₁ Fc) c' := by
-  rw [algM_sem]
-  simp [GPoly.toPoly_cons, hc]
-
 include hM₁ in
-lemma sem_ebConst (a : α) : (N₁).sem [ebConst O a] = algebraMap K (AL M₁ Fc) (M.sem a) := by
-  have : M₁.sem (ebConst O a) = algebraMap K (RatFunc K) (M.sem a) := by
-    rw [hM₁, ebConst, GFrac.sem]
-    simp [GPoly.toPoly_cons, M.sem_one, RatFunc.algebraMap_eq_C]
-  rw [sem_const1 w M₁ Fc _ _ this, ← IsScalarTower.algebraMap_apply]
+lemma sem_liftC_alg (a : α) : (N₁).sem [liftC O a] = algebraMap K (AL M₁ Fc) (M.sem a) := by
+  rw [sem_singleton, hM₁, sem_liftC, ← IsScalarTower.algebraMap_apply]
 
 include hM₁ in
 lemma sem_ebT : (N₁).sem (ebT O) = ebτ w M₁ Fc := by
-  have : M₁.sem (([O.zero, O.one], [O.one]) : GFrac α) = algebraMap K[X] (RatFunc K) X := by
-    rw [hM₁, GFrac.sem]
-    simp [GPoly.toPoly_cons, M.sem_one, M.sem_zero]
-  exact sem_const1 w M₁ Fc _ _ this
+  rw [ebT, sem_singleton, hM₁, sem_tC, ebτ, RatFunc.algebraMap_X]
 
 include hM₁ in
 lemma sem_ebY (p : GPoly α) : (N₁).sem (ebY O w γ Fc p) = ι₀ ((algM M G).sem p) := by
   unfold ebY
   rw [faEval_spec (N₁)]
-  have h := toPoly_map_ring M (N₁) (RingHom.id _) (algebraMap K (AL M₁ Fc)) (fun a ↦ [ebConst O a])
-    (fun a ↦ sem_ebConst M w M₁ Fc hM₁ a) p
-  rw [Polynomial.map_id] at h
-  rw [h, algM_sem M G p]
+  rw [toPoly_map_hom M (N₁) _ (sem_liftC_alg M w M₁ Fc hM₁) p, algM_sem M G p]
   simp only [ebι₀, AdjoinRoot.lift_mk]
   rw [eval_map]
   rfl
@@ -264,10 +232,7 @@ lemma sem_ebN (n : GPoly (GPoly α)) : (N₁).sem (ebN O w γ Fc n) =
     ι (algebraMap (AL M G)[X] (RatFunc (AL M G)) (GPoly.toPoly (algM M G) n)) := by
   unfold ebN
   rw [faEval_spec (N₁), sem_ebT M w M₁ Fc hM₁, ebι_poly]
-  have h := toPoly_map_ring (algM M G) (N₁) (RingHom.id _) (ebι₀ M w G M₁ Fc γ hγ) (ebY O w γ Fc)
-    (fun p ↦ sem_ebY M w G M₁ Fc γ hγ hM₁ p) n
-  rw [Polynomial.map_id] at h
-  rw [h, eval_map]
+  rw [toPoly_map_hom (algM M G) (N₁) _ (sem_ebY M w G M₁ Fc γ hγ hM₁) n, eval_map]
 
 include hM₁ in
 lemma sem_ebCoef (c : GFrac (GPoly α)) :
@@ -282,35 +247,28 @@ lemma sem_downCode (z : GPoly (GFrac (GPoly α))) :
       (GPoly.toPoly M₂ z).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) := by
   unfold downCode
   rw [faEval_spec (N₁)]
-  have h := toPoly_map_ring M₂ (N₁) (RingHom.id _) ι (ebCoef O w γ Fc)
-    (fun c ↦ by rw [hM₂]; exact sem_ebCoef M w G M₁ Fc γ hγ hM₁ c) z
-  rw [Polynomial.map_id] at h
+  have h := toPoly_map_hom M₂ (N₁) ι (fun c ↦ by rw [hM₂]; exact sem_ebCoef M w G M₁ Fc γ hγ hM₁ c) z
   have hZ : (N₁).sem (ebZ O w) = AdjoinRoot.root (GPoly.toPoly M₁ Fc) := by
     rw [algM_sem]
     simp [ebZ, GPoly.toPoly_cons, M₁.sem_zero, M₁.sem_one, AdjoinRoot.mk_X]
   rw [h, hZ, eval_map]
 
-lemma upCode_eq (z : GPoly (GFrac α)) : upCode z = z.map fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a]) := rfl
-
 include hM₁ hM₂ in
 lemma ebι_sem_up (c : GFrac α) : ι (M₂.sem ((c.1.map fun a ↦ [a], c.2.map fun a ↦ [a]) : GFrac (GPoly α))) =
     algebraMap (RatFunc K) (AL M₁ Fc) (M₁.sem c) := by
   have hf : ∀ (u : GPoly α), GPoly.toPoly (algM M G) (u.map fun a ↦ [a]) =
-      (GPoly.toPoly M u).map (algebraMap K (AL M G)) := fun u ↦ by
-    have h := toPoly_map_ring M (algM M G) (RingHom.id _) (algebraMap K (AL M G)) (fun a ↦ [a])
-      (fun a ↦ by
-        rw [algM_sem]
-        simp [GPoly.toPoly_cons, AdjoinRoot.mk_C]) u
-    rwa [Polynomial.map_id] at h
+      (GPoly.toPoly M u).map (algebraMap K (AL M G)) := toPoly_map_hom M (algM M G) _ (sem_singleton M G)
   rw [hM₂, hM₁, GFrac.sem, GFrac.sem, map_div₀, hf, hf, ebι_map, ebι_map, map_div₀]
+
+include hM₁ hM₂ in
+lemma toPoly_upCode (z : GPoly (GFrac α)) :
+    (GPoly.toPoly M₂ (upCode z)).map ι = (GPoly.toPoly M₁ z).map (algebraMap (RatFunc K) (AL M₁ Fc)) :=
+  toPoly_map_ring M₁ M₂ ι _ (ebι_sem_up M w G M₁ Fc γ hγ w₂ hM₁ hM₂) z
 
 include hM₁ hM₂ in
 lemma lift_upCode (z : GPoly (GFrac α)) :
     (GPoly.toPoly M₂ (upCode z)).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) = (N₁).sem z := by
-  have h := toPoly_map_ring M₁ M₂ ι (algebraMap (RatFunc K) (AL M₁ Fc))
-    (fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a]))
-    (fun c ↦ ebι_sem_up M w G M₁ Fc γ hγ w₂ hM₁ hM₂ c) z
-  rw [upCode_eq, ← eval_map, h, eval_map_algebraMap, AdjoinRoot.aeval_eq, algM_sem]
+  rw [← eval_map, toPoly_upCode M w G M₁ Fc γ hγ w₂ hM₁ hM₂, eval_map_algebraMap, AdjoinRoot.aeval_eq, algM_sem]
 
 include hM₁ in
 lemma ebι_surj (c : RatFunc K) : ∃ c' : RatFunc (AL M G), ι c' = algebraMap (RatFunc K) (AL M₁ Fc) c := by
@@ -404,10 +362,8 @@ lemma exists_factor {fac : GPoly (GFrac (GPoly α)) → List (GPoly (GFrac (GPol
     rw [lift_upCode M w G M₁ Fc γ hγ w₂ hM₁ hM₂, algM_sem, AdjoinRoot.mk_self]
   have hne : GPoly.toPoly M₂ (upCode Fc) ≠ 0 := by
     intro h0
-    have h := toPoly_map_ring M₁ M₂ ι (algebraMap (RatFunc K) (AL M₁ Fc))
-      (fun q ↦ (q.1.map fun a ↦ [a], q.2.map fun a ↦ [a]))
-      (fun c ↦ ebι_sem_up M w G M₁ Fc γ hγ w₂ hM₁ hM₂ c) Fc
-    rw [← upCode_eq, h0, Polynomial.map_zero] at h
+    have h := toPoly_upCode M w G M₁ Fc γ hγ w₂ hM₁ hM₂ Fc
+    rw [h0, Polynomial.map_zero] at h
     exact (Fact.out : (GPoly.toPoly M₁ Fc).Monic).ne_zero
       ((Polynomial.map_injective (algebraMap (RatFunc K) (AL M₁ Fc))
         (algebraMap (RatFunc K) (AL M₁ Fc)).injective) (by rw [← h, Polynomial.map_zero]))
@@ -440,12 +396,12 @@ theorem upPoly_spec (w : GPoly α) (G : GPoly α) [Fact (Irreducible (GPoly.toPo
       (γ : GPoly (GFrac α)) (_ : aeval ((algM M₁ Fc).sem γ) (GPoly.toPoly M G) = 0)
       (_ : ∀ x : AL M₁ Fc, IsIntegral K x → ∃ q : K[X], x = aeval ((algM M₁ Fc).sem γ) q)
       {fac : GPoly (GFrac (GPoly α)) → List (GPoly (GFrac (GPoly α)))} (_ : FacCl M₂ fac),
-      ∃ (_ : Fact (Irreducible (GPoly.toPoly M₂ (upPoly O w w₂ G γ fac Fc))))
-        (_ : Fact (GPoly.toPoly M₂ (upPoly O w w₂ G γ fac Fc)).Monic)
-        (e : AL M₁ Fc ≃+* AL M₂ (upPoly O w w₂ G γ fac Fc)),
-        (∀ x, e x′ = (e x)′) ∧ (∀ z, (algM M₂ (upPoly O w w₂ G γ fac Fc)).sem (upCode z) = e ((algM M₁ Fc).sem z)) ∧
-        (∀ z, e ((algM M₁ Fc).sem (downCode O w γ Fc z)) = (algM M₂ (upPoly O w w₂ G γ fac Fc)).sem z) ∧
-        ∀ x : AL M₂ (upPoly O w w₂ G γ fac Fc), IsIntegral (AL M G) x →
+      ∃ (_ : Fact (Irreducible (GPoly.toPoly M₂ (upPoly O w γ fac Fc))))
+        (_ : Fact (GPoly.toPoly M₂ (upPoly O w γ fac Fc)).Monic)
+        (e : AL M₁ Fc ≃+* AL M₂ (upPoly O w γ fac Fc)),
+        (∀ x, e x′ = (e x)′) ∧ (∀ z, (algM M₂ (upPoly O w γ fac Fc)).sem (upCode z) = e ((algM M₁ Fc).sem z)) ∧
+        (∀ z, e ((algM M₁ Fc).sem (downCode O w γ Fc z)) = (algM M₂ (upPoly O w γ fac Fc)).sem z) ∧
+        ∀ x : AL M₂ (upPoly O w γ fac Fc), IsIntegral (AL M G) x →
           ∃ c : AL M G, x = algebraMap (AL M G)[X] _ (C c) := by
   letI D₁ := ratFuncOfDeriv (GPoly.toPoly M w)
   letI D₂ := ratFuncOfDeriv (GPoly.toPoly (algM M G) w₂)
@@ -463,7 +419,7 @@ theorem upPoly_spec (w : GPoly α) (G : GPoly α) [Fact (Irreducible (GPoly.toPo
   obtain ⟨q', hq'⟩ := Option.isSome_iff_exists.1 (List.find?_isSome.2 hex)
   have hmem := List.mem_of_find?_eq_some hq'
   have hpred := List.find?_some hq'
-  have hup : upPoly O w w₂ G γ fac Fc = q' := by
+  have hup : upPoly O w γ fac Fc = q' := by
     unfold upPoly; rw [hq']; rfl
   have hz' : (GPoly.toPoly M₂ q').eval₂ (ebι M w G M₁ Fc γ hγ)
       (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) = 0 := by

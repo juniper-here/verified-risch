@@ -1,3 +1,4 @@
+import VerifiedRisch.MapCode
 import VerifiedRisch.NormMono
 import VerifiedRisch.LogPart
 import RischTragerBronstein.Computable.CFrac
@@ -78,10 +79,8 @@ lemma sem_tC : GFrac.sem M (tC O) = RatFunc.X := by
 lemma toPoly_map_liftC {Dk : Differential (RatFunc K)} {O₁ : COps (GFrac α)}
     (M₁ : CField (GFrac α) (RatFunc K) O₁)
     (hM₁ : ∀ q, M₁.sem q = GFrac.sem M q) (p : GPoly α) :
-    GPoly.toPoly M₁ (p.map (liftC O)) = (GPoly.toPoly M p).map (algebraMap K (RatFunc K)) := by
-  induction p with
-  | nil => simp
-  | cons a p ih => simp [ih, hM₁, sem_liftC]
+    GPoly.toPoly M₁ (p.map (liftC O)) = (GPoly.toPoly M p).map (algebraMap K (RatFunc K)) :=
+  toPoly_map_hom M M₁ _ (fun a ↦ by rw [hM₁, sem_liftC]) p
 
 /-- Adding a derivative to the integrand adds it to the rational part. -/
 lemma holds_add_deriv {F : Type u} [Field F] [Differential F] {f : F} {logs : List (LogPoly F)}

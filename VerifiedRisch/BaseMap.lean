@@ -54,7 +54,7 @@ lemma gfrac_sem_paramCode {α α' : Type*} {C C' : Type*} [Field C] [Differentia
     (code : α → α') (hcode : ∀ a, R'.M.sem (code a) = i (R.M.sem a)) (q : GFrac α) :
     GFrac.sem R'.M (paramCode code q) = ratFuncMap i (GFrac.sem R.M q) := by
   simp only [GFrac.sem, paramCode, map_div₀, ratFuncMap_algebraMap,
-    R2.toPoly_mapCode R.M R'.M i code hcode]
+    toPoly_map_hom R.M R'.M i hcode]
 
 theorem paramCode_spec {α α' : Type*} {C C' : Type*} [Field C] [Differential C] [CharZero C]
     [Field C'] [Differential C'] [CharZero C'] {P : RischOps α} {P' : RischOps α'}

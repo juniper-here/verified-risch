@@ -16,12 +16,6 @@ universe u
 
 variable {K L : Type u} [Field K] [Differential K] [Field L] [Differential L] (e : K ≃+* L) (he : ∀ x, e x′ = (e x)′)
 
-lemma GPoly.toPoly_map_code {α β : Type*} {O : COps α} {Q : COps β} (M : CField α K O) (N : CField β L Q) {φ : α → β}
-    (h : ∀ a, N.sem (φ a) = e (M.sem a)) (p : GPoly α) : GPoly.toPoly N (p.map φ) = (GPoly.toPoly M p).map (e : K →+* L) := by
-  induction p with
-  | nil => simp
-  | cons a p ih => simp [GPoly.toPoly_cons, h, ih]
-
 include he in
 lemma deriv_symm (y : L) : e.symm y′ = (e.symm y)′ := e.injective (by rw [he, e.apply_symm_apply, e.apply_symm_apply])
 

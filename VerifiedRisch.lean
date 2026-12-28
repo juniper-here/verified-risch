@@ -610,6 +610,7 @@ import VerifiedRisch.HoldsConstExt
 import VerifiedRisch.AlgLdr
 import VerifiedRisch.ResFields
 import VerifiedRisch.CurveClosure
+import VerifiedRisch.MapCode
 import VerifiedRisch.R2DenL
 import VerifiedRisch.CNum
 import VerifiedRisch.ExpRelation

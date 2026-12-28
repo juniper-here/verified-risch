@@ -45,14 +45,8 @@ local notation "tp" => GPoly.toPoly M
 local notation "tpL" => GPoly.toPoly (algM M Fc)
 
 lemma toPoly_mapConst (g : GPoly α) :
-    tpL (g.map faConst) = (tp g).map (algebraMap K (AL M Fc)) := by
-  induction g with
-  | nil => simp
-  | cons a g ih =>
-    simp only [List.map_cons, GPoly.toPoly_cons, Polynomial.map_add, Polynomial.map_mul, map_C, map_X, ← ih]
-    congr 2
-    show AdjoinRoot.mk (tp Fc) (tp (faConst a)) = _
-    simp [faConst, GPoly.toPoly_cons]
+    tpL (g.map faConst) = (tp g).map (algebraMap K (AL M Fc)) :=
+  toPoly_map_hom M (algM M Fc) _ (sem_singleton M Fc) g
 
 section Qpart
 

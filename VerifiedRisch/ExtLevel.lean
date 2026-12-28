@@ -130,7 +130,7 @@ lemma alg_int_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (alg
   obtain ⟨v, H, hp, h1, h2, e, he, hup, hdown⟩ := tower_iso R.M Fc Gc
   have h := (hX.int H (noNewAlg_tower R Fc hF hG e he) (towerDown P.O Fc Gc v f)).transport (e : AL R.M H ≃+* _) he
     (sem' := (algM (algM R.M Fc) Gc).sem) (tp' := GPoly.toPoly (algM (algM R.M Fc) Gc)) (φ := towerUp P.O Fc Gc v) hup
-    (GPoly.toPoly_map_code _ (algM R.M H) _ hup)
+    (toPoly_map_hom (algM R.M H) _ ((e : AL R.M H ≃+* AL (algM R.M Fc) Gc) : AL R.M H →+* AL (algM R.M Fc) Gc) hup)
   have h3 : (X.alg P.O Fc).int Gc f = (X.int H (towerDown P.O Fc Gc v f)).map (towerUp P.O Fc Gc v) := by
     simp only [ExtOps.alg, hp]
   rw [h3, ← hdown f]

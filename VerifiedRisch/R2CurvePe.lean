@@ -339,6 +339,86 @@ theorem curvePe_spec (T : XLevel) {L : Type} [Field L] [Differential L] [Algebra
     simp only [hlcF]
   have hcomb := spanSpec_comp hB hPcong hCs
   have hT := take_of_len (n := gs.length) (by omega) hcomb
-  sorry
+  have hus0 : ∀ i < us.length, cu i ≠ 0 := hcov.1
+  have hNsplit : ∀ (h : ℕ → L), ∑ m ∈ Finset.range es.length, h m =
+      ∑ m ∈ Finset.range gs.length, h m + ∑ i ∈ Finset.range us.length, h (gs.length + i) := by
+    intro h; rw [hN, Finset.sum_range_add]
+  have hC : ∀ c : T.K, algebraMap T.K[X] L (C c) =
+      algebraMap (RatFunc T.K) L (algebraMap T.K[X] (RatFunc T.K) (C c)) := fun c ↦
+    IsScalarTower.algebraMap_apply _ _ _ _
+  have S1 : ∀ (x y : ℕ → T.K), ∑ m ∈ Finset.range es.length, algebraMap T.K[X] L
+        (C ((fun j ↦ if j < gs.length then x j else y (j - gs.length)) m)) *
+        esem T.R.M θ k ((es.map (elTl T.P.O (k + 1) fs)).getD m ([], [])) =
+      ∑ m ∈ Finset.range gs.length, algebraMap T.K[X] L (C (x m)) *
+        traceless (RatFunc T.K) (esem T.R.M θ k (gs.getD m ([], []))) -
+      ∑ i ∈ Finset.range us.length, algebraMap T.K[X] L (C (y i)) *
+        traceless (RatFunc T.K) (Differential.logDeriv (cu i)) := by
+    intro x y
+    rw [hNsplit, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+    congr 1
+    · refine Finset.sum_congr rfl fun m hm ↦ ?_
+      have hm' := Finset.mem_range.1 hm
+      beta_reduce
+      rw [if_pos hm', hesm m (by omega), hEg m hm']
+    · refine Finset.sum_congr rfl fun i hi ↦ ?_
+      have hi' := Finset.mem_range.1 hi
+      beta_reduce
+      rw [if_neg (by omega), Nat.add_sub_cancel_left, hesm _ (by omega), hEu i hi',
+        traceless_neg', mul_neg]
+  have S2 : ∀ (x y : ℕ → T.K), lin (GFrac.sem T.R.M) tr
+        (fun j ↦ if j < gs.length then x j else y (j - gs.length)) =
+      ∑ m ∈ Finset.range gs.length, algebraMap T.K[X] (RatFunc T.K) (C (x m)) *
+        ntr (RatFunc T.K) (esem T.R.M θ k (gs.getD m ([], []))) -
+      ∑ i ∈ Finset.range us.length, algebraMap T.K[X] (RatFunc T.K) (C (y i)) *
+        ntr (RatFunc T.K) (Differential.logDeriv (cu i)) := by
+    intro x y
+    rw [lin_eq_sum _ tr ([], [T.P.O.one]), hlentr, hN, Finset.sum_range_add, sub_eq_add_neg,
+      ← Finset.sum_neg_distrib]
+    congr 1
+    · refine Finset.sum_congr rfl fun m hm ↦ ?_
+      have hm' := Finset.mem_range.1 hm
+      rw [if_pos hm', hsemtr m (by omega), hEg m hm', Algebra.smul_def, RatFunc.algebraMap_C, RatFunc.algebraMap_eq_C]
+    · refine Finset.sum_congr rfl fun i hi ↦ ?_
+      have hi' := Finset.mem_range.1 hi
+      rw [if_neg (by omega), Nat.add_sub_cancel_left, hsemtr _ (by omega), hEu i hi', ntr_neg,
+        Algebra.smul_def, RatFunc.algebraMap_C, RatFunc.algebraMap_eq_C, mul_neg]
+  refine hT.congr fun x hx ↦ ?_
+  have hES := elem_split (F := RatFunc T.K) (GPoly.toPoly T.R.M (ktW T.P.O exp η)) hD hconst' hcF
+    hcl he hnorm hcov gs.length (fun j ↦ esem T.R.M θ k (gs.getD j ([], [])))
+    (fun j hj ↦ hAway _ (by rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj)) x hx
+  rw [hES]
+  constructor
+  · rintro ⟨c, hc, ⟨Z, hZ⟩, hrest⟩
+    set y : ℕ → T.K := fun i ↦ if i < us.length then c i else 0 with hy
+    have hyc : ∀ i < us.length, y i = c i := fun i hi ↦ by simp [hy, hi]
+    have hycon : ∀ j, (y j)′ = 0 := fun j ↦ by
+      by_cases hj : j < us.length
+      · rw [hyc j hj]; exact hc j hj
+      · simp [hy, hj]
+    have e1 := S1 x y
+    have e2 := S2 x y
+    have s1 : ∑ i ∈ Finset.range us.length, algebraMap T.K[X] L (C (y i)) *
+        traceless (RatFunc T.K) (Differential.logDeriv (cu i)) =
+        ∑ i ∈ Finset.range us.length, algebraMap T.K[X] L (C (c i)) *
+        traceless (RatFunc T.K) (Differential.logDeriv (cu i)) :=
+      Finset.sum_congr rfl fun i hi ↦ by rw [hyc i (Finset.mem_range.1 hi)]
+    have s2 : ∑ i ∈ Finset.range us.length, algebraMap T.K[X] (RatFunc T.K) (C (y i)) *
+        ntr (RatFunc T.K) (Differential.logDeriv (cu i)) =
+        ∑ i ∈ Finset.range us.length, algebraMap T.K[X] (RatFunc T.K) (C (c i)) *
+        ntr (RatFunc T.K) (Differential.logDeriv (cu i)) :=
+      Finset.sum_congr rfl fun i hi ↦ by rw [hyc i (Finset.mem_range.1 hi)]
+    rw [s1] at e1
+    rw [s2] at e2
+    refine ⟨y, hycon, ⟨Z, ?_⟩, ?_⟩
+    · beta_reduce
+      rw [e1]; exact hZ
+    · simp only [hPr]
+      rw [e2]; exact hrest
+  · rintro ⟨y, hy, ⟨Z, hZ⟩, hP⟩
+    have e1 := S1 x y
+    have e2 := S2 x y
+    refine ⟨y, fun i _ ↦ hy i, ⟨Z, ?_⟩, ?_⟩
+    · rw [← e1]; exact hZ
+    · rw [← e2]; exact hP
 
 end VerifiedRisch.R2

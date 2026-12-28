@@ -233,6 +233,62 @@ theorem divsK_complete {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac)
       exact List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨f, hfmem, List.mem_map.2 ⟨d, hd, rfl⟩⟩)
     · rw [GPoly.toPoly_trim, GPoly.toPoly_mul, hfeq, hdeq, hg1]
 
-end KSpec
+omit [Differential K] [CharZero K] in
+/-- **`choices` lists every choice.** -/
+lemma mem_choices {β : Type*} : ∀ (n : ℕ) (f : ℕ → List β) (g : ℕ → β), (∀ i < n, g i ∈ f i) →
+    (List.range n).map g ∈ choices f n
+  | 0, f, g, _ => by simp [choices]
+  | n + 1, f, g, h => by
+    rw [choices, List.mem_flatMap]
+    refine ⟨g 0, h 0 (Nat.succ_pos _), List.mem_map.2 ⟨(List.range n).map fun i ↦ g (i + 1),
+      mem_choices n (fun i ↦ f (i + 1)) (fun i ↦ g (i + 1)) fun i hi ↦ h (i + 1) (by omega), ?_⟩⟩
+    rw [List.range_succ_eq_map, List.map_cons, List.map_map]
+    rfl
 
+/-- **Newton interpolation.** -/
+theorem newton_spec : ∀ (n s : ℕ) (vs : List α), vs.length = n →
+    (tp (newton O n s vs)).degree < n ∧
+      ∀ i < n, (tp (newton O n s vs)).eval ((s + i : ℕ) : K) = M.sem (vs.getD i O.zero)
+  | 0, s, vs, h => by
+    simp [newton, M.sem_zero]
+  | n + 1, s, [], h => by simp at h
+  | n + 1, s, v :: vs, h => by
+    have hl : (vs.mapIdx fun i x ↦ O.mul (O.add x (O.neg v)) (O.inv (O.natCast (i + 1)))).length = n := by
+      simpa using h
+    obtain ⟨hd, hev⟩ := newton_spec n (s + 1)
+      (vs.mapIdx fun i x ↦ O.mul (O.add x (O.neg v)) (O.inv (O.natCast (i + 1)))) hl
+    rw [newton]
+    set f := newton O n (s + 1)
+      (vs.mapIdx fun i x ↦ O.mul (O.add x (O.neg v)) (O.inv (O.natCast (i + 1)))) with hf
+    have hpoly : tp (GPoly.add O [v] (GPoly.mul O [O.neg (O.natCast s), O.one] f)) =
+        C (M.sem v) + (X - C (s : K)) * tp f := by
+      rw [GPoly.toPoly_add, GPoly.toPoly_mul]
+      simp [GPoly.toPoly_cons, M.sem_neg, M.sem_natCast, M.sem_one, sub_eq_add_neg, add_comm]
+    rw [hpoly]
+    refine ⟨?_, fun i hi ↦ ?_⟩
+    · refine (degree_add_le _ _).trans_lt (max_lt ?_ ?_)
+      · exact (degree_C_le).trans_lt (by exact_mod_cast Nat.succ_pos n)
+      · refine (degree_mul_le _ _).trans_lt ?_
+        have h1 : (X - C (s : K)).degree = 1 := degree_X_sub_C _
+        rw [h1]
+        calc 1 + (tp f).degree < 1 + (n : WithBot ℕ) := WithBot.add_lt_add_left (by simp) hd
+          _ = ((n + 1 : ℕ) : WithBot ℕ) := by push_cast; ring
+    · rcases i with _ | j
+      · simp
+      · have hj : j < n := by omega
+        have := hev j hj
+        have hcast : ((s + 1 + j : ℕ) : K) = ((s + (j + 1) : ℕ) : K) := by congr 1; omega
+        rw [hcast] at this
+        simp only [eval_add, eval_C, eval_mul, eval_sub, eval_X, this, List.getD_cons_succ]
+        have hne : ((j + 1 : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero j)
+        rw [List.getD_eq_getElem?_getD, List.getElem?_mapIdx]
+        have hjl : j < vs.length := by simp at h; omega
+        rw [List.getElem?_eq_getElem hjl, List.getD_eq_getElem _ _ hjl]
+        simp only [Option.map_some, Option.getD_some, M.sem_mul, M.sem_add, M.sem_neg, M.sem_inv,
+          M.sem_natCast]
+        push_cast
+        field_simp
+        ring
+
+end KSpec
 end VerifiedRisch.FKt

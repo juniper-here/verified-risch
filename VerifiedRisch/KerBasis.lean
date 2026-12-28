@@ -38,10 +38,21 @@ def liftV {m n : ℕ} (G' : Fin m → Fin n → K) (c : Fin m → K) (i : Fin m)
     Fin (n + 1) → K :=
   Fin.cons (-(∑ j, G' i j * x' j) / c i) x'
 
+/-- The same matrix, with its entries computed once (stored in an array). -/
+def memo {m n : ℕ} (G : Fin m → Fin n → K) : Fin m → Fin n → K :=
+  let t : Array (Array K) := Array.ofFn fun i ↦ Array.ofFn (G i)
+  fun i j ↦ (t.getD i.1 #[]).getD j.1 0
+
+omit [DecidableEq K] in
+lemma memo_eq {m n : ℕ} (G : Fin m → Fin n → K) : memo G = G := by
+  funext i j
+  simp [memo]
+
 /-- **The kernel spanning set.** -/
 def kerBasis : {m n : ℕ} → (Fin m → Fin n → K) → List (Fin n → K)
   | _, 0, _ => []
-  | m, n + 1, G =>
+  | m, n + 1, G₀ =>
+    let G := memo G₀
     let c : Fin m → K := fun k ↦ G k 0
     let G' : Fin m → Fin n → K := fun k j ↦ G k j.succ
     match firstNZ c with
@@ -97,13 +108,16 @@ theorem span_kerBasis : ∀ {m n : ℕ} (G : Fin m → Fin n → K),
     intro x _
     simp only [Submodule.mem_bot]
     funext j; exact j.elim0
-  | m, n + 1, G => by
+  | m, n + 1, G₀ => by
+    have hG₀ : memo G₀ = G₀ := memo_eq G₀
+    unfold kerBasis
+    simp only
+    rw [hG₀]
+    set G := G₀ with hGdef
     set c : Fin m → K := fun k ↦ G k 0 with hc
     set G' : Fin m → Fin n → K := fun k j ↦ G k j.succ with hG'
     have hG : ∀ k (x : Fin (n + 1) → K), ∑ j, G k j * x j = c k * x 0 + ∑ j, G' k j * x j.succ := by
       intro k x; rw [sum_cons]
-    unfold kerBasis
-    simp only
     rcases h : firstNZ c with _ | i
     · -- the first column is zero
       have hc0 := firstNZ_none h

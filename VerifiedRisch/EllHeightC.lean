@@ -208,10 +208,22 @@ lemma expMC_spec {Ac Bc : CPoly K} {A B : K[X]} (hA : CPoly.toPoly Ac = A)
 
 /-! ### The search for a good multiple -/
 
+/-- Reduce both coordinates of an executable point to lowest terms. -/
+def normPtC : PtC K → PtC K
+  | none => none
+  | some (fx, fy) => some (Fr.norm fx, Fr.norm fy)
+
+lemma rel_normPtC {A B : K[X]} {o : PtC K} {P : (shortW A B).toAffine.Point}
+    (h : FFHeight.Rel A B o P) : FFHeight.Rel A B (normPtC o) P := by
+  rcases o with _ | ⟨fx, fy⟩ <;> rcases P with _ | ⟨x, y, hP⟩ <;> simp only [FFHeight.Rel] at h
+  · exact trivial
+  obtain ⟨ox, oy, vx, vy⟩ := h
+  exact ⟨Fr.ok_norm ox, Fr.ok_norm oy, by rw [Fr.val_norm ox, vx], by rw [Fr.val_norm oy, vy]⟩
+
 /-- From `q = m • P`, step through `m, m + 1, …` until the multiple is good (at most `F` steps). -/
 def searchM (Ac Bc : CPoly K) (n : ℕ) (o : PtC K) : ℕ → ℕ → PtC K → ℕ × PtC K
   | 0, m, q => (m, q)
-  | F + 1, m, q => if goodC Ac Bc n q then (m, q) else searchM Ac Bc n o F (m + 1) (addC Ac o q)
+  | F + 1, m, q => if goodC Ac Bc n q then (m, q) else searchM Ac Bc n o F (m + 1) (normPtC (addC Ac o q))
 
 theorem searchM_spec (A B : K[X]) (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A)
     (hB : CPoly.toPoly Bc = B) (o : PtC K) (P : (shortW A B).toAffine.Point)
@@ -230,9 +242,10 @@ theorem searchM_spec (A B : K[X]) (Ac Bc : CPoly K) (hA : CPoly.toPoly Ac = A)
     unfold searchM
     split_ifs with hg
     · exact ⟨hm, hq, fun _ ↦ hg⟩
-    · have hq' : FFHeight.Rel A B (addC Ac o q) ((m + 1) • P) := by
-        rw [succ_nsmul']; exact addC_spec Ac A B hA _ _ _ _ hR hq
-      obtain ⟨h1, h2, h3⟩ := searchM_spec A B Ac Bc hA hB o P hR F (m + 1) _ (by omega) hq'
+    · have hq' : FFHeight.Rel A B (normPtC (addC Ac o q)) ((m + 1) • P) := by
+        rw [succ_nsmul']; exact rel_normPtC (addC_spec Ac A B hA _ _ _ _ hR hq)
+      obtain ⟨h1, h2, h3⟩ :=
+        searchM_spec A B Ac Bc hA hB o P hR F (m + 1) (normPtC (addC Ac o q)) (by omega) hq'
       refine ⟨h1, h2, fun ⟨j, hj, hE⟩ ↦ h3 ?_⟩
       rcases j with _ | j
       · exact absurd ((goodC_spec Ac Bc A B hA hB q _ hq).mpr hE) hg

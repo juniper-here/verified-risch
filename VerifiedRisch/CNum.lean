@@ -9,7 +9,7 @@ import Mathlib.Tactic
 `CSeq` is a sequence of balls with Gaussian rational centres, one for each working precision `k`;
 a precision may give nothing. `f.To x` says that every ball contains `x` and that the radii tend
 to `0`. The operations `add`, `neg`, `mul`, `inv`, `exp`, `logNear` and `round` run, and each has
-a theorem that it converges to the right number. `sep_sound` and `sep_complete`: a number is
+a theorem that it converges to the right number. `To.ne_of_sep` and `To.sep_of_ne`: a number is
 nonzero exactly when some ball shows it. `CNum` is a convergent sequence, `CNum.val` its limit.
 -/
 

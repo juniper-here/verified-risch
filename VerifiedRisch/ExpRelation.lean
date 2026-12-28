@@ -22,14 +22,6 @@ namespace VerifiedRisch.ExpLog
 noncomputable def AC (T : Set ℂ) : IntermediateField ℚ ℂ :=
   (algebraicClosure (IntermediateField.adjoin ℚ T) ℂ).restrictScalars ℚ
 
-lemma isAlgebraic_of_hom {K L A : Type*} [Field K] [Field L] [Field A] [Algebra K A] [Algebra L A]
-    (φ : K →+* L) (h : (algebraMap L A).comp φ = algebraMap K A) {x : A} (hx : IsAlgebraic K x) :
-    IsAlgebraic L x := by
-  obtain ⟨p, hp0, hp⟩ := hx
-  refine ⟨p.map φ, (Polynomial.map_ne_zero_iff φ.injective).2 hp0, ?_⟩
-  rw [Polynomial.aeval_def, Polynomial.eval₂_map, h]
-  exact hp
-
 lemma mem_AC {T : Set ℂ} {x : ℂ} :
     x ∈ AC T ↔ IsAlgebraic (IntermediateField.adjoin ℚ T) x := mem_algebraicClosure_iff
 
@@ -45,7 +37,7 @@ lemma AC_mono {T U : Set ℂ} (h : T ⊆ U) : AC T ≤ AC U := by
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   exact hx.tower_top _
 
-/-- `AC T` is algebraically closed in `ℂ`. -/
+/-- `AC T` contains the roots of its elements. -/
 lemma AC_of_pow {T : Set ℂ} {x : ℂ} {n : ℕ} (hn : 0 < n) (h : x ^ n ∈ AC T) : x ∈ AC T := by
   rw [mem_AC] at h ⊢; exact h.of_pow hn
 
@@ -70,7 +62,7 @@ lemma trdeg_AC_le (T : Set ℂ) : Algebra.trdeg ℚ (AC T) ≤ #T := by
         (IntermediateField.inclusion e.le a)
       exact congrArg Subtype.val this
     have h2 : IsAlgebraic (IntermediateField.adjoin ℚ s) (w : ℂ) :=
-      isAlgebraic_of_hom φ (RingHom.ext hφ) hw
+      hw.ringHom_of_comp_eq φ (RingHom.id ℂ) φ.injective (RingHom.ext hφ)
     obtain ⟨p, hp0, hp⟩ := h2
     refine ⟨p, hp0, Subtype.ext ?_⟩
     refine Eq.trans ?_ hp
@@ -94,10 +86,11 @@ lemma card_le (hS : Statement) {B T : Finset ℂ} (hB : LinearIndepOn ℚ id (B 
       (trdeg_AC_le _))
   simpa using h1
 
-/-- A tower of constants: `zs` lists the exponents, newest first. For each one, `z` or `exp z` is
-algebraic over what the earlier ones generate. -/
+/-- The numbers `z` and `exp z` for `z` in `zs`. -/
 def gens (zs : List ℂ) : Set ℂ := {x | ∃ z ∈ zs, x = z ∨ x = Complex.exp z}
 
+/-- A tower of constants: `zs` lists the exponents, newest first. For each one, `z` or `exp z` is
+algebraic over what the earlier ones generate. -/
 def ExpTower : List ℂ → Prop
   | [] => True
   | z :: zs => (z ∈ AC (gens zs) ∨ Complex.exp z ∈ AC (gens zs)) ∧ ExpTower zs
@@ -111,8 +104,8 @@ lemma AC_le_AC {S T : Set ℂ} (h : S ⊆ AC T) : AC S ≤ AC T := by
   rw [mem_AC] at hx
   have hle : IntermediateField.adjoin ℚ S ≤ AC T := IntermediateField.adjoin_le_iff.2 h
   have h2 : IsAlgebraic (algebraicClosure (IntermediateField.adjoin ℚ T) ℂ) x :=
-    isAlgebraic_of_hom (L := algebraicClosure (IntermediateField.adjoin ℚ T) ℂ)
-      (IntermediateField.inclusion hle).toRingHom (RingHom.ext fun _ ↦ rfl) hx
+    hx.ringHom_of_comp_eq (IntermediateField.inclusion hle).toRingHom (RingHom.id ℂ)
+      (RingHom.injective _) (RingHom.ext fun _ ↦ rfl)
   exact mem_AC.2 (h2.restrictScalars (IntermediateField.adjoin ℚ T))
 
 /-- `exp` of a rational combination of members of `zs` is algebraic over the exponentials. -/
@@ -241,16 +234,6 @@ theorem exists_relation (hS : Statement) {zs : List ℂ} (ht : ExpTower zs) {z :
     (h1 : z ∈ AC (gens zs)) (h2 : Complex.exp z ∈ AC (gens zs)) :
     ∃ (n : ℕ) (ms : List ℤ), 0 < n ∧ ms.length = zs.length ∧ (n : ℂ) * z = zdot ms zs :=
   exists_zdot_of_span zs z (pivot hS ht h1 h2)
-
-/-- The exponential of an integer combination. -/
-lemma exp_zdot (ms : List ℤ) (zs : List ℂ) : Complex.exp (zdot ms zs) =
-    (List.zipWith (fun (m : ℤ) z ↦ Complex.exp z ^ m) ms zs).prod := by
-  induction ms generalizing zs with
-  | nil => simp [zdot]
-  | cons m ms ih =>
-    cases zs with
-    | nil => simp [zdot]
-    | cons z zs => rw [zdot_cons, Complex.exp_add, ih, Complex.exp_int_mul]; simp
 
 /-- A logarithm of `1` smaller than `6` is `0`. -/
 theorem eq_zero_of_exp_eq_one {s : ℂ} (h : Complex.exp s = 1) (hs : ‖s‖ < 6) : s = 0 := by

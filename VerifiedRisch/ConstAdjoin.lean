@@ -1,3 +1,4 @@
+import VerifiedRisch.CodeEval
 import VerifiedRisch.ConstExtend
 import Mathlib.Logic.Equiv.List
 
@@ -66,16 +67,10 @@ section Codes
 
 variable {α : Type} (O : COps α)
 
-/-- `aⁿ`. -/
-def powCode (a : α) : ℕ → α
-  | 0 => O.one
-  | 1 => a
-  | n + 2 => O.mul a (powCode a (n + 1))
-
 /-- `aⁿ` for an integer `n`. -/
 def zpowCode (a : α) : ℤ → α
-  | .ofNat n => powCode O a n
-  | .negSucc n => O.inv (powCode O a (n + 1))
+  | .ofNat n => CodeEval.powC O a n
+  | .negSucc n => O.inv (CodeEval.powC O a (n + 1))
 
 /-- `Σ mⱼ zⱼ` over the generators. -/
 def dotCode : List ℤ → List (α × α) → α
@@ -97,16 +92,13 @@ section Sem
 
 variable {L : CLevel}
 
-lemma sem_powCode (a : L.α) (n : ℕ) : L.sem (powCode L.O a n) = L.sem a ^ n := by
-  induction n using powCode.induct with
-  | case1 => simp [powCode]
-  | case2 => simp [powCode]
-  | case3 n ih => rw [powCode, CLevel.sem_mul, ih, pow_succ' _ (n + 1)]
+lemma sem_powC (a : L.α) (n : ℕ) : L.sem (CodeEval.powC L.O a n) = L.sem a ^ n :=
+  CodeEval.sem_powC L.O L.M a n
 
 lemma sem_zpowCode (a : L.α) (m : ℤ) : L.sem (zpowCode L.O a m) = L.sem a ^ m := by
   cases m with
-  | ofNat n => simp [zpowCode, sem_powCode]
-  | negSucc n => simp [zpowCode, sem_powCode, zpow_negSucc]
+  | ofNat n => simp [zpowCode, sem_powC]
+  | negSucc n => simp [zpowCode, sem_powC, zpow_negSucc]
 
 lemma sem_dotCode (ms : List ℤ) (gs : List (L.α × L.α)) :
     L.sem (dotCode L.O ms gs) = zdot ms (gs.map fun g ↦ L.sem g.1) := by
@@ -274,7 +266,7 @@ lemma val_logDiff (r : ℕ × List ℤ) : (logDiff L l r).val = r.1 * l.val - zd
 `X - (Σ mⱼ zⱼ) / n`. -/
 def logTest (r : ℕ × List ℤ) : Option (GPoly L.α) :=
   if 0 < r.1 ∧ r.2.length = L.gs.length ∧
-      L.O.isZero (L.O.add (powCode L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ∧
+      L.O.isZero (L.O.add (CodeEval.powC L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ∧
       (logDiff L l r).small = true
   then some (binom L.O 1 (L.O.mul (dotCode L.O r.2 L.gs) (L.O.inv (L.O.natCast r.1)))) else none
 
@@ -282,11 +274,11 @@ include hl in
 lemma logTest_iff (r : ℕ × List ℤ) :
     (logTest L w l r).isSome = true ↔
       0 < r.1 ∧ r.2.length = L.gs.length ∧ (r.1 : ℂ) * l.val = zdot r.2 L.zs := by
-  have h1 : L.O.isZero (L.O.add (powCode L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ↔
+  have h1 : L.O.isZero (L.O.add (CodeEval.powC L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ↔
       Complex.exp (logDiff L l r).val = 1 := by
     rw [CLevel.isZero_iff, val_logDiff, Complex.exp_sub, div_eq_one_iff_eq (Complex.exp_ne_zero _),
       Complex.exp_nat_mul, hl]
-    simp [sem_powCode, sem_prodCode r.2 (gs := L.gs) fun _ h ↦ h, CLevel.zs, ← sub_eq_add_neg,
+    simp [sem_powC, sem_prodCode r.2 (gs := L.gs) fun _ h ↦ h, CLevel.zs, ← sub_eq_add_neg,
       sub_eq_zero]
   have h2 : (r.1 : ℂ) * l.val = zdot r.2 L.zs ↔ Complex.exp (logDiff L l r).val = 1 ∧
       (logDiff L l r).small = true := by

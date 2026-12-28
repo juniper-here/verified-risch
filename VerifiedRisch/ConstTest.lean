@@ -26,8 +26,6 @@ namespace VerifiedRisch.ExpLog
 
 attribute [local instance] zeroDiff
 
-lemma zeroDiff_deriv (z : ℂ) : Differential.deriv z = 0 := rfl
-
 /-- The operations `O` compute with the numbers `s a`. -/
 structure IsModel {α : Type} (O : COps α) (s : α → ℂ) : Prop where
   zero : s O.zero = 0

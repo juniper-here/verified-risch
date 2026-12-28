@@ -9,7 +9,7 @@ import VerifiedRisch.R2ResAlg
 # `K(t)[Z]/(F)` as a curve
 
 For a monic irreducible `F` over `K(t)` with codes `Fc`, `θ = L Z` with a common denominator `L` satisfies an equation over `K[t]`
-(`scaleRow`). So `AL M₁ Fc`, `M₁` the model of `K(t)`, is a curve as the `R2` files use it: `algCurve_setup`, `algCurve_span`, `algCurve_invOk`,
+(`scaleRow`). So `AL M₁ Fc`, `M₁` the model of `K(t)`, is a curve as the `R2` files use it: `algCurve_setup`, `algCurve_span`,
 `algCurve_deriv`, and `algEl` with `algEl_model` for the codes.
 -/
 
@@ -100,21 +100,6 @@ lemma algCurve_deriv [DifferentialAlgebra (RatFunc K) (AL M Fc)] {w : K[X]}
     (hw : ∀ p : K[X], (algebraMap K[X] (RatFunc K) p)′ = algebraMap K[X] (RatFunc K) (implicitDeriv w p)) (p : K[X]) :
     (algebraMap K[X] (AL M Fc) p)′ = algebraMap K[X] (AL M Fc) (implicitDeriv w p) := by
   rw [IsScalarTower.algebraMap_apply K[X] (RatFunc K), deriv_algebraMap, hw, ← IsScalarTower.algebraMap_apply]
-
-include hsem hk in
-/-- **The residue algebra at infinity**, with the basis that `normBasis` computes. -/
-theorem algCurve_res : ∃ o es, normBasis P.O (k + 1) (scaleRow (k + 1) P O LL Fc) = some (o, es) ∧
-    ∃ B : ND K (RatFunc K) (AL M Fc) (k + 1),
-      ResModel R.M (infRes P.O (k + 1) o es (algEl P O Fc (k + 1) LL)) (algM M Fc) B.rbarBasis ∧
-      IsTable R.M (k + 1) B.rbarBasis (resTableG P.O (k + 1) (scaleRow (k + 1) P O LL Fc) o es) ∧
-      ∀ l : Fin (k + 1), R.M.sem ((resOne P.O (k + 1) o es).getD l P.O.zero) = B.rbarBasis.repr 1 l := by
-  have S := algCurve_setup R M hsem Fc hk
-  have hsp := algCurve_span R M Fc hk
-  obtain ⟨o, es, hN, hd, -, ⟨hl, hs⟩, -, hli, hnorm⟩ := normBasis_spec (RatFunc K) S hsp
-  have hdet := det_ne_zero_of_li R.M hl hs hd hli
-  obtain ⟨B, hb, he⟩ := exists_ND (RatFunc K) hsp hli hnorm
-  exact ⟨o, es, hN, B, infRes_model (algEl_model R M hsem Fc hk) hl hs hd hdet B hb he,
-    resTableG_isTable S es hl hs hd hdet B hb he, resOne_spec es hl hs hd hdet B hb he⟩
 
 end Sem
 

@@ -7,7 +7,7 @@ import VerifiedRisch.AlgConst
 import VerifiedRisch.LdrRows
 
 /-!
-# The logarithmic derivative test over `K[y]/(F)` (piece 6)
+# The logarithmic derivative test over `K[y]/(F)`
 
 Unknowns `x = (n, m₁, …, m_r, c₁, …, c_s)` over `ℚ`; the element `E x = n f − Σ mᵢ uᵢ′/uᵢ − Σ cⱼ wⱼ` of `L = K[y]/(F)`.
 `E x ∈ K` is a linear condition: the coordinates of `y, …, yⁿ⁻¹` vanish (`ldrRow`, solved by `algRatNull`). On the solutions `E x`

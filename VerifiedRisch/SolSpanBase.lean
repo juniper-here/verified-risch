@@ -1,3 +1,4 @@
+import VerifiedRisch.LdrRows
 import VerifiedRisch.FinExt
 import VerifiedRisch.ConstNull
 import VerifiedRisch.Base
@@ -36,10 +37,6 @@ section SolPair
 
 variable (M : CField α K O) (m : ℕ)
 
-lemma getD_map_pair {β : Type*} (F : List α → List α × β) (z0 : β) (vs : List (List α)) (p : ℕ)
-    (hp : p < vs.length) : (vs.map F).getD p ([], z0) = F (vs.getD p []) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hp), List.getD_eq_getElem _ _ hp, List.getElem_map]
-
 /-- The `c`-part of a combination of the pairs is the combination of the vectors. -/
 lemma sum_pair_fst {β : Type*} (F : List α → List α × β) (z0 : β)
     (hF : ∀ v, ∀ j < m, (F v).1.getD j O.zero = v.getD j O.zero) (vs : List (List α)) (π : ℕ → K)
@@ -48,7 +45,7 @@ lemma sum_pair_fst {β : Type*} (F : List α → List α × β) (z0 : β)
         π p * M.sem (((vs.map F).getD p ([], z0)).1.getD j O.zero) = bval M vs π j := by
   rw [List.length_map, bval]
   refine Finset.sum_congr rfl fun p hp ↦ ?_
-  rw [getD_map_pair F z0 vs p (Finset.mem_range.1 hp), hF _ _ hj, vec]
+  rw [getD_map_lt vs F [] _ (Finset.mem_range.1 hp), hF _ _ hj, vec]
 
 /-- The entries of the `c`-part `(range m).map (v.getD · zero)` are constants when those of `v` are. -/
 lemma deriv_range_getD (m : ℕ) (v : List α) (hv : ∀ j, (vec M v j)′ = 0) (j : ℕ) :
@@ -72,7 +69,7 @@ lemma sum_solPair_snd :
   simp only [bval, Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun p hp ↦ ?_
-  rw [getD_map_pair _ _ vs p (Finset.mem_range.1 hp), solPair, sem_dotC, dotN, Finset.mul_sum]
+  rw [getD_map_lt vs _ [] _ (Finset.mem_range.1 hp), solPair, sem_dotC, dotN, Finset.mul_sum]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [getD_map_sem, getD_map_sem, vec]
   simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
@@ -263,7 +260,7 @@ lemma sum_constPair_snd (m : ℕ) (vs : List (List α)) (π : ℕ → K) :
       algebraMap K (AL M Fc) (π p) *
         (algM M Fc).sem ((vs.map (constPair O m Fc.length)).getD p ([], (O.algExt Fc).zero)).2 =
       algebraMap K (AL M Fc) (π p) * ofC M Fc (fun i ↦ vec M (vs.getD p []) (m + i)) := fun p hp ↦ by
-    rw [getD_map_pair _ _ vs p (Finset.mem_range.1 hp), constPair, sem_codeZ]
+    rw [getD_map_lt vs _ [] _ (Finset.mem_range.1 hp), constPair, sem_codeZ]
     rfl
   rw [Finset.sum_congr rfl this, ← ofC_sum]
   refine congrArg _ (funext fun i ↦ ?_)
@@ -384,10 +381,6 @@ lemma combo_solRow (S : List (List α × GPoly α)) (m j : ℕ) (hj : j < m) (cs
     simp only [show ¬ m + p < m by omega, ↓reduceIte, Nat.add_sub_cancel_left, hcs]
     rw [sem_singleton]
 
-lemma getD_snd_map (S : List (List α × GPoly α)) (d : GPoly α) (p : ℕ) (hp : p < S.length) :
-    (S.map Prod.snd).getD p d = (S.getD p ([], d)).2 := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hp), List.getD_eq_getElem _ _ hp, List.getElem_map]
-
 end FromSpan
 
 /-- **A spanning list gives an answer in the form that `RischField.prde_spec` asks for.** -/
@@ -416,7 +409,7 @@ theorem prdeSpec_of_solSpan (M : CField α K O) (Fc : GPoly α) [Fact (Irreducib
         ds.getD p 0 * (algM M Fc).sem (S.getD p ([], (O.algExt Fc).zero)).2 := fun ds hds ↦ by
     rw [combo_eq_dotN _ _ S.length (by simp), dotN]
     refine Finset.sum_congr rfl fun p hp ↦ ?_
-    rw [getD_map_sem, getD_snd_map S _ p (Finset.mem_range.1 hp)]
+    rw [getD_map_sem, getD_map_lt S _ ([], _) _ (Finset.mem_range.1 hp)]
   constructor
   · intro heq
     obtain ⟨π, hπ, hcπ, hyπ⟩ := (h.2 c y (fun j hj ↦ (hcK j hj).2)).1 heq

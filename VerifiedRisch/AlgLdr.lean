@@ -36,8 +36,8 @@ def ldrRow (cs : List (GPoly α)) : List (GPoly α) :=
 
 /-- The code of `κ x = Σⱼ xⱼ · (y⁰ coordinate of csⱼ)`. -/
 def ldrK (cs : List (GPoly α)) (x : List ℚ) : α :=
-  (List.range cs.length).foldr (fun j acc ↦
-    O.add (O.mul (ratCode O (x.getD j 0)) (constY O Fc (cs.getD j []))) acc) O.zero
+  sumC O ((List.range cs.length).map fun j ↦
+    O.mul (ratCode O (x.getD j 0)) (constY O Fc (cs.getD j [])))
 
 end Defs
 
@@ -131,20 +131,10 @@ lemma kappa_congr (cs : List (GPoly α)) (x y : ℕ → ℚ) (h : ∀ j < cs.len
     kappa M Fc cs x = kappa M Fc cs y :=
   Finset.sum_congr rfl fun j hj ↦ by rw [h j (Finset.mem_range.1 hj)]
 
-lemma sem_foldr_add (t : ℕ → α) (n : ℕ) (z : α) :
-    M.sem ((List.range n).foldr (fun j acc ↦ O.add (t j) acc) z) = ∑ j ∈ Finset.range n, M.sem (t j) + M.sem z := by
-  induction n generalizing z with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, ih, M.sem_add,
-      Finset.sum_range_succ]
-    ring
-
 /-- The code `ldrK` has the value `κ x`. -/
 lemma sem_ldrK (cs : List (GPoly α)) (x : List ℚ) :
     M.sem (ldrK O Fc cs x) = kappa M Fc cs (fun j ↦ x.getD j 0) := by
-  rw [ldrK, sem_foldr_add M (fun j ↦ O.mul (ratCode O (x.getD j 0)) (constY O Fc (cs.getD j []))), M.sem_zero,
-    add_zero, kappa]
+  rw [ldrK, sem_sumC_range, kappa]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [M.sem_mul, sem_ratCode]
   ring

@@ -3,9 +3,10 @@ import VerifiedRisch.ExtCovers
 /-!
 # Towers with roots over `ℚ`
 
-`sqrtLevel` is `ℚ(x, √(x + 1))` and `expSqrtLevel` is `ℚ(x, √x, exp x, √(exp x + 1))`, both from `RootLevel.rat` by the steps of `ExtTower`, with every
-hypothesis proved. In the first, `1/((x² − 2)√(x + 1))` has its poles where `x² = 2`: the logarithms that cover the units there need constants that `ℚ`
-does not have. `sqrtF_answer` runs the integrator with a list given by hand.
+`sqrtLevel` is `ℚ(x, √(x + 1))` and `expSqrtLevel` is `ℚ(x, √x, exp x, √(exp x + 1))`, both from `RootLevel.rat` by the steps of `ExtTower`, with
+every hypothesis proved. The covering logarithms come from `exists_covAll`, which does not compute them. In the first, `1/((x² − 2)√(x + 1))` has its
+poles where `x² = 2`: the logarithms that cover the units there need constants that `ℚ` does not have. `sqrtF_answer` runs the integrator with a list
+given by hand.
 -/
 
 open Polynomial Differential
@@ -33,7 +34,7 @@ noncomputable def sqrtLevel : RootLevel := xLevel.sqrt xa xa_ok
 /-- `1/((x² − 2)√(x + 1))`, written `√(x + 1)/((x² − 2)(x + 1))`. -/
 def sqrtF : GPoly (GFrac ℚ) := [([], [1]), ([1], [-2, -2, 1, 1])]
 
-/-- The integral of `1/((x² − 2)√(x + 1))` is decided. -/
+/-- The integrator of `sqrtLevel` is right on `1/((x² − 2)√(x + 1))`. Its lists of logarithms are chosen, not computed. -/
 theorem sqrtF_decide : HasElementaryIntegral (sqrtLevel.R.M.sem sqrtF) ↔ sqrtLevel.P.integrate sqrtF ≠ .nonElem := sqrtLevel.decide_iff sqrtF
 
 /-- `log(√(x + 1) − γ)`, `γ⁴ − 2γ² − 1 = 0`, for every denominator. -/
@@ -44,7 +45,9 @@ def coeffs : IntResult (GPoly (GFrac ℚ)) → List (List (List (List ℚ)))
   | .nonElem => []
   | .elem _ l => (l.map fun l ↦ l.C.map (List.map Prod.fst)).filter fun c ↦ c.any fun c ↦ c.any fun a ↦ !a.isEmpty
 
-/-- **`∫ dx/((x² − 2)√(x + 1)) = Σ (3γ − γ³)/4 · log(√(x + 1) − γ)`** over the roots of `γ⁴ − 2γ² − 1`: the coefficients. -/
+/-- The coefficients the integrator finds with the list `sqrtLogs`: only `(3γ − γ³)/4`, which stands for
+`∫ dx/((x² − 2)√(x + 1)) = Σ (3γ − γ³)/4 · log(√(x + 1) − γ)` over the roots of `γ⁴ − 2γ² − 1`. The theorem is about the output of the run;
+that `sqrtLogs` covers is not proved. -/
 theorem sqrtF_answer : coeffs (((constExt ratOps facRat).step ratOps false ratOps.O.one (xStep ratOps (constExt ratOps facRat) sqrtLogs)).int
     (sqrtC (xOps ratOps).O xa) sqrtF) = [[[], [[3 / 4]]], [[], [], [], [[-1 / 4]]]] := by
   native_decide
@@ -92,7 +95,7 @@ lemma ea_ok : ∀ c b : expLevel.K, c′ = 0 → c * b ^ 2 ≠ expLevel.R.M.sem 
 /-- `ℚ(x, √x, exp x, √(exp x + 1))`. -/
 noncomputable def expSqrtLevel : RootLevel := expLevel.sqrt ea ea_ok
 
-/-- Elementary integrability is decided there. -/
+/-- The integrator there answers `nonElem` exactly when there is no elementary integral. Its lists of logarithms are chosen, not computed. -/
 theorem expSqrtLevel_decide (f : expSqrtLevel.α) : HasElementaryIntegral (expSqrtLevel.R.M.sem f) ↔ expSqrtLevel.P.integrate f ≠ .nonElem :=
   expSqrtLevel.decide_iff f
 

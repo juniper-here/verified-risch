@@ -1,3 +1,4 @@
+import VerifiedRisch.CodeEval
 import VerifiedRisch.Dependent
 import VerifiedRisch.NewAlg
 
@@ -24,22 +25,14 @@ structure LevelMap (L L' : Level) extends Realization L L'.K where
   code : L.α → L'.α
   sem_code : ∀ a, L'.R.M.sem (code a) = hom (L.R.M.sem a)
 
-/-- Horner's scheme: the value of a polynomial at `τ`, its coefficients mapped by `f`. -/
-def horner {α β : Type*} (O : COps β) (f : α → β) (τ : β) (p : GPoly α) : β :=
-  p.foldr (fun a acc ↦ O.add (f a) (O.mul τ acc)) O.zero
-
 /-- The value of a fraction at `τ`, its coefficients mapped by `f`. -/
 def extCode {α β : Type*} (O : COps β) (f : α → β) (τ : β) (a : GFrac α) : β :=
   O.mul (horner O f τ a.1) (O.inv (horner O f τ a.2))
 
 lemma sem_horner {L L' : Level} (σ : LevelMap L L') (τ : L'.α) (p : GPoly L.α) :
     L'.R.M.sem (horner L'.P.O σ.code τ p) =
-      (GPoly.toPoly L.R.M p).eval₂ σ.hom (L'.R.M.sem τ) := by
-  induction p with
-  | nil => simp [horner, L'.R.M.sem_zero]
-  | cons a p ih =>
-    rw [horner, List.foldr_cons, ← horner, L'.R.M.sem_add, L'.R.M.sem_mul, ih, σ.sem_code,
-      GPoly.toPoly_cons, eval₂_add, eval₂_C, eval₂_mul, eval₂_X]
+      (GPoly.toPoly L.R.M p).eval₂ σ.hom (L'.R.M.sem τ) :=
+  sem_horner_hom L.R.M L'.R.M σ.hom σ.sem_code τ p
 
 lemma Realization.isNew_log {L : Level} {E : Type v} [Field E] [Differential E]
     {ρ : Realization L E} {u : L.α} {τ : E}

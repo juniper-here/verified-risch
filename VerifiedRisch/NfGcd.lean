@@ -8,10 +8,8 @@ and separable (`conjProd f Q s` separable), `γ ∈ NF f` a root of `Q_s` and `g
 with `g(γ) = 0`. Then every gcd of `Q_s` and `g` over `NF f` has degree one and the root `γ`
 (`gcd_linear`).
 
-Proof: a second root `ρ` of the gcd, in `E`, is a root of `g`, so a conjugate of `φ₀(γ)` over `ℚ`.
-An automorphism `τ` of `E` with `τ φ₀(γ) = ρ` gives a second embedding `τ ∘ φ₀`, and then `ρ` is a
-root of two different conjugates of `Q_s`, which are coprime. `ρ = φ₀(γ)` is excluded because `g`
-is separable.
+Proof: otherwise the gcd is `(z − γ) h₂` with `h₂` nonconstant, and `z − γ`, `h₂` are coprime because
+`g` is separable. That contradicts `not_coprime_pair`.
 -/
 
 open Polynomial CPoly
@@ -20,21 +18,8 @@ namespace VerifiedRisch.Nf
 
 variable (f : CPoly ℚ) [hf : Fact (Irreducible (toPoly f))]
 
-lemma sig_comp (τ : E →ₐ[ℚ] E) (φ : A f →ₐ[ℚ] E) (x : NFK.NF f) :
-    sig f (τ.comp φ) x = τ (sig f φ x) := rfl
-
 lemma sig_algebraMap (φ : A f →ₐ[ℚ] E) :
     (sig f φ).comp (algebraMap ℚ (NFK.NF f)) = algebraMap ℚ E := RingHom.ext_rat _ _
-
-/-- Two different conjugates of `Q_s` are coprime when their product is separable. -/
-lemma coprime_conj {Q : CPoly (NFK.NF f)} {s : ℕ} (hsep : (conjProd f Q s).Separable)
-    {φ ψ : A f →ₐ[ℚ] E} (h : φ ≠ ψ) :
-    IsCoprime ((toPoly (qShift f Q s)).map (sig f φ)) ((toPoly (qShift f Q s)).map (sig f ψ)) := by
-  classical
-  rw [conjProd, ← Finset.mul_prod_erase _ _ (Finset.mem_univ φ),
-    ← Finset.mul_prod_erase _ _ (Finset.mem_erase.2 ⟨h.symm, Finset.mem_univ ψ⟩), ← mul_assoc]
-    at hsep
-  exact (hsep.of_mul_left).isCoprime
 
 /-- **Trager's lemma at a root.** -/
 theorem gcd_linear {Q : CPoly (NFK.NF f)} {s : ℕ} (hsep : (conjProd f Q s).Separable)
@@ -56,61 +41,17 @@ theorem gcd_linear {Q : CPoly (NFK.NF f)} {s : ℕ} (hsep : (conjProd f Q s).Sep
   rw [natDegree_mul (X_sub_C_ne_zero γ) h₂0, natDegree_X_sub_C]
   by_contra hdeg
   have hpos : 0 < h₂.natDegree := by omega
-  -- one embedding `φ₀`
-  have hcard : 0 < Fintype.card (A f →ₐ[ℚ] E) := by
-    rw [card_emb]; exact Irreducible.natDegree_pos hf.out
-  obtain ⟨φ₀⟩ := Fintype.card_pos_iff.1 hcard
-  set σ₀ := sig f φ₀ with hσ₀
-  set γ₀ := σ₀ γ with hγ₀
-  -- a root `ρ` of `σ₀(h₂)`
-  obtain ⟨ρ, hρ⟩ := IsAlgClosed.exists_root (h₂.map σ₀)
-    (by rw [degree_map]; exact (degree_pos_of_ne_zero_of_nonunit h₂0
-      (fun hu ↦ by rw [natDegree_eq_zero_of_isUnit hu] at hpos; omega)).ne')
-  have hGE : G.map σ₀ = g.map (algebraMap ℚ E) := by rw [hG, map_map, sig_algebraMap]
-  have hdvdG : (X - C γ₀) * h₂.map σ₀ ∣ g.map (algebraMap ℚ E) := by
-    rw [← hGE, ← map_X (f := σ₀), ← map_C, ← Polynomial.map_sub, ← Polynomial.map_mul]
-    exact map_dvd σ₀ hhG
-  have hdvdP : (X - C γ₀) * h₂.map σ₀ ∣ P.map σ₀ := by
-    rw [← map_X (f := σ₀), ← map_C, ← Polynomial.map_sub, ← Polynomial.map_mul]
-    exact map_dvd σ₀ hhP
-  have hρG : aeval ρ g = 0 := by
-    rw [aeval_def, eval₂_eq_eval_map]
-    exact dvd_iff_isRoot.1 ((dvd_iff_isRoot.2 hρ).trans ((dvd_mul_left _ _).trans hdvdG))
-  have hρP : (P.map σ₀).eval ρ = 0 :=
-    dvd_iff_isRoot.1 ((dvd_iff_isRoot.2 hρ).trans ((dvd_mul_left _ _).trans hdvdP))
-  have hPγ₀ : (P.map σ₀).eval γ₀ = 0 := by rw [hγ₀, eval_map, eval₂_at_apply, hγ, map_zero]
-  have hγ₀G : aeval γ₀ g = 0 := by
-    rw [aeval_def, eval₂_eq_eval_map, ← hGE, hγ₀, eval_map, eval₂_at_apply, hGγ, map_zero]
-  -- `ρ ≠ γ₀`, as `g` is separable
-  have hρne : ρ ≠ γ₀ := by
-    intro he
-    have hsepg : (g.map (algebraMap ℚ E)).Separable := hg.separable.map
-    have hsq := hsepg.squarefree
-    have hXρ : X - C γ₀ ∣ h₂.map σ₀ := dvd_iff_isRoot.2 (he ▸ hρ)
-    exact not_isUnit_X_sub_C γ₀ (hsq _ ((mul_dvd_mul_left _ hXρ).trans hdvdG))
-  -- `ρ` and `γ₀` are conjugate over `ℚ`
-  have hint : IsIntegral ℚ ρ := (Algebra.IsAlgebraic.isAlgebraic ρ).isIntegral
-  have hconj : IsConjRoot ℚ ρ γ₀ := by
-    refine isConjRoot_of_aeval_eq_zero hint ?_
-    obtain ⟨k, hk⟩ := (minpoly.irreducible hint).dvd_symm hg (minpoly.dvd ℚ ρ hρG)
-    rw [hk, map_mul, hγ₀G, zero_mul]
-  obtain ⟨τ, hτ⟩ := hconj.exists_algEquiv
-  set φ₁ := (τ : E →ₐ[ℚ] E).comp φ₀ with hφ₁
-  have hne : φ₀ ≠ φ₁ := by
-    intro he
-    have h1 : sig f φ₁ γ = sig f φ₀ γ := by rw [← he]
-    rw [sig_comp] at h1
-    exact hρne (hτ.symm.trans h1)
-  have hmap₁ : P.map (sig f φ₁) = (P.map σ₀).map (τ : E →+* E) := by
-    rw [map_map]; rfl
-  have hρP₁ : (P.map (sig f φ₁)).eval ρ = 0 := by
-    rw [hmap₁, ← hτ, eval_map, show τ γ₀ = (τ : E →+* E) γ₀ from rfl, eval₂_at_apply, hPγ₀,
-      map_zero]
-  have hcop := coprime_conj f hsep hne
-  rw [Polynomial.isCoprime_iff_aeval_ne_zero_of_isAlgClosed (k := E) E] at hcop
-  rcases hcop ρ with h0 | h0 <;>
-    simp only [aeval_def, Algebra.algebraMap_self, eval₂_id] at h0
-  · exact h0 hρP
-  · exact h0 hρP₁
+  -- `X − γ` and `h₂` are coprime, as `g` is separable
+  have hcop : IsCoprime (X - C γ) h₂ :=
+    (Separable.of_dvd (hg.separable.map (f := algebraMap ℚ (NFK.NF f))) hhG).isCoprime
+  have hG' : g.map (algebraMap ℚ (A f)) = G.map (NFK.toARHom f) := by
+    rw [hG, Polynomial.map_map]; congr 1; exact (RingHom.ext_rat _ _)
+  rw [conjProd_eq] at hsep
+  refine not_coprime_pair _ hsep hg (hcop.map (mapRingHom (NFK.toARHom f))) ?_ ?_ ?_ ?_ <;>
+    simp only [coe_mapRingHom, natDegree_map]
+  · simp
+  · exact hpos
+  · rw [← Polynomial.map_mul]; exact Polynomial.map_dvd _ hhP
+  · rw [← Polynomial.map_mul, hG']; exact Polynomial.map_dvd _ hhG
 
 end VerifiedRisch.Nf

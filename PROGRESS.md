@@ -849,7 +849,8 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 - **`RootLevel`** (`ExtTower`): a level of a tower that carries procedures for all finite extensions `K[y]/(F)` of its field
   (`ExtOps`, specification `ExtSpec`): factoring, the parametric Risch equation, integration, the logarithmic derivative test.
   The base is a field of constants (`ExtSpec.const`). The steps are a root (`ExtSpec.alg`), `x` over constants (`ExtSpec.x`),
-  and an exp or a log (`ExtSpec.kt`), so roots, exps and logs can alternate in any order.
+  and an exp or a log (`ExtSpec.kt`), so after `x`, roots, exps and logs can alternate in any order. No step may add a constant, and the
+  only base built so far is `ℚ` (`RootLevel.rat`), so `√2` cannot be adjoined yet.
 - Why all finite extensions: over `K(t)`, a curve needs the Risch equation of `K` over the residue fields at the points above
   special places, which are finite extensions of `K`.
 - **A root over a level:** an extension of an extension is an extension, by a primitive element (`tower_iso`); factoring over
@@ -872,6 +873,10 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 - **Such lists always exist** (`exists_constCover`, `exists_covAll`): over all algebraic constants, a unit away from `e` is determined, up to a
   constant, by its valuations at the finitely many places over `e` and infinity (`exists_unit_gens`), so the units have finitely many generators, and these
   need finitely many constants. `RootLevel.adjoinX` and `RootLevel.adjoinExt` are the steps without a hypothesis on the logarithms.
+  They pick the lists by choice, so `RootLevel.decide_iff` on them says that the hypothesis can be met, not that a program decides.
+- **What the hypothesis covers:** `CovAll` asks for a list for every finite extension, every curve over it and every denominator, because
+  `ExtSpec` promises integration on all of them. A list for one curve is not enough to build a `RootLevel`. "Not elementary" rests on
+  the lists of this level and of every level below.
 - **Examples** (`Examples/RootTower`), with every hypothesis proved: `ℚ(x, √(x + 1))`, where `1/((x² − 2)√(x + 1))` has irrational poles, and
   `ℚ(x, √x, exp x, √(exp x + 1))`. With the logarithms `log(√(x + 1) − γ)`, `γ⁴ − 2γ² − 1 = 0`, given by hand, the program integrates
   `1/((x² − 2)√(x + 1))`.

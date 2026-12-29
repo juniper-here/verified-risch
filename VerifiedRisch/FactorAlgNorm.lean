@@ -87,15 +87,6 @@ section Spec
 
 variable {β : Type*} {A : COps β} {L : Type*} [Field L] [Differential L] (N : CField β L A)
 
-lemma faEval_spec (p : GPoly β) (x : β) :
-    N.sem (faEval A p x) = (GPoly.toPoly N p).eval (N.sem x) := by
-  induction p with
-  | nil => simp [faEval, N.sem_zero]
-  | cons a p ih =>
-    simp only [faEval, List.foldr_cons] at ih ⊢
-    rw [N.sem_add, N.sem_mul, ih, GPoly.toPoly_cons]
-    simp
-
 lemma shiftP_spec (c : β) (P : GPoly β) :
     GPoly.toPoly N (R2.shiftP A c P) = (GPoly.toPoly N P).comp (X + C (N.sem c)) := by
   induction P with
@@ -113,11 +104,9 @@ section NormPoly
 
 variable {E : Type*} [Field E] [IsAlgClosed E] [Algebra K E] [Fintype (AL M Fc →ₐ[K] E)]
 
-lemma sem_faY : (algM M Fc).sem (faY O) = AdjoinRoot.root (tp Fc) := by
-  have : tp (faY O) = X := by
-    simp [faY, GPoly.toPoly_cons, M.sem_zero, M.sem_one]
-  show AdjoinRoot.mk (tp Fc) (tp (faY O)) = _
-  rw [this]
+lemma sem_tPoly : (algM M Fc).sem (R2.tPoly O) = AdjoinRoot.root (tp Fc) := by
+  show AdjoinRoot.mk (tp Fc) (tp (R2.tPoly O)) = _
+  rw [R2.toPoly_tPoly]
   exact AdjoinRoot.mk_X
 
 /-- **The norm polynomial is the product of the conjugates.** -/
@@ -137,15 +126,10 @@ lemma faNormPoly_map (Q : GPoly (GPoly α)) (s : ℕ) :
   set Qp : (AL M Fc)[X] := GPoly.toPoly (algM M Fc) Q with hQp
   set P := Qp.comp (X - C ((s : AL M Fc) * AdjoinRoot.root (tp Fc))) with hP
   set D := n * (Q.length - 1) with hD
-  have hdQ : Qp.natDegree ≤ Q.length - 1 := by
-    have := GPoly.degree_toPoly_lt (algM M Fc) Q
-    by_cases h0 : Qp = 0
-    · rw [h0]; simp
-    · have := (natDegree_lt_iff_degree_lt h0).2 this
-      omega
+  have hdQ : Qp.natDegree ≤ Q.length - 1 := Tower.PrimN.natDegree_toPoly_le (algM M Fc) Q
   set vs : List α := (List.range (D + 1)).map (fun i : ℕ ↦ faNorm O Fc n
-    (faEval (O.algExt Fc) Q ((O.algExt Fc).add ((O.algExt Fc).natCast i)
-      ((O.algExt Fc).neg ((O.algExt Fc).mul ((O.algExt Fc).natCast s) (faY O)))))) with hvs
+    (horner (O.algExt Fc) id ((O.algExt Fc).add ((O.algExt Fc).natCast i)
+      ((O.algExt Fc).neg ((O.algExt Fc).mul ((O.algExt Fc).natCast s) (R2.tPoly O)))) Q)) with hvs
   have hlen : vs.length = D + 1 := by simp [hvs]
   have hN : faNormPoly O Fc n Q s = R2.interp O vs := rfl
   have hl : (tp (faNormPoly O Fc n Q s)).degree < (D + 1 : ℕ) := by
@@ -170,20 +154,20 @@ lemma faNormPoly_map (Q : GPoly (GPoly α)) (s : ℕ) :
     rw [Finset.mem_range] at hk
     rw [eval_natCast_map, hN, R2.eval_interp M vs k (by rw [hlen]; exact hk)]
     have hget : vs.getD k O.zero = faNorm O Fc n
-        (faEval (O.algExt Fc) Q ((O.algExt Fc).add ((O.algExt Fc).natCast k)
-          ((O.algExt Fc).neg ((O.algExt Fc).mul ((O.algExt Fc).natCast s) (faY O))))) := by
+        (horner (O.algExt Fc) id ((O.algExt Fc).add ((O.algExt Fc).natCast k)
+          ((O.algExt Fc).neg ((O.algExt Fc).mul ((O.algExt Fc).natCast s) (R2.tPoly O)))) Q) := by
       rw [hvs, List.getD_eq_getElem _ _ (by simp [hk]), List.getElem_map, List.getElem_range]
     have hspec := fun a ↦ faNorm_spec M Fc a
     rw [faDeg M Fc] at hspec
     have hnorm : ∀ v : AL M Fc, algebraMap K E (Algebra.norm K v) = ∏ σ : AL M Fc →ₐ[K] E, σ v :=
       fun v ↦ by convert Algebra.norm_eq_prod_embeddings K E v
-    rw [hget, hspec, faEval_spec (algM M Fc), hnorm, conjProd, eval_prod]
+    rw [hget, hspec, sem_horner_id (algM M Fc), hnorm, conjProd, eval_prod]
     refine Finset.prod_congr rfl fun φ _ ↦ ?_
     have hx : (algM M Fc).sem ((O.algExt Fc).add ((O.algExt Fc).natCast k)
-        ((O.algExt Fc).neg ((O.algExt Fc).mul ((O.algExt Fc).natCast s) (faY O)))) =
+        ((O.algExt Fc).neg ((O.algExt Fc).mul ((O.algExt Fc).natCast s) (R2.tPoly O)))) =
         (k : AL M Fc) - (s : AL M Fc) * AdjoinRoot.root (tp Fc) := by
       rw [(algM M Fc).sem_add, (algM M Fc).sem_natCast, (algM M Fc).sem_neg, (algM M Fc).sem_mul,
-        (algM M Fc).sem_natCast, sem_faY M Fc]
+        (algM M Fc).sem_natCast, sem_tPoly M Fc]
       ring
     rw [hx, hP, eval_map, eval₂_eq_eval_map, Polynomial.map_comp, eval_comp]
     simp only [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C, eval_sub, eval_X, eval_C]

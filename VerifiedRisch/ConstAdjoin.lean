@@ -67,11 +67,6 @@ section Codes
 
 variable {α : Type} (O : COps α)
 
-/-- `aⁿ` for an integer `n`. -/
-def zpowCode (a : α) : ℤ → α
-  | .ofNat n => CodeEval.powC O a n
-  | .negSucc n => O.inv (CodeEval.powC O a (n + 1))
-
 /-- `Σ mⱼ zⱼ` over the generators. -/
 def dotCode : List ℤ → List (α × α) → α
   | m :: ms, g :: gs =>
@@ -80,7 +75,7 @@ def dotCode : List ℤ → List (α × α) → α
 
 /-- `∏ (exp zⱼ) ^ mⱼ` over the generators. -/
 def prodCode : List ℤ → List (α × α) → α
-  | m :: ms, g :: gs => if m = 0 then prodCode ms gs else O.mul (zpowCode O g.2 m) (prodCode ms gs)
+  | m :: ms, g :: gs => if m = 0 then prodCode ms gs else O.mul (CodeEval.zpowC O g.2 m) (prodCode ms gs)
   | _, _ => O.one
 
 /-- `Xⁿ - b`, for `n > 0`. -/
@@ -95,10 +90,8 @@ variable {L : CLevel}
 lemma sem_powC (a : L.α) (n : ℕ) : L.sem (CodeEval.powC L.O a n) = L.sem a ^ n :=
   CodeEval.sem_powC L.O L.M a n
 
-lemma sem_zpowCode (a : L.α) (m : ℤ) : L.sem (zpowCode L.O a m) = L.sem a ^ m := by
-  cases m with
-  | ofNat n => simp [zpowCode, sem_powC]
-  | negSucc n => simp [zpowCode, sem_powC, zpow_negSucc]
+lemma sem_zpowC (a : L.α) (m : ℤ) : L.sem (CodeEval.zpowC L.O a m) = L.sem a ^ m :=
+  CodeEval.sem_zpowC L.O L.M a m
 
 lemma sem_dotCode (ms : List ℤ) (gs : List (L.α × L.α)) :
     L.sem (dotCode L.O ms gs) = zdot ms (gs.map fun g ↦ L.sem g.1) := by
@@ -127,7 +120,7 @@ lemma sem_prodCode (ms : List ℤ) {gs : List (L.α × L.α)} (h : ∀ g ∈ gs,
       rw [prodCode, List.map_cons, zdot_cons]
       split_ifs with h
       · simp [h2, h]
-      · simp [h2, sem_zpowCode, ← h1, Complex.exp_add, Complex.exp_int_mul]
+      · simp [h2, sem_zpowC, ← h1, Complex.exp_add, Complex.exp_int_mul]
 
 lemma toPoly_binom {n : ℕ} (hn : 0 < n) (b : L.α) :
     GPoly.toPoly L.M (binom L.O n b) = X ^ n - C (L.sem b) := by

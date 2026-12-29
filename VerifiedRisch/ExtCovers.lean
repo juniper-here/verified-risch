@@ -77,11 +77,11 @@ theorem exists_covAll (hM : Function.Surjective R.M.sem) (D : StepData α) : ∃
 
 /-! ### The steps of a tower without hypotheses on the logarithms -/
 
-/-- `RootLevel.x` with covering logarithms from `exists_covAll`. -/
+/-- `RootLevel.x` with covering logarithms from `exists_covAll` (chosen, not computed). -/
 noncomputable def RootLevel.adjoinX (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (hK : ∀ a : L.K, a′ = 0) : RootLevel :=
   L.x hK _ (exists_covAll L.R L.spec false hM (xStep L.P L.X fun _ _ _ _ ↦ ([], []))).choose_spec
 
-/-- `RootLevel.ext` with covering logarithms from `exists_covAll`. -/
+/-- `RootLevel.ext` with covering logarithms from `exists_covAll` (chosen, not computed). -/
 noncomputable def RootLevel.adjoinExt (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (exp : Bool) (u : L.α)
     (hu : exp = false → L.R.M.sem u ≠ 0) (hW : NoNewConst (GPoly.toPoly L.R.M (ktW L.P.O exp (ktEta L.P.O exp u)))) : RootLevel :=
   L.ext exp u hu hW _ (exists_covAll L.R L.spec exp hM (ktStep L.P L.X exp u fun _ _ _ _ ↦ ([], []))).choose_spec

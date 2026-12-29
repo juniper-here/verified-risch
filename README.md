@@ -94,12 +94,14 @@ open gap. State on `main`, 2026-12-23:
 - **Done: the decision, given the logarithms** (`decideL_spec`). If the elements `us` generate, up to
   powers and constants, the units away from the poles, `decideL` returns an antiderivative or a proof
   that there is none. The logarithms may use larger algebraic constants (`decideCurve_constExt`).
-- **Done, given the logarithms: towers with roots at any level** (`RootLevel`). A tower is built from constants by adjoining
-  `x`, logarithms, exponentials and roots in any order. The Risch equation, integration and the logarithmic derivative test
-  work on every such level and all its finite extensions (`ExtSpec.alg`, `ExtSpec.step`). The covering logarithms are an
-  argument at each step (`CovAll`): they come with the constants they need, which the tower does not have to contain, and
-  the answer is one on the tower itself. Such logarithms always exist (`exists_covAll`, from the finite generation of the
-  units), so every one of these towers has a decision procedure; computing them is what is left.
+- **Done, given the logarithms: towers with roots at any level** (`RootLevel`). A tower is built from `ℚ` by adjoining
+  `x`, then logarithms, exponentials and roots in any order, as long as no step adds a constant. The Risch equation,
+  integration and the logarithmic derivative test work on every such level and all its finite extensions (`ExtSpec.alg`,
+  `ExtSpec.step`). The covering logarithms are an argument at each step (`CovAll`): they come with the constants they
+  need, which the tower does not have to contain, and the answer is one on the tower itself. Such logarithms always exist
+  (`exists_covAll`, from the finite generation of the units), so the hypothesis can be met on every one of these towers.
+  That proof does not compute them: without a list that is proved to cover, "not elementary" is not proved. Computing the
+  lists is what is left.
 - **Not started:** finding these logarithms on a curve over a tower level: the integer relations
   between the points over the poles and over infinity (the torsion test, T4, is the case of one
   relation). Then the milestone theorem extends.

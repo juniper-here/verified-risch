@@ -79,13 +79,6 @@ section GoodShift
 
 variable {E : Type*} [Field E] [IsAlgClosed E] [Algebra K E] [Fintype (AL M Fc →ₐ[K] E)]
 
-lemma natDegree_tpL_le (Q : GPoly (GPoly α)) : (tpL Q).natDegree ≤ Q.length - 1 := by
-  have := GPoly.degree_toPoly_lt (algM M Fc) Q
-  by_cases h0 : tpL Q = 0
-  · rw [h0]; simp
-  · have := (natDegree_lt_iff_degree_lt h0).2 this
-    omega
-
 lemma finrank_eq_faDeg : Module.finrank K (AL M Fc) = (GPoly.trim O Fc).length - 1 := by
   have hF0 : tp Fc ≠ 0 := (Fact.out : (tp Fc).Monic).ne_zero
   rw [faDeg M Fc, (AdjoinRoot.powerBasis hF0).finrank, AdjoinRoot.powerBasis_dim]
@@ -117,7 +110,7 @@ lemma faGoodShift_spec (Q : GPoly (GPoly α)) (hQ0 : tpL Q ≠ 0) (hQsq : Square
       R2.sqfreeP O (faNormPoly O Fc n Q s) = true := by
     refine ⟨s₀, List.mem_range.2 ?_, R2.sqfreeP_of_squarefree M _ hsq₀⟩
     have h1 : Module.finrank K (AL M Fc) = n := finrank_eq_faDeg M Fc
-    have h2 := natDegree_tpL_le M Fc Q
+    have h2 := Tower.PrimN.natDegree_toPoly_le (algM M Fc) Q
     rw [h1] at hs₀
     have : (n * (tpL Q).natDegree) ^ 2 ≤ (n * (Q.length - 1)) ^ 2 :=
       Nat.pow_le_pow_left (Nat.mul_le_mul_left _ h2) 2
@@ -149,7 +142,7 @@ section Cand
 variable (Q : GPoly (GPoly α)) (s : ℕ) (g : GPoly α)
 
 lemma sem_faC : (algM M Fc).sem (faC O Fc s) = (s : AL M Fc) * AdjoinRoot.root (tp Fc) := by
-  rw [faC, (algM M Fc).sem_mul, (algM M Fc).sem_natCast, sem_faY M Fc]
+  rw [faC, (algM M Fc).sem_mul, (algM M Fc).sem_natCast, sem_tPoly M Fc]
 
 lemma tpL_faQs : tpL (faQs O Fc Q s) = (tpL Q).comp (X - C ((s : AL M Fc) * AdjoinRoot.root (tp Fc))) := by
   rw [faQs, shiftP_spec, (algM M Fc).sem_neg, sem_faC, C_neg, sub_eq_add_neg]

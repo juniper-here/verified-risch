@@ -30,11 +30,11 @@ def ebT : GPoly (GFrac α) := [tC O]
 
 /-- A polynomial in `y` over `K`, evaluated at `γ ∈ L` (Horner's scheme). -/
 def ebY (p : GPoly α) : GPoly (GFrac α) :=
-  faEval (ebA O w Fc) (p.map fun a ↦ [liftC O a]) γ
+  horner (ebA O w Fc) (fun a ↦ [liftC O a]) γ p
 
 /-- A polynomial in `t` over `K₂`, evaluated at `y = γ`, `t = t`. -/
 def ebN (n : GPoly (GPoly α)) : GPoly (GFrac α) :=
-  faEval (ebA O w Fc) (n.map (ebY O w γ Fc)) (ebT O)
+  horner (ebA O w Fc) (ebY O w γ Fc) (ebT O) n
 
 /-- An element of `K₂(t)` as an element of `L`. -/
 def ebCoef (c : GFrac (GPoly α)) : GPoly (GFrac α) :=
@@ -45,7 +45,7 @@ def ebZ : GPoly (GFrac α) := [(O.nmonomial w).zero, (O.nmonomial w).one]
 
 /-- An element of `K₂(t)[Z]/(F₂)` as an element of `K(t)[Z]/(F)`. -/
 def downCode (z : GPoly (GFrac (GPoly α))) : GPoly (GFrac α) :=
-  faEval (ebA O w Fc) (z.map (ebCoef O w γ Fc)) (ebZ O w)
+  horner (ebA O w Fc) (ebCoef O w γ Fc) (ebZ O w) z
 
 /-- An element of `K(t)[Z]/(F)` as an element of `K₂(t)[Z]/(F₂)`. -/
 def upCode (z : GPoly (GFrac α)) : GPoly (GFrac (GPoly α)) :=
@@ -221,18 +221,16 @@ lemma sem_ebT : (N₁).sem (ebT O) = ebτ w M₁ Fc := by
 include hM₁ in
 lemma sem_ebY (p : GPoly α) : (N₁).sem (ebY O w γ Fc p) = ι₀ ((algM M G).sem p) := by
   unfold ebY
-  rw [faEval_spec (N₁)]
-  rw [toPoly_map_hom M (N₁) _ (sem_liftC_alg M w M₁ Fc hM₁) p, algM_sem M G p]
+  rw [sem_horner_hom M (N₁) _ (sem_liftC_alg M w M₁ Fc hM₁) γ p, algM_sem M G p]
   simp only [ebι₀, AdjoinRoot.lift_mk]
-  rw [eval_map]
   rfl
 
 include hM₁ in
 lemma sem_ebN (n : GPoly (GPoly α)) : (N₁).sem (ebN O w γ Fc n) =
     ι (algebraMap (AL M G)[X] (RatFunc (AL M G)) (GPoly.toPoly (algM M G) n)) := by
   unfold ebN
-  rw [faEval_spec (N₁), sem_ebT M w M₁ Fc hM₁, ebι_poly]
-  rw [toPoly_map_hom (algM M G) (N₁) _ (sem_ebY M w G M₁ Fc γ hγ hM₁) n, eval_map]
+  rw [sem_horner_hom (algM M G) (N₁) _ (sem_ebY M w G M₁ Fc γ hγ hM₁) _ n, sem_ebT M w M₁ Fc hM₁,
+    ebι_poly]
 
 include hM₁ in
 lemma sem_ebCoef (c : GFrac (GPoly α)) :
@@ -246,12 +244,10 @@ lemma sem_downCode (z : GPoly (GFrac (GPoly α))) :
     (N₁).sem (downCode O w γ Fc z) =
       (GPoly.toPoly M₂ z).eval₂ ι (AdjoinRoot.root (GPoly.toPoly M₁ Fc)) := by
   unfold downCode
-  rw [faEval_spec (N₁)]
-  have h := toPoly_map_hom M₂ (N₁) ι (fun c ↦ by rw [hM₂]; exact sem_ebCoef M w G M₁ Fc γ hγ hM₁ c) z
   have hZ : (N₁).sem (ebZ O w) = AdjoinRoot.root (GPoly.toPoly M₁ Fc) := by
     rw [algM_sem]
     simp [ebZ, GPoly.toPoly_cons, M₁.sem_zero, M₁.sem_one, AdjoinRoot.mk_X]
-  rw [h, hZ, eval_map]
+  rw [sem_horner_hom M₂ (N₁) ι (fun c ↦ by rw [hM₂]; exact sem_ebCoef M w G M₁ Fc γ hγ hM₁ c) _ z, hZ]
 
 include hM₁ hM₂ in
 lemma ebι_sem_up (c : GFrac α) : ι (M₂.sem ((c.1.map fun a ↦ [a], c.2.map fun a ↦ [a]) : GFrac (GPoly α))) =

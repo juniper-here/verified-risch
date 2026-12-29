@@ -107,7 +107,8 @@ theorem ExtSpec.const (hK : ∀ a : K, a′ = 0) (hok : ∀ a, R.ldrOk a) {fac :
 theorem extSpec_rat : ExtSpec ratRischField (constExt ratOps facRat) :=
   ExtSpec.const ratRischField rat_deriv (fun _ ↦ trivial) facRat_spec
 
-/-- A level of a tower with roots: every finite extension of its field has correct procedures too. -/
+/-- A level of a tower with roots: every finite extension of its field has correct procedures too. `spec` holds only when the lists of
+logarithms used below cover (`CovAll`, an argument of `RootLevel.x` and `RootLevel.ext`), so `Level.decide_iff` on a `RootLevel` rests on that. -/
 structure RootLevel extends Level where
   X : ExtOps α
   spec : ExtSpec R X

@@ -261,7 +261,7 @@ and each choice of one monic divisor of degree `e` of `P(a, Y)` at `a = 0, …, 
 def candList (fac : GPoly α → List (GPoly α)) (r : List (GPoly α)) (l : GPoly α) : List (GPoly (GFrac α)) :=
   let q := (scaleLow O l r).1
   let B := (q.map List.length).foldr max 0
-  let Pa : ℕ → GPoly α := fun a ↦ q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one]
+  let Pa : ℕ → GPoly α := fun a ↦ q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]
   (List.range q.length).flatMap fun e' ↦
     (List.sections ((List.range (B + 1)).map fun a ↦ (divsK O fac (Pa a).length (Pa a)).filter
       fun d ↦ (GPoly.trim O d).length == e' + 2)).map
@@ -442,11 +442,11 @@ local notation "φ" => algebraMap K[X] (RatFunc K)
 
 /-- The polynomial `P(a, Y)` over `K`, as a code. -/
 lemma toPoly_eval_map (a : ℕ) : ∀ q : List (GPoly α),
-    tp (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one]) = (toPP M (q ++ [[O.one]])).map (evalRingHom (a : K))
+    tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) = (toPP M (q ++ [[O.one]])).map (evalRingHom (a : K))
   | [] => by simp [GPoly.toPoly_cons, toPP, M.sem_one]
   | N :: q => by
     rw [List.map_cons, List.cons_append, List.cons_append, GPoly.toPoly_cons, toPP,
-      toPoly_eval_map a q, faEval_spec M, M.sem_natCast]
+      toPoly_eval_map a q, sem_horner_id M, M.sem_natCast]
     simp
 
 /-- A coefficient of a monic polynomial over `K[t]` has degree at most the longest length. -/
@@ -534,20 +534,20 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
   have hP0B : tdeg (toPP M (q ++ [[O.one]])) ≤ B := tdeg_toPP_le M q
   have hG0B : tdeg G0 ≤ B := htd.trans hP0B
   -- the values at `a ≤ B`
-  have hval : ∀ a : ℕ, a ≤ B → ∃ d : GPoly α, d ∈ (divsK O fac (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one]).length
-      (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1) ∧
+  have hval : ∀ a : ℕ, a ≤ B → ∃ d : GPoly α, d ∈ (divsK O fac (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length
+      (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1) ∧
       tp d = G0.map (evalRingHom (a : K)) := by
     intro a _
     have hPa := toPoly_eval_map M a q
     have hmon : (G0.map (evalRingHom (a : K))).Monic := hG0m.map _
     have hnd : (G0.map (evalRingHom (a : K))).natDegree = e := by
       rw [hG0m.natDegree_map, hG0e]
-    have hP0m : (tp (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one])).Monic := by
+    have hP0m : (tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).Monic := by
       rw [hPa]; exact hP0.map _
-    have hdvd : G0.map (evalRingHom (a : K)) ∣ tp (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one]) := by
+    have hdvd : G0.map (evalRingHom (a : K)) ∣ tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) := by
       rw [hPa, hP0eq, Polynomial.map_mul]; exact dvd_mul_right _ _
-    have hlt : (tp (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one])).natDegree <
-        (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one]).length :=
+    have hlt : (tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).natDegree <
+        (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length :=
       (natDegree_lt_iff_degree_lt hP0m.ne_zero).2 (GPoly.degree_toPoly_lt M _)
     obtain ⟨d, hd, hdeq⟩ := divsK_complete M hfac _ _ hP0m.ne_zero _ hmon hdvd
       ((natDegree_le_of_dvd hdvd hP0m.ne_zero).trans hlt.le)
@@ -561,8 +561,8 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
   have hdsa : ∀ a ≤ B, ds.getD a [] = dfun a := fun a ha ↦ by
     rw [hds, getD_map_lt _ _ 0 [] (by simpa using Nat.lt_succ_of_le ha), List.getD_eq_getElem _ _
       (by simpa using Nat.lt_succ_of_le ha), List.getElem_range]
-  have hmem : ds ∈ List.sections ((List.range (B + 1)).map fun a ↦ (divsK O fac (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one]).length
-      (q.map (fun c ↦ faEval O c (O.natCast a)) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1)) := by
+  have hmem : ds ∈ List.sections ((List.range (B + 1)).map fun a ↦ (divsK O fac (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length
+      (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1)) := by
     rw [List.mem_sections, hds, List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
     exact fun a ha ↦ (hdf a (Nat.lt_succ_iff.1 (List.mem_range.1 ha))).1
   have hmon : ∀ a ≤ B, (tp (ds.getD a [])).Monic ∧ (tp (ds.getD a [])).natDegree = e := fun a ha ↦ by

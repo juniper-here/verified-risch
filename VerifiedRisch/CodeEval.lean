@@ -96,4 +96,29 @@ lemma sem_sumC_range (n : ℕ) (g : ℕ → α) :
 
 end CodeEval
 
+section Horner
+
+/-- Horner's scheme: the value of a polynomial at `τ`, its coefficients mapped by `f`. -/
+def horner {α β : Type*} (O : COps β) (f : α → β) (τ : β) (p : GPoly α) : β :=
+  p.foldr (fun a acc ↦ O.add (f a) (O.mul τ acc)) O.zero
+
+variable {α β : Type*} {A : COps α} {O : COps β} {K E : Type*} [Field K] [Differential K]
+  [Field E] [Differential E] (M : CField α K A) (N : CField β E O)
+
+/-- `horner` evaluates at `τ`, when `f` is a homomorphism on codes. -/
+lemma sem_horner_hom {f : α → β} (γ : K →+* E) (hf : ∀ a, N.sem (f a) = γ (M.sem a)) (τ : β)
+    (p : GPoly α) : N.sem (horner O f τ p) = (GPoly.toPoly M p).eval₂ γ (N.sem τ) := by
+  induction p with
+  | nil => simp [horner, N.sem_zero]
+  | cons a p ih =>
+    rw [horner, List.foldr_cons, ← horner, N.sem_add, N.sem_mul, ih, hf, GPoly.toPoly_cons,
+      eval₂_add, eval₂_C, eval₂_mul, eval₂_X]
+
+/-- `horner` with the identity on coefficients. -/
+lemma sem_horner_id (x : β) (p : GPoly β) :
+    N.sem (horner O id x p) = (GPoly.toPoly N p).eval (N.sem x) :=
+  sem_horner_hom N N (RingHom.id E) (fun _ ↦ rfl) x p
+
+end Horner
+
 end VerifiedRisch

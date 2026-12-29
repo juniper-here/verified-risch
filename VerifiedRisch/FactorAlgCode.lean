@@ -1,3 +1,4 @@
+import VerifiedRisch.CodeEval
 import VerifiedRisch.FinExt
 import VerifiedRisch.AlgLevel
 import VerifiedRisch.R2PrimEltSpec
@@ -24,15 +25,8 @@ section Code
 
 variable {α : Type*} (O : COps α)
 
-/-- The generator `y` of `K[y]/(F)`. -/
-def faY : GPoly α := [O.zero, O.one]
-
 /-- A constant of `K` as an element of `K[y]/(F)`. -/
 def faConst (c : α) : GPoly α := [c]
-
-/-- Horner evaluation of `p` at `x`. -/
-def faEval {β : Type*} (A : COps β) (p : GPoly β) (x : β) : β :=
-  p.foldr (fun a acc ↦ A.add a (A.mul x acc)) A.zero
 
 /-- The first `n` coordinates of `w`. -/
 def faCoords (n : ℕ) (w : GPoly α) : List α := (List.range n).map fun j ↦ w.getD j O.zero
@@ -49,7 +43,7 @@ def faNorm (Fc : GPoly α) (n : ℕ) (a : GPoly α) : α := R2.detK O n (faRows 
 def faNormPoly (Fc : GPoly α) (n : ℕ) (Q : GPoly (GPoly α)) (s : ℕ) : GPoly α :=
   let A := O.algExt Fc
   R2.interp O ((List.range (n * (Q.length - 1) + 1)).map fun i ↦
-    faNorm O Fc n (faEval A Q (A.add (A.natCast i) (A.neg (A.mul (A.natCast s) (faY O))))))
+    faNorm O Fc n (horner A id (A.add (A.natCast i) (A.neg (A.mul (A.natCast s) (R2.tPoly O)))) Q))
 
 /-- The first shift `s ≤ (n d)²` whose norm polynomial is squarefree. -/
 def faGoodShift (Fc : GPoly α) (n : ℕ) (Q : GPoly (GPoly α)) : ℕ :=
@@ -58,7 +52,7 @@ def faGoodShift (Fc : GPoly α) (n : ℕ) (Q : GPoly (GPoly α)) : ℕ :=
 
 /-- The shift `s y` as an element of `K[y]/(F)`. -/
 def faC (Fc : GPoly α) (s : ℕ) : GPoly α :=
-  (O.algExt Fc).mul ((O.algExt Fc).natCast s) (faY O)
+  (O.algExt Fc).mul ((O.algExt Fc).natCast s) (R2.tPoly O)
 
 /-- `Q(Z − s y)`. -/
 def faQs (Fc : GPoly α) (Q : GPoly (GPoly α)) (s : ℕ) : GPoly (GPoly α) :=

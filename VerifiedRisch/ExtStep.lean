@@ -88,6 +88,15 @@ def CovAt (X : ExtOps α) (exp : Bool) (D : StepData α) (G : GPoly α) [Fact (I
         let us := D.cov G (k + 1) (scaleRow (k + 1) Q O₂ (scaleDen (k + 1) Q O₂ Fc) Fc) e
         ConstCovers (algM R.M G) (algTheta Q M₂ Fc k (algM R.M G)) k e us.1 us.2
 
+/-- The list `D.cov` gives over `K₂ = K[y]/(G)` for the curve `K₂(t)[Z]/(F)` and the polynomial `e` is usable; it needn't cover. -/
+def UsableAt (X : ExtOps α) (exp : Bool) (D : StepData α) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic]
+    (Fc : GPoly (GFrac (GPoly α))) (e : GPoly (GPoly α)) : Prop :=
+  let Q := algOps P X G
+  let O₂ := (P.O.algExt G).nmonomial (ktW (P.O.algExt G) exp (D.eta G))
+  ∀ k, degOf O₂ Fc = k + 1 →
+    let us := D.cov G (k + 1) (scaleRow (k + 1) Q O₂ (scaleDen (k + 1) Q O₂ Fc) Fc) e
+    ListOk (algM R.M G) k us.1 us.2
+
 /-- The lists `D.cov` cover on the curve `K(t)[Z]/(F)`, for every polynomial `e`: the curve is taken over the algebraic closure `K₂(t)` of `K(t)`. This
 can always be met (`exists_covOk`). -/
 def CovOk (X : ExtOps α) (exp : Bool) (η : α) (D : StepData α) (Fc : GPoly (GFrac α)) : Prop :=
@@ -182,22 +191,29 @@ lemma LdrGood.isEC_step {W : K[X]} (h : NoNewConst W) : letI := ratFuncOfDeriv W
   exact X_ne_C c (RatFunc.algebraMap_injective K hc).symm
 
 include hX hW hD in
-/-- **Integration of one `f` over `K(t)[Z]/(F)`** needs the logarithms for one polynomial, `stepPole`. -/
-theorem step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+/-- Integration over `K(t)[Z]/(F)` is integration over `K₂(t)`. -/
+lemma step_int_of : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     let M₁ := CField.nmonomial R.M (ktW P.O exp η)
-    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : A (closExt P exp η Fc).1) (_ : NoNewAlg M₁ Fc) (f : GPoly (GFrac α))
-      (_ : ∀ [Fact (Irreducible (GPoly.toPoly R.M (closExt P exp η Fc).1))] [Fact (GPoly.toPoly R.M (closExt P exp η Fc).1).Monic],
-        CovAt R X exp D (closExt P exp η Fc).1 (stepPoly P X exp η D Fc) (stepPole P X exp η D Fc f)),
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : A (closExt P exp η Fc).1) (_ : NoNewAlg M₁ Fc)
+      (f : GPoly (GFrac α)),
+      let G := (closExt P exp η Fc).1
+      let r := extInt (algOps P X G) (X.alg P.O G).fac (X.alg P.O G).sol exp (D.eta G) (D.int G) (D.cov G) (stepPoly P X exp η D Fc) (upCode f)
+      (∀ [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic] (_ : NoNewAlg R.M G)
+          (_ : NoNewConst (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))),
+        letI := ratFuncOfDeriv (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))
+        let M₂ := CField.nmonomial (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))
+        ∀ [Fact (Irreducible (GPoly.toPoly M₂ (stepPoly P X exp η D Fc)))] [Fact (GPoly.toPoly M₂ (stepPoly P X exp η D Fc)).Monic] (k : ℕ)
+          (_ : (GPoly.toPoly M₂ (stepPoly P X exp η D Fc)).natDegree = k + 1)
+          (_ : ∀ x : AL M₂ (stepPoly P X exp η D Fc), IsIntegral (AL R.M G) x → ∃ c : AL R.M G, x = algebraMap (AL R.M G)[X] _ (C c)),
+          IntSpec (algM M₂ (stepPoly P X exp η D Fc)).sem (GPoly.toPoly (algM M₂ (stepPoly P X exp η D Fc)))
+            ((algM M₂ (stepPoly P X exp η D Fc)).sem (upCode f)) r) →
       IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) ((X.step P exp η D).int Fc f) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-  intro M₁ Fc h1 h2 hA hF f hcov
+  intro M₁ Fc h1 h2 hA hF f G r hr
   obtain ⟨i1, i2, hG, hW₂, i3, i4, e, he, hup, hdown, hcl⟩ := step_base R hX hW hD Fc hA hF
-  have hS := hD _ hA hG
-  have hY := hX.alg R _ hA hG
-  let _ := ratFuncOfDeriv (GPoly.toPoly (algM R.M (closExt P exp η Fc).1) (ktW (P.O.algExt (closExt P exp η Fc).1) exp (D.eta (closExt P exp η Fc).1)))
+  let _ := ratFuncOfDeriv (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero i3.out.natDegree_pos.ne'
-  have h0 := extInt_spec (algField R hX _ hA hG) hY.fac hY.sol hW₂ hS.good (cov := D.cov (closExt P exp η Fc).1) (hS.int hW₂)
-  have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk hcl (upCode f) (hcov hG hW₂ k hk hcl)
+  have h := hr hG hW₂ k hk hcl
   have hd : ∀ z, (algM (R.M.nmonomial (ktW P.O exp η)) Fc).sem (downCode P.O (ktW P.O exp η) (closExt P exp η Fc).2 Fc z) =
       e.symm ((algM _ (stepPoly P X exp η D Fc)).sem z) := fun z ↦ by rw [← hdown z, e.symm_apply_apply]
   have h' := h.transport (tp' := GPoly.toPoly (algM (R.M.nmonomial (ktW P.O exp η)) Fc)) e.symm (deriv_symm e he) hd
@@ -205,6 +221,65 @@ theorem step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   have hu := hup f
   erw [hu, e.symm_apply_apply] at h'
   exact h'
+
+include hX hW hD in
+/-- **Integration of one `f` over `K(t)[Z]/(F)`** needs the logarithms for one polynomial, `stepPole`. -/
+theorem step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+    let M₁ := CField.nmonomial R.M (ktW P.O exp η)
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : A (closExt P exp η Fc).1) (_ : NoNewAlg M₁ Fc)
+      (f : GPoly (GFrac α)) (_ : ∀ [Fact (Irreducible (GPoly.toPoly R.M (closExt P exp η Fc).1))] [Fact (GPoly.toPoly R.M (closExt P exp η Fc).1).Monic],
+        CovAt R X exp D (closExt P exp η Fc).1 (stepPoly P X exp η D Fc) (stepPole P X exp η D Fc f)),
+      IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) ((X.step P exp η D).int Fc f) := by
+  let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+  intro M₁ Fc h1 h2 hA hF f hcov
+  have h0 := step_int_of R hX hW hD
+  refine @h0 Fc h1 h2 hA hF f ?_
+  intro i1 i2 hG hW₂
+  let _ := ratFuncOfDeriv (GPoly.toPoly (algM R.M (closExt P exp η Fc).1) (ktW (P.O.algExt (closExt P exp η Fc).1) exp (D.eta (closExt P exp η Fc).1)))
+  intro M₂ i3 i4 k hk hcl
+  have hS := hD _ hA hG
+  have hY := hX.alg R _ hA hG
+  have h := extInt_spec (algField R hX _ hA hG) hY.fac hY.sol hW₂ hS.good
+    (int := D.int (closExt P exp η Fc).1) (cov := D.cov (closExt P exp η Fc).1)
+  exact @h (hS.int hW₂) (stepPoly P X exp η D Fc) i3 i4 k hk hcl (upCode f) (hcov hG hW₂ k hk hcl)
+
+include hX hW hD in
+/-- The integral of `f` over `K(t)[Z]/(F)` is elementary exactly when the program finds one, given the logarithms for `stepPole`. -/
+theorem step_int_iff : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+    let M₁ := CField.nmonomial R.M (ktW P.O exp η)
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : A (closExt P exp η Fc).1) (_ : NoNewAlg M₁ Fc)
+      (f : GPoly (GFrac α)) (e : GPoly (GPoly α)) (_ : stepPole P X exp η D Fc f = e)
+      (_ : ∀ [Fact (Irreducible (GPoly.toPoly R.M (closExt P exp η Fc).1))] [Fact (GPoly.toPoly R.M (closExt P exp η Fc).1).Monic],
+        CovAt R X exp D (closExt P exp η Fc).1 (stepPoly P X exp η D Fc) e),
+      HasElementaryIntegral ((algM M₁ Fc).sem f) ↔ (X.step P exp η D).int Fc f ≠ .nonElem := by
+  let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+  intro M₁ Fc h1 h2 hA hF f e he hcov
+  subst he
+  have h := step_int R hX hW hD
+  exact (@h Fc h1 h2 hA hF f hcov).hasElementaryIntegral_iff
+
+include hX hW hD in
+/-- **An answer "elementary" over `K(t)[Z]/(F)` is right** for every usable list for the one polynomial `stepPole`, also one that doesn't cover. -/
+theorem step_int_sound : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+    let M₁ := CField.nmonomial R.M (ktW P.O exp η)
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : A (closExt P exp η Fc).1) (_ : NoNewAlg M₁ Fc)
+      (f : GPoly (GFrac α)) (_ : ∀ [Fact (Irreducible (GPoly.toPoly R.M (closExt P exp η Fc).1))] [Fact (GPoly.toPoly R.M (closExt P exp η Fc).1).Monic],
+        UsableAt R X exp D (closExt P exp η Fc).1 (stepPoly P X exp η D Fc) (stepPole P X exp η D Fc f))
+      (_ : (X.step P exp η D).int Fc f ≠ .nonElem),
+      IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) ((X.step P exp η D).int Fc f) := by
+  let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+  intro M₁ Fc h1 h2 hA hF f hl hne
+  have h0 := step_int_of R hX hW hD
+  refine @h0 Fc h1 h2 hA hF f ?_
+  intro i1 i2 hG hW₂
+  let _ := ratFuncOfDeriv (GPoly.toPoly (algM R.M (closExt P exp η Fc).1) (ktW (P.O.algExt (closExt P exp η Fc).1) exp (D.eta (closExt P exp η Fc).1)))
+  intro M₂ i3 i4 k hk hcl
+  have hS := hD _ hA hG
+  have hY := hX.alg R _ hA hG
+  have h := extInt_sound (algField R hX _ hA hG) hY.fac hY.sol hW₂ hS.good
+    (int := D.int (closExt P exp η Fc).1) (cov := D.cov (closExt P exp η Fc).1)
+  exact @h (hS.int hW₂) (stepPoly P X exp η D Fc) i3 i4 k hk hcl (upCode f)
+    (hl k ((natDegree_eq_degOf _ _ i4.out.ne_zero).symm.trans hk)) fun h ↦ hne (by simp only [ExtOps.step]; erw [h]; rfl)
 
 include hX hW hD in
 lemma step_ldr : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))

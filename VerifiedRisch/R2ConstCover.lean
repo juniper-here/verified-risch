@@ -1,6 +1,7 @@
 import VerifiedRisch.CurveSol
 import VerifiedRisch.FactorAlgNorm
 import VerifiedRisch.HoldsTrace
+import VerifiedRisch.IrrTransfer
 import VerifiedRisch.R2Decide
 
 /-!
@@ -213,6 +214,11 @@ section Spec
 variable {α β K : Type} [Field K] [Differential K] [CharZero K] {O : COps α} (M : CField α K O) {L : Type} [Field L] [Differential L]
   [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra K L] [IsScalarTower K K[X] L] [Algebra (RatFunc K) L] [IsScalarTower K[X] (RatFunc K) L]
 
+/-- **What makes a list usable at all**: the codes in `us` are elements of the curve, and `H` is monic and irreducible, with constant coefficients.
+A list that covers is usable (`ConstCovers.usable`). -/
+def ListOk (k : ℕ) (H : GPoly α) (us : List (List (El α))) : Prop :=
+  (∀ S ∈ us, ∀ a ∈ S, ElOk M k a) ∧ (toPoly M H).Monic ∧ Irreducible (toPoly M H) ∧ ∀ i, ((toPoly M H).coeff i)′ = 0
+
 /-- **What the logarithms have to do**: over `L(γ)`, `γ` a constant with minimal polynomial `H`, the elements `S(γ)`, `S` in `us`, cover the units
 away from `e`. -/
 def ConstCovers (θ : L) (k : ℕ) (e H : GPoly α) (us : List (List (El α))) : Prop :=
@@ -236,12 +242,83 @@ lemma toPoly_ofEl (hT : ElModel M N θ k T) {p : List (El α)} (hp : ∀ a ∈ p
     rw [List.map_cons, toPoly_cons, ih fun b hb ↦ hp b (List.mem_cons_of_mem _ hb), hT.of_sem a (hp a List.mem_cons_self)]
     rfl
 
-/-- **The log terms of `conjItems`** are log terms, and are enough for every integrand without poles away from `e`. -/
+lemma ConstCovers.usable [CharZero L] [DifferentialAlgebra K L] {e H : GPoly α} {us : List (List (El α))} (h : ConstCovers M θ k e H us) :
+    ListOk M k H us := by
+  obtain ⟨hus, hm, hi, E', _, _, _, _, γ, hγ, hγ0, -⟩ := h
+  have hm' : (toPoly M H).Monic := monic_of_injective (algebraMap K L).injective hm
+  refine ⟨hus, hm', hm'.irreducible_of_irreducible_map _ _ hi, fun i ↦ (algebraMap K L).injective ?_⟩
+  rw [← deriv_algebraMap, ← coeff_map, minpoly.eq_of_irreducible_of_monic hi hγ0 hm, map_zero]
+  exact minpoly_const hγ ⟨_, hm, hγ0⟩ i
+
+/-- **Logarithms on `L` itself** that cover are a list for `ConstCovers`, with `H = X`. -/
+theorem constCovers_of_logCover {e : GPoly α} {us : List (El α)} (hus : ∀ u ∈ us, ElOk M k u)
+    (h : LogCover K (toPoly M e) us.length fun i ↦ esem M θ k (us.getD i ([], []))) : ConstCovers M θ k e [O.zero, O.one] (us.map ([·])) := by
+  have hX : (toPoly M [O.zero, O.one]).map (algebraMap K L) = X := by simp [M.sem_zero, M.sem_one]
+  refine ⟨fun S hS a ha ↦ ?_, hX ▸ monic_X, hX ▸ irreducible_X, L, inferInstance, inferInstance, Algebra.id L, ⟨fun _ ↦ rfl⟩, 0, map_zero _,
+    by rw [hX, aeval_X], top_le_iff.1 fun x _ ↦ IntermediateField.algebraMap_mem _ x, ?_⟩
+  · obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hS
+    rw [List.mem_singleton.1 ha]; exact hus u hu
+  · convert h using 1
+    · exact Algebra.algebra_ext _ _ fun _ ↦ rfl
+    · rw [List.length_map]
+    · funext i
+      by_cases hi : i < us.length
+      · rw [getD_map_lt us (fun u ↦ [u]) [] ([], []) hi]; simp [elPolyL]
+      · rw [List.getD_eq_default _ _ (by simpa using hi), List.getD_eq_default _ _ (not_lt.1 hi)]; simp [elPolyL, esem]
+
+/-- A root of a polynomial with constant coefficients is constant. -/
+lemma deriv_root_zero {L E : Type*} [Field L] [Differential L] [CharZero L] [Field E] [Differential E] [Algebra L E] [DifferentialAlgebra L E] {p : L[X]}
+    (hi : Irreducible p) (hc : ∀ i, (p.coeff i)′ = 0) {γ : E} (hγ : aeval γ p = 0) : γ′ = 0 := by
+  have h := Differential.deriv_aeval_eq (A := L) γ p
+  have h0 : Differential.mapCoeffs p = 0 := by ext i; rw [Differential.coeff_mapCoeffs, hc, coeff_zero]
+  rw [hγ, map_zero, h0, map_zero, zero_add] at h
+  exact (mul_eq_zero.1 h.symm).resolve_left (hi.separable.aeval_derivative_ne_zero hγ)
+
+/-- The value of a trace in `conjItems`. -/
+lemma conj_val [CharZero L] (hT : ElModel M N θ k T) {H' : GPoly β} [h1 : Fact (Irreducible (toPoly N H'))] [h2 : Fact (toPoly N H').Monic]
+    {E' : Type} [Field E'] [Differential E'] [Algebra L E'] [DifferentialAlgebra L E'] {γ : E'} (hγ1 : aeval γ (toPoly N H') = 0) (htop : L⟮γ⟯ = ⊤)
+    (p : GPoly β) {S : List (El α)} (hS : ∀ a ∈ S, ElOk M k a) :
+    N.sem (traceC E.Q H' ((E.Q.algExt H').mul p ((E.Q.algExt H').mul ((E.Q.algExt H').deriv (S.map T.ofEl)) ((E.Q.algExt H').inv (S.map T.ofEl))))) =
+      Algebra.trace L E' (aeval γ (toPoly N p) * Differential.logDeriv (aeval γ (elPolyL M θ k S))) := by
+  obtain ⟨i, hij⟩ := exists_equiv_adjoin h1.out h2.out hγ1 htop
+  have : FiniteDimensional L (AL N H') := (AdjoinRoot.powerBasis h2.out.ne_zero).finite
+  have hid : ∀ x, i x′ = (i x)′ := fun x ↦ algHom_deriv' (i : AL N H' →ₐ[L] E') i.injective x
+  rw [traceC_spec, (algM N H').sem_mul, (algM N H').sem_mul, (algM N H').sem_deriv, (algM N H').sem_inv, ← div_eq_mul_inv,
+    ← Algebra.trace_eq_of_algEquiv i, map_mul, map_div₀, hid, algM_sem, algM_sem, hij, hij, toPoly_ofEl hT hS]
+  rfl
+
+/-- **The log terms of `conjItems`** are log terms, for every usable list. -/
+theorem conjItems_ok [CharZero L] (hE : LinModel M E N) (hT : ElModel M N θ k T) [DifferentialAlgebra K L]
+    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c)) {H : GPoly α} {us : List (List (El α))} (hl : ListOk M k H us) : ∀ t ∈ conjItems E T H us, ItemOk M θ k t := by
+  obtain ⟨hus, hm, hi, hc⟩ := hl
+  have hKL : ∀ c : K, algebraMap K[X] L (C c) = algebraMap K L c := fun c ↦ (IsScalarTower.algebraMap_apply K K[X] L c).symm
+  set H' := H.map E.emb with hH'
+  have hHp : toPoly N H' = (toPoly M H).map (algebraMap K L) := toPoly_map_hom M N _ hE.emb H
+  have h1 : Fact (Irreducible (toPoly N H')) := ⟨hHp ▸ irreducible_map_of_intClosed (fun a ha ↦ (hcl a ha).imp fun c hc ↦ by rw [hc, hKL]) _ hm hi⟩
+  have h2 : Fact (toPoly N H').Monic := ⟨hHp ▸ hm.map _⟩
+  set γ : AL N H' := AdjoinRoot.root _
+  have hγ1 : aeval γ (toPoly N H') = 0 := by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
+  have htop : L⟮γ⟯ = ⊤ := IntermediateField.adjoin_root_eq_top _
+  have hγ : γ′ = 0 := deriv_root_zero h1.out (fun i ↦ by rw [hHp, coeff_map, deriv_algebraMap, hc, map_zero]) hγ1
+  intro t ht
+  obtain ⟨S, hS, ht⟩ := List.mem_flatMap.1 ht
+  obtain ⟨n, -, rfl⟩ := List.mem_map.1 ht
+  refine ⟨hT.to_ok _, ⟨?_, ?_, hus S hS⟩, fun c hc ↦ ?_⟩
+  · intro a ha; obtain ⟨b, -, rfl⟩ := List.mem_map.1 ha; exact hT.to_ok b
+  · intro a ha; obtain ⟨b, -, rfl⟩ := List.mem_map.1 ha; exact hT.to_ok b
+  · have h := holds_trace h2.out h1.out hγ1 htop (C (algebraMap K[X] L (C c)) * X ^ n) (elPolyL M θ k S) (by
+      rw [map_mul, aeval_C, map_pow, aeval_X, Derivation.leibniz, Derivation.leibniz_pow, hγ, deriv_algebraMap, hKL, deriv_algebraMap, hc]; simp)
+    have hmon : toPoly N (monomial E.Q n E.Q.one) = X ^ n := by simp [N.sem_one]
+    simp only [elPolyL_toEl hT, hT.to_sem, ← hH', conj_val (E := E) hT hγ1 htop _ (hus S hS), hmon]
+    convert h using 1
+    rw [map_mul (aeval γ), aeval_C, mul_assoc, ← Algebra.smul_def (algebraMap K[X] L (C c)), map_smul, smul_eq_mul]
+
+/-- **The log terms of `conjItems`** of a covering list are enough for every integrand without poles away from `e`. -/
 theorem conjItems_spec [FiniteDimensional (RatFunc K) L] (hE : LinModel M E N) (hT : ElModel M N θ k T) (w : K[X]) (hconst : NoNewConst w)
     (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
     (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c)) {e H : GPoly α} (he : toPoly M e ≠ 0)
     (hnorm : ∀ p : K[X], Irreducible p → ¬ p ∣ toPoly M e → ¬ p ∣ implicitDeriv w p) {us : List (List (El α))} (hcov : ConstCovers M θ k e H us) :
-    (∀ t ∈ conjItems E T H us, ItemOk M θ k t) ∧ ∀ f : L, AwayInt (algebraMap K[X] L) (toPoly M e) f → HasElementaryIntegral f →
+    ∀ f : L, AwayInt (algebraMap K[X] L) (toPoly M e) f → HasElementaryIntegral f →
       ∃ (Z : L) (c : ℕ → K), (∀ i, (c i)′ = 0) ∧
         traceless (RatFunc K) f = Z′ + ∑ i ∈ Finset.range (conjItems E T H us).length,
           algebraMap K[X] L (C (c i)) * traceless (RatFunc K) (esem M θ k ((conjItems E T H us).getD i (⟨[], [], []⟩, ([], []))).2) := by
@@ -257,48 +334,24 @@ theorem conjItems_spec [FiniteDimensional (RatFunc K) L] (hE : LinModel M E N) (
   have hγ1 : aeval γ (toPoly N H') = 0 := hHp ▸ hγ0
   have hint : IsIntegral L γ := ⟨_, h2.out, hγ1⟩
   have hmin : minpoly L γ = toPoly N H' := (minpoly.eq_of_irreducible_of_monic h1.out hγ1 h2.out).symm
-  -- `L(γ)` as `L[y]/(H)`
-  obtain ⟨i, hij⟩ := exists_equiv_adjoin h1.out h2.out hγ1 htop
-  have : FiniteDimensional L (AL N H') := (AdjoinRoot.powerBasis h2.out.ne_zero).finite
-  have hid : ∀ x, i x′ = (i x)′ := fun x ↦ algHom_deriv' (i : AL N H' →ₐ[L] E') i.injective x
-  -- the values
-  have hval : ∀ (p : GPoly β) (S : List (El α)), S ∈ us → N.sem (traceC E.Q H' ((E.Q.algExt H').mul p
-      ((E.Q.algExt H').mul ((E.Q.algExt H').deriv (S.map T.ofEl)) ((E.Q.algExt H').inv (S.map T.ofEl))))) =
-      Algebra.trace L E' (aeval γ (toPoly N p) * Differential.logDeriv (aeval γ (elPolyL M θ k S))) := fun p S hS ↦ by
-    rw [traceC_spec, (algM N H').sem_mul, (algM N H').sem_mul, (algM N H').sem_deriv, (algM N H').sem_inv, ← div_eq_mul_inv,
-      ← Algebra.trace_eq_of_algEquiv i, map_mul, map_div₀, hid, algM_sem, algM_sem, hij, hij, toPoly_ofEl hT (hus S hS)]
-    rfl
-  have hroot : ∀ c : K, c′ = 0 → ∀ n : ℕ, (aeval γ (C (algebraMap K[X] L (C c)) * X ^ n))′ = 0 := fun c hc n ↦ by
-    simp [Derivation.leibniz_pow, hγ, deriv_algebraMap, hD, implicitDeriv_C, hc]
   have hmon : ∀ n : ℕ, toPoly N (monomial E.Q n E.Q.one) = X ^ n := fun n ↦ by simp [N.sem_one]
-  constructor
-  · intro t ht
-    obtain ⟨S, hS, ht⟩ := List.mem_flatMap.1 ht
-    obtain ⟨n, -, rfl⟩ := List.mem_map.1 ht
-    refine ⟨hT.to_ok _, ⟨?_, ?_, hus S hS⟩, fun c hc ↦ ?_⟩
-    · intro a ha; obtain ⟨b, -, rfl⟩ := List.mem_map.1 ha; exact hT.to_ok b
-    · intro a ha; obtain ⟨b, -, rfl⟩ := List.mem_map.1 ha; exact hT.to_ok b
-    · have h := holds_trace h2.out h1.out hγ1 htop (C (algebraMap K[X] L (C c)) * X ^ n) (elPolyL M θ k S) (hroot c hc n)
-      simp only [elPolyL_toEl hT, hT.to_sem, ← hH', hval _ S hS, hmon]
-      convert h using 1
-      rw [map_mul (aeval γ), aeval_C, mul_assoc, ← Algebra.smul_def (algebraMap K[X] L (C c)), map_smul, smul_eq_mul]
-  · intro f hf hel
-    obtain ⟨Z, d, hd, hZ⟩ := exists_primitive_trace (F := RatFunc K) w hD (const_ratFunc hconst) hcl he hnorm hγ hint htop hlog hf hel
-    obtain ⟨c, hc, h⟩ := exists_flatMap_sum (fun c : K ↦ algebraMap K[X] L (C c)) (fun S : List (El α) ↦
-      (List.range (degOf E.Q H')).map fun j ↦ ((⟨H'.map T.toEl, (monomial E.Q j E.Q.one).map T.toEl, S⟩ : LogTerm (El α)),
-        T.toEl (traceC E.Q H' ((E.Q.algExt H').mul (monomial E.Q j E.Q.one)
-          ((E.Q.algExt H').mul ((E.Q.algExt H').deriv (S.map T.ofEl)) ((E.Q.algExt H').inv (S.map T.ofEl)))))))
-      (fun t ↦ traceless (RatFunc K) (esem M θ k t.2)) [] (⟨[], [], []⟩, ([], [])) us d hd
-    refine ⟨Z, c, hc, ?_⟩
-    rw [hZ]
-    congr 1
-    refine Eq.trans ?_ h.symm
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
-    have hi := Finset.mem_range.1 hi
-    rw [List.length_map, List.length_range, hmin, natDegree_eq_degOf N H' h2.out.ne_zero]
-    refine Finset.sum_congr rfl fun n hn ↦ ?_
-    rw [getD_map_lt _ _ _ 0 (by simpa using hn), List.getD_eq_getElem (List.range _) _ (by simpa using hn), List.getElem_range, hT.to_sem,
-      hval _ _ (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi), hmon, map_pow, aeval_X]
+  intro f hf hel
+  obtain ⟨Z, d, hd, hZ⟩ := exists_primitive_trace (F := RatFunc K) w hD (const_ratFunc hconst) hcl he hnorm hγ hint htop hlog hf hel
+  obtain ⟨c, hc, h⟩ := exists_flatMap_sum (fun c : K ↦ algebraMap K[X] L (C c)) (fun S : List (El α) ↦
+    (List.range (degOf E.Q H')).map fun j ↦ ((⟨H'.map T.toEl, (monomial E.Q j E.Q.one).map T.toEl, S⟩ : LogTerm (El α)),
+      T.toEl (traceC E.Q H' ((E.Q.algExt H').mul (monomial E.Q j E.Q.one)
+        ((E.Q.algExt H').mul ((E.Q.algExt H').deriv (S.map T.ofEl)) ((E.Q.algExt H').inv (S.map T.ofEl)))))))
+    (fun t ↦ traceless (RatFunc K) (esem M θ k t.2)) [] (⟨[], [], []⟩, ([], [])) us d hd
+  refine ⟨Z, c, hc, ?_⟩
+  rw [hZ]
+  congr 1
+  refine Eq.trans ?_ h.symm
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  have hi := Finset.mem_range.1 hi
+  rw [List.length_map, List.length_range, hmin, natDegree_eq_degOf N H' h2.out.ne_zero]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  rw [getD_map_lt _ _ _ 0 (by simpa using hn), List.getD_eq_getElem (List.range _) _ (by simpa using hn), List.getElem_range, hT.to_sem,
+    conj_val hT hγ1 htop _ (hus _ (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)), hmon, map_pow, aeval_X]
 
 /-- **The norms of `conjUnits`** cover the units of `L` away from `e`. -/
 theorem conjUnits_spec [CharZero L] (hE : LinModel M E N) (hT : ElModel M N θ k T) {e H : GPoly α} {us : List (List (El α))}

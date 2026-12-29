@@ -164,6 +164,62 @@ lemma finishL_all (S : Setup M θ k fs) {w : GPoly α} {int : GFrac α → IntRe
     obtain ⟨a, ha', rfl⟩ := List.mem_map.1 ha
     exact (elMul_spec M θ k fs S.hfs S.hθ _ _ (hP _) (h2 a ha')).1
 
+/-- The integrand of `tlSolve` in `intL`, in the field. -/
+lemma tl_val (hc : CurveOk M E N T θ k fs) {f : El α} (hf : ElOk M k f) {ts : List (LogItem α)} (hts : ∀ t ∈ ts, ItemOk M θ k t) :
+    (∀ v ∈ ts.map fun t ↦ elTl O (k + 1) fs t.2, ElOk M k v) ∧ (ElOk M k (elTl O (k + 1) fs f)) ∧ ∀ (c : ℕ → K) (Z : L),
+      esem M θ k (elTl O (k + 1) fs f) = Z′ + ∑ i ∈ Finset.range (ts.map fun t ↦ elTl O (k + 1) fs t.2).length,
+          algebraMap K L (c i) * esem M θ k ((ts.map fun t ↦ elTl O (k + 1) fs t.2).getD i ([], [])) ↔
+        traceless (RatFunc K) (esem M θ k f) = Z′ + ∑ i ∈ Finset.range ts.length, algebraMap K[X] L (C (c i)) *
+          traceless (RatFunc K) (esem M θ k (ts.getD i (⟨[], [], []⟩, ([], []))).2) := by
+  have := hc.finite
+  obtain ⟨hf1, hf2⟩ := elTl_spec M hc.setup hc.span f hf
+  have hv : ∀ t ∈ ts, _ := fun t ht ↦ elTl_spec M hc.setup hc.span t.2 (hts t ht).val
+  refine ⟨fun v hv' ↦ by obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hv'; exact (hv t ht).1, hf1, fun c Z ↦ ?_⟩
+  rw [hf2, List.length_map, Finset.sum_congr rfl fun i hi ↦ ?_]
+  have hi := Finset.mem_range.1 hi
+  rw [getD_map_lt ts _ _ (⟨[], [], []⟩, ([], [])) hi, (hv _ (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)).2,
+    IsScalarTower.algebraMap_apply K K[X] L]
+  rfl
+
+section Run
+
+variable (hc : CurveOk M E N T θ k fs) {sol : β → List β → List (List α × β)} (hsol : ∀ bs, SolSpan M N E.Q.zero bs (sol E.Q.zero bs))
+  {w : GPoly α} (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv (GPoly.toPoly M w) p))
+  {int : GFrac α → IntResult (GFrac α)} (hint : letI := ratFuncOfDeriv (GPoly.toPoly M w)
+    ∀ g, IntSpec (GFrac.sem M) (GPoly.toPoly (CField.nmonomial M w)) (GFrac.sem M g) (int g))
+  {f : El α} (hf : ElOk M k f) {H : GPoly α} {us : List (List (El α))} (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c)) (hl : ListOk M k H us)
+
+include hc hsol hD hint hf hcl hl in
+/-- **What `intL` rests on**: with a usable list, only the answer "no solution" of `tlSolve` needs a reason. -/
+theorem intL_of (hno : tlSolve O E T sol (elTl O (k + 1) fs f) ((conjItems E T H us).map fun t ↦ elTl O (k + 1) fs t.2) = none →
+      ¬ HasElementaryIntegral (esem M θ k f)) :
+    IntSpec N.sem (GPoly.toPoly N) (esem M θ k f) ((intL O (k + 1) fs w E T sol int H us f).map T.ofEl) := by
+  have := hc.finite
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap (RatFunc K) L).injective
+  have hts := conjItems_ok hc.lin hc.el hcl hl
+  obtain ⟨htok, hf1, hval⟩ := tl_val hc hf hts
+  rw [intL]
+  cases hr : tlSolve O E T sol (elTl O (k + 1) fs f) ((conjItems E T H us).map fun t ↦ elTl O (k + 1) fs t.2) with
+  | none => exact hno hr
+  | some r =>
+    have hs := tlSolve_sound hc.lin hc.el hsol hf1 htok (Z := r.1) (cs := r.2) hr
+    have hs3 := (hval _ _).1 hs.2.2
+    refine IntSpec.map_code (p := ElOk M k) (fun a ha ↦ hc.el.of_sem a ha) (fun q hq ↦ toPoly_ofEl hc.el hq)
+      (finishL_all hc.setup hts fun Z cs h ↦ by cases h; exact hs.1)
+      (finishL_spec M hc.setup hc.span hD hint f hf hts (fun _ ↦ ⟨_, _, fun i _ ↦ hs.2.1 i, hs3⟩) (fun Z cs h ↦ ?_) fun _ _ _ _ ↦ rfl)
+    cases h
+    exact ⟨hs.1, hs.2.1, hs3⟩
+
+include hc hsol hD hint hf hcl hl in
+/-- **An answer "elementary" of `intL` is right** for every usable list, also one that doesn't cover. -/
+theorem intL_sound (h : (intL O (k + 1) fs w E T sol int H us f).map T.ofEl ≠ .nonElem) :
+    IntSpec N.sem (GPoly.toPoly N) (esem M θ k f) ((intL O (k + 1) fs w E T sol int H us f).map T.ofEl) := by
+  refine intL_of hc hsol hD hint hf hcl hl fun h0 ↦ ?_
+  rw [intL, h0] at h
+  exact absurd rfl h
+
+end Run
+
 /-- **Integration on the curve**, in the codes of `L`. -/
 theorem intL_spec (hc : CurveOk M E N T θ k fs) {sol : β → List β → List (List α × β)} (hsol : ∀ bs, SolSpan M N E.Q.zero bs (sol E.Q.zero bs))
     (exp : Bool) (η : α) (hW : NoNewConst (GPoly.toPoly M (ktW O exp η)))
@@ -174,34 +230,15 @@ theorem intL_spec (hc : CurveOk M E N T θ k fs) {sol : β → List β → List 
     {f : El α} (hf : ElOk M k f) {H : GPoly α} {us : List (List (El α))} (hcover : ConstCovers M θ k (poleDen O exp f) H us) :
     IntSpec N.sem (GPoly.toPoly N) (esem M θ k f) ((intL O (k + 1) fs (ktW O exp η) E T sol int H us f).map T.ofEl) := by
   have := hc.finite
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap (RatFunc K) L).injective
   obtain ⟨he0, hef, hnorm⟩ := poleDen_spec M exp η hW hf
-  obtain ⟨hts, hspan⟩ := conjItems_spec hc.lin hc.el _ hW hD hcl he0 hnorm hcover
-  obtain ⟨hf1, hf2⟩ := elTl_spec M hc.setup hc.span f hf
-  rw [intL]
-  set ts := conjItems E T H us with htsd
-  set vt := ts.map fun t ↦ elTl O (k + 1) fs t.2 with hvt
-  have hv : ∀ t ∈ ts, _ := fun t ht ↦ elTl_spec M hc.setup hc.span t.2 (hts t ht).val
-  have htok : ∀ v ∈ vt, ElOk M k v := fun v hv' ↦ by
-    obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hv'; exact (hv t ht).1
-  have hlen : vt.length = ts.length := by simp [hvt]
-  have hval : ∀ c : ℕ → K, ∑ i ∈ Finset.range vt.length, algebraMap K L (c i) * esem M θ k (vt.getD i ([], [])) =
-      ∑ i ∈ Finset.range ts.length, algebraMap K[X] L (C (c i)) *
-        traceless (RatFunc K) (esem M θ k (ts.getD i (⟨[], [], []⟩, ([], []))).2) := fun c ↦ by
-    rw [hlen]
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
-    have hi := Finset.mem_range.1 hi
-    rw [hvt, getD_map_lt ts _ _ (⟨[], [], []⟩, ([], [])) hi, (hv _ (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)).2,
-      IsScalarTower.algebraMap_apply K K[X] L]
-    rfl
-  refine IntSpec.map_code (p := ElOk M k) (fun a ha ↦ hc.el.of_sem a ha) (fun q hq ↦ toPoly_ofEl hc.el hq)
-    (finishL_all hc.setup hts fun Z cs h ↦ (tlSolve_sound hc.lin hc.el hsol hf1 htok h).1)
-    (finishL_spec M hc.setup hc.span hD hint f hf hts (fun hel ↦ ?_) (fun Z cs h ↦ ?_) fun Z c hcc hZ ↦ ?_)
-  · obtain ⟨Z, c, hc', hZ⟩ := hspan _ (awayInt_esem M hc.setup hf hef) hel
-    exact ⟨Z, c, fun i _ ↦ hc' i, hZ⟩
-  · obtain ⟨h1, h2, h3⟩ := tlSolve_sound hc.lin hc.el hsol hf1 htok h
-    rw [hval, hf2] at h3
-    exact ⟨h1, h2, h3⟩
-  · exact tlSolve_complete hc.el hsol hf1 htok (fun i hi ↦ hcc i (hlen ▸ hi)) (by rw [hval, hf2, hZ])
+  refine intL_of hc hsol hD hint hf hcl hcover.usable fun h0 hel ↦ ?_
+  obtain ⟨Z, c, hc', hZ⟩ := conjItems_spec hc.lin hc.el _ hW hD hcl he0 hnorm hcover _ (awayInt_esem M hc.setup hf hef) hel
+  obtain ⟨htok, hf1, hval⟩ := tl_val hc hf
+    (conjItems_ok hc.lin hc.el hcl hcover.usable)
+  have := tlSolve_complete hc.el hsol hf1 htok (fun i _ ↦ hc' i) ((hval _ _).2 hZ)
+  rw [h0] at this
+  exact absurd this (by simp)
 
 end Int
 
@@ -230,11 +267,14 @@ def extInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
-theorem extInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
-    {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
-    (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η))
-    {int : GFrac α → IntResult (GFrac α)} {cov : ℕ → Row α → GPoly α → GPoly α × List (List (El α))} :
-    letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+section Run
+
+variable {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac) {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)}
+  (hsol : PrdeCl R.M sol) {exp : Bool} {η : α} (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η))
+  {int : GFrac α → IntResult (GFrac α)} {cov : ℕ → Row α → GPoly α → GPoly α × List (List (El α))}
+
+include hfac hsol hW hη in
+theorem extInt_spec : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     let M₁ := CField.nmonomial R.M (ktW P.O exp η)
     ∀ (_ : ∀ g, IntSpec M₁.sem (GPoly.toPoly M₁) (M₁.sem g) (int g)) (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))]
       [Fact (GPoly.toPoly M₁ Fc).Monic] (k : ℕ) (_ : (GPoly.toPoly M₁ Fc).natDegree = k + 1)
@@ -254,6 +294,31 @@ theorem extInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
   rw [extInt, ← hc.el.to_sem f]
   simp only [extPole, hn] at hcov ⊢
   exact intL_spec hc (fun bs ↦ curveSol_spec R hc hfac hsol hD hW hη _ bs) exp η hW hD hcl hint hf (hcov (poleDen_spec R.M exp η hW hf).1)
+
+include hfac hsol hW hη in
+/-- **An answer "elementary" of `extInt` is right** for every usable list, also one that doesn't cover. -/
+theorem extInt_sound : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+    let M₁ := CField.nmonomial R.M (ktW P.O exp η)
+    ∀ (_ : ∀ g, IntSpec M₁.sem (GPoly.toPoly M₁) (M₁.sem g) (int g)) (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))]
+      [Fact (GPoly.toPoly M₁ Fc).Monic] (k : ℕ) (_ : (GPoly.toPoly M₁ Fc).natDegree = k + 1)
+      (_ : ∀ x : AL M₁ Fc, IsIntegral K x → ∃ c : K, x = algebraMap K[X] (AL M₁ Fc) (C c)) (f : GPoly (GFrac α))
+      (_ : let e := extPole P exp η Fc f
+        let us := cov (k + 1) (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η)) (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc) e
+        ListOk R.M k us.1 us.2) (_ : extInt P fac sol exp η int cov Fc f ≠ .nonElem),
+      IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) (extInt P fac sol exp η int cov Fc f) := by
+  let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+  intro M₁ hint Fc h1 h2 k hk hcl f hl
+  have hn : degOf (P.O.nmonomial (ktW P.O exp η)) Fc = k + 1 := (natDegree_eq_degOf M₁ Fc h2.out.ne_zero).symm.trans hk
+  have := algDiffAlg M₁ Fc
+  have : NzUnit K (AL M₁ Fc) := nzUnit_field
+  have hc := algCurveOk R M₁ (fun _ ↦ rfl) Fc hk
+  have hD := algCurve_deriv M₁ Fc fun p ↦ ratFuncOfDeriv_algebraMap (GPoly.toPoly R.M (ktW P.O exp η)) p
+  have hf := hc.el.to_ok f
+  rw [extInt, ← hc.el.to_sem f]
+  simp only [extPole, hn] at hl ⊢
+  exact intL_sound hc (fun bs ↦ curveSol_spec R hc hfac hsol hD hW hη _ bs) hD hint hf hcl hl
+
+end Run
 
 end Kt
 

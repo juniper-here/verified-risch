@@ -44,18 +44,7 @@ theorem Level.decide (L : Level) (f : L.α) :
 
 /-- An `elem` answer is an elementary antiderivative, and `nonElem` means there is none. -/
 theorem Level.decide_iff (L : Level) (f : L.α) :
-    HasElementaryIntegral (L.R.M.sem f) ↔ L.P.integrate f ≠ .nonElem := by
-  have h := L.decide f
-  constructor
-  · intro he hn
-    rw [hn] at h
-    exact h he
-  · intro hn
-    cases hr : L.P.integrate f with
-    | nonElem => exact absurd hr hn
-    | elem g logs =>
-      rw [hr] at h
-      exact hasElementaryIntegral_of_holds h
+    HasElementaryIntegral (L.R.M.sem f) ↔ L.P.integrate f ≠ .nonElem := (L.decide f).hasElementaryIntegral_iff
 
 /-- The base level `ℚ(x)`, `x′ = 1`. -/
 noncomputable def Level.base : Level where

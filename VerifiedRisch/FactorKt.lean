@@ -1,5 +1,8 @@
 import VerifiedRisch.FinExt
 import VerifiedRisch.FactorAlgNorm
+import VerifiedRisch.FactorAlg
+import VerifiedRisch.FactorLift
+import VerifiedRisch.R2CurvePres
 import VerifiedRisch.KtRoots
 import VerifiedRisch.LdrRows
 import VerifiedRisch.R2LinAlgSpec
@@ -12,7 +15,9 @@ import Mathlib.Algebra.Polynomial.Bivariate
 
 Monic divisors of a monic `P ∈ K[t][Y]` over `K(t)` have coefficients in `K[t]` (Gauss) and degree in `t` at most
 that of `P`. So they are determined by their values at `t = 0, …, B`, which are monic divisors of `P(a, Y)` over `K`.
-This file proves the part about the degree in `t`; the procedure follows.
+
+`facKt` takes the squarefree part of `P`. At a point `a` where `P(a, Y)` is squarefree too, each divisor of `P(a, Y)` gives at most one divisor of `P`,
+found by lifting (`liftVals`, `FactorLift`), so there is one candidate for each. A candidate is kept if it divides `P` and no smaller one divides it.
 -/
 
 open Polynomial Polynomial.Bivariate Differential
@@ -262,17 +267,23 @@ def interpG (e : ℕ) (ds : List (GPoly α)) : List (GPoly α) :=
 def candCode (l : GPoly α) (e : ℕ) (ds : List (GPoly α)) : GPoly (GFrac α) :=
   (List.range e).map (fun j ↦ ((interpG O e ds).getD j [], gpow O l (e - j))) ++ [([O.one], [O.one])]
 
-/-- **The candidates**: the monic divisors of positive degree, up to the choice of code. For each degree `e`
-and each choice of one monic divisor of degree `e` of `P(a, Y)` at `a = 0, …, B`, the interpolated divisor of
-`P`, scaled back. -/
+/-- The choices of values at `0, …, B` for a monic divisor of degree `e` of `P = Σ qⱼ(t) Yʲ + Yⁿ`. At a point `a` where `P(a, Y)` is squarefree, the value
+there determines the divisor (`liftVals`). If no such point is found, any combination of divisors of `P(a, Y)`, `a = 0, …, B`. -/
+def valueLists (fac : GPoly α → List (GPoly α)) (q : List (GPoly α)) (B : ℕ) : ℕ → List (List (GPoly α)) :=
+  let Pa : ℕ → GPoly α := fun a ↦ q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]
+  let divs : ℕ → List (GPoly α) := fun a ↦ divsK O fac (Pa a).length (Pa a)
+  match (List.range (2 * q.length * (B + 1) + 1)).find? fun a ↦ R2.sqfreeP O (Pa a) with
+  | some a =>
+    let ds := divs a
+    fun e ↦ (ds.filter fun d ↦ (GPoly.trim O d).length == e + 1).map (liftVals O q a B (Pa a))
+  | none => fun e ↦ List.sections ((List.range (B + 1)).map fun a ↦ (divs a).filter fun d ↦ (GPoly.trim O d).length == e + 1)
+
+/-- **The candidates**: the monic divisors of positive degree, up to the choice of code. For each degree `e` and each choice of values at
+`a = 0, …, B`, the interpolated divisor of `P`, scaled back. -/
 def candList (fac : GPoly α → List (GPoly α)) (r : List (GPoly α)) (l : GPoly α) : List (GPoly (GFrac α)) :=
   let q := (scaleLow O l r).1
-  let B := (q.map List.length).foldr max 0
-  let Pa : ℕ → GPoly α := fun a ↦ q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]
-  (List.range q.length).flatMap fun e' ↦
-    (List.sections ((List.range (B + 1)).map fun a ↦ (divsK O fac (Pa a).length (Pa a)).filter
-      fun d ↦ (GPoly.trim O d).length == e' + 2)).map
-      fun ds ↦ candCode O l (e' + 1) ds
+  let vals := valueLists O fac q ((q.map List.length).foldr max 0)
+  (List.range q.length).flatMap fun e' ↦ (vals (e' + 1)).map fun ds ↦ candCode O l (e' + 1) ds
 
 /-- **Factors over `K(t)`**, with the arithmetic of `K(t)` given by `Q`. -/
 def facKtG (Q : COps (GFrac α)) (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) :
@@ -286,7 +297,7 @@ def facKtG (Q : COps (GFrac α)) (fac : GPoly α → List (GPoly α)) (p : GPoly
 
 /-- **Factors over `K(t)`, from factors over `K`.** -/
 def facKt (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) : List (GPoly (GFrac α)) :=
-  facKtG O (O.nmonomial []) fac p
+  facSqfree (O.nmonomial []) (facKtG O (O.nmonomial []) fac) p
 
 end Code
 
@@ -530,10 +541,12 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
   have hP0B : tdeg (toPP M (q ++ [[O.one]])) ≤ B := tdeg_toPP_le M q
   have hG0B : tdeg G0 ≤ B := htd.trans hP0B
   -- the values at `a ≤ B`
-  have hval : ∀ a : ℕ, a ≤ B → ∃ d : GPoly α, d ∈ (divsK O fac (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length
+  have hP0ab : ∀ a : ℕ, tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) = (toPP M (q ++ [[O.one]])).map (evalRingHom (a : K)) := fun a ↦
+    (toPoly_eval_map M a q).trans rfl
+  have hval : ∀ a : ℕ, ∃ d : GPoly α, d ∈ (divsK O fac (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length
       (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1) ∧
       tp d = G0.map (evalRingHom (a : K)) := by
-    intro a _
+    intro a
     have hPa := toPoly_eval_map M a q
     have hmon : (G0.map (evalRingHom (a : K))).Monic := hG0m.map _
     have hnd : (G0.map (evalRingHom (a : K))).natDegree = e := by
@@ -551,23 +564,30 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
     have hd0 : tp d ≠ 0 := by rw [hdeq]; exact hmon.ne_zero
     have hne : GPoly.trim O d ≠ [] := fun h ↦ hd0 ((GPoly.trim_eq_nil_iff M d).1 h)
     rw [beq_iff_eq, GPoly.length_trim M hne, hdeq, hnd]
-  choose! dfun hdf using hval
-  set ds : List (GPoly α) := (List.range (B + 1)).map dfun with hds
-  have hdsl : ds.length = B + 1 := by simp [hds]
-  have hdsa : ∀ a ≤ B, ds.getD a [] = dfun a := fun a ha ↦ by
-    rw [hds, getD_map_lt _ _ 0 [] (by simpa using Nat.lt_succ_of_le ha), List.getD_eq_getElem _ _
-      (by simpa using Nat.lt_succ_of_le ha), List.getElem_range]
-  have hmem : ds ∈ List.sections ((List.range (B + 1)).map fun a ↦ (divsK O fac (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length
-      (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1)) := by
-    rw [List.mem_sections, hds, List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
-    exact fun a ha ↦ (hdf a (Nat.lt_succ_iff.1 (List.mem_range.1 ha))).1
+  obtain ⟨ds, hmem, hdsl, hds⟩ : ∃ ds ∈ valueLists O fac q B e, ds.length = B + 1 ∧ ∀ a ≤ B, tp (ds.getD a []) = G0.map (evalRingHom (a : K)) := by
+    unfold valueLists
+    rcases hfind : (List.range (2 * q.length * (B + 1) + 1)).find? fun a ↦ R2.sqfreeP O (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) with _ | a
+    · choose dfun hdf using hval
+      simp only
+      refine ⟨(List.range (B + 1)).map dfun, ?_, by simp, fun a ha ↦ ?_⟩
+      · rw [List.mem_sections, List.forall₂_map_left_iff, List.forall₂_map_right_iff, List.forall₂_same]
+        exact fun a _ ↦ (hdf a).1
+      · rw [List.getD_eq_getElem _ _ (by simpa using Nat.lt_succ_of_le ha), List.getElem_map, List.getElem_range]
+        exact (hdf a).2
+    · obtain ⟨d, hd, hdG⟩ := hval a
+      have hsq := List.find?_some hfind
+      have hPa0 : tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) ≠ 0 := by rw [hP0ab]; exact (hP0.map _).ne_zero
+      obtain ⟨h1, h2⟩ := liftVals_spec M (q := q) (G := G0) (H := H0) hP0eq.symm hG0m (fun j ↦ (natDegree_coeff_le_tdeg G0 j).trans hG0B) a (hP0ab a)
+        (R2.squarefree_of_sqfreeP M _ hPa0 (by simpa using hsq)) hdG
+      simp only
+      exact ⟨_, List.mem_map.2 ⟨d, hd, rfl⟩, h1, h2⟩
   have hmon : ∀ a ≤ B, (tp (ds.getD a [])).Monic ∧ (tp (ds.getD a [])).natDegree = e := fun a ha ↦ by
-    rw [hdsa a ha, (hdf a ha).2]
+    rw [hds a ha]
     exact ⟨hG0m.map _, by rw [hG0m.natDegree_map, hG0e]⟩
   obtain ⟨hdeg, hev⟩ := interpG_spec M hdsl hmon
   have hint : toPP M (interpG O e ds) = G0 := by
     refine eq_of_eval_eq hdeg hG0B fun a ha ↦ ?_
-    rw [hev a ha, hdsa a ha, (hdf a ha).2]
+    rw [hev a ha, hds a ha]
   obtain ⟨e', he'⟩ : ∃ e', e = e' + 1 := ⟨e - 1, by omega⟩
   refine ⟨candCode O l e ds, ?_, ?_⟩
   · unfold candList
@@ -745,6 +765,7 @@ theorem facKt_spec {α : Type*} {O : COps α} {K : Type*} [Field K] [Differentia
   have h0 := @facKtG_spec α O K _ _ _ M (O.nmonomial []) (ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)))
     (CField.nmonomial M []) (fun _ ↦ rfl) fac hfac
   exact facCl_of_sem (ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)))
-    (ratFuncOfDeriv (GPoly.toPoly M w)) (CField.nmonomial M []) (CField.nmonomial M w) rfl h0
+    (ratFuncOfDeriv (GPoly.toPoly M w)) (CField.nmonomial M []) (CField.nmonomial M w) rfl
+    (letI := ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)); facSqfree_spec (CField.nmonomial M []) h0)
 
 end VerifiedRisch.FKt

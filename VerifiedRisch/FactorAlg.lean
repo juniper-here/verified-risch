@@ -75,6 +75,25 @@ lemma faQ_spec (hp : GPoly.toPoly N p ≠ 0) :
 
 end Qpart
 
+/-- Factors of the squarefree part. -/
+def facSqfree {β : Type*} (A : COps β) (fac : GPoly β → List (GPoly β)) (p : GPoly β) : List (GPoly β) :=
+  if GPoly.trim A p = [] then [] else fac (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))
+
+/-- A polynomial and its squarefree part have the same irreducible factors. -/
+lemma facSqfree_spec {β L : Type*} [Field L] [Differential L] [CharZero L] {A : COps β} (N : CField β L A) {fac : GPoly β → List (GPoly β)}
+    (h : FacCl N fac) : FacCl N (facSqfree A fac) := by
+  have key : ∀ p q, q ∈ facSqfree A fac p → GPoly.toPoly N p ≠ 0 ∧ q ∈ fac (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p))) := fun p q hq ↦ by
+    unfold facSqfree at hq
+    split_ifs at hq with h0
+    · simp at hq
+    · exact ⟨fun h1 ↦ h0 ((GPoly.trim_eq_nil_iff N p).2 h1), hq⟩
+  refine ⟨fun p q hq ↦ h.monic _ q (key p q hq).2, fun p q hq ↦ h.irr _ q (key p q hq).2, fun p q hq ↦ ?_, fun p hp g hg hi hgp ↦ ?_⟩
+  · obtain ⟨hp, hq⟩ := key p q hq
+    exact (h.dvd _ q hq).trans (faQ_spec N p hp).2.1
+  · obtain ⟨hQ0, -, -, hQ⟩ := faQ_spec N p hp
+    rw [facSqfree, ite_eq_right fun h0 ↦ hp ((GPoly.trim_eq_nil_iff N p).1 h0)]
+    exact h.complete _ hQ0 g hg hi (hQ g hi hgp)
+
 section GoodShift
 
 variable {E : Type*} [Field E] [IsAlgClosed E] [Algebra K E] [Fintype (AL M Fc →ₐ[K] E)]

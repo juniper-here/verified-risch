@@ -631,3 +631,4 @@ import VerifiedRisch.RootKind
 import VerifiedRisch.RootStep
 import VerifiedRisch.FgSubfield
 import VerifiedRisch.ElemTower
+import VerifiedRisch.FactorLift

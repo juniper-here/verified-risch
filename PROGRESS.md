@@ -865,8 +865,8 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   - `extInt` (`ExtInt`): `decideL`'s method with `extSol` in place of the oracles at infinity.
   - `extLdr` (`ExtLdr`, `AlgLdr`): an element whose logarithmic derivative is allowed is, up to powers, a product of units of `L`
     away from the poles and an element of `K₂(t)`, so the test on `L` becomes the one on `K₂(t)`.
-  - `facKt` (`FactorKt`): factoring over `K(t)`, by interpolation (Kronecker). Each divisor is listed once (`divsF`). The number of candidates still
-    grows exponentially with the degree in `t`, so `y² = 1/x` over `ℚ(x, √x)` takes minutes; lifting the factors from one point would avoid it.
+  - `facKt` (`FactorKt`): factoring over `K(t)`: the factors at one point `a`, lifted as power series in `t − a` (`FactorLift`). The divisors at `a`
+    are still tried one by one, so many factors at `a` that belong together are slow.
 - **The logarithms and their constants** (`R2ConstCover`): elements of `L` that cover the units away from `e` (`Covers`) need not exist,
   because a point over `e` or infinity can have a residue field with new constants (`e = x² − 2` over `ℚ`). So the list is a monic
   irreducible polynomial `H` over the constants with polynomials `S` over `L`: the `S(γ)`, `H(γ) = 0`, cover the units of `L(γ)` (`ConstCovers`).
@@ -892,12 +892,12 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   because the constants lie in one finitely generated field (`FgSubfield`: an intermediate field of a finitely generated extension is finitely generated).
 - **Speed** (2026-12-29, interpreted): the solver over constants had one unknown too many, so its lists filled with zero solutions (the equation at
   infinity for `∫ √2 x √(x + √2)`: 50 s, now 8 s); the logarithmic derivative test cleared exponents with the product of their denominators instead of
-  the least common multiple (powers of 1944 instead of 3 on `y² = x³ + 1`: over 10 minutes, now 0.1 s).
+  the least common multiple (powers of 1944 instead of 3 on `y² = x³ + 1`: over 10 minutes, now 0.1 s); factoring over `K(t)` tried all combinations of
+  divisors at many points (`y² = 1/x` over `ℚ(x, √x)`: not done after 200 s, now a few seconds).
 - **Examples** (`Examples/RootTower`), with every hypothesis proved: `ℚ(x, √(x + 1))`, where `1/((x² − 2)√(x + 1))` has irrational poles, and
   `ℚ(x, √x, exp x, √(exp x + 1))`. With the logarithms `log(√(x + 1) − γ)`, `γ⁴ − 2γ² − 1 = 0`, given by hand, the program integrates
   `1/((x² − 2)√(x + 1))`.
-- Left: computing the lists, from the integer relations between the points over a denominator and infinity; a program from a formula to its tower; faster
-  factoring over `K(t)`.
+- Left: computing the lists, from the integer relations between the points over a denominator and infinity; a program from a formula to its tower.
 
 ## A zero test for constants built with exp and log (2026-12-28)
 - `CExpr.isZero_iff` (`ConstExpr`): for an expression in Gaussian rationals, field operations, `exp` and the principal `log`, the

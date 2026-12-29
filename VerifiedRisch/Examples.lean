@@ -21,5 +21,7 @@ import VerifiedRisch.Examples.ParElem
 import VerifiedRisch.Examples.Params
 import VerifiedRisch.Examples.Dependent
 import VerifiedRisch.Examples.RootTower
+import VerifiedRisch.Examples.OddRoot
+import VerifiedRisch.Examples.ConstTower
 
 /-! Worked examples. Theorems here may use `native_decide`; the axiom audit labels them. -/

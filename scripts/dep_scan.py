@@ -13,6 +13,9 @@ The pinned dependencies (RischTragerBronstein, CompPoly) are checked declaration
 by scripts/DepCode.lean: everything our declarations use from them, transitively, must be free of
 the same things. A dependency file may contain such code as long as we never use it; this script
 only counts the dependency files that our imports reach.
+
+It also fails if a file under VerifiedRisch/ or AntiderivCheck/ is not reached from the modules that
+the audits import (CHECKED below), since `lake build` and the audits would then not see it.
 """
 import os, re, sys
 
@@ -39,6 +42,27 @@ def strip_comments(src):
     return "\n".join(l.split("--")[0] for l in src.split("\n"))
 
 
+CHECKED = ["VerifiedRisch", "VerifiedRisch.Examples", "AntiderivCheck"]  # as in PrintAxioms.lean, OpenGaps.lean
+
+
+def imports(src):
+    return [m.group(1) for m in map(IMPORT.match, src.split("\n")) if m]
+
+
+def reached(roots):
+    """Our modules imported from the roots, directly or not."""
+    todo, seen = list(roots), set()
+    while todo:
+        mod = todo.pop()
+        if mod in seen or mod.split(".")[0] in PKGS:
+            continue
+        p = path_of(mod)
+        if p and os.path.exists(p):
+            seen.add(mod)
+            todo += imports(open(p, encoding="utf-8").read())
+    return seen
+
+
 def main():
     todo = ["VerifiedRisch", "AntiderivCheck"]
     for d in ("VerifiedRisch", "AntiderivCheck"):
@@ -47,6 +71,11 @@ def main():
                 if f.endswith(".lean"):
                     rel = os.path.relpath(os.path.join(dp, f), ROOT)[:-5]
                     todo.append(rel.replace(os.sep, "."))
+    unseen = sorted(set(todo) - reached(CHECKED))
+    if unseen:
+        print("FAIL: not imported, so not checked (import them in VerifiedRisch/Examples.lean or VerifiedRisch.lean):")
+        print("\n".join(unseen))
+        sys.exit(1)
     seen, deps, bad = set(), 0, []
     while todo:
         mod = todo.pop()
@@ -57,10 +86,7 @@ def main():
         if not p or not os.path.exists(p):
             continue
         src = open(p, encoding="utf-8").read()
-        for line in src.split("\n"):
-            m = IMPORT.match(line)
-            if m:
-                todo.append(m.group(1))
+        todo += imports(src)
         if mod.split(".")[0] in PKGS:
             deps += 1
         if mod.split(".")[0] in ("VerifiedRisch", "AntiderivCheck"):

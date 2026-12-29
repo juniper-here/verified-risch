@@ -18,7 +18,7 @@ grep -E "error|declaration uses 'sorry'" "$log" | head -60
 [ "$status" = 0 ] || fail "lake build exited with $status"
 grep -q "declaration uses 'sorry'" "$log" && fail "build reports sorry"
 
-echo "== code scan of our files (implemented_by, extern, axiom, partial, unsafe)"
+echo "== code scan of our files (every file imported; implemented_by, extern, axiom, partial, unsafe)"
 python3 scripts/dep_scan.py || fail "code scan"
 echo "== dependency code used (partial, unsafe, opaque, implemented_by, extern, axiom)"
 lake env lean scripts/DepCode.lean || fail "dependency code check"

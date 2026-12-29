@@ -55,6 +55,12 @@ structure FacCl (M : CField α K O) (fac : GPoly α → List (GPoly α)) : Prop 
   complete : ∀ p, GPoly.toPoly M p ≠ 0 → ∀ g : K[X], g.Monic → Irreducible g → g ∣ GPoly.toPoly M p →
     ∃ q ∈ fac p, GPoly.toPoly M q = g
 
+/-- Which of two right factorings is used may depend on the polynomial. -/
+lemma FacCl.ite {M : CField α K O} {f g : GPoly α → List (GPoly α)} (hf : FacCl M f) (hg : FacCl M g) (c : GPoly α → Bool) :
+    FacCl M fun p ↦ if c p then f p else g p := by
+  constructor <;> intro p <;> cases h : c p <;> simp only [Bool.false_eq_true, ↓reduceIte]
+  exacts [hg.monic p, hf.monic p, hg.irr p, hf.irr p, hg.dvd p, hf.dvd p, hg.complete p, hf.complete p]
+
 /-- The degree of a (trimmed) polynomial. -/
 def degOf {α : Type*} (O : COps α) (p : GPoly α) : ℕ := (GPoly.trim O p).length - 1
 

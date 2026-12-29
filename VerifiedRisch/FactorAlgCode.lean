@@ -69,13 +69,13 @@ def faCand (Fc : GPoly α) (Q : GPoly (GPoly α)) (s : ℕ) (g : GPoly α) : Opt
 
 end Code
 
+/-- Factors of the squarefree part, made monic. -/
+def facSqfree {β : Type*} (A : COps β) (fac : GPoly β → List (GPoly β)) (p : GPoly β) : List (GPoly β) :=
+  if GPoly.trim A p = [] then [] else fac (R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p))))
+
 /-- Factors over `K[y]/(F)`, from factors over `K` (Trager). -/
-def facAlg {α : Type*} (O : COps α) (fac : GPoly α → List (GPoly α)) (Fc : GPoly α)
-    (p : GPoly (GPoly α)) : List (GPoly (GPoly α)) :=
-  let A := O.algExt Fc
-  if GPoly.trim A p = [] then []
-  else
-    let Q := R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))
+def facAlg {α : Type*} (O : COps α) (fac : GPoly α → List (GPoly α)) (Fc : GPoly α) : GPoly (GPoly α) → List (GPoly (GPoly α)) :=
+  facSqfree (O.algExt Fc) fun Q ↦
     let n := (GPoly.trim O Fc).length - 1
     let s := faGoodShift O Fc n Q
     (fac (faNormPoly O Fc n Q s)).filterMap (faCand O Fc Q s)

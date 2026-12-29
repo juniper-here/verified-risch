@@ -89,22 +89,18 @@ lemma faQm_spec (hp : GPoly.toPoly N p ≠ 0) :
 
 end Qpart
 
-/-- Factors of the squarefree part. -/
-def facSqfree {β : Type*} (A : COps β) (fac : GPoly β → List (GPoly β)) (p : GPoly β) : List (GPoly β) :=
-  if GPoly.trim A p = [] then [] else fac (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))
-
 /-- A polynomial and its squarefree part have the same irreducible factors. -/
 lemma facSqfree_spec {β L : Type*} [Field L] [Differential L] [CharZero L] {A : COps β} (N : CField β L A) {fac : GPoly β → List (GPoly β)}
     (h : FacCl N fac) : FacCl N (facSqfree A fac) := by
-  have key : ∀ p q, q ∈ facSqfree A fac p → GPoly.toPoly N p ≠ 0 ∧ q ∈ fac (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p))) := fun p q hq ↦ by
+  have key : ∀ p q, q ∈ facSqfree A fac p → GPoly.toPoly N p ≠ 0 ∧ q ∈ fac (R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))) := fun p q hq ↦ by
     unfold facSqfree at hq
     split_ifs at hq with h0
     · simp at hq
     · exact ⟨fun h1 ↦ h0 ((GPoly.trim_eq_nil_iff N p).2 h1), hq⟩
   refine ⟨fun p q hq ↦ h.monic _ q (key p q hq).2, fun p q hq ↦ h.irr _ q (key p q hq).2, fun p q hq ↦ ?_, fun p hp g hg hi hgp ↦ ?_⟩
   · obtain ⟨hp, hq⟩ := key p q hq
-    exact (h.dvd _ q hq).trans (faQ_spec N p hp).2.1
-  · obtain ⟨hQ0, -, -, hQ⟩ := faQ_spec N p hp
+    exact (h.dvd _ q hq).trans (faQm_spec N p hp).2.1
+  · obtain ⟨hQ0, -, -, hQ⟩ := faQm_spec N p hp
     rw [facSqfree, ite_eq_right fun h0 ↦ hp ((GPoly.trim_eq_nil_iff N p).1 h0)]
     exact h.complete _ hQ0 g hg hi (hQ g hi hgp)
 
@@ -308,7 +304,7 @@ theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hf
     by_cases h : GPoly.trim (O.algExt Fc) p = []
     · exact Or.inl h
     · refine Or.inr ⟨fun h0 ↦ h ((GPoly.trim_eq_nil_iff (algM M Fc) p).2 h0), ?_⟩
-      unfold facAlg
+      unfold facAlg facSqfree
       rw [if_neg h]
   -- common facts for a nonzero `p`
   have hfacts : ∀ p : GPoly (GPoly α), GPoly.toPoly (algM M Fc) p ≠ 0 →
@@ -328,19 +324,19 @@ theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hf
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro p q hq
     rcases hcase p with h | ⟨hp, h⟩
-    · simp [facAlg, h] at hq
+    · simp [facAlg, facSqfree, h] at hq
     · obtain ⟨Q, s, hQ0, hQp, -, -, hsep, -, h'⟩ := hfacts p hp
       rw [h'] at hq
       exact (core_sound M Fc (E := E) hfac Q p s hQ0 hQp hsep _ hq).1
   · intro p q hq
     rcases hcase p with h | ⟨hp, h⟩
-    · simp [facAlg, h] at hq
+    · simp [facAlg, facSqfree, h] at hq
     · obtain ⟨Q, s, hQ0, hQp, -, -, hsep, -, h'⟩ := hfacts p hp
       rw [h'] at hq
       exact (core_sound M Fc (E := E) hfac Q p s hQ0 hQp hsep _ hq).2.1
   · intro p q hq
     rcases hcase p with h | ⟨hp, h⟩
-    · simp [facAlg, h] at hq
+    · simp [facAlg, facSqfree, h] at hq
     · obtain ⟨Q, s, hQ0, hQp, -, -, hsep, -, h'⟩ := hfacts p hp
       rw [h'] at hq
       exact (core_sound M Fc (E := E) hfac Q p s hQ0 hQp hsep _ hq).2.2

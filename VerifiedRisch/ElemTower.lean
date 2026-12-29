@@ -7,7 +7,7 @@ import VerifiedRisch.Dependent
 
 Let `E` be a differential field with an element `x`, `x′ = 1`, for example functions near a point. Elements built from `x` and constants by logarithms,
 exponentials and algebraic equations, in any order and with any relations between them, are the values of a tower with roots (`exists_tower`): its top
-field maps onto the field they generate, after some constants are added. On the tower, integration in elementary terms is decided (`Level.decide_iff`).
+field maps onto the field they generate, after some constants are added. The integrator of the tower is exact (`Level.decide_iff`), given its lists.
 
 A step that is not new is rewritten: a logarithm is an element of the field plus a constant, a power of an exponential is an element times a constant
 (`Realization.log_cases`, `Realization.exp_cases`), and a root is an element or needs a constant (`rootStep`). When a constant `c` is missing, the
@@ -254,8 +254,9 @@ theorem exists_tower {x : E} (hx : x′ = 1) (T : List E) : ∀ (C : ConstLevel)
         rw [hS, h]; exact hc3
     exact key ⟨σ.hom.fieldRange, le_rfl, fun a ha ↦ Subfield.subset_closure (.inl ha)⟩ C σ hC rfl
 
-/-- **Integration in elementary terms is decided for every elementary function.** `f` is a rational expression in `x` and the elements of `T`, with rational
-constants or constants among the elements of `T`. It is the value of an element `a` of a tower, where the integrator's answer is exact. -/
+/-- **Every elementary function lies in a tower whose integrator is exact.** `f` is a rational expression in `x` and the elements of `T`, with rational
+constants or constants among the elements of `T`. It is the value of an element `a` of a tower, and the integrator there answers `nonElem` exactly when `a`
+has no elementary integral. This is an existence statement, not a decision procedure: neither the tower nor its lists of logarithms are computed. -/
 theorem exists_tower_decide [CharZero E] {x : E} (hx : x′ = 1) {T : List E} (hT : ElemTower (Subfield.closure {x}) T) {f : E}
     (hf : f ∈ Subfield.closure ({x} ∪ {a | a ∈ T} : Set E)) : ∃ (L : RootLevel) (ρ : Realization L.toLevel E) (a : L.α), ρ.hom (L.R.M.sem a) = f ∧
       (HasElementaryIntegral (L.R.M.sem a) ↔ L.P.integrate a ≠ .nonElem) := by

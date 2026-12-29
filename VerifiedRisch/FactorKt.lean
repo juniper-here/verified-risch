@@ -267,15 +267,21 @@ def interpG (e : ℕ) (ds : List (GPoly α)) : List (GPoly α) :=
 def candCode (l : GPoly α) (e : ℕ) (ds : List (GPoly α)) : GPoly (GFrac α) :=
   (List.range e).map (fun j ↦ ((interpG O e ds).getD j [], gpow O l (e - j))) ++ [([O.one], [O.one])]
 
+/-- The value of `P = Σ qⱼ(t) Yʲ + Yⁿ` at `t = a`. -/
+def valueAt (q : List (GPoly α)) (a : ℕ) : GPoly α := q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]
+
+/-- A point `a` where `P(a, Y)` is squarefree, `P = Σ qⱼ(t) Yʲ + Yⁿ`. There is one among those tried if `P` is squarefree. -/
+def sqfreePt (q : List (GPoly α)) : Option ℕ :=
+  (List.range (2 * q.length * ((q.map List.length).foldr max 0 + 1) + 1)).find? fun a ↦ R2.sqfreeP O (valueAt O q a)
+
 /-- The choices of values at `0, …, B` for a monic divisor of degree `e` of `P = Σ qⱼ(t) Yʲ + Yⁿ`. At a point `a` where `P(a, Y)` is squarefree, the value
 there determines the divisor (`liftVals`). If no such point is found, any combination of divisors of `P(a, Y)`, `a = 0, …, B`. -/
 def valueLists (fac : GPoly α → List (GPoly α)) (q : List (GPoly α)) (B : ℕ) : ℕ → List (List (GPoly α)) :=
-  let Pa : ℕ → GPoly α := fun a ↦ q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]
-  let divs : ℕ → List (GPoly α) := fun a ↦ divsK O fac (Pa a).length (Pa a)
-  match (List.range (2 * q.length * (B + 1) + 1)).find? fun a ↦ R2.sqfreeP O (Pa a) with
+  let divs : ℕ → List (GPoly α) := fun a ↦ divsK O fac (valueAt O q a).length (valueAt O q a)
+  match sqfreePt O q with
   | some a =>
     let ds := divs a
-    fun e ↦ (ds.filter fun d ↦ (GPoly.trim O d).length == e + 1).map (liftVals O q a B (Pa a))
+    fun e ↦ (ds.filter fun d ↦ (GPoly.trim O d).length == e + 1).map (liftVals O q a B (valueAt O q a))
   | none => fun e ↦ List.sections ((List.range (B + 1)).map fun a ↦ (divs a).filter fun d ↦ (GPoly.trim O d).length == e + 1)
 
 /-- **The candidates**: the monic divisors of positive degree, up to the choice of code. For each degree `e` and each choice of values at
@@ -295,9 +301,16 @@ def facKtG (Q : COps (GFrac α)) (fac : GPoly α → List (GPoly α)) (p : GPoly
     cands.filter fun g ↦ cands.all fun h ↦
       !(h.length < g.length && GPoly.isZero Q (GPoly.divMod Q g h).2)
 
-/-- **Factors over `K(t)`, from factors over `K`.** -/
+/-- `p` has a value at a point of `K` that shows that `p` is squarefree. -/
+def sqfreeAtPt (p : GPoly (GFrac α)) : Bool :=
+  match splitLead O (comDen O (p.map (normFrac O))).2 with
+  | none => false
+  | some (r, l) => (sqfreePt O (scaleLow O l r).1).isSome
+
+/-- **Factors over `K(t)`, from factors over `K`.** The squarefree part is computed only if no value shows that `p` is squarefree: the gcd over `K(t)` is
+slow. -/
 def facKt (fac : GPoly α → List (GPoly α)) (p : GPoly (GFrac α)) : List (GPoly (GFrac α)) :=
-  facSqfree (O.nmonomial []) (facKtG O (O.nmonomial []) fac) p
+  if sqfreeAtPt O p then facKtG O (O.nmonomial []) fac p else facSqfree (O.nmonomial []) (facKtG O (O.nmonomial []) fac) p
 
 end Code
 
@@ -541,22 +554,22 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
   have hP0B : tdeg (toPP M (q ++ [[O.one]])) ≤ B := tdeg_toPP_le M q
   have hG0B : tdeg G0 ≤ B := htd.trans hP0B
   -- the values at `a ≤ B`
-  have hP0ab : ∀ a : ℕ, tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) = (toPP M (q ++ [[O.one]])).map (evalRingHom (a : K)) := fun a ↦
+  have hP0ab : ∀ a : ℕ, tp (valueAt O q a) = (toPP M (q ++ [[O.one]])).map (evalRingHom (a : K)) := fun a ↦
     (toPoly_eval_map M a q).trans rfl
-  have hval : ∀ a : ℕ, ∃ d : GPoly α, d ∈ (divsK O fac (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length
-      (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).filter (fun d ↦ (GPoly.trim O d).length == e + 1) ∧
+  have hval : ∀ a : ℕ, ∃ d : GPoly α, d ∈ (divsK O fac (valueAt O q a).length
+      (valueAt O q a)).filter (fun d ↦ (GPoly.trim O d).length == e + 1) ∧
       tp d = G0.map (evalRingHom (a : K)) := by
     intro a
-    have hPa := toPoly_eval_map M a q
+    have hPa := hP0ab a
     have hmon : (G0.map (evalRingHom (a : K))).Monic := hG0m.map _
     have hnd : (G0.map (evalRingHom (a : K))).natDegree = e := by
       rw [hG0m.natDegree_map, hG0e]
-    have hP0m : (tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).Monic := by
+    have hP0m : (tp (valueAt O q a)).Monic := by
       rw [hPa]; exact hP0.map _
-    have hdvd : G0.map (evalRingHom (a : K)) ∣ tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) := by
+    have hdvd : G0.map (evalRingHom (a : K)) ∣ tp (valueAt O q a) := by
       rw [hPa, hP0eq, Polynomial.map_mul]; exact dvd_mul_right _ _
-    have hlt : (tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one])).natDegree <
-        (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]).length :=
+    have hlt : (tp (valueAt O q a)).natDegree <
+        (valueAt O q a).length :=
       (natDegree_lt_iff_degree_lt hP0m.ne_zero).2 (GPoly.degree_toPoly_lt M _)
     obtain ⟨d, hd, hdeq⟩ := divsK_complete M hfac _ _ hP0m.ne_zero _ hmon hdvd
       ((natDegree_le_of_dvd hdvd hP0m.ne_zero).trans hlt.le)
@@ -566,7 +579,7 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
     rw [beq_iff_eq, GPoly.length_trim M hne, hdeq, hnd]
   obtain ⟨ds, hmem, hdsl, hds⟩ : ∃ ds ∈ valueLists O fac q B e, ds.length = B + 1 ∧ ∀ a ≤ B, tp (ds.getD a []) = G0.map (evalRingHom (a : K)) := by
     unfold valueLists
-    rcases hfind : (List.range (2 * q.length * (B + 1) + 1)).find? fun a ↦ R2.sqfreeP O (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) with _ | a
+    rcases hfind : sqfreePt O q with _ | a
     · choose dfun hdf using hval
       simp only
       refine ⟨(List.range (B + 1)).map dfun, ?_, by simp, fun a ha ↦ ?_⟩
@@ -576,7 +589,7 @@ theorem cand_mem {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) {Q : 
         exact (hdf a).2
     · obtain ⟨d, hd, hdG⟩ := hval a
       have hsq := List.find?_some hfind
-      have hPa0 : tp (q.map (fun c ↦ horner O id (O.natCast a) c) ++ [O.one]) ≠ 0 := by rw [hP0ab]; exact (hP0.map _).ne_zero
+      have hPa0 : tp (valueAt O q a) ≠ 0 := by rw [hP0ab]; exact (hP0.map _).ne_zero
       obtain ⟨h1, h2⟩ := liftVals_spec M (q := q) (G := G0) (H := H0) hP0eq.symm hG0m (fun j ↦ (natDegree_coeff_le_tdeg G0 j).trans hG0B) a (hP0ab a)
         (R2.squarefree_of_sqfreeP M _ hPa0 (by simpa using hsq)) hdG
       simp only
@@ -766,6 +779,6 @@ theorem facKt_spec {α : Type*} {O : COps α} {K : Type*} [Field K] [Differentia
     (CField.nmonomial M []) (fun _ ↦ rfl) fac hfac
   exact facCl_of_sem (ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)))
     (ratFuncOfDeriv (GPoly.toPoly M w)) (CField.nmonomial M []) (CField.nmonomial M w) rfl
-    (letI := ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)); facSqfree_spec (CField.nmonomial M []) h0)
+    (letI := ratFuncOfDeriv (GPoly.toPoly M ([] : GPoly α)); h0.ite (facSqfree_spec (CField.nmonomial M []) h0) (sqfreeAtPt O))
 
 end VerifiedRisch.FKt

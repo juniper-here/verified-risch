@@ -44,7 +44,7 @@ lemma exists_gens_mod_ker {G ι : Type*} [CommGroup G] [Finite ι] (φ : Additiv
     rw [ofMul_div, map_sub, ofMul_prod, map_sum, ← hc, Finset.sum_range, sub_eq_zero]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [ofMul_zpow, map_zsmul]
-    simp only [i.2, dif_pos]
+    simp only [i.2, dite_eq_left]
     rw [hφ _ (Finset.mem_toList.1 (List.getElem_mem i.2))]
     rfl
 

@@ -825,8 +825,9 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
     `f = Z′ + Σ cₖ (uₖ′/uₖ − Tr(uₖ′/uₖ)/n)` with `Z ∈ L` and constants `cₖ ∈ K`.
   - `elTr_spec` (`R2ElTr`): the normalized trace, computed.
 - `LogCover e us`: over every finite extension of `L` by constants, a power of a unit away from `e` is
-  a product of integer powers of the `us` times an element algebraic over `K`. It only has solutions
-  when the constants contain those of the residue fields over `e` and infinity.
+  a product of integer powers of the `us` times an element algebraic over `K`. Such `us` exist in `L` only
+  when the constants contain those of the residue fields over `e` and infinity (up to powers), so `decideL_spec`
+  asks for them for the one denominator of `f`, over constants that the caller chooses.
 - **Larger constants** (`R2ConstExt`, `R2CurveField`): `decideCurve_constExt` runs `decideL` over a
   tower `T₁` with more constants and answers for the integrand over the small tower: an
   antiderivative in the larger field, or no elementary integral at all. `Tower.toX` gives the
@@ -859,10 +860,22 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
     and at `t = 0` for an exp, bound the rest (`PlaceInf…`). At one place the coefficients are found one after the other over
     the residue field (`resFields`, `ResFields`). What is left is linear algebra over the constants.
   - `extInt` (`ExtInt`): `decideL`'s method with `extSol` in place of the oracles at infinity.
-  - `extLdr` (`ExtLdr`, `AlgLdr`): an element whose logarithmic derivative is allowed is, up to powers, a product of the covering
-    logarithms and an element of `K₂(t)`, so the test on `L` becomes the one on `K₂(t)`.
+  - `extLdr` (`ExtLdr`, `AlgLdr`): an element whose logarithmic derivative is allowed is, up to powers, a product of units of `L`
+    away from the poles and an element of `K₂(t)`, so the test on `L` becomes the one on `K₂(t)`.
   - `facKt` (`FactorKt`): factoring over `K(t)`, by interpolation (Kronecker).
-- Left: the covering logarithms (`CovOk`), from the integer relations between the points over a denominator and infinity.
+- **The logarithms and their constants** (`R2ConstCover`): elements of `L` that cover the units away from `e` (`Covers`) need not exist,
+  because a point over `e` or infinity can have a residue field with new constants (`e = x² − 2` over `ℚ`). So the list is a monic
+  irreducible polynomial `H` over the constants with polynomials `S` over `L`: the `S(γ)`, `H(γ) = 0`, cover the units of `L(γ)` (`ConstCovers`).
+  - The integrator stays on `L`: the traces of `γʲ S(γ)′/S(γ)` are the derivatives it has to try (`exists_primitive_trace`), and
+    the trace of `γʲ log S(γ)` is a log term over the roots of `H` (`HoldsTrace`, `conjItems`).
+  - The logarithmic derivative test uses the norms of the `S(γ)` (`conjUnits`).
+- **Such lists always exist** (`exists_constCover`, `exists_covAll`): over all algebraic constants, a unit away from `e` is determined, up to a
+  constant, by its valuations at the finitely many places over `e` and infinity (`exists_unit_gens`), so the units have finitely many generators, and these
+  need finitely many constants. `RootLevel.adjoinX` and `RootLevel.adjoinExt` are the steps without a hypothesis on the logarithms.
+- **Examples** (`Examples/RootTower`), with every hypothesis proved: `ℚ(x, √(x + 1))`, where `1/((x² − 2)√(x + 1))` has irrational poles, and
+  `ℚ(x, √x, exp x, √(exp x + 1))`. With the logarithms `log(√(x + 1) − γ)`, `γ⁴ − 2γ² − 1 = 0`, given by hand, the program integrates
+  `1/((x² − 2)√(x + 1))`.
+- Left: computing the lists, from the integer relations between the points over a denominator and infinity.
 
 ## A zero test for constants built with exp and log (2026-12-28)
 - `CExpr.isZero_iff` (`ConstExpr`): for an expression in Gaussian rationals, field operations, `exp` and the principal `log`, the

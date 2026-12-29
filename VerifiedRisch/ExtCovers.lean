@@ -6,7 +6,7 @@ import VerifiedRisch.SqrtLevel
 # The covering logarithms of a step exist
 
 `exists_covAll`: over a field whose elements all have codes, `CovAll` can be met, so the levels `RootLevel.x` and `RootLevel.ext` exist over every such
-level. `RootLevel.surj` is kept by all the steps.
+level (`RootLevel.adjoinX`, `RootLevel.adjoinExt`). The steps keep this property (`RootLevel.alg_surjective` and the like).
 -/
 
 open Polynomial Differential

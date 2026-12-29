@@ -129,7 +129,7 @@ lemma hasElementaryIntegral_logDeriv {E : Type*} [Field E] [Differential E] {u :
 
 /-- What is left for the level below is elementary when `f` is. -/
 lemma hasElementaryIntegral_rest {f : L} (h : HasElementaryIntegral f) (r : ℕ) (c : ℕ → F)
-    (v : ℕ → L) (hc : ∀ i < r, (c i)′ = 0) (hv : ∀ i < r, HasElementaryIntegral (algebraMap F L (c i) * v i)) :
+    (v : ℕ → L) (hv : ∀ i < r, HasElementaryIntegral (algebraMap F L (c i) * v i)) :
     HasElementaryIntegral (ntr F f - ∑ i ∈ Finset.range r, c i * ntr F (v i)) := by
   refine (hasElementaryIntegral_ntr h).sub (HasElementaryIntegral.sum _ _ fun i hi ↦ ?_)
   rw [← ntr_mul]
@@ -530,7 +530,7 @@ theorem finishL_spec {w : GPoly α} (S : Setup M θ k fs)
       simp only [finishL, hJ]
     rw [hJ] at hint
     rw [hdec]
-    exact fun hel ↦ hint (hasElementaryIntegral_rest hel _ _ v hcF fun i hi ↦ by
+    exact fun hel ↦ hint (hasElementaryIntegral_rest hel _ _ v fun i hi ↦ by
       rw [hFL]; exact hasElementaryIntegral_of_holds (hitem i hi))
 
 /-- The denominator of `f`, times `t` at an exponential level: not zero, a multiple of the denominator, and no other irreducible is special. -/

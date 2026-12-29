@@ -62,7 +62,7 @@ theorem elem_split (w : K[X])
     refine ⟨c, hc, ⟨Z, ?_⟩, ?_⟩
     · rw [← htl, hZ]; ring
     · have := hasElementaryIntegral_rest hel r (fun i ↦ algebraMap K[X] F (C (c i))) (fun i ↦ Differential.logDeriv (us i))
-        (fun i hi ↦ hcF _ (hc i hi)) fun i hi ↦ (hasElementaryIntegral_logDeriv (hus0 i hi)).const_mul _ (by rw [deriv_algebraMap, hcF _ (hc i hi), map_zero])
+        fun i hi ↦ (hasElementaryIntegral_logDeriv (hus0 i hi)).const_mul _ (by rw [deriv_algebraMap, hcF _ (hc i hi), map_zero])
       rwa [hnt] at this
   · rintro ⟨c, hc, ⟨Z, hZ⟩, hrest⟩
     have hcL : ∀ i < r, (algebraMap K[X] L (C (c i)))′ = 0 := fun i hi ↦ by

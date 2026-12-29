@@ -624,3 +624,4 @@ import VerifiedRisch.RelationGuess
 import VerifiedRisch.ExtBase
 import VerifiedRisch.ExtStep
 import VerifiedRisch.ExtTower
+import VerifiedRisch.ExtCovers

@@ -11,7 +11,7 @@ import VerifiedRisch.NewAlg
 
 `ExtOps.step`, `ExtSpec.step`: from the procedures for the finite extensions of `K` to those for the finite extensions of `K(t)`, `t′ = η` or `t′ = η t`.
 An extension `E` of `K(t)` is rewritten over `K₂(t)`, `K₂` the algebraic closure of `K` in `E` (`closK`, `upPoly`), where `extInt` and `extLdr` apply.
-What the step needs over every `K₂` is in `StepData`: `η`, an integrator of `K₂(t)` and the covering logarithms.
+What the step needs over every `K₂` is in `StepData`: `η`, an integrator of `K₂(t)` and the covering logarithms, over the constants that they need.
 -/
 
 open Polynomial Differential

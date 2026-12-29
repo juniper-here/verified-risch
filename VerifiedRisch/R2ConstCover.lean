@@ -113,7 +113,7 @@ theorem exists_primitive_trace (w : K[X]) (hD : ∀ p : K[X], (algebraMap K[X] L
       exact Finset.sum_congr rfl fun j _ ↦ by rw [mul_assoc, ← Algebra.smul_def, map_smul, smul_eq_mul]
     simp only [h2] at h1
     rw [← inv_mul_cancel_left₀ hD0 f, h1, mul_add, mul_add, Derivation.leibniz, hDL, smul_zero, add_zero, smul_eq_mul, Finset.mul_sum, hDD]
-    simp only [Finset.mul_sum, C_mul, map_mul, mul_assoc]
+    simp only [Finset.mul_sum, map_mul, mul_assoc]
   refine ⟨traceless F (D⁻¹ * Algebra.trace L E v), fun i j ↦ D' * d i j, fun i j ↦ by
     rw [Derivation.leibniz, hDc, hdc, smul_zero, smul_zero, add_zero], ?_⟩
   conv_lhs => rw [ht]

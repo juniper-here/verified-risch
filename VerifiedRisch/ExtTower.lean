@@ -4,7 +4,8 @@ import VerifiedRisch.Tower
 /-!
 # The levels of a tower, with procedures for all their finite extensions
 
-The cases of `ExtSpec.step`: `t = log u`, `t = exp u` (`ExtSpec.kt`) and `t = x` over constants (`ExtSpec.x`), each given the covering logarithms.
+The cases of `ExtSpec.step`: `t = log u`, `t = exp u` (`ExtSpec.kt`) and `t = x` over constants (`ExtSpec.x`), each given the covering logarithms
+(`CovAll`; `ExtCovers` shows that they exist).
 The base: a field of constants (`ExtSpec.const`), `ℚ` in particular (`extSpec_rat`). With `ExtSpec.alg` these are all the steps of a tower:
 `RootLevel`, with `Level.decide` for the decision.
 -/

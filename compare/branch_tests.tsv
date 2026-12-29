@@ -1,0 +1,14 @@
+# Integrands with roots that depend on each other (sqrt(-x) next to sqrt(x), sqrt(x^2), ...).
+# Columns (tab-separated): id, integrand, known antiderivative, branch points on the real line, note
+#   All roots and logs are principal. The branch points cut the real line into sides.
+#   The known antiderivative is one formula that is right on every side (checked by run_branch_tests.py --check).
+B01	sqrt(x)*sqrt(-x)	x*sqrt(x)*sqrt(-x)/2	0	sqrt(x*(-x)) = i*x on one side only
+B02	(sqrt(-x)-I*sqrt(x))/x	2*sqrt(-x)-2*I*sqrt(x)	0	zero for x > 0, not for x < 0
+B03	sqrt(x^2)	x*sqrt(x^2)/2	0	x or -x
+B04	sqrt(x)*sqrt(1/x)	x*sqrt(x)*sqrt(1/x)	0	1 or -1
+B05	sqrt(2*x)-sqrt(2)*sqrt(x)	0	0	zero on both sides: a positive constant splits off
+B06	sqrt(-2*x)-sqrt(2)*I*sqrt(x)	2*x*(sqrt(-2*x)-sqrt(2)*I*sqrt(x))/3	0	zero for x > 0, not for x < 0
+B07	1/(sqrt(x)*sqrt(-x))	x*log(x)/(sqrt(x)*sqrt(-x))	0	the factor of the logarithm changes sign
+B08	1/(sqrt(x)+sqrt(-x))	sqrt(x)-sqrt(-x)	0	product of the two roots in the denominator
+B09	sqrt(x^2-1)-sqrt(x-1)*sqrt(x+1)	x*(sqrt(x^2-1)-sqrt(x-1)*sqrt(x+1))/2-log(x+sqrt(x^2-1))*(1-sqrt(x-1)*sqrt(x+1)/sqrt(x^2-1))/2	-1,1	zero for x > -1, 2*sqrt(x^2-1) for x < -1
+B10	1/(sqrt(-2-3*x)*sqrt(2+3*x))	(2+3*x)*log(2+3*x)/(3*sqrt(-2-3*x)*sqrt(2+3*x))	-2/3	B07 moved to another branch point (Rubi's tests)

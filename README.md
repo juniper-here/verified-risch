@@ -94,17 +94,26 @@ open gap. State on `main`, 2026-12-23:
 - **Done: the decision, given the logarithms** (`decideL_spec`). If the elements `us` generate, up to
   powers and constants, the units away from the poles, `decideL` returns an antiderivative or a proof
   that there is none. The logarithms may use larger algebraic constants (`decideCurve_constExt`).
-- **Done, given the logarithms: towers with roots at any level** (`RootLevel`). A tower is built from `ℚ` by adjoining
-  `x`, then logarithms, exponentials and roots in any order, as long as no step adds a constant. The Risch equation,
-  integration and the logarithmic derivative test work on every such level and all its finite extensions (`ExtSpec.alg`,
-  `ExtSpec.step`). The covering logarithms are an argument at each step (`CovAll`): they come with the constants they
-  need, which the tower does not have to contain, and the answer is one on the tower itself. Such logarithms always exist
-  (`exists_covAll`, from the finite generation of the units), so the hypothesis can be met on every one of these towers.
-  That proof does not compute them: without a list that is proved to cover, "not elementary" is not proved. Computing the
-  lists is what is left.
+- **Done, given the logarithms: towers with roots at any level** (`RootLevel`). A tower is built from a field of
+  constants by adjoining `x`, then logarithms, exponentials and roots in any order, as long as no step adds a constant.
+  The Risch equation, integration and the logarithmic derivative test work on every such level (`ExtSpec.alg`,
+  `ExtSpec.step`). The logarithms that may occur are an argument at each step. A list has to cover the units of the curve
+  of each root that is adjoined above it (`CovOk`, `RootLevel.Covered`), and it may use constants that the tower does not
+  contain. Such lists always exist (`exists_covOk`), but that proof does not compute them. An answer "elementary" is right
+  without a complete list (`step_int_sound`, for one step over a level that is right); only "not elementary" needs one.
+  For `y² = x³ + 1`, and curves like it with one place at infinity and no poles, the list is proved, so the run shows that
+  `√(x³ + 1)` has no elementary integral with no hypothesis left (`Examples/OddRoot.lean`).
+- **Done: every elementary function lies in such a tower** (`exists_tower`): for functions built from `x` and constants by
+  logarithms, exponentials and algebraic equations, with any relations between them, some tower has the field they
+  generate as its values, after some constants are added. This is an existence proof, not a program.
+- **Constants** (`ConstLevel`): any field of constants with a zero test, rational null spaces, rational roots and
+  factoring can be the base. `ℚ`, roots over such a field and parameters are done, so `ℚ(√2)(a)` is a base.
+- **Is a root new?** `rootKind` decides whether a root is in the field already, is new, or needs a constant first
+  (`rootKind_spec`): `√(−x)` is `±i √x` over `ℚ(i)(x, √x)`, and needs a root of `Z² + 1` over `ℚ(x, √x)`.
 - **Not started:** finding these logarithms on a curve over a tower level: the integer relations
   between the points over the poles and over infinity (the torsion test, T4, is the case of one
-  relation). Then the milestone theorem extends.
+  relation). Then the milestone theorem extends. Also a program from a formula to its tower, which needs a field with
+  exact tests for constants like `log 2` and `e`.
 
 ## License
 

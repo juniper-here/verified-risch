@@ -845,12 +845,14 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   conjugate units differ by constants. `logCover_ratFunc_X`: on the line, `t` covers.
 - Left: the `us` themselves, from the integer relations between the points over `e` and infinity.
 
-## Exp and log above roots, given the logarithms (2026-12-28, branch `above-roots`)
+## Exp and log above roots, given the logarithms (2026-12-29, branch `above-roots`)
 - **`RootLevel`** (`ExtTower`): a level of a tower that carries procedures for all finite extensions `K[y]/(F)` of its field
   (`ExtOps`, specification `ExtSpec`): factoring, the parametric Risch equation, integration, the logarithmic derivative test.
   The base is a field of constants (`ExtSpec.const`). The steps are a root (`ExtSpec.alg`), `x` over constants (`ExtSpec.x`),
-  and an exp or a log (`ExtSpec.kt`), so after `x`, roots, exps and logs can alternate in any order. No step may add a constant, and the
-  only base built so far is `ℚ` (`RootLevel.rat`), so `√2` cannot be adjoined yet.
+  and an exp or a log (`ExtSpec.kt`), so after `x`, roots, exps and logs can alternate in any order. No step may add a constant.
+- **Bases** (`ConstBase`): `ConstLevel` is a field of constants with a zero test, rational null spaces, rational roots and factoring in one
+  variable; roots in the field follow from the factors (`linRoots`). `ℚ`, a root of an irreducible polynomial and a parameter are instances, so
+  `ℚ(√2)`, `ℚ(a)` and `ℚ(√2)(a)` are bases (`Examples/ConstTower`).
 - Why all finite extensions: over `K(t)`, a curve needs the Risch equation of `K` over the residue fields at the points above
   special places, which are finite extensions of `K`.
 - **A root over a level:** an extension of an extension is an extension, by a primitive element (`tower_iso`); factoring over
@@ -863,24 +865,39 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   - `extInt` (`ExtInt`): `decideL`'s method with `extSol` in place of the oracles at infinity.
   - `extLdr` (`ExtLdr`, `AlgLdr`): an element whose logarithmic derivative is allowed is, up to powers, a product of units of `L`
     away from the poles and an element of `K₂(t)`, so the test on `L` becomes the one on `K₂(t)`.
-  - `facKt` (`FactorKt`): factoring over `K(t)`, by interpolation (Kronecker).
+  - `facKt` (`FactorKt`): factoring over `K(t)`, by interpolation (Kronecker). Each divisor is listed once (`divsF`). The number of candidates still
+    grows exponentially with the degree in `t`, so `y² = 1/x` over `ℚ(x, √x)` takes minutes; lifting the factors from one point would avoid it.
 - **The logarithms and their constants** (`R2ConstCover`): elements of `L` that cover the units away from `e` (`Covers`) need not exist,
   because a point over `e` or infinity can have a residue field with new constants (`e = x² − 2` over `ℚ`). So the list is a monic
   irreducible polynomial `H` over the constants with polynomials `S` over `L`: the `S(γ)`, `H(γ) = 0`, cover the units of `L(γ)` (`ConstCovers`).
   - The integrator stays on `L`: the traces of `γʲ S(γ)′/S(γ)` are the derivatives it has to try (`exists_primitive_trace`), and
     the trace of `γʲ log S(γ)` is a log term over the roots of `H` (`HoldsTrace`, `conjItems`).
   - The logarithmic derivative test uses the norms of the `S(γ)` (`conjUnits`).
-- **Such lists always exist** (`exists_constCover`, `exists_covAll`): over all algebraic constants, a unit away from `e` is determined, up to a
+- **Such lists always exist** (`exists_constCover`, `exists_covOk`): over all algebraic constants, a unit away from `e` is determined, up to a
   constant, by its valuations at the finitely many places over `e` and infinity (`exists_unit_gens`), so the units have finitely many generators, and these
   need finitely many constants. `RootLevel.adjoinX` and `RootLevel.adjoinExt` are the steps without a hypothesis on the logarithms.
   They pick the lists by choice, so `RootLevel.decide_iff` on them says that the hypothesis can be met, not that a program decides.
-- **What the hypothesis covers:** `CovAll` asks for a list for every finite extension, every curve over it and every denominator, because
-  `ExtSpec` promises integration on all of them. A list for one curve is not enough to build a `RootLevel`. "Not elementary" rests on
-  the lists of this level and of every level below.
+- **What the hypothesis covers:** a level has the set `Covered` of the extensions on which its lists cover (`CovOk`: one curve, every denominator).
+  `RootLevel.alg` asks that the root's extension is in it. "Not elementary" rests on the lists of this level and of every level below, for the curves
+  in use.
+- **What needs no complete list:** an answer "elementary" is right when the lists are only usable, that is their entries are what they claim
+  (`UsableAt`, `step_int_sound`). Proved for one exp, log or `x` step over a level that is right.
+- **A list that is proved to cover** (`OddCurve`): on `y² = f` with `f` squarefree of odd degree, the only units without finite poles are constants
+  (`const_of_unit_odd`), so the empty list covers there. `Examples/OddRoot`: `√(x³ + 1)` has no elementary integral.
+- **Is a root new?** (`RootKind`): `rootKind` says for an irreducible factor of the polynomial whether the root is in the field, is new, or brings a
+  constant, which it returns with its minimal polynomial. For `yⁿ = a` this is a question over the field below (`radConst`).
+- **Every elementary function lies in a tower** (`ElemTower`): `exists_tower`, by values in a differential field (`Realization`). A logarithm that is
+  not new is an element plus a constant, a power of an exponential that is not new is an element times a constant, and a root is an element or needs a
+  constant (`rootStep`). A missing constant is added at the base, as a root or a parameter (`exists_addConst`), and the tower is built again. This stops
+  because the constants lie in one finitely generated field (`FgSubfield`: an intermediate field of a finitely generated extension is finitely generated).
+- **Speed** (2026-12-29, interpreted): the solver over constants had one unknown too many, so its lists filled with zero solutions (the equation at
+  infinity for `∫ √2 x √(x + √2)`: 50 s, now 8 s); the logarithmic derivative test cleared exponents with the product of their denominators instead of
+  the least common multiple (powers of 1944 instead of 3 on `y² = x³ + 1`: over 10 minutes, now 0.1 s).
 - **Examples** (`Examples/RootTower`), with every hypothesis proved: `ℚ(x, √(x + 1))`, where `1/((x² − 2)√(x + 1))` has irrational poles, and
   `ℚ(x, √x, exp x, √(exp x + 1))`. With the logarithms `log(√(x + 1) − γ)`, `γ⁴ − 2γ² − 1 = 0`, given by hand, the program integrates
   `1/((x² − 2)√(x + 1))`.
-- Left: computing the lists, from the integer relations between the points over a denominator and infinity.
+- Left: computing the lists, from the integer relations between the points over a denominator and infinity; a program from a formula to its tower; faster
+  factoring over `K(t)`.
 
 ## A zero test for constants built with exp and log (2026-12-28)
 - `CExpr.isZero_iff` (`ConstExpr`): for an expression in Gaussian rationals, field operations, `exp` and the principal `log`, the

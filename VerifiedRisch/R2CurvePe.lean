@@ -61,8 +61,8 @@ theorem elem_split (w : K[X])
     obtain ⟨Z, c, hc, hZ⟩ := exists_primitive (F := F) w hD hconst hcl he hnorm hus haway hel
     refine ⟨c, hc, ⟨Z, ?_⟩, ?_⟩
     · rw [← htl, hZ]; ring
-    · have := hasElementaryIntegral_rest hel r (fun i ↦ algebraMap K[X] F (C (c i))) us
-        (fun i hi ↦ hcF _ (hc i hi)) hus0
+    · have := hasElementaryIntegral_rest hel r (fun i ↦ algebraMap K[X] F (C (c i))) (fun i ↦ Differential.logDeriv (us i))
+        (fun i hi ↦ hcF _ (hc i hi)) fun i hi ↦ (hasElementaryIntegral_logDeriv (hus0 i hi)).const_mul _ (by rw [deriv_algebraMap, hcF _ (hc i hi), map_zero])
       rwa [hnt] at this
   · rintro ⟨c, hc, ⟨Z, hZ⟩, hrest⟩
     have hcL : ∀ i < r, (algebraMap K[X] L (C (c i)))′ = 0 := fun i hi ↦ by

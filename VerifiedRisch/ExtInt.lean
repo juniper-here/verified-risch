@@ -1,12 +1,11 @@
-import VerifiedRisch.CurveSol
-import VerifiedRisch.R2Decide
+import VerifiedRisch.R2ConstCover
 
 /-!
 # Integration over the finite extensions of `K(t)`
 
 `intL` integrates on a curve over `K(t)`: the traceless part with a solver of the parametric Risch equation for `a = 0` (`tlSolve`), the trace
-with an integrator of `K(t)` (`finishL`). `extInt`, `extInt_spec`: the same for `K(t)[Z]/(F)`, in the codes of that field. The logarithms that cover the
-units away from the poles are an argument (`Covers`), and `K` is algebraically closed in the extension.
+with an integrator of `K(t)` (`finishL`). `extInt`, `extInt_spec`: the same for `K(t)[Z]/(F)`, in the codes of that field. The logarithms, over a
+constant extension where they cover the units away from the poles (`ConstCovers`), are an argument, and `K` is algebraically closed in `K(t)[Z]/(F)`.
 -/
 
 open Polynomial Differential
@@ -60,10 +59,11 @@ def tlSolve (O : COps α) (E : LinOps α β) (T : ElCode α β) (sol : β → Li
     let i := O.inv (s.1.getD 0 O.zero)
     (T.toEl (E.Q.mul (E.emb i) s.2), s.1.tail.map (O.mul i))
 
-/-- **Integration on the curve**, given the logarithms `us`, the integrator `int` of `K(t)` and the solver `sol`. -/
+/-- **Integration on the curve**, given the logarithms `us` over the roots of `H`, the integrator `int` of `K(t)` and the solver `sol`. -/
 def intL (O : COps α) (n : ℕ) (fs : Row α) (w : GPoly α) (E : LinOps α β) (T : ElCode α β) (sol : β → List β → List (List α × β))
-    (int : GFrac α → IntResult (GFrac α)) (us : List (El α)) (f : El α) : IntResult (El α) :=
-  finishL O n fs w (O.nmonomial w) int us f (tlSolve O E T sol (elTl O n fs f) ((us.map (elLd O n fs w)).map (elTl O n fs)))
+    (int : GFrac α → IntResult (GFrac α)) (H : GPoly α) (us : List (List (El α))) (f : El α) : IntResult (El α) :=
+  let ts := conjItems E T H us
+  finishL O n fs (O.nmonomial w) int ts f (tlSolve O E T sol (elTl O n fs f) (ts.map fun t ↦ elTl O n fs t.2))
 
 end Code
 
@@ -139,11 +139,9 @@ variable {α β K : Type} [Field K] [Differential K] [CharZero K] {O : COps α} 
   [Algebra K[X] L] [FaithfulSMul K[X] L] [Algebra K L] [IsScalarTower K K[X] L] [Algebra (RatFunc K) L] [IsScalarTower K[X] (RatFunc K) L]
   [DifferentialAlgebra K L] [NzUnit K L] {E : LinOps α β} {N : CField β L E.Q} {T : ElCode α β} {θ : L} {k : ℕ} {fs : Row α}
 
-variable (θ) in
-include θ in
-lemma finishL_all {w : GPoly α} {int : GFrac α → IntResult (GFrac α)} {us : List (El α)} (hus : ∀ u ∈ us, ElOk M k u) {f : El α}
-    {r : Option (El α × List α)} (hr : ∀ Z cs, r = some (Z, cs) → ElOk M k Z) :
-    (finishL O (k + 1) fs w (O.nmonomial w) int us f r).All (ElOk M k) := by
+lemma finishL_all (S : Setup M θ k fs) {w : GPoly α} {int : GFrac α → IntResult (GFrac α)} {ts : List (LogItem α)} (hts : ∀ t ∈ ts, ItemOk M θ k t)
+    {f : El α} {r : Option (El α × List α)} (hr : ∀ Z cs, r = some (Z, cs) → ElOk M k Z) :
+    (finishL O (k + 1) fs (O.nmonomial w) int ts f r).All (ElOk M k) := by
   rcases r with _ | ⟨Z, cs⟩
   · trivial
   rw [finishL]
@@ -161,10 +159,10 @@ lemma finishL_all {w : GPoly α} {int : GFrac α → IntResult (GFrac α)} {us :
       exact hF a
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hl
     have hi := List.mem_range.1 hi
-    refine ⟨?_, ?_, ?_⟩ <;> simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
-    · exact ⟨hP _, hP _⟩
-    · exact hP _
-    · rw [List.getD_eq_getElem _ _ hi]; exact hus _ (List.getElem_mem hi)
+    obtain ⟨h1, h2, h3⟩ := (hts (ts.getD i (⟨[], [], []⟩, ([], []))) (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)).codes
+    refine ⟨h1, fun a ha ↦ ?_, h3⟩
+    obtain ⟨a, ha', rfl⟩ := List.mem_map.1 ha
+    exact (elMul_spec M θ k fs S.hfs S.hθ _ _ (hP _) (h2 a ha')).1
 
 /-- **Integration on the curve**, in the codes of `L`. -/
 theorem intL_spec (hc : CurveOk M E N T θ k fs) {sol : β → List β → List (List α × β)} (hsol : ∀ bs, SolSpan M N E.Q.zero bs (sol E.Q.zero bs))
@@ -173,40 +171,47 @@ theorem intL_spec (hc : CurveOk M E N T θ k fs) {sol : β → List β → List 
     (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c)) {int : GFrac α → IntResult (GFrac α)}
     (hint : letI := ratFuncOfDeriv (GPoly.toPoly M (ktW O exp η))
       ∀ g, IntSpec (GFrac.sem M) (GPoly.toPoly (CField.nmonomial M (ktW O exp η))) (GFrac.sem M g) (int g))
-    {f : El α} (hf : ElOk M k f) {us : List (El α)} (hcover : Covers M θ k (poleDen O exp f) us) :
-    IntSpec N.sem (GPoly.toPoly N) (esem M θ k f) ((intL O (k + 1) fs (ktW O exp η) E T sol int us f).map T.ofEl) := by
+    {f : El α} (hf : ElOk M k f) {H : GPoly α} {us : List (List (El α))} (hcover : ConstCovers M θ k (poleDen O exp f) H us) :
+    IntSpec N.sem (GPoly.toPoly N) (esem M θ k f) ((intL O (k + 1) fs (ktW O exp η) E T sol int H us f).map T.ofEl) := by
   have := hc.finite
-  have hinv := invOk_of_sep M (RatFunc K) hc.setup
-  obtain ⟨hus, hcov⟩ := id hcover
-  obtain ⟨-, htok, hval⟩ := logs_spec M hc.setup hc.span _ hD hinv us hus hcov.1
+  obtain ⟨he0, hef, hnorm⟩ := poleDen_spec M exp η hW hf
+  obtain ⟨hts, hspan⟩ := conjItems_spec hc.lin hc.el _ hW hD hcl he0 hnorm hcover
   obtain ⟨hf1, hf2⟩ := elTl_spec M hc.setup hc.span f hf
-  set vt := (us.map (elLd O (k + 1) fs (ktW O exp η))).map (elTl O (k + 1) fs) with hvt
-  have hlen : vt.length = us.length := by simp [hvt]
-  have hval' : ∀ c : ℕ → K, ∑ i ∈ Finset.range us.length, algebraMap K L (c i) * esem M θ k (vt.getD i ([], [])) =
-      ∑ i ∈ Finset.range us.length, algebraMap K[X] L (C (c i)) *
-        traceless (RatFunc K) (Differential.logDeriv (esem M θ k (us.getD i ([], [])))) := fun c ↦
-    Finset.sum_congr rfl fun i hi ↦ by rw [(hval i (Finset.mem_range.1 hi)).2, IsScalarTower.algebraMap_apply K K[X] L]; rfl
-  refine IntSpec.map_code (p := ElOk M k) (fun a ha ↦ hc.el.of_sem a ha) (fun q hq ↦ ?_)
-    (finishL_all θ hus fun Z cs h ↦ (tlSolve_sound hc.lin hc.el hsol hf1 htok h).1)
-    (finishL_spec M exp η hW hc.setup hc.span hD hcl hint f hf hcover (fun Z cs h ↦ ?_) fun Z c hcc hZ ↦ ?_)
-  · induction q with
-    | nil => simp [elPolyL]
-    | cons a q ih =>
-      rw [List.map_cons, GPoly.toPoly_cons, ih fun b hb ↦ hq b (List.mem_cons_of_mem _ hb), hc.el.of_sem a (hq a List.mem_cons_self)]
-      rfl
+  rw [intL]
+  set ts := conjItems E T H us with htsd
+  set vt := ts.map fun t ↦ elTl O (k + 1) fs t.2 with hvt
+  have hv : ∀ t ∈ ts, _ := fun t ht ↦ elTl_spec M hc.setup hc.span t.2 (hts t ht).val
+  have htok : ∀ v ∈ vt, ElOk M k v := fun v hv' ↦ by
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hv'; exact (hv t ht).1
+  have hlen : vt.length = ts.length := by simp [hvt]
+  have hval : ∀ c : ℕ → K, ∑ i ∈ Finset.range vt.length, algebraMap K L (c i) * esem M θ k (vt.getD i ([], [])) =
+      ∑ i ∈ Finset.range ts.length, algebraMap K[X] L (C (c i)) *
+        traceless (RatFunc K) (esem M θ k (ts.getD i (⟨[], [], []⟩, ([], []))).2) := fun c ↦ by
+    rw [hlen]
+    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    have hi := Finset.mem_range.1 hi
+    rw [hvt, getD_map_lt ts _ _ (⟨[], [], []⟩, ([], [])) hi, (hv _ (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)).2,
+      IsScalarTower.algebraMap_apply K K[X] L]
+    rfl
+  refine IntSpec.map_code (p := ElOk M k) (fun a ha ↦ hc.el.of_sem a ha) (fun q hq ↦ toPoly_ofEl hc.el hq)
+    (finishL_all hc.setup hts fun Z cs h ↦ (tlSolve_sound hc.lin hc.el hsol hf1 htok h).1)
+    (finishL_spec M hc.setup hc.span hD hint f hf hts (fun hel ↦ ?_) (fun Z cs h ↦ ?_) fun Z c hcc hZ ↦ ?_)
+  · obtain ⟨Z, c, hc', hZ⟩ := hspan _ (awayInt_esem M hc.setup hf hef) hel
+    exact ⟨Z, c, fun i _ ↦ hc' i, hZ⟩
   · obtain ⟨h1, h2, h3⟩ := tlSolve_sound hc.lin hc.el hsol hf1 htok h
-    rw [hlen, hval', hf2] at h3
+    rw [hval, hf2] at h3
     exact ⟨h1, h2, h3⟩
-  · exact tlSolve_complete hc.el hsol hf1 htok (fun i hi ↦ hcc i (hlen ▸ hi)) (by rw [hlen, hval', hf2, hZ])
+  · exact tlSolve_complete hc.el hsol hf1 htok (fun i hi ↦ hcc i (hlen ▸ hi)) (by rw [hval, hf2, hZ])
 
 end Int
 
 section Kt
 
-/-- **Integration over `K(t)[Z]/(F)`**: `cov n fs e` lists logarithms that cover the units away from `e` on the curve `fs` of degree `n`. -/
+/-- **Integration over `K(t)[Z]/(F)`**: `cov n fs e` is a polynomial `H` with a list of logarithms
+that cover the units away from `e` on the curve `fs` of degree `n`, over the roots of `H` (`ConstCovers`). -/
 def extInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α))
     (exp : Bool) (η : α) (int : GFrac α → IntResult (GFrac α))
-    (cov : ℕ → Row α → GPoly α → List (El α)) (Fc f : GPoly (GFrac α)) : IntResult (GPoly (GFrac α)) :=
+    (cov : ℕ → Row α → GPoly α → GPoly α × List (List (El α))) (Fc f : GPoly (GFrac α)) : IntResult (GPoly (GFrac α)) :=
   let w := ktW P.O exp η
   let O₁ := P.O.nmonomial w
   let n := degOf O₁ Fc
@@ -214,20 +219,21 @@ def extInt {α : Type*} (P : RischOps α) (fac : GPoly α → List (GPoly α)) (
   let fs := scaleRow n P O₁ l Fc
   let T := algEl P O₁ Fc n l
   let E := ktLin P.O O₁ Fc
-  (intL P.O n fs w E T (curveSol P fac sol exp η n fs E T) int (cov n fs (poleDen P.O exp (T.toEl f))) (T.toEl f)).map T.ofEl
+  let us := cov n fs (poleDen P.O exp (T.toEl f))
+  (intL P.O n fs w E T (curveSol P fac sol exp η n fs E T) int us.1 us.2 (T.toEl f)).map T.ofEl
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
 theorem extInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
     {sol : GPoly α → GPoly α → List (GPoly α) → List (List α × GPoly α)} (hsol : PrdeCl R.M sol) {exp : Bool} {η : α}
     (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η))) (hη : R.ldrOk (R.M.sem η))
-    {int : GFrac α → IntResult (GFrac α)} {cov : ℕ → Row α → GPoly α → List (El α)} :
+    {int : GFrac α → IntResult (GFrac α)} {cov : ℕ → Row α → GPoly α → GPoly α × List (List (El α))} :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     let M₁ := CField.nmonomial R.M (ktW P.O exp η)
     ∀ (_ : ∀ g, IntSpec M₁.sem (GPoly.toPoly M₁) (M₁.sem g) (int g)) (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))]
       [Fact (GPoly.toPoly M₁ Fc).Monic] (k : ℕ) (_ : (GPoly.toPoly M₁ Fc).natDegree = k + 1)
-      (_ : ∀ e : GPoly α, GPoly.toPoly R.M e ≠ 0 → Covers R.M (algTheta R M₁ Fc k) k e (cov (k + 1) (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η))
-        (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc) e))
+      (_ : ∀ e : GPoly α, GPoly.toPoly R.M e ≠ 0 → let us := cov (k + 1) (scaleRow (k + 1) P (P.O.nmonomial (ktW P.O exp η))
+        (scaleDen (k + 1) P (P.O.nmonomial (ktW P.O exp η)) Fc) Fc) e; ConstCovers R.M (algTheta R M₁ Fc k) k e us.1 us.2)
       (_ : ∀ x : AL M₁ Fc, IsIntegral K x → ∃ c : K, x = algebraMap K[X] (AL M₁ Fc) (C c)) (f : GPoly (GFrac α)),
       IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) (extInt P fac sol exp η int cov Fc f) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
@@ -240,12 +246,7 @@ theorem extInt_spec {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac)
   have hf := hc.el.to_ok f
   rw [extInt, ← hc.el.to_sem f]
   simp only [hn]
-  refine intL_spec hc (fun bs ↦ curveSol_spec R hc hfac hsol hD hW hη _ bs) exp η hW hD hcl hint hf (hcov _ ?_)
-  rw [poleDen]
-  split_ifs
-  · rw [toPoly_mul]
-    exact mul_ne_zero (by simp [R.M.sem_one, R.M.sem_zero]) hf.1
-  · exact hf.1
+  exact intL_spec hc (fun bs ↦ curveSol_spec R hc hfac hsol hD hW hη _ bs) exp η hW hD hcl hint hf (hcov _ (poleDen_spec R.M exp η hW hf).1)
 
 end Kt
 

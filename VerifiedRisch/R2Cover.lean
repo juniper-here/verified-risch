@@ -263,18 +263,15 @@ lemma traceless_deriv (x : L) : traceless F x′ = (traceless F x)′ := by
 
 end Traceless
 
-/-- **The logarithms that are enough.** See the head of the file. -/
-theorem exists_primitive_of_trace_zero (w : K[X])
+/-- An elementary `f ∈ L` without poles away from `e` is `v′ + ρ + Σ cᵢ uᵢ′/uᵢ` in `L`, with constants `cᵢ` and `ρ` algebraic over `K`, for
+covering `uᵢ`. -/
+theorem exists_liouville_cover (w : K[X])
     (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
     (hconst : ∀ a : F, a′ = 0 → ∃ c : K, a = algebraMap K[X] F (C c))
-    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c))
     {e : K[X]} (he : e ≠ 0) (hnorm : ∀ p : K[X], Irreducible p → ¬ p ∣ e → ¬ p ∣ implicitDeriv w p)
     {r : ℕ} {us : ℕ → L} (hus : LogCover K e r us) {f : L}
-    (hf : AwayInt (algebraMap K[X] L) e f) (htr : Algebra.trace F L f = 0)
-    (hel : HasElementaryIntegral f) :
-    ∃ (Z : L) (c : ℕ → K), (∀ i < r, (c i)′ = 0) ∧
-      f = Z′ + ∑ i ∈ Finset.range r, algebraMap K[X] L (C (c i)) *
-        traceless F (Differential.logDeriv (us i)) := by
+    (hf : AwayInt (algebraMap K[X] L) e f) (hel : HasElementaryIntegral f) :
+    ∃ (v ρ : L) (c : ℕ → L), IsIntegral K ρ ∧ (∀ i, (c i)′ = 0) ∧ f = v′ + ρ + ∑ i ∈ Finset.range r, c i * Differential.logDeriv (us i) := by
   classical
   have : CharZero F := charZero_of_injective_algebraMap (R := K[X]) (IsFractionRing.injective _ _)
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap F L).injective
@@ -369,27 +366,53 @@ theorem exists_primitive_of_trace_zero (w : K[X])
   simp only [map_add, map_sum, ← Algebra.smul_def, map_smul, Algebra.trace_algebraMap,
     trace_deriv, smul_eq_mul, nsmul_eq_mul, mul_add, Finset.mul_sum] at ht
   rw [← hDdef, inv_mul_cancel_left₀ hD0] at ht
-  obtain ⟨ρ, hρ⟩ := hcl (D⁻¹ * Algebra.trace L E r0) (hDi.mul (Algebra.isIntegral_trace hr0i))
-  have hdi : ∀ i, ∃ c : K, D⁻¹ * Algebra.trace L E (d0 i) = algebraMap K[X] L (C c) := fun i ↦
-    hcl _ (hDi.mul (Algebra.isIntegral_trace (hint _ (hd0c i))))
-  choose c hc using hdi
-  have hcc : ∀ i, (c i)′ = 0 := fun i ↦ by
-    have h1 : (D⁻¹ * Algebra.trace L E (d0 i))′ = 0 := by
-      rw [Derivation.leibniz, hDc, ← trace_deriv, hd0c, map_zero, smul_zero, smul_zero, add_zero]
-    rw [hc i, hD, implicitDeriv_C] at h1
-    exact C_eq_zero.1 ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h1)
-  refine ⟨traceless F (D⁻¹ * Algebra.trace L E v), c, fun i _ ↦ hcc i, ?_⟩
+  refine ⟨D⁻¹ * Algebra.trace L E v, D⁻¹ * Algebra.trace L E r0, fun i ↦ D⁻¹ * Algebra.trace L E (d0 i),
+    hDi.mul (Algebra.isIntegral_trace hr0i), fun i ↦ ?_, ?_⟩
+  · rw [Derivation.leibniz, hDc, ← trace_deriv, hd0c, map_zero, smul_zero, smul_zero, add_zero]
+  · rw [ht, Derivation.leibniz, hDc, smul_zero, add_zero, smul_eq_mul]
+    congr 1
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
+
+/-- The constants of `L` lie in `K`, when `K` is algebraically closed in `L`. -/
+lemma const_mem_base (w : K[X]) (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
+    (hconst : ∀ a : F, a′ = 0 → ∃ c : K, a = algebraMap K[X] F (C c))
+    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c)) {x : L} (hx : x′ = 0) :
+    ∃ c : K, x = algebraMap K[X] L (C c) ∧ c′ = 0 := by
+  have : CharZero F := charZero_of_injective_algebraMap (R := K[X]) (IsFractionRing.injective _ _)
+  let _ : Algebra K F := ((algebraMap K[X] F).comp C).toAlgebra
+  have : IsScalarTower K F L := IsScalarTower.of_algebraMap_eq fun c ↦ by
+    rw [IsScalarTower.algebraMap_apply K K[X] L, IsScalarTower.algebraMap_apply K[X] F L]; rfl
+  have : DifferentialAlgebra K L := ⟨fun c ↦ by rw [IsScalarTower.algebraMap_apply K K[X] L, IsScalarTower.algebraMap_apply K K[X] L, algebraMap_eq, hD, implicitDeriv_C]⟩
+  obtain ⟨c, rfl⟩ := hcl x (isIntegral_of_const (F := F) (fun a ha ↦ by obtain ⟨c, rfl⟩ := hconst a ha; exact ⟨c, rfl⟩) hx
+    (Algebra.IsIntegral.isIntegral x))
+  rw [hD, implicitDeriv_C] at hx
+  exact ⟨c, rfl, C_eq_zero.1 ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 hx)⟩
+
+/-- **The logarithms that are enough.** See the head of the file. -/
+theorem exists_primitive_of_trace_zero (w : K[X])
+    (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
+    (hconst : ∀ a : F, a′ = 0 → ∃ c : K, a = algebraMap K[X] F (C c))
+    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c))
+    {e : K[X]} (he : e ≠ 0) (hnorm : ∀ p : K[X], Irreducible p → ¬ p ∣ e → ¬ p ∣ implicitDeriv w p)
+    {r : ℕ} {us : ℕ → L} (hus : LogCover K e r us) {f : L}
+    (hf : AwayInt (algebraMap K[X] L) e f) (htr : Algebra.trace F L f = 0)
+    (hel : HasElementaryIntegral f) :
+    ∃ (Z : L) (c : ℕ → K), (∀ i < r, (c i)′ = 0) ∧
+      f = Z′ + ∑ i ∈ Finset.range r, algebraMap K[X] L (C (c i)) *
+        traceless F (Differential.logDeriv (us i)) := by
+  have : CharZero F := charZero_of_injective_algebraMap (R := K[X]) (IsFractionRing.injective _ _)
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap F L).injective
+  obtain ⟨v, ρ, c, hρ, hc, h⟩ := exists_liouville_cover (F := F) w hD hconst he hnorm hus hf hel
+  obtain ⟨ρ, rfl⟩ := hcl ρ hρ
+  choose c' hc' using fun i ↦ const_mem_base (F := F) w hD hconst hcl (hc i)
+  refine ⟨traceless F v, c', fun i _ ↦ (hc' i).2, ?_⟩
   have hf0 : traceless F f = f := by rw [traceless, htr, mul_zero, map_zero, sub_zero]
-  have hv : D⁻¹ * (Algebra.trace L E v)′ = (D⁻¹ * Algebra.trace L E v)′ := by
-    rw [Derivation.leibniz, hDc, smul_zero, add_zero, smul_eq_mul]
   rw [← hf0]
-  conv_lhs => rw [ht]
-  rw [traceless_add, traceless_add, traceless_sum, hv, traceless_deriv, hρ,
-    IsScalarTower.algebraMap_apply K[X] F L, traceless_algebraMap, add_zero]
+  conv_lhs => rw [h]
+  rw [traceless_add, traceless_add, traceless_sum, traceless_deriv, IsScalarTower.algebraMap_apply K[X] F L (C ρ), traceless_algebraMap, add_zero]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [mul_left_comm, mul_comm (Differential.logDeriv (us i)), hc i,
-    IsScalarTower.algebraMap_apply K[X] F L, traceless_mul]
+  rw [(hc' i).1, IsScalarTower.algebraMap_apply K[X] F L, traceless_mul]
 
 end Main
 

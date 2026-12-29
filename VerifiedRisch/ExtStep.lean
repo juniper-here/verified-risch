@@ -24,8 +24,9 @@ section Code
 
 variable {α : Type*}
 
-/-- Lists of logarithms for the curves over `K₂(t)`, `K₂ = K[y]/(G)`: from `G`, the degree and coefficients of the curve, and a polynomial over `K₂`. -/
-abbrev CovFun (α : Type*) := GPoly α → ℕ → Row (GPoly α) → GPoly (GPoly α) → List (El (GPoly α))
+/-- Logarithms for the curves over `K₂(t)`, `K₂ = K[y]/(G)`: from `G`, the degree and coefficients of the curve, and a polynomial over `K₂`, a polynomial
+`H` over `K₂` and a list of polynomials `S` over the curve; the logarithms are those of `S(γ)`, `γ` a root of `H`. -/
+abbrev CovFun (α : Type*) := GPoly α → ℕ → Row (GPoly α) → GPoly (GPoly α) → GPoly (GPoly α) × List (List (El (GPoly α)))
 
 /-- What a step `K → K(t)` needs over the finite extensions `K₂ = K[y]/(G)`. -/
 structure StepData (α : Type*) where
@@ -33,7 +34,7 @@ structure StepData (α : Type*) where
   eta : GPoly α → GPoly α
   /-- An integrator of `K₂(t)`. -/
   int : GPoly α → GFrac (GPoly α) → IntResult (GFrac (GPoly α))
-  /-- Logarithms that cover the units away from the polynomial. -/
+  /-- Logarithms that cover the units away from the polynomial, over a constant extension. -/
   cov : CovFun α
 
 /-- The algebraic closure of `K` in `K(t)[Z]/(F)`. -/
@@ -78,8 +79,9 @@ def CovOk (X : ExtOps α) (hX : ExtSpec R X) (exp : Bool) (D : StepData α) (G :
     ∀ (Fc : GPoly (GFrac (GPoly α))) [Fact (Irreducible (GPoly.toPoly M₂ Fc))] [Fact (GPoly.toPoly M₂ Fc).Monic] (k : ℕ),
       (GPoly.toPoly M₂ Fc).natDegree = k + 1 →
       (∀ x : AL M₂ Fc, IsIntegral (AL R.M G) x → ∃ c : AL R.M G, x = algebraMap (AL R.M G)[X] (AL M₂ Fc) (C c)) →
-      ∀ e : GPoly (GPoly α), GPoly.toPoly (algM R.M G) e ≠ 0 → Covers (algM R.M G) (algTheta (algField R hX G hG) M₂ Fc k) k e
-        (D.cov G (k + 1) (scaleRow (k + 1) Q O₂ (scaleDen (k + 1) Q O₂ Fc) Fc) e)
+      ∀ e : GPoly (GPoly α), GPoly.toPoly (algM R.M G) e ≠ 0 →
+        let us := D.cov G (k + 1) (scaleRow (k + 1) Q O₂ (scaleDen (k + 1) Q O₂ Fc) Fc) e
+        ConstCovers (algM R.M G) (algTheta (algField R hX G hG) M₂ Fc k) k e us.1 us.2
 
 /-- `CovOk` over every finite extension of `K` without new constants. -/
 def CovAll (X : ExtOps α) (hX : ExtSpec R X) (exp : Bool) (D : StepData α) : Prop :=

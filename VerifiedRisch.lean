@@ -606,7 +606,8 @@ import VerifiedRisch.FactorAlgNorm
 import VerifiedRisch.FactorAlgMath
 import VerifiedRisch.FactorAlg
 import VerifiedRisch.FactorKt
-import VerifiedRisch.HoldsConstExt
+import VerifiedRisch.HoldsTrace
+import VerifiedRisch.R2ConstCover
 import VerifiedRisch.AlgLdr
 import VerifiedRisch.ResFields
 import VerifiedRisch.CurveClosure

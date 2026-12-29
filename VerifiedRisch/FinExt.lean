@@ -55,4 +55,12 @@ structure FacCl (M : CField α K O) (fac : GPoly α → List (GPoly α)) : Prop 
   complete : ∀ p, GPoly.toPoly M p ≠ 0 → ∀ g : K[X], g.Monic → Irreducible g → g ∣ GPoly.toPoly M p →
     ∃ q ∈ fac p, GPoly.toPoly M q = g
 
+/-- The degree of a (trimmed) polynomial. -/
+def degOf {α : Type*} (O : COps α) (p : GPoly α) : ℕ := (GPoly.trim O p).length - 1
+
+/-- `degOf` is the degree. -/
+lemma natDegree_eq_degOf (M : CField α K O) (p : GPoly α) (hp : GPoly.toPoly M p ≠ 0) : (GPoly.toPoly M p).natDegree = degOf O p := by
+  have : GPoly.trim O p ≠ [] := fun h ↦ hp (by rw [← GPoly.toPoly_trim, h]; rfl)
+  exact (GPoly.natDegree_toPoly_of_trim_ne_nil M this).1
+
 end VerifiedRisch

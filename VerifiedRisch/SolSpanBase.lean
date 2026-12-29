@@ -117,13 +117,13 @@ section Const
 /-- The rows over `K[y]/(F)` of the system `a z − Σⱼ cⱼ bⱼ = 0`, in the unknowns `(c₀, …, c_{m-1}, z₀, …, z_{n-1})` with
 `z = Σᵢ zᵢ yⁱ`: the entries are `−bⱼ` and `a yⁱ`. -/
 def constRowL (O : COps α) (Fc a : GPoly α) (bs : List (GPoly α)) : List (GPoly α) :=
-  (List.range (bs.length + Fc.length)).map fun k ↦
+  (List.range (bs.length + degOf O Fc)).map fun k ↦
     if k < bs.length then GPoly.neg O (bs.getD k [])
     else GPoly.mul O a (GPoly.monomial O (k - bs.length) O.one)
 
 /-- The same system as rows over `K`: coefficientwise in `y`, after reduction modulo `F`. -/
 def constRows (O : COps α) (Fc a : GPoly α) (bs : List (GPoly α)) : List (List α) :=
-  expandRows O (bs.length + Fc.length) ((constRowL O Fc a bs).map (GPoly.algRed O Fc))
+  expandRows O (bs.length + degOf O Fc) ((constRowL O Fc a bs).map (GPoly.algRed O Fc))
 
 /-- The pair `(c, z)` of a solution vector `v`: `c` its first `m` entries, `z = Σᵢ v_{m+i} yⁱ`. -/
 def constPair (O : COps α) (m n : ℕ) (v : List α) : List α × GPoly α :=
@@ -131,7 +131,7 @@ def constPair (O : COps α) (m n : ℕ) (v : List α) : List α × GPoly α :=
 
 /-- Over a field of constants the equation is linear algebra. -/
 def constSol (O : COps α) (Fc a : GPoly α) (bs : List (GPoly α)) : List (List α × GPoly α) :=
-  (constNull O (bs.length + Fc.length) (constRows O Fc a bs)).map (constPair O bs.length Fc.length)
+  (constNull O (bs.length + degOf O Fc) (constRows O Fc a bs)).map (constPair O bs.length (degOf O Fc))
 
 variable (M : CField α K O) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))]
   [Fact (GPoly.toPoly M Fc).Monic]
@@ -156,14 +156,9 @@ lemma alg_deriv_zero (hK : ∀ a : K, a′ = 0) (z : AL M Fc) : z′ = 0 := by
   obtain ⟨Q, rfl⟩ := AdjoinRoot.mk_surjective z
   simp only [algDeriv_mk, hmap, map_zero, hX, mul_zero, zero_add]
 
-/-- `Σ_{i<n} zᵢ yⁱ`, the element of `K[y]/(F)` with coefficients `zᵢ` (`n = Fc.length`, at least the degree of `F`). -/
+/-- `Σ_{i<n} zᵢ yⁱ`, the element of `K[y]/(F)` with coefficients `zᵢ` (`n` the degree of `F`). -/
 noncomputable def ofC (zf : ℕ → K) : AL M Fc :=
-  ∑ i ∈ Finset.range Fc.length, algebraMap K (AL M Fc) (zf i) * AdjoinRoot.root (tp Fc) ^ i
-
-lemma natDegree_lt_length : (tp Fc).natDegree < Fc.length := by
-  have hF0 : tp Fc ≠ 0 := (Fact.out : (tp Fc).Monic).ne_zero
-  have := GPoly.degree_toPoly_lt M Fc
-  exact (natDegree_lt_iff_degree_lt hF0).2 this
+  ∑ i ∈ Finset.range (degOf O Fc), algebraMap K (AL M Fc) (zf i) * AdjoinRoot.root (tp Fc) ^ i
 
 /-- Every element is `Σ zᵢ yⁱ`. -/
 lemma ofC_surj (z : AL M Fc) : ∃ zf : ℕ → K, z = ofC M Fc zf := by
@@ -173,9 +168,9 @@ lemma ofC_surj (z : AL M Fc) : ∃ zf : ℕ → K, z = ofC M Fc zf := by
   have hz : AdjoinRoot.mk (tp Fc) Q0 = AdjoinRoot.mk (tp Fc) Q := by
     rw [AdjoinRoot.mk_eq_mk, hQ, modByMonic_eq_sub_mul_div Q0 (tp Fc), sub_sub_cancel]
     exact dvd_mul_right _ _
-  have hlt : Q.natDegree < Fc.length := by
-    refine lt_of_le_of_lt ?_ (natDegree_lt_length M Fc)
-    exact natDegree_le_natDegree (degree_modByMonic_lt _ hg).le
+  have hlt : Q.natDegree < degOf O Fc := by
+    rw [← natDegree_eq_degOf M Fc hg.ne_zero]
+    exact natDegree_modByMonic_lt _ hg fun h ↦ (algDeg_pos M Fc).ne' (by rw [h, natDegree_one])
   refine ⟨fun i ↦ Q.coeff i, ?_⟩
   rw [hz, ofC]
   conv_lhs => rw [as_sum_range_C_mul_X_pow' Q hlt]
@@ -193,15 +188,15 @@ lemma sem_mul_mono (a : GPoly α) (i : ℕ) :
 
 /-- **The rows over `K` are the equation.** -/
 lemma constRows_iff (a : GPoly α) (bs : List (GPoly α)) (x : ℕ → K) :
-    (∀ row ∈ constRows O Fc a bs, rapp M (bs.length + Fc.length) row x = 0) ↔
+    (∀ row ∈ constRows O Fc a bs, rapp M (bs.length + degOf O Fc) row x = 0) ↔
       (algM M Fc).sem a * ofC M Fc (fun i ↦ x (bs.length + i)) =
         ∑ j ∈ Finset.range bs.length,
           algebraMap K (AL M Fc) (x j) * (algM M Fc).sem (bs.getD j []) := by
-  have h1 := expandRows_iff M (bs.length + Fc.length)
+  have h1 := expandRows_iff M (bs.length + degOf O Fc)
     ((constRowL O Fc a bs).map (GPoly.algRed O Fc)) x
-  have h2 := algRow_iff M Fc (constRowL O Fc a bs) (bs.length + Fc.length) x
-  have h3 : (∀ row ∈ constRows O Fc a bs, rapp M (bs.length + Fc.length) row x = 0) ↔
-      ∑ j ∈ Finset.range (bs.length + Fc.length),
+  have h2 := algRow_iff M Fc (constRowL O Fc a bs) (bs.length + degOf O Fc) x
+  have h3 : (∀ row ∈ constRows O Fc a bs, rapp M (bs.length + degOf O Fc) row x = 0) ↔
+      ∑ j ∈ Finset.range (bs.length + degOf O Fc),
         (algM M Fc).sem ((constRowL O Fc a bs).getD j []) * algebraMap K (AL M Fc) (x j) = 0 :=
     h1.trans h2.symm
   rw [h3, Finset.sum_range_add]
@@ -213,7 +208,7 @@ lemma constRows_iff (a : GPoly α) (bs : List (GPoly α)) (x : ℕ → K) :
     simp only [hj', ↓reduceIte]
     rw [sem_neg_alg]
     ring
-  have e2 : ∀ i ∈ Finset.range Fc.length,
+  have e2 : ∀ i ∈ Finset.range (degOf O Fc),
       (algM M Fc).sem ((constRowL O Fc a bs).getD (bs.length + i) []) *
           algebraMap K (AL M Fc) (x (bs.length + i)) =
         (algM M Fc).sem a * (algebraMap K (AL M Fc) (x (bs.length + i)) *
@@ -229,8 +224,8 @@ lemma constRows_iff (a : GPoly α) (bs : List (GPoly α)) (x : ℕ → K) :
 
 /-- The element of `K[y]/(F)` that a code `(range n).map g` stands for. -/
 lemma sem_codeZ (g : ℕ → α) :
-    (algM M Fc).sem ((List.range Fc.length).map g) = ofC M Fc fun i ↦ M.sem (g i) := by
-  rw [algM_sem, GPoly.toPoly_eq_sum_range M ((List.range Fc.length).map g) O.zero, ofC]
+    (algM M Fc).sem ((List.range (degOf O Fc)).map g) = ofC M Fc fun i ↦ M.sem (g i) := by
+  rw [algM_sem, GPoly.toPoly_eq_sum_range M ((List.range (degOf O Fc)).map g) O.zero, ofC]
   simp only [List.length_map, List.length_range, map_sum, map_mul, map_pow, AdjoinRoot.mk_C,
     AdjoinRoot.mk_X]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
@@ -251,14 +246,14 @@ lemma constPair_fst (m n : ℕ) (v : List α) (j : ℕ) (hj : j < m) :
 
 /-- The `z`-part of a combination of the pairs: `Σₚ πₚ zₚ = Σᵢ (Σₚ πₚ vₚ,ₘ₊ᵢ) yⁱ`. -/
 lemma sum_constPair_snd (m : ℕ) (vs : List (List α)) (π : ℕ → K) :
-    ∑ p ∈ Finset.range (vs.map (constPair O m Fc.length)).length,
+    ∑ p ∈ Finset.range (vs.map (constPair O m (degOf O Fc))).length,
         algebraMap K (AL M Fc) (π p) *
-          (algM M Fc).sem ((vs.map (constPair O m Fc.length)).getD p ([], (O.algExt Fc).zero)).2 =
+          (algM M Fc).sem ((vs.map (constPair O m (degOf O Fc))).getD p ([], (O.algExt Fc).zero)).2 =
       ofC M Fc (fun i ↦ bval M vs π (m + i)) := by
   rw [List.length_map]
   have : ∀ p ∈ Finset.range vs.length,
       algebraMap K (AL M Fc) (π p) *
-        (algM M Fc).sem ((vs.map (constPair O m Fc.length)).getD p ([], (O.algExt Fc).zero)).2 =
+        (algM M Fc).sem ((vs.map (constPair O m (degOf O Fc))).getD p ([], (O.algExt Fc).zero)).2 =
       algebraMap K (AL M Fc) (π p) * ofC M Fc (fun i ↦ vec M (vs.getD p []) (m + i)) := fun p hp ↦ by
     rw [getD_map_lt vs _ [] _ (Finset.mem_range.1 hp), constPair, sem_codeZ]
     rfl
@@ -266,23 +261,23 @@ lemma sum_constPair_snd (m : ℕ) (vs : List (List α)) (π : ℕ → K) :
   refine congrArg _ (funext fun i ↦ ?_)
   rw [bval]
 
-lemma ofC_congr (zf zf' : ℕ → K) (h : ∀ i < Fc.length, zf i = zf' i) : ofC M Fc zf = ofC M Fc zf' :=
+lemma ofC_congr (zf zf' : ℕ → K) (h : ∀ i < degOf O Fc, zf i = zf' i) : ofC M Fc zf = ofC M Fc zf' :=
   Finset.sum_congr rfl fun i hi ↦ by rw [h i (Finset.mem_range.1 hi)]
 
 theorem constSol_spec (M : CField α K O) (hK : ∀ a : K, a′ = 0) : PrdeCl M (constSol O) := by
   intro Fc _ _ a bs
-  have hsp := spanSpec_null (M := M) (O := O) (bs.length + Fc.length) (constRows O Fc a bs)
+  have hsp := spanSpec_null (M := M) (O := O) (bs.length + degOf O Fc) (constRows O Fc a bs)
   refine ⟨fun s hs j ↦ ?_, fun c z hc ↦ ?_⟩
   · obtain ⟨v, hv, rfl⟩ := List.mem_map.1 hs
     exact deriv_range_getD M _ v (hsp.1 v hv) j
   have hz0 := alg_deriv_zero M Fc hK z
-  have hxc : ∀ x : ℕ → K, ∀ j < bs.length + Fc.length, (x j)′ = 0 := fun x j _ ↦ hK _
+  have hxc : ∀ x : ℕ → K, ∀ j < bs.length + degOf O Fc, (x j)′ = 0 := fun x j _ ↦ hK _
   rw [hz0, zero_add]
   constructor
   · intro heq
     obtain ⟨zf, rfl⟩ := ofC_surj M Fc z
     set x : ℕ → K := fun j ↦ if j < bs.length then c j else zf (j - bs.length) with hx
-    have hrows : ∀ row ∈ constRows O Fc a bs, rapp M (bs.length + Fc.length) row x = 0 := by
+    have hrows : ∀ row ∈ constRows O Fc a bs, rapp M (bs.length + degOf O Fc) row x = 0 := by
       rw [constRows_iff]
       have e1 : (fun i ↦ x (bs.length + i)) = zf := funext fun i ↦ by simp [hx]
       rw [e1, heq]
@@ -300,13 +295,13 @@ theorem constSol_spec (M : CField α K O) (hK : ∀ a : K, a′ = 0) : PrdeCl M 
       rw [← hxπ (bs.length + i) (by omega), hx]
       simp
   · rintro ⟨π, hπ, hcj, hz⟩
-    have hz' : z = ofC M Fc (fun i ↦ bval M (constNull O (bs.length + Fc.length)
+    have hz' : z = ofC M Fc (fun i ↦ bval M (constNull O (bs.length + degOf O Fc)
         (constRows O Fc a bs)) π (bs.length + i)) := by
       rw [hz]; exact sum_constPair_snd M Fc _ _ _
-    have hrows := (hsp.2 (bval M (constNull O (bs.length + Fc.length) (constRows O Fc a bs)) π)
+    have hrows := (hsp.2 (bval M (constNull O (bs.length + degOf O Fc) (constRows O Fc a bs)) π)
       (fun j _ ↦ deriv_bval hsp.1 hπ j)).2 ⟨π, hπ, fun _ _ ↦ rfl⟩
-    have hrows' : ∀ row ∈ constRows O Fc a bs, rapp M (bs.length + Fc.length) row
-        (bval M (constNull O (bs.length + Fc.length) (constRows O Fc a bs)) π) = 0 := hrows
+    have hrows' : ∀ row ∈ constRows O Fc a bs, rapp M (bs.length + degOf O Fc) row
+        (bval M (constNull O (bs.length + degOf O Fc) (constRows O Fc a bs)) π) = 0 := hrows
     rw [constRows_iff] at hrows'
     rw [hz', hrows']
     refine Finset.sum_congr rfl fun j hj ↦ ?_

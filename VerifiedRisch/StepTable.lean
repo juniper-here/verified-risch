@@ -14,9 +14,6 @@ open Polynomial Differential
 
 namespace VerifiedRisch
 
-/-- The degree of a (trimmed) polynomial. -/
-def degOf {α : Type*} (O : COps α) (p : GPoly α) : ℕ := (GPoly.trim O p).length - 1
-
 section Tower
 
 variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K] (M : CField α K O)
@@ -227,11 +224,6 @@ section Tab
 variable {α : Type*} {O : COps α} {K : Type*} [Field K] [Differential K] [CharZero K] (M : CField α K O)
 
 local notation "tp" => GPoly.toPoly
-
-omit [CharZero K] in
-lemma natDegree_eq_degOf (p : GPoly α) (hp : tp M p ≠ 0) : (tp M p).natDegree = degOf O p := by
-  have : GPoly.trim O p ≠ [] := fun h ↦ hp (by rw [← GPoly.toPoly_trim, h]; rfl)
-  exact (GPoly.natDegree_toPoly_of_trim_ne_nil M this).1
 
 /-- The multiplication table of `K[y]/(F)[z]/(G)` over `K`, in the basis `yⁱ zʲ`, `yⁱ zʲ` at the index `i + n j`. -/
 def stepTab (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) : List (List (List α)) :=

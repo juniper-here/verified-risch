@@ -1,5 +1,6 @@
 import VerifiedRisch.ExtTower
 import VerifiedRisch.R2CoverCodes
+import VerifiedRisch.SqrtLevel
 
 /-!
 # The covering logarithms of a step exist
@@ -73,5 +74,46 @@ theorem exists_covAll (hM : Function.Surjective R.M.sem) (D : StepData α) : ∃
     · exact ⟨fun _ _ _ ↦ ([], []), fun hG ↦ absurd ⟨_, _, hG⟩ h⟩
   choose cov hcov using h
   exact ⟨cov, fun G _ _ hG ↦ hcov G hG cov rfl⟩
+
+/-! ### The steps of a tower without hypotheses on the logarithms -/
+
+/-- `RootLevel.x` with covering logarithms from `exists_covAll`. -/
+noncomputable def RootLevel.adjoinX (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (hK : ∀ a : L.K, a′ = 0) : RootLevel :=
+  L.x hK _ (exists_covAll L.R L.spec false hM (xStep L.P L.X fun _ _ _ _ ↦ ([], []))).choose_spec
+
+/-- `RootLevel.ext` with covering logarithms from `exists_covAll`. -/
+noncomputable def RootLevel.adjoinExt (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (exp : Bool) (u : L.α)
+    (hu : exp = false → L.R.M.sem u ≠ 0) (hW : NoNewConst (GPoly.toPoly L.R.M (ktW L.P.O exp (ktEta L.P.O exp u)))) : RootLevel :=
+  L.ext exp u hu hW _ (exists_covAll L.R L.spec exp hM (ktStep L.P L.X exp u fun _ _ _ _ ↦ ([], []))).choose_spec
+
+/-- Every rational number has a code. -/
+lemma RootLevel.rat_surjective : Function.Surjective RootLevel.rat.R.M.sem := fun a ↦ ⟨a, rfl⟩
+
+lemma RootLevel.alg_surjective (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (Fc : GPoly L.α) (h1 : Irreducible (GPoly.toPoly L.R.M Fc))
+    (h2 : (GPoly.toPoly L.R.M Fc).Monic) (hF : haveI := Fact.mk h1; haveI := Fact.mk h2; NoNewAlg L.R.M Fc) :
+    Function.Surjective (L.alg Fc h1 h2 hF).R.M.sem :=
+  haveI := Fact.mk h1
+  haveI := Fact.mk h2
+  algM_surjective hM Fc
+
+lemma toPoly_exp_of_deriv {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} (M : CField α K O) (u : α) {c : K} (h : (M.sem u)′ = c) :
+    GPoly.toPoly M (ktW O true (ktEta O true u)) = C c * Polynomial.X := by
+  rw [toPoly_ktW_true, sem_ktEta, ← h, C_0, zero_add]
+  rfl
+
+/-- Adjoin `√a`, for `a` not a constant times a square. -/
+noncomputable def RootLevel.sqrt (L : RootLevel) (a : L.α) (h : ∀ c b : L.K, c′ = 0 → c * b ^ 2 ≠ L.R.M.sem a) : RootLevel :=
+  L.alg (sqrtC L.P.O a) (irreducible_sqrt h) (monic_sqrt _ _)
+    (haveI := Fact.mk (irreducible_sqrt h); haveI := Fact.mk (monic_sqrt L.R.M a); noNewAlg_sqrt h)
+
+lemma RootLevel.sqrt_surjective (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (a : L.α) (h : ∀ c b : L.K, c′ = 0 → c * b ^ 2 ≠ L.R.M.sem a) :
+    Function.Surjective (L.sqrt a h).R.M.sem := L.alg_surjective hM _ (irreducible_sqrt h) (monic_sqrt _ _) _
+
+lemma RootLevel.adjoinX_surjective (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (hK : ∀ a : L.K, a′ = 0) :
+    Function.Surjective (L.adjoinX hM hK).R.M.sem := gfrac_surjective hM
+
+lemma RootLevel.adjoinExt_surjective (L : RootLevel) (hM : Function.Surjective L.R.M.sem) (exp : Bool) (u : L.α)
+    (hu : exp = false → L.R.M.sem u ≠ 0) (hW : NoNewConst (GPoly.toPoly L.R.M (ktW L.P.O exp (ktEta L.P.O exp u)))) :
+    Function.Surjective (L.adjoinExt hM exp u hu hW).R.M.sem := gfrac_surjective hM
 
 end VerifiedRisch

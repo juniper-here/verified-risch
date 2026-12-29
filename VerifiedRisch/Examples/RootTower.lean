@@ -1,0 +1,86 @@
+import VerifiedRisch.ExtCovers
+
+/-!
+# Towers with roots over `ℚ`
+
+`sqrtLevel` is `ℚ(x, √(x + 1))` and `expSqrtLevel` is `ℚ(x, √x, exp x, √(exp x + 1))`, both from `RootLevel.rat` by the steps of `ExtTower`, with every
+hypothesis proved. In the first, `1/((x² − 2)√(x + 1))` has its poles where `x² = 2`: the logarithms that cover the units there need constants that `ℚ`
+does not have.
+-/
+
+open Polynomial Differential
+
+namespace VerifiedRisch.Examples
+
+/-! ### `ℚ(x)` -/
+
+/-- `ℚ(x)`. -/
+noncomputable def xLevel : RootLevel := RootLevel.rat.adjoinX RootLevel.rat_surjective rat_deriv
+
+lemma xLevel_surjective : Function.Surjective xLevel.R.M.sem := RootLevel.adjoinX_surjective _ _ _
+
+/-! ### `ℚ(x, √(x + 1))` -/
+
+/-- `x + 1`. -/
+def xa : GFrac ℚ := ([1, 1], [1])
+
+lemma xa_ok : ∀ c b : xLevel.K, c′ = 0 → c * b ^ 2 ≠ xLevel.R.M.sem xa :=
+  not_const_mul_sq_ratFunc (K := ℚ) (xConst ratRischField.M rat_deriv) (odd_degree_linear ratRischField.M 1)
+
+/-- `ℚ(x, √(x + 1))`. -/
+noncomputable def sqrtLevel : RootLevel := xLevel.sqrt xa xa_ok
+
+/-- `1/((x² − 2)√(x + 1))`, written `√(x + 1)/((x² − 2)(x + 1))`. -/
+def sqrtF : GPoly (GFrac ℚ) := [([], [1]), ([1], [-2, -2, 1, 1])]
+
+/-- The integral of `1/((x² − 2)√(x + 1))` is decided. -/
+theorem sqrtF_decide : HasElementaryIntegral (sqrtLevel.R.M.sem sqrtF) ↔ sqrtLevel.P.integrate sqrtF ≠ .nonElem := sqrtLevel.decide_iff sqrtF
+
+/-! ### `ℚ(x, √x, exp x, √(exp x + 1))` -/
+
+/-- `x`. -/
+def xc : GFrac ℚ := ([0, 1], [1])
+
+lemma xc_ok : ∀ c b : xLevel.K, c′ = 0 → c * b ^ 2 ≠ xLevel.R.M.sem xc :=
+  not_const_mul_sq_ratFunc (K := ℚ) (xConst ratRischField.M rat_deriv) (odd_degree_linear ratRischField.M 0)
+
+/-- `ℚ(x, √x)`. -/
+noncomputable def rootXLevel : RootLevel := xLevel.sqrt xc xc_ok
+
+lemma rootXLevel_surjective : Function.Surjective rootXLevel.R.M.sem := xLevel.sqrt_surjective xLevel_surjective _ _
+
+lemma xc_deriv : (xLevel.R.M.sem xc)′ = 1 := by
+  let _ := ratFuncOfDeriv (GPoly.toPoly ratRischField.M (xW ratOps.O))
+  have h : GFrac.sem ratRischField.M ([ratOps.O.zero, ratOps.O.one], [ratOps.O.one]) = algebraMap ℚ[X] (RatFunc ℚ) X := by
+    simp [GFrac.sem, CField.sem_one, CField.sem_zero]
+  change (GFrac.sem ratRischField.M ([ratOps.O.zero, ratOps.O.one], [ratOps.O.one]))′ = 1
+  rw [h, ratFuncOfDeriv_algebraMap, toPoly_xW, implicitDeriv_X, map_one]
+
+/-- `exp x` brings no new constants. -/
+lemma expX_const : NoNewConst (GPoly.toPoly rootXLevel.R.M (ktW rootXLevel.P.O true (ktEta rootXLevel.P.O true [xc]))) := by
+  have := Fact.mk (irreducible_sqrt xc_ok)
+  have := Fact.mk (monic_sqrt xLevel.R.M xc)
+  have h : (rootXLevel.R.M.sem [xc])′ = 1 :=
+    ((congrArg (·′) (sem_singleton xLevel.R.M (sqrtC xLevel.P.O xc) xc)).trans (deriv_algebraMap _)).trans
+      ((congrArg _ xc_deriv).trans (map_one _))
+  have key : ∀ (A : Type) [Field A] [Differential A] [Algebra xLevel.K A] [DifferentialAlgebra xLevel.K A] [FiniteDimensional xLevel.K A],
+      NoNewConst (C (1 : A) * X) := noNewConst_exp_x (K := ℚ) rat_deriv (toPoly_xW _)
+  exact (toPoly_exp_of_deriv rootXLevel.R.M _ h).symm ▸ key (AL xLevel.R.M (sqrtC xLevel.P.O xc))
+
+/-- `ℚ(x, √x, exp x)`. -/
+noncomputable def expLevel : RootLevel := rootXLevel.adjoinExt rootXLevel_surjective true [xc] (by simp) expX_const
+
+/-- `exp x + 1`. -/
+noncomputable def ea : GFrac (GPoly (GFrac ℚ)) := ([rootXLevel.P.O.one, rootXLevel.P.O.one], [rootXLevel.P.O.one])
+
+lemma ea_ok : ∀ c b : expLevel.K, c′ = 0 → c * b ^ 2 ≠ expLevel.R.M.sem ea :=
+  not_const_mul_sq_ratFunc (K := rootXLevel.K) expX_const (odd_degree_linear rootXLevel.R.M _)
+
+/-- `ℚ(x, √x, exp x, √(exp x + 1))`. -/
+noncomputable def expSqrtLevel : RootLevel := expLevel.sqrt ea ea_ok
+
+/-- Elementary integrability is decided there. -/
+theorem expSqrtLevel_decide (f : expSqrtLevel.α) : HasElementaryIntegral (expSqrtLevel.R.M.sem f) ↔ expSqrtLevel.P.integrate f ≠ .nonElem :=
+  expSqrtLevel.decide_iff f
+
+end VerifiedRisch.Examples

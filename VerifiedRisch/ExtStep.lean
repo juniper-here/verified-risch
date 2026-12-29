@@ -69,10 +69,11 @@ section Spec
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
-/-- **The logarithms cover the units**, over one extension `K₂ = K[y]/(G)`. -/
+/-- **The logarithms cover the units**, over one extension `K₂ = K[y]/(G)`. This can always be met (`exists_covAll`). -/
 def CovOk (X : ExtOps α) (hX : ExtSpec R X) (exp : Bool) (D : StepData α) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))]
     [Fact (GPoly.toPoly R.M G).Monic] (hG : NoNewAlg R.M G) : Prop :=
-  letI := ratFuncOfDeriv (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))
+  NoNewConst (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))) →
+    letI := ratFuncOfDeriv (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))
     let Q := algOps P X G
     let O₂ := (P.O.algExt G).nmonomial (ktW (P.O.algExt G) exp (D.eta G))
     let M₂ := CField.nmonomial (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))
@@ -185,7 +186,7 @@ lemma step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero i3.out.natDegree_pos.ne'
   have h0 := extInt_spec (algField R hX _ hG) hY.fac hY.sol hW₂ hS.good (cov := D.cov (closExt P exp η Fc).1) (hS.int hW₂)
   have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk
-    (hS.cov (stepPoly P X exp η D Fc) k hk hcl) hcl (upCode f)
+    (hS.cov hW₂ (stepPoly P X exp η D Fc) k hk hcl) hcl (upCode f)
   have hd : ∀ z, (algM (R.M.nmonomial (ktW P.O exp η)) Fc).sem (downCode P.O (ktW P.O exp η) (closExt P exp η Fc).2 Fc z) =
       e.symm ((algM _ (stepPoly P X exp η D Fc)).sem z) := fun z ↦ by rw [← hdown z, e.symm_apply_apply]
   have h' := h.transport (tp' := GPoly.toPoly (algM (R.M.nmonomial (ktW P.O exp η)) Fc)) e.symm (deriv_symm e he) hd
@@ -210,7 +211,7 @@ lemma step_ldr : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   have h0 := extLdr_spec (algField R hX _ hG) exp (D.eta _) hW₂ (cov := D.cov (closExt P exp η Fc).1)
     (stepField (algField R hX _ hG) exp (D.eta _) hW₂ hS.good (hS.int hW₂)) (fun _ ↦ rfl)
     (fun _ h ↦ h)
-  have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk (hS.cov (stepPoly P X exp η D Fc) k hk hcl) hcl (upCode f) (ws.map upCode) (by
+  have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk (hS.cov hW₂ (stepPoly P X exp η D Fc) k hk hcl) hcl (upCode f) (ws.map upCode) (by
       intro w hw'
       obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hw'
       have := ((hws w hw).isEC_step hW).transport e he

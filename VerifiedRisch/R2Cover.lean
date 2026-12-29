@@ -54,12 +54,9 @@ lemma isIntegral_logDeriv {a : E} (ha : IsIntegral K a) :
   rw [Differential.logDeriv, div_eq_mul_inv]
   exact (isIntegral_deriv ha).mul ha.inv
 
-/-- A constant that is algebraic over `F` is algebraic over `K` when all constants of `F` lie
-in `K`. -/
-lemma isIntegral_of_const {F : Type*} [Field F] [Differential F] [CharZero F] [Algebra F E]
-    [DifferentialAlgebra F E] [Algebra K F] [IsScalarTower K F E]
-    (hconst : ∀ a : F, a′ = 0 → a ∈ Set.range (algebraMap K F))
-    {c : E} (hc : c′ = 0) (hi : IsIntegral F c) : IsIntegral K c := by
+/-- The minimal polynomial of a constant has constant coefficients. -/
+lemma minpoly_const {F E : Type*} [Field F] [Differential F] [Field E] [Differential E] [Algebra F E] [DifferentialAlgebra F E] {c : E} (hc : c′ = 0)
+    (hi : IsIntegral F c) (j : ℕ) : ((minpoly F c).coeff j)′ = 0 := by
   set p := minpoly F c with hp
   have h2 := deriv_aeval_eq (A := F) c p
   rw [hp, minpoly.aeval, map_zero, ← hp, hc, mul_zero, add_zero] at h2
@@ -73,10 +70,18 @@ lemma isIntegral_of_const {F : Type*} [Field F] [Differential F] [CharZero F] [A
     rcases hn.eq_or_lt with rfl | hn
     · rw [coeff_mapCoeffs, hmon.coeff_natDegree, Derivation.map_one_eq_zero]
     · rw [coeff_mapCoeffs, coeff_eq_zero_of_natDegree_lt hn, map_zero]
+  simpa using congrArg (coeff · j) hz
+
+/-- A constant that is algebraic over `F` is algebraic over `K` when all constants of `F` lie
+in `K`. -/
+lemma isIntegral_of_const {F : Type*} [Field F] [Differential F] [CharZero F] [Algebra F E]
+    [DifferentialAlgebra F E] [Algebra K F] [IsScalarTower K F E]
+    (hconst : ∀ a : F, a′ = 0 → a ∈ Set.range (algebraMap K F))
+    {c : E} (hc : c′ = 0) (hi : IsIntegral F c) : IsIntegral K c := by
+  set p := minpoly F c with hp
+  have hmon := minpoly.monic hi
   obtain ⟨q, hq⟩ : ∃ q : K[X], q.map (algebraMap K F) = p := by
-    refine (mem_lifts p).1 ((lifts_iff_coeff_lifts p).2 fun n ↦ hconst _ ?_)
-    have := congrArg (coeff · n) hz
-    simpa using this
+    refine (mem_lifts p).1 ((lifts_iff_coeff_lifts p).2 fun n ↦ hconst _ (minpoly_const hc hi n))
   have hqm : q.Monic := by
     refine Polynomial.monic_of_injective (algebraMap K F).injective ?_
     rw [hq]; exact hmon

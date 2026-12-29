@@ -20,12 +20,12 @@ namespace VerifiedRisch.R2
 section Key
 
 variable {K : Type*} [Field K] {L : Type*} [Field L] [Algebra K[X] L] [FaithfulSMul K[X] L] [NzUnit K L] [Algebra K L]
-  [IsScalarTower K K[X] L] [Algebra (RatFunc K) L] [IsScalarTower K[X] (RatFunc K) L]
+  [IsScalarTower K K[X] L] (F : Type*) [Field F] [Algebra K[X] F] [IsFractionRing K[X] F] [Algebra F L] [IsScalarTower K[X] F L]
 
+include F in
 /-- **Integral over `K[t]` and integral at infinity gives integral over `K`.** -/
 lemma isIntegral_of_intInf {x : L} (hx : IsIntegral K[X] x) (hxo : IntInf K L x) : IsIntegral K x := by
   obtain ⟨s, hs, hy⟩ := hxo
-  set F := RatFunc K
   have hs0 : s ≠ 0 := ne_zero_of_coeff hs
   have hr0 : zMap K F s ≠ 0 := zMap_ne_zero hs0
   set r := zMap K F s with hr
@@ -76,13 +76,14 @@ lemma isIntegral_of_intInf {x : L} (hx : IsIntegral K[X] x) (hxo : IntInf K L x)
 
 variable [Differential K] [Differential L]
 
+include F in
 /-- **The functions integral over `K[t]` without a pole at infinity are those algebraic over `K`.** -/
 lemma mem_solSub_one_zero {y : L} : y ∈ solSub K L 1 0 ↔ IsIntegral K y := by
   constructor
   · intro h
     have h1 : IsIntegral K[X] y := by simpa using h.1
     have h2 : IntInf K L y := mem_oInf.1 (by simpa using h.2)
-    exact isIntegral_of_intInf h1 h2
+    exact isIntegral_of_intInf F h1 h2
   · intro h
     refine ⟨?_, ?_⟩
     · simpa using h.tower_top (A := K[X])
@@ -345,8 +346,8 @@ theorem closK_spec {α β K : Type*} [Field K] [Differential K] [CharZero K] {O 
   have key := closCore_spec M hc.lin (integralClosure K L) (bs := solSpace O (k + 1) o es T [O.one] 0)
     (fun j hj ↦ by
       rw [List.getD_eq_getElem _ _ hj]
-      exact (mem_integralClosure_iff K L).2 (mem_solSub_one_zero.1 (hs1 _ (List.getElem_mem hj))))
-    (fun y hy ↦ hs2 y (mem_solSub_one_zero.2 ((mem_integralClosure_iff K L).1 hy)))
+      exact (mem_integralClosure_iff K L).2 ((mem_solSub_one_zero (RatFunc K)).1 (hs1 _ (List.getElem_mem hj))))
+    (fun y hy ↦ hs2 y ((mem_solSub_one_zero (RatFunc K)).2 ((mem_integralClosure_iff K L).1 hy)))
     (fun x hx ↦ solSpace_li M hc.el hB hD 0 x hx)
   exact ⟨key.1, key.2.1, key.2.2.1, fun x hx ↦ key.2.2.2 x ((mem_integralClosure_iff K L).2 hx)⟩
 

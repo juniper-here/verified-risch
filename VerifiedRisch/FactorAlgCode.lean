@@ -10,7 +10,7 @@ import VerifiedRisch.R2HermStep
 
 For `p` over `L = K[y]/(F)` (`facAlg`):
 
-1. `Q = p / gcd(p, p′)`, the squarefree part;
+1. `Q = p / gcd(p, p′)`, the squarefree part, made monic (so that the norm has small coefficients);
 2. the first shift `s` (`≤ (n d)²`) for which the norm `N_s(Z) = Norm(Q(Z − s y))` is squarefree;
    the norm is interpolated from the values `Norm(Q(i − s y))` at `i = 0, …, n d` (`faNormPoly`);
 3. the irreducible factors `g` of `N_s` over `K` (the procedure `fac`);
@@ -75,7 +75,7 @@ def facAlg {α : Type*} (O : COps α) (fac : GPoly α → List (GPoly α)) (Fc :
   let A := O.algExt Fc
   if GPoly.trim A p = [] then []
   else
-    let Q := GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p))
+    let Q := R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))
     let n := (GPoly.trim O Fc).length - 1
     let s := faGoodShift O Fc n Q
     (fac (faNormPoly O Fc n Q s)).filterMap (faCand O Fc Q s)

@@ -73,6 +73,20 @@ lemma faQ_spec (hp : GPoly.toPoly N p ≠ 0) :
   refine ⟨hQ0, ⟨_, hmul⟩, hsq, fun q hq hqp ↦ ?_⟩
   exact hq.prime.dvd_of_dvd_pow (hqp.trans hk)
 
+/-- The squarefree part made monic: the same four properties. -/
+lemma faQm_spec (hp : GPoly.toPoly N p ≠ 0) :
+    GPoly.toPoly N (R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))) ≠ 0 ∧
+    GPoly.toPoly N (R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))) ∣ GPoly.toPoly N p ∧
+    Squarefree (GPoly.toPoly N (R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p))))) ∧
+    ∀ q : L[X], Irreducible q → q ∣ GPoly.toPoly N p →
+      q ∣ GPoly.toPoly N (R2.monicC A (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))) := by
+  obtain ⟨hQ0, hQp, hQsq, hQirr⟩ := faQ_spec N p hp
+  have hu : IsUnit (C (GPoly.toPoly N (GPoly.div A p (GPoly.gcd A p (GPoly.derivX A p)))).leadingCoeff⁻¹) :=
+    isUnit_C.2 (inv_ne_zero (leadingCoeff_ne_zero.2 hQ0)).isUnit
+  rw [monicC_spec, monicOf]
+  exact ⟨mul_ne_zero hu.ne_zero hQ0, (hu.mul_left_dvd).2 hQp, ((associated_isUnit_mul_left_iff hu).2 (Associated.refl _)).squarefree_iff.2 hQsq,
+    fun q hq hqp ↦ (hu.dvd_mul_left).2 (hQirr q hq hqp)⟩
+
 end Qpart
 
 /-- Factors of the squarefree part. -/
@@ -284,12 +298,12 @@ theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hf
   letI : Fintype (AL M Fc →ₐ[K] E) := Fintype.ofFinite _
   have hcase : ∀ p : GPoly (GPoly α), GPoly.trim (O.algExt Fc) p = [] ∨ GPoly.toPoly (algM M Fc) p ≠ 0 ∧
       facAlg O fac Fc p = (fac (faNormPoly O Fc ((GPoly.trim O Fc).length - 1)
-        (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p)))
+        (R2.monicC (O.algExt Fc) (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p))))
         (faGoodShift O Fc ((GPoly.trim O Fc).length - 1)
-          (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p)))))).filterMap
-        (faCand O Fc (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p)))
+          (R2.monicC (O.algExt Fc) (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p))))))).filterMap
+        (faCand O Fc (R2.monicC (O.algExt Fc) (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p))))
           (faGoodShift O Fc ((GPoly.trim O Fc).length - 1)
-            (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p))))) := by
+            (R2.monicC (O.algExt Fc) (GPoly.div (O.algExt Fc) p (GPoly.gcd (O.algExt Fc) p (GPoly.derivX (O.algExt Fc) p)))))) := by
     intro p
     by_cases h : GPoly.trim (O.algExt Fc) p = []
     · exact Or.inl h
@@ -306,7 +320,7 @@ theorem facAlg_spec (M : CField α K O) {fac : GPoly α → List (GPoly α)} (hf
         facAlg O fac Fc p = (fac (faNormPoly O Fc ((GPoly.trim O Fc).length - 1) Q s)).filterMap
           (faCand O Fc Q s) := by
     intro p hp
-    obtain ⟨hQ0, hQp, hQsq, hQirr⟩ := faQ_spec (algM M Fc) p hp
+    obtain ⟨hQ0, hQp, hQsq, hQirr⟩ := faQm_spec (algM M Fc) p hp
     obtain ⟨hN0, hsep, hmap⟩ := faGoodShift_spec M Fc (E := E) _ hQ0 hQsq
     rcases hcase p with h | ⟨-, h⟩
     · exact absurd ((GPoly.trim_eq_nil_iff (algM M Fc) p).1 h) hp

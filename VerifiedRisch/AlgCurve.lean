@@ -49,9 +49,11 @@ instance : FiniteDimensional (RatFunc K) (AL M Fc) :=
 /-- The denominator `L`. -/
 local notation "LL" => scaleDen (k + 1) P O Fc
 
-variable (k) in
+omit [Differential K] [CharZero K] in
+variable (P k) in
 /-- The generator `θ = L Z`. -/
-noncomputable def algTheta : AL M Fc := algebraMap K[X] (AL M Fc) (GPoly.toPoly R.M (scaleDen (k + 1) P O Fc)) * AdjoinRoot.root _
+noncomputable def algTheta (M₀ : CField α K P.O) : AL M Fc :=
+  algebraMap K[X] (AL M Fc) (GPoly.toPoly M₀ (scaleDen (k + 1) P O Fc)) * AdjoinRoot.root _
 
 include hk in
 lemma algRoot_li : LinearIndependent (RatFunc K) fun j : Fin (k + 1) ↦ (AdjoinRoot.root (GPoly.toPoly M Fc) : AL M Fc) ^ (j : ℕ) := by
@@ -64,21 +66,21 @@ lemma algRoot_li : LinearIndependent (RatFunc K) fun j : Fin (k + 1) ↦ (Adjoin
   simp
 
 include hsem hk in
-theorem algCurve_setup : Setup R.M (algTheta R M Fc k) k (scaleRow (k + 1) P O LL Fc) :=
+theorem algCurve_setup : Setup R.M (algTheta P M Fc k R.M) k (scaleRow (k + 1) P O LL Fc) :=
   scaled_setup P R M k hsem Fact.out hk (by rw [aeval_def]; exact AdjoinRoot.eval₂_root _) (algRoot_li M Fc hk) _ rfl _ rfl
 
 lemma algL_ne_zero : GPoly.toPoly R.M LL ≠ 0 :=
   (tp_foldl_lcm P (k + 1) R _ (fun _ ↦ toPoly_fixDen_snd_ne P R.M _)).1
 
 include hk in
-theorem algCurve_span : ⊤ ≤ Submodule.span (RatFunc K) (Set.range fun i : Fin (k + 1) ↦ algTheta R M Fc k ^ (i : ℕ)) := by
+theorem algCurve_span : ⊤ ≤ Submodule.span (RatFunc K) (Set.range fun i : Fin (k + 1) ↦ algTheta P M Fc k R.M ^ (i : ℕ)) := by
   have h := (scaled_li P (k + 1) R (algRoot_li M Fc hk) (algL_ne_zero (O := O) (k := k) R Fc)).span_eq_top_of_card_eq_finrank' (by
     rw [Fintype.card_fin, (AdjoinRoot.powerBasis (Fact.out : (GPoly.toPoly M Fc).Monic).ne_zero).finrank, AdjoinRoot.powerBasis_dim, hk])
   exact h.ge
 
 include hsem hk in
 /-- **The codes.** -/
-theorem algEl_model : ElModel R.M (algM M Fc) (algTheta R M Fc k) k (algEl P O Fc (k + 1) LL) := by
+theorem algEl_model : ElModel R.M (algM M Fc) (algTheta P M Fc k R.M) k (algEl P O Fc (k + 1) LL) := by
   have hL := algL_ne_zero (P := P) (O := O) (k := k) R Fc
   have hsum : ∀ u : GPoly (GFrac α), u.length ≤ k + 1 ∨ (GPoly.toPoly M u).natDegree < k + 1 → (algM M Fc).sem u =
       ∑ l ∈ Finset.range (k + 1), algebraMap (RatFunc K) (AL M Fc) (M.sem (u.getD l O.zero)) *

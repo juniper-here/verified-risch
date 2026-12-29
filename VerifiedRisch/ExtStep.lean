@@ -49,6 +49,10 @@ def stepPoly (P : RischOps α) (X : ExtOps α) (exp : Bool) (η : α) (D : StepD
   let G := (closExt P exp η Fc).1
   upPoly P.O (ktW P.O exp η) (closExt P exp η Fc).2 (facKt (P.O.algExt G) (X.alg P.O G).fac) Fc
 
+/-- The polynomial over `K₂` for which integration of `f` over `K(t)[Z]/(F)` asks for logarithms. -/
+def stepPole (P : RischOps α) (X : ExtOps α) (exp : Bool) (η : α) (D : StepData α) (Fc f : GPoly (GFrac α)) : GPoly (GPoly α) :=
+  extPole (algOps P X (closExt P exp η Fc).1) exp (D.eta (closExt P exp η Fc).1) (stepPoly P X exp η D Fc) (upCode f)
+
 /-- The procedures over the finite extensions of `K(t)`. -/
 def ExtOps.step (P : RischOps α) (X : ExtOps α) (exp : Bool) (η : α) (D : StepData α) : ExtOps (GFrac α) where
   fac := facKt P.O X.fac
@@ -69,46 +73,51 @@ section Spec
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
-/-- **The logarithms cover the units**, over one extension `K₂ = K[y]/(G)`. This can always be met (`exists_covAll`). -/
-def CovOk (X : ExtOps α) (hX : ExtSpec R X) (exp : Bool) (D : StepData α) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))]
-    [Fact (GPoly.toPoly R.M G).Monic] (hG : NoNewAlg R.M G) : Prop :=
-  NoNewConst (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))) →
+/-- **What a list of logarithms has to do**: over `K₂ = K[y]/(G)`, the list `D.cov` gives for the curve `K₂(t)[Z]/(F)` and the polynomial `e` covers
+the units away from `e`. -/
+def CovAt (X : ExtOps α) (exp : Bool) (D : StepData α) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic]
+    (Fc : GPoly (GFrac (GPoly α))) (e : GPoly (GPoly α)) : Prop :=
+  NoNewAlg R.M G → NoNewConst (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))) →
     letI := ratFuncOfDeriv (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))
     let Q := algOps P X G
     let O₂ := (P.O.algExt G).nmonomial (ktW (P.O.algExt G) exp (D.eta G))
     let M₂ := CField.nmonomial (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))
-    ∀ (Fc : GPoly (GFrac (GPoly α))) [Fact (Irreducible (GPoly.toPoly M₂ Fc))] [Fact (GPoly.toPoly M₂ Fc).Monic] (k : ℕ),
-      (GPoly.toPoly M₂ Fc).natDegree = k + 1 →
+    ∀ [Fact (Irreducible (GPoly.toPoly M₂ Fc))] [Fact (GPoly.toPoly M₂ Fc).Monic] (k : ℕ), (GPoly.toPoly M₂ Fc).natDegree = k + 1 →
       (∀ x : AL M₂ Fc, IsIntegral (AL R.M G) x → ∃ c : AL R.M G, x = algebraMap (AL R.M G)[X] (AL M₂ Fc) (C c)) →
-      ∀ e : GPoly (GPoly α), GPoly.toPoly (algM R.M G) e ≠ 0 →
+      GPoly.toPoly (algM R.M G) e ≠ 0 →
         let us := D.cov G (k + 1) (scaleRow (k + 1) Q O₂ (scaleDen (k + 1) Q O₂ Fc) Fc) e
-        ConstCovers (algM R.M G) (algTheta (algField R hX G hG) M₂ Fc k) k e us.1 us.2
+        ConstCovers (algM R.M G) (algTheta Q M₂ Fc k (algM R.M G)) k e us.1 us.2
 
-/-- `CovOk` over every finite extension of `K` without new constants. -/
-def CovAll (X : ExtOps α) (hX : ExtSpec R X) (exp : Bool) (D : StepData α) : Prop :=
-  ∀ (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic] (hG : NoNewAlg R.M G), CovOk R X hX exp D G hG
+/-- The lists `D.cov` cover on the curve `K(t)[Z]/(F)`, for every polynomial `e`: the curve is taken over the algebraic closure `K₂(t)` of `K(t)`. This
+can always be met (`exists_covOk`). -/
+def CovOk (X : ExtOps α) (exp : Bool) (η : α) (D : StepData α) (Fc : GPoly (GFrac α)) : Prop :=
+  ∀ [Fact (Irreducible (GPoly.toPoly R.M (closExt P exp η Fc).1))] [Fact (GPoly.toPoly R.M (closExt P exp η Fc).1).Monic] (e : GPoly (GPoly α)),
+    CovAt R X exp D (closExt P exp η Fc).1 (stepPoly P X exp η D Fc) e
+
+/-- The extensions `K(t)[Z]/(F)` for which covering logarithms are known: those of `F` itself, and those of the extension `K₂` of `K` that it contains. -/
+def stepSet (X : ExtOps α) (A : GPoly α → Prop) (exp : Bool) (η : α) (D : StepData α) (Fc : GPoly (GFrac α)) : Prop :=
+  A (closExt P exp η Fc).1 ∧ CovOk R X exp η D Fc
 
 /-- **What `StepData` means**, over one extension `K₂ = K[y]/(G)`. -/
-structure StepOk (X : ExtOps α) (hX : ExtSpec R X) (exp : Bool) (η : α) (D : StepData α) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))]
-    [Fact (GPoly.toPoly R.M G).Monic] (hG : NoNewAlg R.M G) : Prop where
+structure StepOk (exp : Bool) (η : α) (D : StepData α) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))]
+    [Fact (GPoly.toPoly R.M G).Monic] : Prop where
   eta : (algM R.M G).sem (D.eta G) = algebraMap K (AL R.M G) (R.M.sem η)
   good : LdrGood (AL R.M G) ((algM R.M G).sem (D.eta G))
   int : NoNewConst (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))) →
     letI := ratFuncOfDeriv (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))
     let M₂ := CField.nmonomial (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))
     ∀ g, IntSpec M₂.sem (GPoly.toPoly M₂) (M₂.sem g) (D.int G g)
-  cov : CovOk R X hX exp D G hG
 
-variable {X : ExtOps α} (hX : ExtSpec R X) {exp : Bool} {η : α} (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η)))
+variable {X : ExtOps α} {A : GPoly α → Prop} (hX : ExtSpec R X A) {exp : Bool} {η : α} (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp η)))
   (hη : R.ldrOk (R.M.sem η)) {D : StepData α}
-  (hD : ∀ (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic] (hG : NoNewAlg R.M G),
-    StepOk R X hX exp η D G hG)
+  (hD : ∀ (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic] (_ : A G) (_ : NoNewAlg R.M G),
+    StepOk R exp η D G)
 
 include hX hW hD in
 /-- **The extension over `K₂(t)`**: `extInt` and `extLdr` apply to it. -/
 lemma step_base : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     let M₁ := CField.nmonomial R.M (ktW P.O exp η)
-    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : NoNewAlg M₁ Fc),
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : A (closExt P exp η Fc).1) (_ : NoNewAlg M₁ Fc),
       let G := (closExt P exp η Fc).1
       ∃ (_ : Fact (Irreducible (GPoly.toPoly R.M G))) (_ : Fact (GPoly.toPoly R.M G).Monic) (_ : NoNewAlg R.M G)
         (_ : NoNewConst (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))),
@@ -120,7 +129,7 @@ lemma step_base : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
           (∀ z, e ((algM M₁ Fc).sem (downCode P.O (ktW P.O exp η) (closExt P exp η Fc).2 Fc z)) = (algM M₂ (stepPoly P X exp η D Fc)).sem z) ∧
           ∀ x : AL M₂ (stepPoly P X exp η D Fc), IsIntegral (AL R.M G) x → ∃ c : AL R.M G, x = algebraMap (AL R.M G)[X] _ (C c) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-  intro M₁ Fc h1 h2 hF G
+  intro M₁ Fc h1 h2 hA hF G
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Fact.out : Irreducible (GPoly.toPoly M₁ Fc)).natDegree_pos.ne'
   have hn : degOf (P.O.nmonomial (ktW P.O exp η)) Fc = k + 1 := (natDegree_eq_degOf M₁ Fc h2.out.ne_zero).symm.trans hk
   have : DifferentialAlgebra K (AL M₁ Fc) := algDiffAlg M₁ Fc
@@ -144,7 +153,7 @@ lemma step_base : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   have hG : NoNewAlg R.M G := fun a ha ↦ by
     obtain ⟨c, hc⟩ := hKc (j a) (by rw [← algHom_deriv' j j.toRingHom.injective, ha, map_zero])
     exact ⟨c, j.toRingHom.injective ((j.commutes c).trans hc.symm)⟩
-  have hS := hD G hG
+  have hS := hD G hA hG
   let _ := ratFuncOfDeriv (GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)))
   set M₂ := CField.nmonomial (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G))
   have hw₂ : GPoly.toPoly (algM R.M G) (ktW (P.O.algExt G) exp (D.eta G)) =
@@ -154,7 +163,7 @@ lemma step_base : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     · rw [toPoly_ktW_true, toPoly_ktW_true, hS.eta]; simp
   obtain ⟨i3, i4, e, he, hup, hdown, hcl₂⟩ := upPoly_spec R.M (ktW P.O exp η) G (ktW (P.O.algExt G) exp (D.eta G)) hw₂ Fc
     (closExt P exp η Fc).2 hγ hgen
-    (facKt_spec (algM R.M G) (hX.alg R G hG).fac (ktW (P.O.algExt G) exp (D.eta G)))
+    (facKt_spec (algM R.M G) (facAlg_spec R.M hX.fac G) (ktW (P.O.algExt G) exp (D.eta G)))
   refine ⟨i1, i2, hG, ?_, i3, i4, e, he, hup, hdown, hcl₂⟩
   have hW' := noNewConst_map (E := AL R.M G) exp (R.M.sem η) (by
     cases exp <;> simpa [toPoly_ktW_false, toPoly_ktW_true] using hW)
@@ -173,20 +182,22 @@ lemma LdrGood.isEC_step {W : K[X]} (h : NoNewConst W) : letI := ratFuncOfDeriv W
   exact X_ne_C c (RatFunc.algebraMap_injective K hc).symm
 
 include hX hW hD in
-lemma step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
+/-- **Integration of one `f` over `K(t)[Z]/(F)`** needs the logarithms for one polynomial, `stepPole`. -/
+theorem step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     let M₁ := CField.nmonomial R.M (ktW P.O exp η)
-    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : NoNewAlg M₁ Fc) (f : GPoly (GFrac α)),
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : A (closExt P exp η Fc).1) (_ : NoNewAlg M₁ Fc) (f : GPoly (GFrac α))
+      (_ : ∀ [Fact (Irreducible (GPoly.toPoly R.M (closExt P exp η Fc).1))] [Fact (GPoly.toPoly R.M (closExt P exp η Fc).1).Monic],
+        CovAt R X exp D (closExt P exp η Fc).1 (stepPoly P X exp η D Fc) (stepPole P X exp η D Fc f)),
       IntSpec (algM M₁ Fc).sem (GPoly.toPoly (algM M₁ Fc)) ((algM M₁ Fc).sem f) ((X.step P exp η D).int Fc f) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-  intro M₁ Fc h1 h2 hF f
-  obtain ⟨i1, i2, hG, hW₂, i3, i4, e, he, hup, hdown, hcl⟩ := step_base R hX hW hD Fc hF
-  have hS := hD _ hG
-  have hY := hX.alg R _ hG
+  intro M₁ Fc h1 h2 hA hF f hcov
+  obtain ⟨i1, i2, hG, hW₂, i3, i4, e, he, hup, hdown, hcl⟩ := step_base R hX hW hD Fc hA hF
+  have hS := hD _ hA hG
+  have hY := hX.alg R _ hA hG
   let _ := ratFuncOfDeriv (GPoly.toPoly (algM R.M (closExt P exp η Fc).1) (ktW (P.O.algExt (closExt P exp η Fc).1) exp (D.eta (closExt P exp η Fc).1)))
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero i3.out.natDegree_pos.ne'
-  have h0 := extInt_spec (algField R hX _ hG) hY.fac hY.sol hW₂ hS.good (cov := D.cov (closExt P exp η Fc).1) (hS.int hW₂)
-  have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk
-    (hS.cov hW₂ (stepPoly P X exp η D Fc) k hk hcl) hcl (upCode f)
+  have h0 := extInt_spec (algField R hX _ hA hG) hY.fac hY.sol hW₂ hS.good (cov := D.cov (closExt P exp η Fc).1) (hS.int hW₂)
+  have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk hcl (upCode f) (hcov hG hW₂ k hk hcl)
   have hd : ∀ z, (algM (R.M.nmonomial (ktW P.O exp η)) Fc).sem (downCode P.O (ktW P.O exp η) (closExt P exp η Fc).2 Fc z) =
       e.symm ((algM _ (stepPoly P X exp η D Fc)).sem z) := fun z ↦ by rw [← hdown z, e.symm_apply_apply]
   have h' := h.transport (tp' := GPoly.toPoly (algM (R.M.nmonomial (ktW P.O exp η)) Fc)) e.symm (deriv_symm e he) hd
@@ -198,20 +209,20 @@ lemma step_int : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
 include hX hW hD in
 lemma step_ldr : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
     let M₁ := CField.nmonomial R.M (ktW P.O exp η)
-    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : NoNewAlg M₁ Fc) (f : GPoly (GFrac α))
+    ∀ (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M₁ Fc))] [Fact (GPoly.toPoly M₁ Fc).Monic] (_ : stepSet R X A exp η D Fc) (_ : NoNewAlg M₁ Fc) (f : GPoly (GFrac α))
       (ws : List (GPoly (GFrac α))) (_ : ∀ w ∈ ws, LdrGood (AL M₁ Fc) ((algM M₁ Fc).sem w)),
       LogDerivRelSpec ((algM M₁ Fc).sem f) (ws.map (algM M₁ Fc).sem)
         (((X.step P exp η D).ldr Fc f ws).map fun r ↦ (r.1, r.2.1, (algM M₁ Fc).sem r.2.2)) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-  intro M₁ Fc h1 h2 hF f ws hws
-  obtain ⟨i1, i2, hG, hW₂, i3, i4, e, he, hup, hdown, hcl⟩ := step_base R hX hW hD Fc hF
-  have hS := hD _ hG
+  intro M₁ Fc h1 h2 ⟨hA, hcov⟩ hF f ws hws
+  obtain ⟨i1, i2, hG, hW₂, i3, i4, e, he, hup, hdown, hcl⟩ := step_base R hX hW hD Fc hA hF
+  have hS := hD _ hA hG
   let _ := ratFuncOfDeriv (GPoly.toPoly (algM R.M (closExt P exp η Fc).1) (ktW (P.O.algExt (closExt P exp η Fc).1) exp (D.eta (closExt P exp η Fc).1)))
   obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero i3.out.natDegree_pos.ne'
-  have h0 := extLdr_spec (algField R hX _ hG) exp (D.eta _) hW₂ (cov := D.cov (closExt P exp η Fc).1)
-    (stepField (algField R hX _ hG) exp (D.eta _) hW₂ hS.good (hS.int hW₂)) (fun _ ↦ rfl)
+  have h0 := extLdr_spec (algField R hX _ hA hG) exp (D.eta _) hW₂ (cov := D.cov (closExt P exp η Fc).1)
+    (stepField (algField R hX _ hA hG) exp (D.eta _) hW₂ hS.good (hS.int hW₂)) (fun _ ↦ rfl)
     (fun _ h ↦ h)
-  have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk (hS.cov hW₂ (stepPoly P X exp η D Fc) k hk hcl) hcl (upCode f) (ws.map upCode) (by
+  have h := @h0 (stepPoly P X exp η D Fc) i3 i4 k hk (fun e he ↦ hcov e hG hW₂ k hk hcl he) hcl (upCode f) (ws.map upCode) (by
       intro w hw'
       obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hw'
       have := ((hws w hw).isEC_step hW).transport e he
@@ -237,13 +248,15 @@ include hX hD in
 theorem ExtSpec.step {int : GFrac α → IntResult (GFrac α)} (hint : letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
       ∀ f, IntSpec (GFrac.sem R.M) (GPoly.toPoly (CField.nmonomial R.M (ktW P.O exp η))) (GFrac.sem R.M f) (int f)) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
-    ExtSpec (stepField R exp η hW hη hint) (X.step P exp η D) := by
+    ExtSpec (stepField R exp η hW hη hint) (X.step P exp η D) (stepSet R X A exp η D) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp η))
   exact
     { good := fun a ha ↦ ha.isEC_step hW
       fac := facKt_spec R.M hX.fac _
       sol := extSol_spec R hX.fac hX.sol hW hη
-      int := step_int R hX hW hD
+      int := fun Fc i1 i2 hA hF f ↦ by
+        have h := step_int R hX hW hD
+        exact @h Fc i1 i2 hA.1 hF f (hA.2 _)
       ldr := step_ldr R hX hW hD }
 
 end Spec

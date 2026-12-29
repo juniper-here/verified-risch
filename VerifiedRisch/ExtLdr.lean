@@ -77,7 +77,7 @@ theorem extLdr_spec (exp : Bool) (η : α) (hW : NoNewConst (GPoly.toPoly R.M (k
       (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly R₁.M Fc))] [Fact (GPoly.toPoly R₁.M Fc).Monic] (k : ℕ)
       (_ : (GPoly.toPoly R₁.M Fc).natDegree = k + 1)
       (_ : ∀ e : GPoly α, GPoly.toPoly R.M e ≠ 0 → let us := cov (k + 1) (scaleRow (k + 1) P P₁.O (scaleDen (k + 1) P P₁.O Fc) Fc) e
-        ConstCovers R.M (algTheta R R₁.M Fc k) k e us.1 us.2)
+        ConstCovers R.M (algTheta P R₁.M Fc k R.M) k e us.1 us.2)
       (_ : ∀ x : AL R₁.M Fc, IsIntegral K x → ∃ c : K, x = algebraMap K[X] (AL R₁.M Fc) (C c)) (f : GPoly (GFrac α)) (ws : List (GPoly (GFrac α)))
       (_ : ∀ w ∈ ws, IsEC (AL R₁.M Fc) ((algM R₁.M Fc).sem w)),
       LogDerivRelSpec ((algM R₁.M Fc).sem f) (ws.map (algM R₁.M Fc).sem)

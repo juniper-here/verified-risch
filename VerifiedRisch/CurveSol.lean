@@ -112,7 +112,7 @@ variable {α K : Type*} [Field K] [Differential K] [CharZero K] {P : RischOps α
 lemma algCurveOk [Differential (RatFunc K)] {O : COps (GFrac α)} (M : CField (GFrac α) (RatFunc K) O) (hsem : ∀ q, M.sem q = GFrac.sem R.M q)
     (Fc : GPoly (GFrac α)) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact (GPoly.toPoly M Fc).Monic] [NzUnit K (AL M Fc)] {k : ℕ}
     (hk : (GPoly.toPoly M Fc).natDegree = k + 1) :
-    CurveOk R.M (ktLin P.O O Fc) (algM M Fc) (algEl P O Fc (k + 1) (scaleDen (k + 1) P O Fc)) (algTheta R M Fc k) k
+    CurveOk R.M (ktLin P.O O Fc) (algM M Fc) (algEl P O Fc (k + 1) (scaleDen (k + 1) P O Fc)) (algTheta P M Fc k R.M) k
       (scaleRow (k + 1) P O (scaleDen (k + 1) P O Fc) Fc) :=
   ⟨ktLin_model R.M M hsem Fc, algEl_model R M hsem Fc hk, algCurve_setup R M hsem Fc hk, algCurve_span R M Fc hk⟩
 

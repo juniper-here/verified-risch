@@ -4,8 +4,8 @@ import VerifiedRisch.Tower
 /-!
 # The levels of a tower, with procedures for all their finite extensions
 
-The cases of `ExtSpec.step`: `t = log u`, `t = exp u` (`ExtSpec.kt`) and `t = x` over constants (`ExtSpec.x`), each given the covering logarithms
-(`CovAll`; `ExtCovers` shows that they exist).
+The cases of `ExtSpec.step`: `t = log u`, `t = exp u` (`ExtSpec.kt`) and `t = x` over constants (`ExtSpec.x`), each given functions
+that list logarithms. `ExtSpec` then holds for the curves on which the lists cover (`stepSet`); `ExtCovers` shows that there are lists for all curves.
 The base: a field of constants (`ExtSpec.const`), `ℚ` in particular (`extSpec_rat`). With `ExtSpec.alg` these are all the steps of a tower:
 `RootLevel`, with `Level.decide` for the decision.
 -/
@@ -42,11 +42,12 @@ end Code
 
 variable {α K : Type} [Field K] [Differential K] [CharZero K] {P : RischOps α} (R : RischField K P)
 
-variable {X : ExtOps α} (hX : ExtSpec R X) (cov : CovFun α)
+variable {X : ExtOps α} {A : GPoly α → Prop} (hX : ExtSpec R X A) (cov : CovFun α)
 
+include hX in
 lemma ktStep_ok (exp : Bool) (u : α) (hu : exp = false → R.M.sem u ≠ 0) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))]
-    [Fact (GPoly.toPoly R.M G).Monic] (hG : NoNewAlg R.M G) (hcov : CovOk R X hX exp (ktStep P X exp u cov) G hG) :
-    StepOk R X hX exp (ktEta P.O exp u) (ktStep P X exp u cov) G hG where
+    [Fact (GPoly.toPoly R.M G).Monic] (hA : A G) (hG : NoNewAlg R.M G) :
+    StepOk R exp (ktEta P.O exp u) (ktStep P X exp u cov) G where
   eta := by
     change (algM R.M G).sem (ktEta (P.O.algExt G) exp [u]) = _
     rw [sem_ktEta, sem_ktEta, sem_singleton]
@@ -60,58 +61,61 @@ lemma ktStep_ok (exp : Bool) (u : α) (hu : exp = false → R.M.sem u ≠ 0) (G 
     cases exp
     · exact .inr (isEC_logDeriv _)
     · exact .inr (isEC_deriv _)
-  int h := ktIntegrate_spec (algField R hX G hG) exp [u] (fun he ↦ by
+  int h := ktIntegrate_spec (algField R hX G hA hG) exp [u] (fun he ↦ by
     change (algM R.M G).sem [u] ≠ 0
     rw [sem_singleton]
     exact (_root_.map_ne_zero _).2 (hu he)) h
-  cov := hcov
 
-lemma xStep_ok (hK : ∀ a : K, a′ = 0) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic] (hG : NoNewAlg R.M G)
-    (hcov : CovOk R X hX false (xStep P X cov) G hG) : StepOk R X hX false P.O.one (xStep P X cov) G hG where
+include hX in
+lemma xStep_ok (hK : ∀ a : K, a′ = 0) (G : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M G))] [Fact (GPoly.toPoly R.M G).Monic] (hA : A G)
+    (hG : NoNewAlg R.M G) : StepOk R false P.O.one (xStep P X cov) G where
   eta := by
     change (algM R.M G).sem (P.O.algExt G).one = _
     rw [(algM R.M G).sem_one, R.M.sem_one, map_one]
   good := .inl (alg_deriv_zero R.M G hK)
-  int _ := xOps_integrate_spec (algField R hX G hG) (alg_deriv_zero R.M G hK)
-  cov := hcov
+  int _ := xOps_integrate_spec (algField R hX G hA hG) (alg_deriv_zero R.M G hK)
 
+include hX in
 /-- **A logarithm or an exponential over a level with roots.** -/
-theorem ExtSpec.kt (exp : Bool) (u : α) (hu : exp = false → R.M.sem u ≠ 0) (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u))))
-    (hcov : CovAll R X hX exp (ktStep P X exp u cov)) :
+theorem ExtSpec.kt (exp : Bool) (u : α) (hu : exp = false → R.M.sem u ≠ 0) (hW : NoNewConst (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (ktW P.O exp (ktEta P.O exp u)))
-    ExtSpec (ktField R exp u hu hW (ktEta_ok R exp u)) (X.step P exp (ktEta P.O exp u) (ktStep P X exp u cov)) :=
-  ExtSpec.step R hX hW (ktEta_ok R exp u) (fun G _ _ hG ↦ ktStep_ok R hX cov exp u hu G hG (hcov G hG)) (ktIntegrate_spec R exp u hu hW)
+    ExtSpec (ktField R exp u hu hW (ktEta_ok R exp u)) (X.step P exp (ktEta P.O exp u) (ktStep P X exp u cov))
+      (stepSet R X A exp (ktEta P.O exp u) (ktStep P X exp u cov)) :=
+  ExtSpec.step R hX hW (ktEta_ok R exp u) (fun G _ _ hA hG ↦ ktStep_ok R hX cov exp u hu G hA hG) (ktIntegrate_spec R exp u hu hW)
 
+include hX in
 /-- **The variable `x` over constants**, with roots. -/
-theorem ExtSpec.x (hK : ∀ a : K, a′ = 0) (hcov : CovAll R X hX false (xStep P X cov)) :
+theorem ExtSpec.x (hK : ∀ a : K, a′ = 0) :
     letI := ratFuncOfDeriv (GPoly.toPoly R.M (xW P.O))
-    ExtSpec (xField R hK (hX.good 1 (.inl hK))) (X.step P false P.O.one (xStep P X cov)) := by
+    ExtSpec (xField R hK (hX.good 1 (.inl hK))) (X.step P false P.O.one (xStep P X cov)) (stepSet R X A false P.O.one (xStep P X cov)) := by
   have h1 : R.ldrOk (R.M.sem P.O.one) := by rw [R.M.sem_one]; exact hX.good 1 (.inl hK)
   have hW : NoNewConst (GPoly.toPoly R.M (ktW P.O false P.O.one)) := xConst R.M hK
-  exact ExtSpec.step R hX hW h1 (fun G _ _ hG ↦ xStep_ok R hX cov hK G hG (hcov G hG)) (xOps_integrate_spec R hK)
+  exact ExtSpec.step R hX hW h1 (fun G _ _ hA hG ↦ xStep_ok R hX cov hK G hA hG) (xOps_integrate_spec R hK)
 
 /-- **A field of constants**, with its roots. -/
 theorem ExtSpec.const (hK : ∀ a : K, a′ = 0) (hok : ∀ a, R.ldrOk a) {fac : GPoly α → List (GPoly α)} (hfac : FacCl R.M fac) :
-    ExtSpec R (constExt P fac) where
+    ExtSpec R (constExt P fac) fun _ ↦ True where
   good a _ := hok a
   fac := hfac
   sol := constSol_spec R.M hK
-  int Fc _ _ _ f := by
+  int Fc _ _ _ _ f := by
     have h0 := alg_deriv_zero R.M Fc hK
     simp only [constExt, constOpsOf]
     split_ifs with hf
     · simp only [IntSpec, List.map_nil, holds_nil_iff, h0, ((algM R.M Fc).isZero_iff f).1 hf]
     · exact not_hasElementaryIntegral_of_deriv_eq_zero h0 fun h ↦ hf (((algM R.M Fc).isZero_iff f).2 h)
-  ldr Fc _ _ _ f ws _ := constLdr_spec (alg_deriv_zero R.M Fc hK) (algM R.M Fc) _ (algRatNull_spec R Fc) f ws
+  ldr Fc _ _ _ _ f ws _ := constLdr_spec (alg_deriv_zero R.M Fc hK) (algM R.M Fc) _ (algRatNull_spec R Fc) f ws
 
-theorem extSpec_rat : ExtSpec ratRischField (constExt ratOps facRat) :=
+theorem extSpec_rat : ExtSpec ratRischField (constExt ratOps facRat) fun _ ↦ True :=
   ExtSpec.const ratRischField rat_deriv (fun _ ↦ trivial) facRat_spec
 
-/-- A level of a tower with roots: every finite extension of its field has correct procedures too. `spec` holds only when the lists of
-logarithms used below cover (`CovAll`, an argument of `RootLevel.x` and `RootLevel.ext`), so `Level.decide_iff` on a `RootLevel` rests on that. -/
+/-- A level of a tower with roots: the finite extensions of its field in the set `Covered` have correct procedures too. They are the ones for which
+the lists of logarithms cover, at this level and at the levels below. To adjoin a root, `RootLevel.alg` asks for a proof that its extension is `Covered`,
+so `Level.decide_iff` on a `RootLevel` rests on the lists for the roots adjoined so far. -/
 structure RootLevel extends Level where
   X : ExtOps α
-  spec : ExtSpec R X
+  Covered : GPoly α → Prop
+  spec : ExtSpec R X Covered
 
 /-- The rational numbers. -/
 noncomputable def RootLevel.rat : RootLevel where
@@ -120,39 +124,40 @@ noncomputable def RootLevel.rat : RootLevel where
   P := ratOps
   R := ratRischField
   X := constExt ratOps facRat
+  Covered _ := True
   spec := extSpec_rat
 
-/-- **Adjoin a root** of a monic irreducible polynomial that brings no new constants. -/
+/-- **Adjoin a root** of a monic irreducible polynomial that brings no new constants, given that the lists of logarithms cover on its curve. -/
 noncomputable def RootLevel.alg (L : RootLevel) (Fc : GPoly L.α) (h1 : Irreducible (GPoly.toPoly L.R.M Fc)) (h2 : (GPoly.toPoly L.R.M Fc).Monic)
-    (hF : haveI := Fact.mk h1; haveI := Fact.mk h2; NoNewAlg L.R.M Fc) : RootLevel :=
+    (hA : L.Covered Fc) (hF : haveI := Fact.mk h1; haveI := Fact.mk h2; NoNewAlg L.R.M Fc) : RootLevel :=
   haveI := Fact.mk h1
   haveI := Fact.mk h2
   { α := GPoly L.α
     K := AL L.R.M Fc
     P := algOps L.P L.X Fc
-    R := algField L.R L.spec Fc hF
+    R := algField L.R L.spec Fc hA hF
     X := L.X.alg L.P.O Fc
-    spec := L.spec.alg L.R Fc hF }
+    Covered := algSet L.P.O L.Covered Fc
+    spec := L.spec.alg L.R Fc hA hF }
 
-/-- **Adjoin `x`** to a level of constants. -/
-noncomputable def RootLevel.x (L : RootLevel) (hK : ∀ a : L.K, a′ = 0)
-    (cov : CovFun L.α) (hcov : CovAll L.R L.X L.spec false (xStep L.P L.X cov)) :
-    RootLevel where
+/-- **Adjoin `x`** to a level of constants, with a function that lists logarithms for the curves above. -/
+noncomputable def RootLevel.x (L : RootLevel) (hK : ∀ a : L.K, a′ = 0) (cov : CovFun L.α) : RootLevel where
   α := GFrac L.α
   K := RatFunc L.K
   diff := ratFuncOfDeriv (GPoly.toPoly L.R.M (xW L.P.O))
   P := xOps L.P
   R := xField L.R hK (L.spec.good 1 (.inl hK))
   X := L.X.step L.P false L.P.O.one (xStep L.P L.X cov)
-  spec := ExtSpec.x L.R L.spec cov hK hcov
+  Covered := stepSet L.R L.X L.Covered false L.P.O.one (xStep L.P L.X cov)
+  spec := ExtSpec.x L.R L.spec cov hK
 
-/-- **Adjoin `t = log u` or `t = exp u`.** -/
+/-- **Adjoin `t = log u` or `t = exp u`**, with a function that lists logarithms for the curves above. -/
 noncomputable def RootLevel.ext (L : RootLevel) (exp : Bool) (u : L.α) (hu : exp = false → L.R.M.sem u ≠ 0)
     (hW : NoNewConst (GPoly.toPoly L.R.M (ktW L.P.O exp (ktEta L.P.O exp u))))
-    (cov : CovFun L.α) (hcov : CovAll L.R L.X L.spec exp (ktStep L.P L.X exp u cov)) :
-    RootLevel where
+    (cov : CovFun L.α) : RootLevel where
   toLevel := L.toLevel.ext exp u hu hW
   X := L.X.step L.P exp (ktEta L.P.O exp u) (ktStep L.P L.X exp u cov)
-  spec := ExtSpec.kt L.R L.spec cov exp u hu hW hcov
+  Covered := stepSet L.R L.X L.Covered exp (ktEta L.P.O exp u) (ktStep L.P L.X exp u cov)
+  spec := ExtSpec.kt L.R L.spec cov exp u hu hW
 
 end VerifiedRisch

@@ -8,7 +8,8 @@ import VerifiedRisch.SolSpanBase
 # Levels with procedures for all their finite extensions
 
 `ExtOps`: factors over `K`, and the parametric Risch equation, integration and the logarithmic derivative test over every finite extension `K[y]/(F)`.
-`ExtSpec` says what they do. This is what the recursion on towers with roots carries. A root over a level (`ExtOps.alg`, `ExtSpec.alg`): an extension of an
+`ExtSpec` says what they do, on the extensions in a set `A`: those for which covering logarithms are known. This is what the recursion on towers with
+roots carries. A root over a level (`ExtOps.alg`, `ExtSpec.alg`): an extension of an
 extension is an extension of `K`, by a primitive element. `algField`: the extension as a field for the Risch algorithm.
 -/
 
@@ -66,6 +67,9 @@ def NoNewAlg {O : COps α} (M : CField α K O) (Fc : GPoly α) [Fact (Irreducibl
 /-- The `w` for which the logarithmic derivative test is complete: `w = G′ + Σ cⱼ vⱼ′/vⱼ`, or any `w` when the derivation is zero. -/
 def LdrGood (L : Type) [Field L] [Differential L] (w : L) : Prop := (∀ x : L, x′ = 0) ∨ IsEC L w
 
+/-- The extensions of `K[y]/(F)` that are in `A` as extensions of `K`, by the primitive element of `towerPrim`. -/
+def algSet (O : COps α) (A : GPoly α → Prop) (Fc : GPoly α) (Gc : GPoly (GPoly α)) : Prop := ∀ v H, towerPrim O Fc Gc = some (v, H) → A H
+
 section Good
 
 variable {L L' : Type} [Field L] [CharZero L] [Differential L] [Field L'] [Differential L']
@@ -83,31 +87,31 @@ lemma LdrGood.transport (e : L ≃+* L') (he : ∀ x, e x′ = (e x)′) {a : L}
 
 end Good
 
-/-- **The specification of `ExtOps`.** -/
-structure ExtSpec {P : RischOps α} (R : RischField K P) (X : ExtOps α) : Prop where
+/-- **The specification of `ExtOps`**: integration and the logarithmic derivative test are right on the extensions `K[y]/(F)` with `A F`. -/
+structure ExtSpec {P : RischOps α} (R : RischField K P) (X : ExtOps α) (A : GPoly α → Prop) : Prop where
   good : ∀ a : K, LdrGood K a → R.ldrOk a
   fac : FacCl R.M X.fac
   sol : PrdeCl R.M X.sol
-  int : ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))] [Fact (GPoly.toPoly R.M Fc).Monic], NoNewAlg R.M Fc → ∀ f,
+  int : ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))] [Fact (GPoly.toPoly R.M Fc).Monic], A Fc → NoNewAlg R.M Fc → ∀ f,
     IntSpec (algM R.M Fc).sem (GPoly.toPoly (algM R.M Fc)) ((algM R.M Fc).sem f) (X.int Fc f)
-  ldr : ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))] [Fact (GPoly.toPoly R.M Fc).Monic], NoNewAlg R.M Fc → ∀ f ws,
+  ldr : ∀ (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))] [Fact (GPoly.toPoly R.M Fc).Monic], A Fc → NoNewAlg R.M Fc → ∀ f ws,
     (∀ w ∈ ws, LdrGood (AL R.M Fc) ((algM R.M Fc).sem w)) → LogDerivRelSpec ((algM R.M Fc).sem f) (ws.map (algM R.M Fc).sem)
       ((X.ldr Fc f ws).map fun r ↦ (r.1, r.2.1, (algM R.M Fc).sem r.2.2))
 
-variable {P : RischOps α} (R : RischField K P) {X : ExtOps α} (hX : ExtSpec R X) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))]
-  [Fact (GPoly.toPoly R.M Fc).Monic] (hF : NoNewAlg R.M Fc)
+variable {P : RischOps α} (R : RischField K P) {X : ExtOps α} {A : GPoly α → Prop} (hX : ExtSpec R X A) (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly R.M Fc))]
+  [Fact (GPoly.toPoly R.M Fc).Monic] (hA : A Fc) (hF : NoNewAlg R.M Fc)
 
 /-- **The extension `K[y]/(F)` as a field for the Risch algorithm.** -/
 noncomputable def algField : RischField (AL R.M Fc) (algOps P X Fc) where
   M := algM R.M Fc
-  integrate_spec := hX.int Fc hF
+  integrate_spec := hX.int Fc hA hF
   prde_spec a bs := prdeSpec_of_solSpan R.M Fc hF a bs _ (hX.sol Fc a bs)
   ldrOk := LdrGood (AL R.M Fc)
   ldrOk_add _ _ := LdrGood.add
   ldrOk_csmul c _ := LdrGood.csmul c
   ldrOk_deriv g := .inr (isEC_deriv g)
   ldrOk_logDeriv v := .inr (isEC_logDeriv v)
-  logDerivRel_spec := hX.ldr Fc hF
+  logDerivRel_spec := hX.ldr Fc hA hF
   intRoots_spec := algIntRoots_spec R Fc hF
   ratRoots_spec := algRatRoots_spec R Fc
   ratNull_spec := algRatNull_spec R Fc
@@ -123,12 +127,13 @@ lemma noNewAlg_tower {Gc : GPoly (GPoly α)} [Fact (Irreducible (GPoly.toPoly (a
     rw [← deriv_algebraMap, hb, ← he, ha, map_zero, map_zero]))
   exact ⟨c, e.injective (by rw [AlgEquiv.commutes, ← hb, ← IsScalarTower.algebraMap_apply])⟩
 
+omit hA in
 include hX hF in
 lemma alg_int_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (algM R.M Fc) Gc))] [Fact (GPoly.toPoly (algM R.M Fc) Gc).Monic]
-    (hG : NoNewAlg (algM R.M Fc) Gc) (f : GPoly (GPoly α)) :
+    (hH : algSet P.O A Fc Gc) (hG : NoNewAlg (algM R.M Fc) Gc) (f : GPoly (GPoly α)) :
     IntSpec (algM (algM R.M Fc) Gc).sem (GPoly.toPoly (algM (algM R.M Fc) Gc)) ((algM (algM R.M Fc) Gc).sem f) ((X.alg P.O Fc).int Gc f) := by
   obtain ⟨v, H, hp, h1, h2, e, he, hup, hdown⟩ := tower_iso R.M Fc Gc
-  have h := (hX.int H (noNewAlg_tower R Fc hF hG e he) (towerDown P.O Fc Gc v f)).transport (e : AL R.M H ≃+* _) he
+  have h := (hX.int H (hH v H hp) (noNewAlg_tower R Fc hF hG e he) (towerDown P.O Fc Gc v f)).transport (e : AL R.M H ≃+* _) he
     (sem' := (algM (algM R.M Fc) Gc).sem) (tp' := GPoly.toPoly (algM (algM R.M Fc) Gc)) (φ := towerUp P.O Fc Gc v) hup
     (toPoly_map_hom (algM R.M H) _ ((e : AL R.M H ≃+* AL (algM R.M Fc) Gc) : AL R.M H →+* AL (algM R.M Fc) Gc) hup)
   have h3 : (X.alg P.O Fc).int Gc f = (X.int H (towerDown P.O Fc Gc v f)).map (towerUp P.O Fc Gc v) := by
@@ -136,14 +141,15 @@ lemma alg_int_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (alg
   rw [h3, ← hdown f]
   exact h
 
+omit hA in
 include hX hF in
 lemma alg_ldr_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (algM R.M Fc) Gc))] [Fact (GPoly.toPoly (algM R.M Fc) Gc).Monic]
-    (hG : NoNewAlg (algM R.M Fc) Gc) (f : GPoly (GPoly α)) (ws : List (GPoly (GPoly α)))
+    (hH : algSet P.O A Fc Gc) (hG : NoNewAlg (algM R.M Fc) Gc) (f : GPoly (GPoly α)) (ws : List (GPoly (GPoly α)))
     (hws : ∀ w ∈ ws, LdrGood (AL (algM R.M Fc) Gc) ((algM (algM R.M Fc) Gc).sem w)) :
     LogDerivRelSpec ((algM (algM R.M Fc) Gc).sem f) (ws.map (algM (algM R.M Fc) Gc).sem)
       (((X.alg P.O Fc).ldr Gc f ws).map fun r ↦ (r.1, r.2.1, (algM (algM R.M Fc) Gc).sem r.2.2)) := by
   obtain ⟨v, H, hp, h1, h2, e, he, hup, hdown⟩ := tower_iso R.M Fc Gc
-  have h0 := hX.ldr H (noNewAlg_tower R Fc hF hG e he) (towerDown P.O Fc Gc v f) (ws.map (towerDown P.O Fc Gc v)) fun w hw' ↦ by
+  have h0 := hX.ldr H (hH v H hp) (noNewAlg_tower R Fc hF hG e he) (towerDown P.O Fc Gc v f) (ws.map (towerDown P.O Fc Gc v)) fun w hw' ↦ by
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hw'
     have := (hws w hw).transport (e : AL R.M H ≃+* _).symm (deriv_symm _ he)
     rw [← hdown w] at this
@@ -161,7 +167,7 @@ lemma alg_ldr_spec (Gc : GPoly (GPoly α)) [Fact (Irreducible (GPoly.toPoly (alg
   exact h
 
 /-- **A root over a level**: the procedures for the finite extensions of `K[y]/(F)`. -/
-theorem ExtSpec.alg : ExtSpec (algField R hX Fc hF) (X.alg P.O Fc) where
+theorem ExtSpec.alg : ExtSpec (algField R hX Fc hA hF) (X.alg P.O Fc) (algSet P.O A Fc) where
   good _ h := h
   fac := facAlg_spec R.M hX.fac Fc
   sol := algSol_spec R.M hX.sol Fc hF

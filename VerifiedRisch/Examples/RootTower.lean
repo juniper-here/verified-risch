@@ -4,7 +4,7 @@ import VerifiedRisch.ExtCovers
 # Towers with roots over `ℚ`
 
 `sqrtLevel` is `ℚ(x, √(x + 1))` and `expSqrtLevel` is `ℚ(x, √x, exp x, √(exp x + 1))`, both from `RootLevel.rat` by the steps of `ExtTower`, with
-every hypothesis proved. The covering logarithms come from `exists_covAll`, which does not compute them. In the first, `1/((x² − 2)√(x + 1))` has its
+every hypothesis proved. The covering logarithms come from `exists_covOk`, which does not compute them. In the first, `1/((x² − 2)√(x + 1))` has its
 poles where `x² = 2`: the logarithms that cover the units there need constants that `ℚ` does not have. `sqrtF_answer` runs the integrator with a list
 given by hand.
 -/
@@ -20,6 +20,8 @@ noncomputable def xLevel : RootLevel := RootLevel.rat.adjoinX RootLevel.rat_surj
 
 lemma xLevel_surjective : Function.Surjective xLevel.R.M.sem := RootLevel.adjoinX_surjective _ _ _
 
+lemma xLevel_covered : ∀ Fc, xLevel.Covered Fc := RootLevel.rat.adjoinX_covered RootLevel.rat_surjective rat_deriv fun _ ↦ trivial
+
 /-! ### `ℚ(x, √(x + 1))` -/
 
 /-- `x + 1`. -/
@@ -29,7 +31,7 @@ lemma xa_ok : ∀ c b : xLevel.K, c′ = 0 → c * b ^ 2 ≠ xLevel.R.M.sem xa :
   not_const_mul_sq_ratFunc (K := ℚ) (xConst ratRischField.M rat_deriv) (odd_degree_linear ratRischField.M 1)
 
 /-- `ℚ(x, √(x + 1))`. -/
-noncomputable def sqrtLevel : RootLevel := xLevel.sqrt xa xa_ok
+noncomputable def sqrtLevel : RootLevel := xLevel.sqrt xa xa_ok (xLevel_covered _)
 
 /-- `1/((x² − 2)√(x + 1))`, written `√(x + 1)/((x² − 2)(x + 1))`. -/
 def sqrtF : GPoly (GFrac ℚ) := [([], [1]), ([1], [-2, -2, 1, 1])]
@@ -61,9 +63,11 @@ lemma xc_ok : ∀ c b : xLevel.K, c′ = 0 → c * b ^ 2 ≠ xLevel.R.M.sem xc :
   not_const_mul_sq_ratFunc (K := ℚ) (xConst ratRischField.M rat_deriv) (odd_degree_linear ratRischField.M 0)
 
 /-- `ℚ(x, √x)`. -/
-noncomputable def rootXLevel : RootLevel := xLevel.sqrt xc xc_ok
+noncomputable def rootXLevel : RootLevel := xLevel.sqrt xc xc_ok (xLevel_covered _)
 
-lemma rootXLevel_surjective : Function.Surjective rootXLevel.R.M.sem := xLevel.sqrt_surjective xLevel_surjective _ _
+lemma rootXLevel_surjective : Function.Surjective rootXLevel.R.M.sem := xLevel.sqrt_surjective xLevel_surjective _ _ _
+
+lemma rootXLevel_covered : ∀ Fc, rootXLevel.Covered Fc := fun _ _ H _ ↦ xLevel_covered H
 
 lemma xc_deriv : (xLevel.R.M.sem xc)′ = 1 := by
   let _ := ratFuncOfDeriv (GPoly.toPoly ratRischField.M (xW ratOps.O))
@@ -93,7 +97,8 @@ lemma ea_ok : ∀ c b : expLevel.K, c′ = 0 → c * b ^ 2 ≠ expLevel.R.M.sem 
   not_const_mul_sq_ratFunc (K := rootXLevel.K) expX_const (odd_degree_linear rootXLevel.R.M _)
 
 /-- `ℚ(x, √x, exp x, √(exp x + 1))`. -/
-noncomputable def expSqrtLevel : RootLevel := expLevel.sqrt ea ea_ok
+noncomputable def expSqrtLevel : RootLevel :=
+  expLevel.sqrt ea ea_ok (rootXLevel.adjoinExt_covered rootXLevel_surjective true [xc] (by simp) expX_const rootXLevel_covered _)
 
 /-- The integrator there answers `nonElem` exactly when there is no elementary integral. Its lists of logarithms are chosen, not computed. -/
 theorem expSqrtLevel_decide (f : expSqrtLevel.α) : HasElementaryIntegral (expSqrtLevel.R.M.sem f) ↔ expSqrtLevel.P.integrate f ≠ .nonElem :=

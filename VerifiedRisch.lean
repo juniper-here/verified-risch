@@ -628,3 +628,4 @@ import VerifiedRisch.ExtCovers
 import VerifiedRisch.OddCurve
 import VerifiedRisch.ConstBase
 import VerifiedRisch.RootKind
+import VerifiedRisch.RootStep

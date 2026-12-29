@@ -625,3 +625,6 @@ import VerifiedRisch.ExtBase
 import VerifiedRisch.ExtStep
 import VerifiedRisch.ExtTower
 import VerifiedRisch.ExtCovers
+import VerifiedRisch.OddCurve
+import VerifiedRisch.ConstBase
+import VerifiedRisch.RootKind

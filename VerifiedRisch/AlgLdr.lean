@@ -269,13 +269,13 @@ def ldrXs (N : ℕ) (x1 : List ℚ) (vs : List (List ℚ)) : List (List ℚ) :=
 def ldrY (n' : ℤ) (x1 : List ℚ) (xs : List (List ℚ)) (cs' : List ℚ) (j : ℕ) : ℚ :=
   (n' : ℚ) * x1.getD j 0 - ∑ l ∈ Finset.range xs.length, cs'.getD l 0 * (xs.getD l []).getD j 0
 
-/-- The common denominator of the exponents. -/
-def ldrD (r : ℕ) (y : ℕ → ℚ) : ℕ := ∏ i ∈ Finset.range r, (y (1 + i)).den
+/-- The least common denominator of the exponents. -/
+def ldrD (r : ℕ) (y : ℕ → ℚ) : ℕ := (Finset.range r).lcm fun i ↦ (y (1 + i)).den
 
 /-- **The logarithmic derivative test over `K[y]/(F)`.** Unknowns `(n, m, c)` over `ℚ` with `E = n f − Σ mᵢ uᵢ′/uᵢ − Σ cⱼ wⱼ ∈ K`
 (`ldrRow`, `algRatNull`); `x1` is a solution with `n = 1`, and `xs` are the solutions with `n = 0` that complete it to the basis. `E` and `κ`
 send them to `f̃` and `Wₖ` of `K`, and `K`'s `logDerivRel f̃ [Wₖ]` gives `n′ f̃ = v′/v + Σ c′ₖ Wₖ`. Then `y = n′ x1 − Σ c′ₖ xsₖ` has
-`E y = v′/v` and `n′ f = (v′/v) + Σ yᵢ uᵢ′/uᵢ + Σ yⱼ wⱼ`; multiplying by `D`, the common denominator of the `yᵢ`, gives integer exponents. -/
+`E y = v′/v` and `n′ f = (v′/v) + Σ yᵢ uᵢ′/uᵢ + Σ yⱼ wⱼ`; multiplying by `D`, the least common denominator of the `yᵢ`, gives integer exponents. -/
 def algLdr (us : List (GPoly α)) (f : GPoly α) (ws : List (GPoly α)) : Option (ℤ × List ℚ × GPoly α) :=
   match (algRatNull P Fc (ldrCoef P.O Fc us f ws).length [ldrRow P.O Fc (ldrCoef P.O Fc us f ws)]).find?
       (fun v ↦ decide (v.getD 0 0 ≠ 0)) with
@@ -704,9 +704,9 @@ theorem algLdr_core (hEC : ∀ a : K, IsEC K a → R.ldrOk a) (hws : ∀ w ∈ w
       simp only [map_ratCast] at hE
       set D := ldrD us.length y with hD
       have hD0 : D ≠ 0 := by
-        rw [hD, ldrD]; exact Finset.prod_ne_zero_iff.2 fun i _ ↦ (y (1 + i)).den_nz
+        rw [hD, ldrD, Ne, Finset.lcm_eq_zero_iff]; simp
       have hnum : ∀ i < us.length, ((((D : ℚ) * y (1 + i)).num : ℤ) : ℚ) = D * y (1 + i) := fun i hi ↦
-        num_cast_of_den_dvd D _ (Finset.dvd_prod_of_mem (fun i ↦ (y (1 + i)).den) (Finset.mem_range.2 hi))
+        num_cast_of_den_dvd D _ (Finset.dvd_lcm (f := fun i ↦ (y (1 + i)).den) (Finset.mem_range.2 hi))
       have hu0 : ∀ i ∈ Finset.range us.length, (algM R.M Fc).sem (us.getD i []) ≠ 0 := fun i hi ↦ by
         refine hus0 _ ?_
         rw [List.getD_eq_getElem _ _ (Finset.mem_range.1 hi)]

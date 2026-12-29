@@ -130,10 +130,20 @@ def vecEval (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) (m d : ℕ) (v
   w.foldr (fun x acc ↦ ((O.algExt Fc).algExt Gc).add [[x]]
     (((O.algExt Fc).algExt Gc).mul (vecDec (O := O) m d v) acc)) []
 
-/-- A primitive element of `K[y]/(F)[z]/(G)` over `K`, as a vector, and its minimal polynomial. -/
+/-- The candidates `z + c y` (`c = 0, ±1, …, ±N²`) for a primitive element of `K[y]/(F)[z]/(G)` (`m = deg F`, `N = m deg G`),
+as vectors in the basis `yⁱ zʲ` (index `i + m j`): their minimal polynomials have small coefficients. For `deg F = 1`
+they are all `z`; none when `deg G = 1`. -/
+def towerCands (O : COps α) (m N : ℕ) : List (List α) :=
+  if m < N then
+    ((List.range (N ^ 2 + 1)).flatMap fun s ↦ [O.natCast s, O.neg (O.natCast s)]).map fun c ↦
+      (List.range N).map fun i ↦ if i = m then O.one else if i = 1 then c else O.zero
+  else []
+
+/-- A primitive element of `K[y]/(F)[z]/(G)` over `K`, as a vector, and its minimal polynomial: the first `z + c y`
+(`towerCands`) with a squarefree characteristic polynomial, else the first `Σ sⁱ bᵢ`. -/
 def towerPrim (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) : Option (List α × GPoly α) :=
   let N := degOf (O.algExt Fc) Gc * degOf O Fc
-  R2.primEltC N O (towerTable O Fc Gc (degOf O Fc) (degOf (O.algExt Fc) Gc)) [] (N ^ 3)
+  R2.primEltC N O (towerTable O Fc Gc (degOf O Fc) (degOf (O.algExt Fc) Gc)) (towerCands O (degOf O Fc) N) (N ^ 3)
 
 /-- An element of `K[y]/(F)[z]/(G)` as a polynomial in the primitive element `v`. -/
 def towerDown (O : COps α) (Fc : GPoly α) (Gc : GPoly (GPoly α)) (v : List α) (u : GPoly (GPoly α)) : GPoly α :=
@@ -178,7 +188,7 @@ theorem tower_iso (Fc : GPoly α) [Fact (Irreducible (GPoly.toPoly M Fc))] [Fact
   set c := towerTable O Fc Gc m d with hcdef
   have hc : R2.IsTable M (d * m) b c := towerTable_isTable M Fc Gc m d hm hd
   have : Module.Finite K (AL (algM M Fc) Gc) := Module.Finite.of_basis b
-  have hsome := R2.primEltC_isSome M (d * m) b c hc []
+  have hsome := R2.primEltC_isSome M (d * m) b c hc (towerCands O m (d * m))
   obtain ⟨⟨v, H⟩, hp⟩ := Option.isSome_iff_exists.1 hsome
   obtain ⟨hch, hsq⟩ := R2.charpoly_of_primEltC M (d * m) b hc hp
   have hHmon : (tp M H).Monic := hch ▸ LinearMap.charpoly_monic _

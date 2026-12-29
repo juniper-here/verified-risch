@@ -461,11 +461,11 @@ def monQ (f : GPoly ℚ) : GPoly ℚ :=
   GPoly.smul (ratOps.O) ((ratOps.O).inv
     (GPoly.lead (ratOps.O) (GPoly.trim (ratOps.O) f))) f
 
-/-- **Factors over `ℚ`**: Kronecker's factors of the trimmed polynomial, made monic; none for a constant. -/
+/-- **Factors over `ℚ`**: Kronecker's factors of the trimmed polynomial, made monic, each once; none for a constant. -/
 def facRat (p : GPoly ℚ) : List (GPoly ℚ) :=
   if 1 < (GPoly.trim (ratOps.O) p).length then
-    (CPoly.Kron.factorQ (GPoly.trim (ratOps.O) p).length
-      (GPoly.trim (ratOps.O) p)).map monQ
+    ((CPoly.Kron.factorQ (GPoly.trim (ratOps.O) p).length
+      (GPoly.trim (ratOps.O) p)).map monQ).dedup
   else []
 
 lemma toPoly_rat (l : GPoly ℚ) : GPoly.toPoly ratRischField.M l = CPoly.toPoly l :=
@@ -505,13 +505,13 @@ theorem facRat_spec : FacCl ratRischField.M facRat := by
   refine ⟨fun p q hq ↦ ?_, fun p q hq ↦ ?_, fun p q hq ↦ ?_, fun p hp0 g hgm hgi hgd ↦ ?_⟩
   · unfold facRat at hq
     split_ifs at hq with hp
-    · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hq
+    · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 (List.mem_dedup.1 hq)
       rw [toPoly_rat]
       exact (toPoly_monQ ((hfac p hp).1 f hf).ne_zero).2
     · simp at hq
   · unfold facRat at hq
     split_ifs at hq with hp
-    · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hq
+    · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 (List.mem_dedup.1 hq)
       have hirr := (hfac p hp).1 f hf
       rw [toPoly_rat, (toPoly_monQ hirr.ne_zero).1]
       exact (irreducible_isUnit_mul (isUnit_C.2
@@ -519,7 +519,7 @@ theorem facRat_spec : FacCl ratRischField.M facRat := by
     · simp at hq
   · unfold facRat at hq
     split_ifs at hq with hp
-    · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hq
+    · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 (List.mem_dedup.1 hq)
       have hirr := (hfac p hp).1 f hf
       obtain ⟨-, k, -, hprod⟩ := hfac p hp
       rw [toPoly_rat, toPoly_rat, (toPoly_monQ hirr.ne_zero).1, hprod]
@@ -543,7 +543,7 @@ theorem facRat_spec : FacCl ratRischField.M facRat := by
         have hmq := toPoly_monQ hirr.ne_zero
         refine ⟨monQ f, ?_, ?_⟩
         · simp only [facRat, hlen, ↓reduceIte]
-          exact List.mem_map_of_mem hf
+          exact List.mem_dedup.2 (List.mem_map_of_mem hf)
         · rw [toPoly_rat]
           refine eq_of_monic_of_associated hmq.2 hgm ?_
           rw [hmq.1]

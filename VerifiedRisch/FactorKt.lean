@@ -241,11 +241,18 @@ section Code
 
 variable {α : Type*} (O : COps α)
 
-/-- The monic divisors of `q` with at most `n` factors, from the factorization `fac`. -/
-def divsK (fac : GPoly α → List (GPoly α)) : ℕ → GPoly α → List (GPoly α)
-  | 0, _ => [[O.one]]
-  | n + 1, q => [O.one] :: (fac q).flatMap fun f ↦
-      (divsK fac n (GPoly.div O q f)).map fun g ↦ GPoly.trim O (GPoly.mul O f g)
+/-- The monic divisors of `q` built from the factors `fs`, each once if the `fs` are distinct. `n` bounds the depth. -/
+def divsF : ℕ → List (GPoly α) → GPoly α → List (GPoly α)
+  | 0, _, _ => [[O.one]]
+  | _ + 1, [], _ => [[O.one]]
+  | n + 1, f :: fs, q =>
+    let r := GPoly.divMod O q f
+    divsF n fs q ++ if GPoly.isZero O r.2 then (divsF n (f :: fs) r.1).map fun g ↦ GPoly.trim O (GPoly.mul O f g) else []
+
+/-- The monic divisors of `q` of degree at most `n`, from the factorization `fac`. -/
+def divsK (fac : GPoly α → List (GPoly α)) (n : ℕ) (q : GPoly α) : List (GPoly α) :=
+  let fs := fac q
+  divsF O (n + fs.length) fs q
 
 /-- The polynomial over `K[t]` interpolating one divisor of degree `e` at each of the points `0, …, B`. -/
 def interpG (e : ℕ) (ds : List (GPoly α)) : List (GPoly α) :=
@@ -296,59 +303,48 @@ lemma eq_mul_div (p d : GPoly α) (hd : tp d ≠ 0) (hdvd : tp d ∣ tp p) :
   rw [GPoly.divMod_exact M p d hd hdvd, add_zero] at h
   rw [h, mul_comm]; rfl
 
+/-- **Every monic divisor with its irreducible factors in `fs` is listed.** -/
+lemma divsF_complete : ∀ (n : ℕ) (fs : List (GPoly α)) (q : GPoly α), (∀ f ∈ fs, (tp f).Monic ∧ Irreducible (tp f)) → tp q ≠ 0 →
+    ∀ g : K[X], g.Monic → g ∣ tp q → (∀ i : K[X], i.Monic → Irreducible i → i ∣ g → ∃ f ∈ fs, tp f = i) →
+      g.natDegree + fs.length ≤ n → ∃ d ∈ divsF O n fs q, tp d = g := by
+  have one (g : K[X]) (h : g = 1) : tp [O.one] = g := by rw [h]; simp [M.sem_one]
+  intro n
+  induction n with
+  | zero => exact fun fs q _ _ g hg _ _ hn ↦ ⟨_, by simp [divsF], one g (eq_one_of_monic_natDegree_zero hg (by omega))⟩
+  | succ n ih =>
+    intro fs q hfs hq g hg hgq hi hn
+    match fs with
+    | [] =>
+      refine ⟨_, by simp [divsF], one g (by_contra fun h1 ↦ ?_)⟩
+      obtain ⟨i, him, hii, hig⟩ := exists_monic_irreducible_factor g (fun hu ↦ h1 (hg.eq_one_of_isUnit hu))
+      simpa using hi i him hii hig
+    | f :: fs =>
+      obtain ⟨hfm, hfi⟩ := hfs f (by simp)
+      simp only [divsF, List.mem_append]
+      by_cases hfg : tp f ∣ g
+      · obtain ⟨g', rfl⟩ := hfg
+        have hg' : g'.Monic := hfm.of_mul_monic_left hg
+        have hfq : tp f ∣ tp q := (Dvd.intro _ rfl).trans hgq
+        have hqf := eq_mul_div M q f hfm.ne_zero hfq
+        have hdeg : 1 ≤ (tp f).natDegree := hfi.natDegree_pos
+        rw [hfm.natDegree_mul hg'] at hn
+        obtain ⟨d, hd, rfl⟩ := ih (f :: fs) (GPoly.divMod O q f).1 hfs (fun h0 ↦ hq (by rw [hqf, GPoly.div, h0, mul_zero])) g' hg'
+          ((mul_dvd_mul_iff_left hfm.ne_zero).1 (by rw [hqf] at hgq; exact hgq)) (fun i h1 h2 h3 ↦ hi i h1 h2 (h3.mul_left _)) (by simp at hn ⊢; omega)
+        refine ⟨GPoly.trim O (GPoly.mul O f d), .inr ?_, by rw [GPoly.toPoly_trim, GPoly.toPoly_mul]⟩
+        rw [ite_eq_left ((R2.isZero_mod_iff M q f hfm.ne_zero).2 hfq)]
+        exact List.mem_map.2 ⟨d, hd, rfl⟩
+      · obtain ⟨d, hd, h⟩ := ih fs q (fun f' h ↦ hfs f' (by simp [h])) hq g hg hgq (fun i h1 h2 h3 ↦ by
+          obtain ⟨f', h4, h5⟩ := hi i h1 h2 h3
+          rcases List.mem_cons.1 h4 with rfl | h4
+          · exact absurd (h5 ▸ h3) hfg
+          · exact ⟨f', h4, h5⟩) (by simp at hn; omega)
+        exact ⟨d, .inl hd, h⟩
+
 /-- **Every monic divisor is listed.** -/
-theorem divsK_complete {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) :
-    ∀ (n : ℕ) (q : GPoly α), tp q ≠ 0 → ∀ g : K[X], g.Monic → g ∣ tp q → g.natDegree ≤ n →
-      ∃ d ∈ divsK O fac n q, tp d = g
-  | 0, q, _, g, hg, _, hn => by
-    have h1 : g = 1 := eq_one_of_monic_natDegree_zero hg (by omega)
-    exact ⟨[O.one], by simp [divsK], by rw [h1]; simp [M.sem_one]⟩
-  | n + 1, q, hq, g, hg, hgq, hn => by
-    by_cases h1 : g = 1
-    · exact ⟨[O.one], by simp [divsK], by rw [h1]; simp [M.sem_one]⟩
-    have hu : ¬ IsUnit g := fun hu ↦ h1 (by
-      rw [Polynomial.isUnit_iff] at hu
-      obtain ⟨c, hc, rfl⟩ := hu
-      have := hg.leadingCoeff
-      rw [leadingCoeff_C] at this
-      rw [this, C_1])
-    obtain ⟨i, hi, k, hk⟩ := WfDvdMonoid.exists_irreducible_factor hu hg.ne_zero
-    have hi0 : i ≠ 0 := hi.ne_zero
-    have hlc : i.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.2 hi0
-    set f0 : K[X] := i * C i.leadingCoeff⁻¹ with hf0
-    have hf0m : f0.Monic := monic_mul_leadingCoeff_inv hi0
-    have hf0i : Irreducible f0 :=
-      (irreducible_mul_isUnit (isUnit_C.2 (inv_ne_zero hlc).isUnit)).2 hi
-    have hg1 : g = f0 * (C i.leadingCoeff * k) := by
-      have : C i.leadingCoeff⁻¹ * C i.leadingCoeff = 1 := by
-        rw [← C_mul, inv_mul_cancel₀ hlc, C_1]
-      rw [hk, hf0]
-      linear_combination (-(i * k)) * this
-    obtain ⟨f, hfmem, hfeq⟩ := hfac.complete q hq f0 hf0m hf0i
-      ((Dvd.intro _ hg1.symm).trans hgq)
-    have hf0z : f0 ≠ 0 := hf0m.ne_zero
-    have hg1m : (C i.leadingCoeff * k).Monic := Monic.of_mul_monic_left hf0m (hg1 ▸ hg)
-    have hqf := eq_mul_div M q f (by rw [hfeq]; exact hf0z) (by
-      rw [hfeq]; exact (Dvd.intro _ hg1.symm).trans hgq)
-    rw [hfeq] at hqf
-    have hqz : tp (GPoly.div O q f) ≠ 0 := fun h0 ↦ hq (by rw [hqf, h0, mul_zero])
-    have hdvd : (C i.leadingCoeff * k) ∣ tp (GPoly.div O q f) := by
-      have : f0 * (C i.leadingCoeff * k) ∣ f0 * tp (GPoly.div O q f) := by
-        rw [← hg1, ← hqf]; exact hgq
-      exact (mul_dvd_mul_iff_left hf0z).1 this
-    have hf0d : 1 ≤ f0.natDegree := by
-      by_contra h0
-      have : f0 = 1 := eq_one_of_monic_natDegree_zero hf0m (by omega)
-      exact hf0i.not_isUnit (this ▸ isUnit_one)
-    have hdeg : (C i.leadingCoeff * k).natDegree ≤ n := by
-      have := congrArg natDegree hg1
-      rw [natDegree_mul hf0z hg1m.ne_zero] at this
-      omega
-    obtain ⟨d, hd, hdeq⟩ := divsK_complete hfac n _ hqz _ hg1m hdvd hdeg
-    refine ⟨GPoly.trim O (GPoly.mul O f d), ?_, ?_⟩
-    · rw [divsK]
-      exact List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨f, hfmem, List.mem_map.2 ⟨d, hd, rfl⟩⟩)
-    · rw [GPoly.toPoly_trim, GPoly.toPoly_mul, hfeq, hdeq, hg1]
+theorem divsK_complete {fac : GPoly α → List (GPoly α)} (hfac : FacCl M fac) (n : ℕ) (q : GPoly α) (hq : tp q ≠ 0) (g : K[X])
+    (hg : g.Monic) (hgq : g ∣ tp q) (hn : g.natDegree ≤ n) : ∃ d ∈ divsK O fac n q, tp d = g :=
+  divsF_complete M _ _ q (fun f hf ↦ ⟨hfac.monic q f hf, hfac.irr q f hf⟩) hq g hg hgq
+    (fun i h1 h2 h3 ↦ hfac.complete q hq i h1 h2 (h3.trans hgq)) (by omega)
 
 lemma coeff_toPP_interpG (e : ℕ) (ds : List (GPoly α)) (j : ℕ) :
     (toPP M (interpG O e ds)).coeff j =

@@ -71,14 +71,6 @@ lemma foldl_lcmP (cols : List (El α)) (d : GPoly α) (hd : tp d ≠ 0)
     · exact h1.2.2.trans hdv
     · exact hall c' hc'
 
-lemma le_foldr_max {l : List ℕ} {x : ℕ} (h : x ∈ l) : x ≤ l.foldr max 0 := by
-  induction l with
-  | nil => simp at h
-  | cons a l ih =>
-    rcases List.mem_cons.mp h with rfl | h
-    · exact le_max_left _ _
-    · exact (ih h).trans (le_max_right _ _)
-
 lemma coeff_tp (p : GPoly α) (i : ℕ) : (tp p).coeff i = M.sem (p.getD i O.zero) := by
   rw [GPoly.coeff_toPoly, getD_map_sem]
 
@@ -165,7 +157,7 @@ theorem elRows_iff (S : Setup M θ k fs) (cols : List (El α)) (hc : ∀ c ∈ c
         nums.map (fun r ↦ (r.map List.length).foldr max 0) :=
       List.mem_map.2 ⟨_, by rw [List.getD_eq_getElem _ _ hjn]; exact List.getElem_mem hjn, rfl⟩
     rw [← hnji i hi j hj]
-    exact (le_foldr_max m1).trans (le_foldr_max m2)
+    exact (le_foldr_max' _ 0 _ m1).trans (le_foldr_max' _ 0 _ m2)
   have hrow : ∀ ρ, ρ ∈ elRows O (k + 1) cols ↔ ∃ i < k + 1, ∃ p < Lm,
       ρ = nums.map fun r ↦ (r.getD i []).getD p O.zero := by
     intro ρ

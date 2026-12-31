@@ -320,33 +320,36 @@ lemma ops_isModel : IsModel (R.ops m) Fr.val where
   natCast n := by simp [ops]
   isZero a := by simp only [ops, R.isRoot_iff, Fr.val, div_eq_zero_iff, a.2, or_false]
 
-/-- **The level `L(x)`**, with the new pair `g = (z, exp z)`. -/
-def level (g : Fr L x × Fr L x) (hg : Complex.exp g.1.val = g.2.val)
-    (ht : g.1.val ∈ AC (gens L.zs) ∨ Complex.exp g.1.val ∈ AC (gens L.zs))
-    (hx : x.val ∈ AC (gens (g.1.val :: L.zs))) : CLevel where
+lemma zs_up : ((L.gs.map fun g ↦ ((.up g.1, .up g.2) : Fr L x × Fr L x)).map
+    fun g ↦ (Fr.num g.1).val) = L.zs := by
+  rw [List.map_map, CLevel.zs]; exact List.map_congr_left fun g _ ↦ by simp
+
+/-- **The level `L(x)`**, with a new pair `g = (z, exp z)` if `g` is given, and none if `x` is
+algebraic over `L`. -/
+def level (g : Option (Fr L x × Fr L x)) (hg : ∀ p ∈ g, Complex.exp p.1.val = p.2.val)
+    (ht : ∀ p ∈ g, p.1.val ∈ AC (gens L.zs) ∨ Complex.exp p.1.val ∈ AC (gens L.zs))
+    (hx : x.val ∈ AC (gens ((g.toList.map fun p ↦ p.1.val) ++ L.zs))) : CLevel where
   α := Fr L x
   O := R.ops m
   num := Fr.num
-  gs := g :: L.gs.map fun g ↦ (.up g.1, .up g.2)
+  gs := g.toList ++ L.gs.map fun g ↦ (.up g.1, .up g.2)
   model := by simpa using R.ops_isModel m
   exp_gs := by
-    simp only [List.mem_cons, List.mem_map, Fr.val_num]
-    rintro _ (rfl | ⟨g, h, rfl⟩)
-    · exact hg
+    simp only [List.mem_append, Option.mem_toList, List.mem_map, Fr.val_num]
+    rintro _ (h | ⟨g, h, rfl⟩)
+    · exact hg _ h
     · simpa using CLevel.exp_sem h
   tower := by
-    have e : ((L.gs.map fun g ↦ ((.up g.1, .up g.2) : Fr L x × Fr L x)).map
-        fun g ↦ (Fr.num g.1).val) = L.zs := by
-      rw [List.map_map, CLevel.zs]; exact List.map_congr_left fun g _ ↦ by simp
-    rw [List.map_cons, e, Fr.val_num]
-    exact ⟨ht, L.tower_zs⟩
+    rw [List.map_append, zs_up]
+    cases g with
+    | none => exact L.tower_zs
+    | some p => simpa using ⟨ht p rfl, L.tower_zs⟩
   alg q := by
-    have e : ((L.gs.map fun g ↦ ((.up g.1, .up g.2) : Fr L x × Fr L x)).map
-        fun g ↦ (Fr.num g.1).val) = L.zs := by
-      rw [List.map_map, CLevel.zs]; exact List.map_congr_left fun g _ ↦ by simp
-    rw [List.map_cons, e, Fr.val_num, Fr.val_num]
-    have hs (a : L.α) : L.sem a ∈ AC (gens (g.1.val :: L.zs)) :=
-      AC_mono (by rw [gens_cons]; exact Set.subset_union_right) (L.sem_mem a)
+    rw [List.map_append, zs_up, Fr.val_num]
+    have hs (a : L.α) : L.sem a ∈ AC (gens ((g.toList.map fun p ↦ p.1.val) ++ L.zs)) :=
+      AC_mono (fun y (hy : y ∈ gens L.zs) ↦ by
+        obtain ⟨z, hz, hy⟩ := hy; exact ⟨z, List.mem_append_right _ hz, hy⟩) (L.sem_mem a)
+    simp only [Fr.val_num] at hx hs ⊢
     exact div_mem (CLevel.ev_mem hs hx _) (CLevel.ev_mem hs hx _)
 
 end Rel
@@ -383,11 +386,11 @@ lemma sem_linRoot {m : Known L x} {a : L.α} (h : linRoot L.O m.1 = some a) : L.
     field_simp
     linear_combination -hx
 
-/-- **A level with a code for `x`.** If the first steps of the search show that `x` is in `L`, it
-is `L` itself. -/
-def adjoin (g : Fr L x × Fr L x) (hg : Complex.exp g.1.val = g.2.val)
-    (ht : g.1.val ∈ AC (gens L.zs) ∨ Complex.exp g.1.val ∈ AC (gens L.zs))
-    (hx : x.val ∈ AC (gens (g.1.val :: L.zs))) : Ext L x.val :=
+/-- A level over `L` with a code for `x`, as in `level`. If the first steps of the search show
+that `x` is in `L`, it is `L` itself. -/
+def adjoinG (g : Option (Fr L x × Fr L x)) (hg : ∀ p ∈ g, Complex.exp p.1.val = p.2.val)
+    (ht : ∀ p ∈ g, p.1.val ∈ AC (gens L.zs) ∨ Complex.exp p.1.val ∈ AC (gens L.zs))
+    (hx : x.val ∈ AC (gens ((g.toList.map fun p ↦ p.1.val) ++ L.zs))) : Ext L x.val :=
   let m := R.quick
   match h : linRoot L.O m.1 with
   | some a => ⟨L, id, fun _ ↦ rfl, a, sem_linRoot h⟩
@@ -397,6 +400,27 @@ def adjoin (g : Fr L x × Fr L x) (hg : Complex.exp g.1.val = g.2.val)
       sem_up := fun a ↦ (Fr.val_num _).trans (Fr.val_up a)
       c := Fr.gen
       sem_c := (Fr.val_num _).trans Fr.val_gen }
+
+/-- **A level with a code for `x`**, with the new pair `g = (z, exp z)`. -/
+def adjoin (g : Fr L x × Fr L x) (hg : Complex.exp g.1.val = g.2.val)
+    (ht : g.1.val ∈ AC (gens L.zs) ∨ Complex.exp g.1.val ∈ AC (gens L.zs))
+    (hx : x.val ∈ AC (gens (g.1.val :: L.zs))) : Ext L x.val :=
+  R.adjoinG (some g) (fun p hp ↦ by cases Option.mem_some_iff.1 hp; exact hg)
+    (fun p hp ↦ by cases Option.mem_some_iff.1 hp; exact ht) hx
+
+/-- A search that has already succeeded. -/
+def ofKnown (P : GPoly L.α) (hP : IsRel L x P) : Rel L x where
+  rel _ := some P
+  root _ _ h := by cases h; exact hP
+  ex _ _ _ := ⟨0, rfl⟩
+  tab := #[]
+  tab_get _ h := absurd h (Nat.not_lt_zero _)
+
+/-- **A level with a code for an algebraic number `x`**, given a squarefree `P` with root `x`.
+No search is made, and Schanuel's conjecture is not used. -/
+def adjoinAlg (P : GPoly L.α) (hP : IsRel L x P) : Ext L x.val :=
+  (ofKnown P hP).adjoinG none (by simp) (by simp)
+    (by simpa using CLevel.mem_of_root L.sem_mem P hP.1.ne_zero hP.2)
 
 end Rel
 

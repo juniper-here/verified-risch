@@ -132,23 +132,8 @@ section Hermite
 
 variable (O : COps α)
 
-/-- The squarefree denominator Hermite reduction leaves does not depend on the numerator. -/
-lemma hermiteLoop_s (w : GPoly α) (n : ℕ) : ∀ gn gd A gn' gd' A' Ds Dm : GPoly α,
-    (GPoly.hermiteLoop O w n gn gd A Ds Dm).s = (GPoly.hermiteLoop O w n gn' gd' A' Ds Dm).s := by
-  induction n with
-  | zero => intros; rfl
-  | succ n ih =>
-    intros
-    simp only [GPoly.hermiteLoop]
-    split_ifs
-    · rfl
-    · exact ih _ _ _ _ _ _ _ _
-
-lemma hermite_s_eq (w A A' D : GPoly α) :
-    (GPoly.hermite O w A D).s = (GPoly.hermite O w A' D).s := hermiteLoop_s O w _ _ _ _ _ _ _ _ _
-
 /-- The squarefree denominator of `u / d` after Hermite reduction, for every `u`. -/
-def parS (w d : GPoly α) : GPoly α := (GPoly.hermite O w [] d).s
+def parS (w d : GPoly α) : GPoly α := (hermiteS O w [] d).s
 
 /-- The data of step 1.5 for `u / d`: `(g, q, b, s, r)`. -/
 def parCore (w d u : GPoly α) : GFrac α × GPoly α × GPoly α × GPoly α × GPoly α :=
@@ -184,7 +169,7 @@ lemma parCore_spec [CharZero K] (w d u : GPoly α)
         φ (tp (parCore O w d u).2.2.1) / φ (tp (parS O w d)) := by
   obtain ⟨⟨g, q, b, s, r⟩, h⟩ := Option.isSome_iff_exists.1 (normalCore_isSome M w u d hn hd)
   have hs : s = parS O w d := by
-    rw [parS, hermite_s_eq O w [] u d]
+    rw [parS, hermiteS_s_eq O w [] u d]
     simp only [normalCore] at h
     split_ifs at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h

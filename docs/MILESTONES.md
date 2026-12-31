@@ -209,7 +209,7 @@ parallel with 1.5–1.8.
 - **Milestone 3, one theorem about real functions:** a verified parser, the rewrite of trig into
   exp and log, and a theorem that the typed formula's function realizes the tower (G3).
 - **Then the "Once it works" extras** from the coverage chart: real forms, tan and atan,
-  special functions, other constants, faster methods.
+  other constants, faster methods.
 - **Proved instead of checked (same priority as the speed work, after the main algorithm):**
   replace run-time-checked shortcuts by proved versions, so the code has no fallback branch that
   is never taken, and invariants such as "fractions are in lowest terms, denominator monic" are
@@ -218,8 +218,8 @@ parallel with 1.5–1.8.
   the fallback) and any
   remaining "try, else fall back" step. Fraction reduction already qualifies: `normFrac` is
   proved to return lowest terms (`normFrac_spec`), with no run-time check.
-- **Much later: a live, animated diagram (after the main code and all main stretch goals, such
-  as Raab's method, are done).** Type an integral; an animation shows the algorithm running on
+- **Much later: a live, animated diagram (after the main code and all main stretch
+  goals are done).** Type an integral; an animation shows the algorithm running on
   it: the tower being built, each reduction, the residues, the RDE calls. It would build on the
   coverage chart's nodes. No work on it before then.
 - **Long term: Risch over other kinds of fields.** Which field properties the algorithm really

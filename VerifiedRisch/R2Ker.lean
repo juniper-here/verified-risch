@@ -4,8 +4,8 @@ import VerifiedRisch.R2Vec
 # Round 2: kernels modulo given moduli (milestone 2, step 4c)
 
 `mem_kerMod`: the rows of `kerMod O m n Ms q` span exactly the vectors `c` supported on `[0, n)`
-with `q_j ∣ Σ_i c_i M_ij` for every column `j < m`. The proof: the rows `[M_i | e_i]` and
-`[q_j e_j | 0]` span the pairs `(u, c)` with `q_j ∣ u_j - (c M)_j` (`spanR_kerIn`); an echelon form
+with `q_j ∣ Σ_i c_i M_ij` for every column `j < m`. The proof: the rows `[M_i | e_i]`, the
+`[q_j e_j | 0]` and the `[0 | Q e_i]`, `Q` a common multiple of the `q_j`, span the pairs `(u, c)` with `q_j ∣ u_j - (c M)_j` (`spanR_kerIn`); an echelon form
 keeps the span, and in an echelon list the vectors that vanish on the first `m` columns are
 spanned by the rows that do (`filter_spanR`).
 -/
@@ -35,32 +35,63 @@ noncomputable def pker (m n : ℕ) (Ms : List (Row α)) (q : ℕ → GPoly α) :
     convert this using 1
     simp only [Pi.smul_apply, smul_eq_mul, mul_sub, Finset.mul_sum]; ring_nf⟩
 
+lemma dvd_lcmN (q : ℕ → GPoly α) {j m : ℕ} (h : j < m) : toPoly M (q j) ∣ toPoly M (lcmN O q m) := by
+  induction m with
+  | zero => omega
+  | succ m ih =>
+    rw [lcmN]
+    rcases Nat.lt_succ_iff_lt_or_eq.1 h with h | rfl
+    · split_ifs
+      · exact ih h
+      · rw [toPoly_mul]; exact (ih h).mul_right _
+    · split_ifs with h1
+      · have := divMod_spec M (lcmN O q j) (q j)
+        rw [(isZero_iff M _).1 h1, add_zero] at this
+        exact ⟨_, this.trans (mul_comm _ _)⟩
+      · obtain ⟨⟨a, ha⟩, hb⟩ := egcd_dvd M (lcmN O q j) (q j)
+        by_cases h0 : toPoly M (egcd O (lcmN O q j) (q j)).1 = 0
+        · rw [toPoly_mul, ha, h0, zero_mul, zero_mul]; exact dvd_zero _
+        · have h2 := div_mul_of_dvd M _ _ h0 hb
+          exact ⟨a, by rw [toPoly_mul, ha]; linear_combination -a * h2⟩
+
+/-- The moduli of all columns of `kerMod`. -/
+abbrev kerQs (O : COps α) (m n : ℕ) (q : ℕ → GPoly α) : List (GPoly α) := (List.range (m + n)).map fun j ↦ if j < m then q j else lcmN O q m
+
+lemma kerIn_mem (m n : ℕ) (Ms : List (Row α)) (q : ℕ → GPoly α) : ∀ r ∈ kerIn O m n Ms, rsem M r ∈ pker M m n Ms q := by
+  intro r hr
+  simp only [kerIn, List.mem_map, List.mem_range] at hr
+  obtain ⟨i, hi, rfl⟩ := hr
+  refine ⟨fun k hk ↦ by rw [rsem_mkRow, ite_eq_right_iff]; omega, fun j hj ↦ ?_⟩
+  simp only [rsem_mkRow]
+  rw [Finset.sum_eq_single i]
+  · simp [hi, hj, M.sem_one, show j < m + n by omega]
+  · intro b _ hb; simp [hb]
+  · simp [hi]
+
 lemma spanR_kerIn (m n : ℕ) (Ms : List (Row α)) (q : ℕ → GPoly α) :
-    spanR M (kerIn O m n Ms q) = pker M m n Ms q := by
+    spanR M (kerIn O m n Ms) ⊔ modR M 0 (kerQs O m n q) = pker M m n Ms q := by
   apply le_antisymm
-  · rw [spanR_le_iff]
-    intro r hr
-    simp only [kerIn, List.mem_append, List.mem_map, List.mem_range] at hr
-    rcases hr with ⟨i, hi, rfl⟩ | ⟨j0, hj0, rfl⟩
-    · refine ⟨fun k hk ↦ by rw [rsem_mkRow, ite_eq_right_iff]; omega, fun j hj ↦ ?_⟩
-      simp only [rsem_mkRow]
-      rw [Finset.sum_eq_single i]
-      · simp [hi, hj, M.sem_one, show j < m + n by omega]
-      · intro b _ hb; simp [hb]
-      · simp [hi]
-    · refine ⟨fun k hk ↦ by rw [rsem_mkRow, ite_eq_right_iff]; omega, fun j hj ↦ ?_⟩
-      simp only [rsem_mkRow]
-      rw [Finset.sum_eq_zero (fun i _ ↦ by simp [show m + i ≠ j0 by omega])]
-      by_cases h : j = j0
-      · subst h; simp [show j < m + n by omega]
-      · simp [h]
+  · refine sup_le ((spanR_le_iff M _ _).2 (kerIn_mem M m n Ms q)) ((modR_le_iff M).2 fun j0 hj0 ↦ ?_)
+    simp only [List.length_map, List.length_range] at hj0
+    simp only [List.getElem_map, List.getElem_range, zero_add]
+    refine ⟨fun k hk ↦ by rw [rsem_unitRow, ite_eq_right (by omega)], fun j hj ↦ ?_⟩
+    simp only [rsem_unitRow]
+    refine dvd_sub ?_ (Finset.dvd_sum fun i _ ↦ ?_)
+    · split_ifs with h h1
+      · subst h; rfl
+      · omega
+      · exact dvd_zero _
+    · split_ifs with h h1
+      · omega
+      · exact (dvd_lcmN M q hj).mul_right _
+      · simp
   · intro u ⟨hs, hd⟩
     choose! e he using hd
     have key : u = (∑ i ∈ Finset.range n, u (m + i) • rsem M (mkRow (m + n) fun j ↦
         if j < m then mat Ms i j else if j = m + i then [O.one] else [])) +
-        ∑ j ∈ Finset.range m, e j • rsem M (mkRow (m + n) fun k ↦ if k = j then q j else []) := by
+        ∑ j ∈ Finset.range m, e j • rsem M (unitRow j (q j)) := by
       funext k
-      simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, rsem_mkRow,
+      simp only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, rsem_mkRow, rsem_unitRow,
         apply_ite (toPoly M), toPoly_nil]
       rcases lt_or_ge k (m + n) with hk | hk
       · simp only [hk, ite_true]
@@ -76,11 +107,11 @@ lemma spanR_kerIn (m n : ℕ) (Ms : List (Row α)) (q : ℕ → GPoly α) :
           · intro b _ hb; simp [show ¬ k < m by omega, show k ≠ m + b by omega]
           · simp; omega
       · rw [hs k hk]
-        simp [show ¬ k < m + n by omega]
-    rw [key, kerIn, spanR_append]
-    refine add_mem (mem_sup_left ?_) (mem_sup_right ?_)
-    · exact (mem_spanR_map_range M _ _ _).2 ⟨_, rfl⟩
-    · exact (mem_spanR_map_range M _ _ _).2 ⟨_, rfl⟩
+        simp [show ¬ k < m + n by omega, show ¬ k < m by omega]
+    rw [key, kerIn]
+    refine add_mem (mem_sup_left ((mem_spanR_map_range M _ _ _).2 ⟨_, rfl⟩)) (mem_sup_right (sum_mem fun j hj ↦ smul_mem _ _ ?_))
+    have := (modR_le_iff M (qs := kerQs O m n q) (j := 0)).1 le_rfl j (by simp at hj ⊢; omega)
+    simpa [Finset.mem_range.1 hj] using this
 
 lemma take_all_isZero (m : ℕ) (r : Row α) :
     (r.take m).all (GPoly.isZero O) = true ↔ rsem M r ∈ lowZero m := by
@@ -155,12 +186,11 @@ lemma spanR_map_drop (m : ℕ) (L : List (Row α)) :
 theorem mem_kerMod (m n : ℕ) (Ms : List (Row α)) (q : ℕ → GPoly α) (v : ℕ → K[X]) :
     v ∈ spanR M (kerMod O m n Ms q) ↔ v ∈ supp n ∧
       ∀ j < m, toPoly M (q j) ∣ ∑ i ∈ Finset.range n, v i * toPoly M (mat Ms i j) := by
-  have hrows : ∀ r ∈ kerIn O m n Ms q, rsem M r ∈ supp (m + n) := fun r hr ↦
-    ((spanR_le_iff M _ _).1 (spanR_kerIn M m n Ms q).le r hr).1
-  have hspan := spanR_ech M (m + n) _ hrows
-  rw [spanR_kerIn] at hspan
-  have hE := isEch_ech M (m + n) (kerIn O m n Ms q)
-  set L := ech O (m + n) (kerIn O m n Ms q)
+  have hrows : ∀ r ∈ kerIn O m n Ms, rsem M r ∈ supp (kerQs O m n q).length := fun r hr ↦ by
+    simpa using (kerIn_mem M m n Ms q r hr).1
+  have hspan := (spanR_echMod M hrows).trans (spanR_kerIn M m n Ms q)
+  have hE := isEch_echMod M hrows
+  set L := echMod O (kerQs O m n q) (kerIn O m n Ms)
   set F := L.filter fun r ↦ (r.take m).all (GPoly.isZero O)
   have hF : spanR M F = spanR M L ⊓ lowZero m := by
     refine le_antisymm (le_inf ?_ ?_) (filter_spanR M m hE)

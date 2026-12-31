@@ -29,12 +29,15 @@ def logTestQ (f : CSeq) (r : ℕ × QI) : Option QI :=
   if |r.2.2| ≤ 2 ∧ (quotSub f r.2 (prec r.1)).any (fun b ↦ nrm b.1 + b.2 ≤ 1 / 12) = true then some r.2
   else none
 
-/-- Newton's method for `exp q = c`, with rounding; a suggestion only. -/
+/-- Newton's method for `exp q = c`, with rounding, until the value stays the same; a suggestion only. -/
 def newtonLog (c : QI) : ℕ → QI → QI
   | 0, q => q
   | n + 1, q =>
-    let e := expT (-q) (24 + 4 * ⌈nrm q⌉₊) 0
-    newtonLog c n (rnd 24 (q + QI.mul c e + (-1, 0)))
+    let t := top q
+    let f := fun v ↦ expT (40 + 2 * t) v (24 + 4 * t) 0
+    let e := if 0 < q.1 then QI.inv (f q) else f (-q)
+    let r := rnd 24 (q + QI.mul c e + (-1, 0))
+    if r = q then q else newtonLog c n r
 
 /-- A number near `log u`, for step `i`. -/
 def logGuess (f : CSeq) (i : ℕ) : List (ℕ × QI) :=
@@ -138,8 +141,6 @@ def IsDir (c : QI) : Prop := c = (1, 0) ∨ c = (0, 1) ∨ c = (0, -1) ∨ c = (
 
 lemma unitLog_to {c : QI} (hc : IsDir c) :
     ((CSeq.const c).logNear (unitLogQ c)).To (Complex.log (toC c)) := by
-  have hI : toC (0, 1) = Complex.I := by apply Complex.ext <;> simp [toC]
-  have hI' : toC (0, -1) = -Complex.I := by apply Complex.ext <;> simp [toC]
   have h1 := Real.pi_gt_d2
   have h2 := Real.pi_lt_d2
   have hne : ¬(-1 : ℚ) = 1 := by norm_num
@@ -148,13 +149,13 @@ lemma unitLog_to {c : QI} (hc : IsDir c) :
       apply Complex.ext <;> simp [toC]
     rwa [this, norm_mul, Complex.norm_I, mul_one, Complex.norm_real]
   refine (CSeq.to_const c).logNear (Complex.exp_log ?_) ?_
-  · rcases hc with rfl | rfl | rfl | rfl <;> simp [hI, hI']
+  · rcases hc with rfl | rfl | rfl | rfl <;> simp [toC_I, toC_negI]
   · rcases hc with rfl | rfl | rfl | rfl
     · simp [unitLogQ]
     · have := key (11 / 7) (Real.pi / 2) (by rw [abs_le]; push_cast; constructor <;> linarith)
-      simpa [unitLogQ, hI, Complex.log_I] using this
+      simpa [unitLogQ, toC_I, Complex.log_I] using this
     · have := key (-11 / 7) (-(Real.pi / 2)) (by rw [abs_le]; push_cast; constructor <;> linarith)
-      simpa [unitLogQ, hne, hI', Complex.log_neg_I] using this
+      simpa [unitLogQ, hne, toC_negI, Complex.log_neg_I] using this
     · have := key (22 / 7) Real.pi (by rw [abs_le]; push_cast; constructor <;> linarith)
       simpa [unitLogQ, hne, Complex.log_neg_one] using this
 
@@ -176,8 +177,6 @@ lemma dirOf_sound {b : CBall} {w : ℂ} {cut : Bool} (hw : cut = true → w.im =
       Complex.log w = Complex.log (w * toC (QI.inv c)) + Complex.log (toC c) := by
   obtain ⟨h1, h2⟩ := re_im_near h
   rw [abs_le] at h1 h2
-  have hI : toC (0, 1) = Complex.I := by apply Complex.ext <;> simp [toC]
-  have hI' : toC (0, -1) = -Complex.I := by apply Complex.ext <;> simp [toC]
   have split : ∀ c : QI, toC c ≠ 0 → 0 < (w * toC (QI.inv c)).re →
       (w * toC (QI.inv c)).arg + (toC c).arg ∈ Set.Ioc (-Real.pi) Real.pi →
       Complex.log w = Complex.log (w * toC (QI.inv c)) + Complex.log (toC c) := by
@@ -203,16 +202,16 @@ lemma dirOf_sound {b : CBall} {w : ℂ} {cut : Bool} (hw : cut = true → w.im =
     rw [h0, toC_rat]; push_cast; rw [Complex.arg_neg_one]
     constructor <;> linarith
   · have g : (b.2 : ℝ) < b.1.2 := by exact_mod_cast g4
-    have hp : 0 < (w * toC (QI.inv (0, 1))).re := by rw [toC_inv, hI]; simp; linarith
-    refine ⟨.inr (.inl rfl), hp, split _ (by simp [hI]) hp ?_⟩
+    have hp : 0 < (w * toC (QI.inv (0, 1))).re := by rw [toC_inv, toC_I]; simp; linarith
+    refine ⟨.inr (.inl rfl), hp, split _ (by simp [toC_I]) hp ?_⟩
     have := harg hp
-    rw [hI, Complex.arg_I]
+    rw [toC_I, Complex.arg_I]
     constructor <;> linarith
   · have g : (b.1.2 : ℝ) < -b.2 := by exact_mod_cast g5
-    have hp : 0 < (w * toC (QI.inv (0, -1))).re := by rw [toC_inv, hI']; simp; linarith
-    refine ⟨.inr (.inr (.inl rfl)), hp, split _ (by simp [hI']) hp ?_⟩
+    have hp : 0 < (w * toC (QI.inv (0, -1))).re := by rw [toC_inv, toC_negI]; simp; linarith
+    refine ⟨.inr (.inr (.inl rfl)), hp, split _ (by simp [toC_negI]) hp ?_⟩
     have := harg hp
-    rw [hI', Complex.arg_neg_I]
+    rw [toC_negI, Complex.arg_neg_I]
     constructor <;> linarith
 
 lemma exists_dir {f : CSeq} {w : ℂ} (hf : f.To w) (h0 : w ≠ 0) {cut : Bool}

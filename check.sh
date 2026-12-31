@@ -18,7 +18,14 @@ grep -E "error|declaration uses 'sorry'" "$log" | head -60
 [ "$status" = 0 ] || fail "lake build exited with $status"
 grep -q "declaration uses 'sorry'" "$log" && fail "build reports sorry"
 
-echo "== code scan of our files (implemented_by, extern, axiom, partial, unsafe)"
+echo "== simplification with wrong, failing and hanging suggesters"
+lake build AntiderivCheck.Simplify.Tests AntiderivCheck.RealForm.Bench > "$log" 2>&1 || { tail -n 40 "$log"; fail "tests do not build"; }
+lake env lean --run AntiderivCheck/Simplify/Tests.lean || fail "simplification tests"
+
+echo "== how scripts/integrate.py reads formulas"
+python3 scripts/test_integrate.py || fail "reading of formulas"
+
+echo "== code scan of our files (every file imported; implemented_by, extern, axiom, partial, unsafe)"
 python3 scripts/dep_scan.py || fail "code scan"
 echo "== dependency code used (partial, unsafe, opaque, implemented_by, extern, axiom)"
 lake env lean scripts/DepCode.lean || fail "dependency code check"

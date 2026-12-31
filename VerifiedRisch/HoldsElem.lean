@@ -81,4 +81,11 @@ theorem hasElementaryIntegral_of_holds [Differential K] [CharZero K] {f g : K}
     · exact ⟨hC l hl γ hγ', hS⟩
   · rw [heq, value_sum_eq]
 
+/-- An answer that meets `IntSpec` decides: `nonElem` exactly when there is no elementary integral. -/
+theorem IntSpec.hasElementaryIntegral_iff [Differential K] [CharZero K] {α : Type*} {sem : α → K} {tp : GPoly α → K[X]} {f : K} {r : IntResult α}
+    (h : IntSpec sem tp f r) : HasElementaryIntegral f ↔ r ≠ .nonElem := by
+  cases r with
+  | nonElem => exact ⟨fun he ↦ absurd he h, fun hn ↦ absurd rfl hn⟩
+  | elem g logs => exact ⟨fun _ ↦ by simp, fun _ ↦ hasElementaryIntegral_of_holds h⟩
+
 end VerifiedRisch

@@ -247,15 +247,17 @@ lemma idPow_den_ne (Z : Idl α) (hd : toPoly M Z.1 ≠ 0) (m : ℕ) :
     exact mul_ne_zero ih hd
 
 include S G hO in
-/-- **The code facts of a positive power** (`mem_idInv_iff`'s hypotheses). -/
-theorem codeOK_idPow (Z : Idl α) (hd : toPoly M Z.1 ≠ 0) {d : K[X]} (hd0 : d ≠ 0)
-    (hZ : mulOb Ob (algebraMap K[X] L d) ≤ fracI M S G Ob hO Z) (m : ℕ) :
-    RowsOK M (k + 1) (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)) ∧
-      (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)).2.length = k + 1 ∧
-      toPoly M (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)).1 ≠ 0 ∧
-      toPoly M (detL O (k + 1) (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)).2) ≠ 0 := by
-  set P := idPow O (k + 1) (table O (k + 1) fs oW) Z m
-  have hrows : ∀ r ∈ P.2.flatMap (fun a ↦ Z.2.map fun b ↦
+/-- **The code facts of a product** (`mem_idInv_iff`'s hypotheses), when it contains `d Ō` for a
+polynomial `d ≠ 0`. -/
+theorem codeOK_idMul (I J : Idl α) (hd : toPoly M I.1 ≠ 0) (hd' : toPoly M J.1 ≠ 0) {d : K[X]}
+    (hd0 : d ≠ 0)
+    (hle : mulOb Ob (algebraMap K[X] L d) ≤
+      fracI M S G Ob hO (idMul O (k + 1) (table O (k + 1) fs oW) I J)) :
+    RowsOK M (k + 1) (idMul O (k + 1) (table O (k + 1) fs oW) I J) ∧
+      (idMul O (k + 1) (table O (k + 1) fs oW) I J).2.length = k + 1 ∧
+      toPoly M (idMul O (k + 1) (table O (k + 1) fs oW) I J).1 ≠ 0 ∧
+      toPoly M (detL O (k + 1) (idMul O (k + 1) (table O (k + 1) fs oW) I J).2) ≠ 0 := by
+  have hrows : ∀ r ∈ I.2.flatMap (fun a ↦ J.2.map fun b ↦
       mulC O (k + 1) (table O (k + 1) fs oW) a b), rsem M r ∈ supp (k + 1) := by
     intro r hr
     simp only [List.mem_flatMap, List.mem_map] at hr
@@ -263,12 +265,35 @@ theorem codeOK_idPow (Z : Idl α) (hd : toPoly M Z.1 ≠ 0) {d : K[X]} (hd0 : d 
     intro j hj
     rw [mulC, rsem_mkRow]
     simp [show ¬ j < k + 1 by omega]
-  have hden : toPoly M (GPoly.mul O P.1 Z.1) ≠ 0 := by
-    rw [toPoly_mul]; exact mul_ne_zero (idPow_den_ne Z hd m) hd
-  have hle := mulOb_le_idPow S G Ob hO Z hZ (m + 1)
-  have hok := codeOK_of_mulOb_le S G Ob hO (GPoly.mul O P.1 Z.1) _ hrows hden
-    (pow_ne_zero (m + 1) hd0) hle
+  have hden : toPoly M (GPoly.mul O I.1 J.1) ≠ 0 := by
+    rw [toPoly_mul]; exact mul_ne_zero hd hd'
+  have hok := codeOK_of_mulOb_le S G Ob hO (GPoly.mul O I.1 J.1) _ hrows hden hd0 hle
   exact ⟨hok.1, hok.2.1, hden, hok.2.2⟩
+
+include S G hO in
+/-- **The code facts of a positive power** (`mem_idInv_iff`'s hypotheses). -/
+theorem codeOK_idPow (Z : Idl α) (hd : toPoly M Z.1 ≠ 0) {d : K[X]} (hd0 : d ≠ 0)
+    (hZ : mulOb Ob (algebraMap K[X] L d) ≤ fracI M S G Ob hO Z) (m : ℕ) :
+    RowsOK M (k + 1) (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)) ∧
+      (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)).2.length = k + 1 ∧
+      toPoly M (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)).1 ≠ 0 ∧
+      toPoly M (detL O (k + 1) (idPow O (k + 1) (table O (k + 1) fs oW) Z (m + 1)).2) ≠ 0 :=
+  codeOK_idMul S G Ob hO _ Z (idPow_den_ne Z hd m) hd (pow_ne_zero (m + 1) hd0)
+    (mulOb_le_idPow S G Ob hO Z hZ (m + 1))
+
+include S G hO in
+/-- `(Ō : J)` contains `h Ō`, for the denominator `h` of the code of `J`. -/
+lemma mulOb_le_idInv {J : Idl α} (hJ : RowsOK M (k + 1) J) (hl : J.2.length = k + 1)
+    (hd : toPoly M J.1 ≠ 0) (hq : toPoly M (detL O (k + 1) J.2) ≠ 0) :
+    mulOb Ob (algebraMap K[X] L (toPoly M J.1)) ≤
+      fracI M S G Ob hO (idInv O (k + 1) (table O (k + 1) fs oW) J) := by
+  intro x hx
+  obtain ⟨y, hy, rfl⟩ := (mem_mulOb Ob).1 hx
+  refine (mem_fracI_idInv S G Ob hO hJ hl hd hq _).2 fun z hz ↦ ?_
+  have := den_mul_mem S G Ob hO J hz hd
+  rw [show algebraMap K[X] L (toPoly M J.1) * y * z = y * (algebraMap K[X] L (toPoly M J.1) * z)
+    by ring]
+  exact Ob.mul_mem hy this
 
 include S G hO in
 /-- **The code facts of `(Ō : J)`**, from those of `J`. -/
@@ -288,14 +313,7 @@ theorem codeOK_idInv {J : Idl α} (hJ : RowsOK M (k + 1) J) (hl : J.2.length = k
     rfl
   have hle : mulOb Ob (algebraMap K[X] L (toPoly M J.1)) ≤
       fracI M S G Ob hO (q, hnf O (k + 1) (Kr.map (rSmul O J.1))) := by
-    rw [← he]
-    intro x hx
-    obtain ⟨y, hy, rfl⟩ := (mem_mulOb Ob).1 hx
-    refine (mem_fracI_idInv S G Ob hO hJ hl hd hq _).2 fun z hz ↦ ?_
-    have := den_mul_mem S G Ob hO J hz hd
-    rw [show algebraMap K[X] L (toPoly M J.1) * y * z = y * (algebraMap K[X] L (toPoly M J.1) * z)
-      by ring]
-    exact Ob.mul_mem hy this
+    rw [← he]; exact mulOb_le_idInv S G Ob hO hJ hl hd hq
   have hok := codeOK_of_mulOb_le S G Ob hO q _ hrows hq hd hle
   rw [he]
   refine ⟨hok.1, hok.2.1, hq, ?_⟩

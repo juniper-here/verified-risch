@@ -106,11 +106,12 @@ theorem normalCore_isSome [CharZero K] (w A D : GPoly α)
     (hn : ∀ p : K[X], Irreducible p → p ∣ GPoly.toPoly M D →
       ¬p ∣ implicitDeriv (GPoly.toPoly M w) p)
     (hD : GPoly.toPoly M D ≠ 0) : (normalCore O w A D).isSome := by
-  set H := GPoly.hermite O w A D with hH
-  have hc := GPoly.hermiteCheck_hermite M w A D hn hD
+  set H := hermiteS O w A D with hH
+  have hc := hermiteCheck_hermiteS M w A D hn hD
   rw [← hH] at hc
   obtain ⟨-, hsq⟩ := GPoly.hermiteCheck_sound M w A D H hc
-  have hsD : GPoly.toPoly M H.s ∣ GPoly.toPoly M D := GPoly.hermite_s_dvd M w A D hD
+  have hsD : GPoly.toPoly M H.s ∣ GPoly.toPoly M D :=
+    hermiteS_s O w A D ▸ GPoly.hermite_s_dvd M w A D hD
   have hcop := isCoprime_implicitDeriv _ _ hsq fun p hp hps ↦ hn p hp (hps.trans hsD)
   set qb := GPoly.divMod O H.b H.s with hqb
   have hspec := GPoly.residuePoly_spec M w qb.2 H.s hsq.ne_zero hcop
@@ -152,12 +153,12 @@ theorem expNormalPart_ne_none [CharZero K] (w A D : GPoly α) (θ : GFrac α) (e
   obtain ⟨⟨g, q, b₀, s, r⟩, hx⟩ := Option.isSome_iff_exists.1 hs
   -- `t ∤ s`, since `s ∣ d₁`
   have hsd : GPoly.toPoly M s ∣ GPoly.toPoly M sp.2.2.2 := by
-    have : s = (GPoly.hermite O w sp.1 sp.2.2.2).s := by
+    have : s = (hermiteS O w sp.1 sp.2.2.2).s := by
       simp only [normalCore] at hx
       split_ifs at hx
       simp only [Option.some.injEq, Prod.mk.injEq] at hx
       exact hx.2.2.2.1.symm
-    rw [this]
+    rw [this, hermiteS_s]
     exact GPoly.hermite_s_dvd M w sp.1 sp.2.2.2 hd₁
   have hk : (GPoly.splitX O s).1 = 0 := by
     by_contra hk

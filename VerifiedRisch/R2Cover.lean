@@ -54,12 +54,9 @@ lemma isIntegral_logDeriv {a : E} (ha : IsIntegral K a) :
   rw [Differential.logDeriv, div_eq_mul_inv]
   exact (isIntegral_deriv ha).mul ha.inv
 
-/-- A constant that is algebraic over `F` is algebraic over `K` when all constants of `F` lie
-in `K`. -/
-lemma isIntegral_of_const {F : Type*} [Field F] [Differential F] [CharZero F] [Algebra F E]
-    [DifferentialAlgebra F E] [Algebra K F] [IsScalarTower K F E]
-    (hconst : ∀ a : F, a′ = 0 → a ∈ Set.range (algebraMap K F))
-    {c : E} (hc : c′ = 0) (hi : IsIntegral F c) : IsIntegral K c := by
+/-- The minimal polynomial of a constant has constant coefficients. -/
+lemma minpoly_const {F E : Type*} [Field F] [Differential F] [Field E] [Differential E] [Algebra F E] [DifferentialAlgebra F E] {c : E} (hc : c′ = 0)
+    (hi : IsIntegral F c) (j : ℕ) : ((minpoly F c).coeff j)′ = 0 := by
   set p := minpoly F c with hp
   have h2 := deriv_aeval_eq (A := F) c p
   rw [hp, minpoly.aeval, map_zero, ← hp, hc, mul_zero, add_zero] at h2
@@ -73,10 +70,18 @@ lemma isIntegral_of_const {F : Type*} [Field F] [Differential F] [CharZero F] [A
     rcases hn.eq_or_lt with rfl | hn
     · rw [coeff_mapCoeffs, hmon.coeff_natDegree, Derivation.map_one_eq_zero]
     · rw [coeff_mapCoeffs, coeff_eq_zero_of_natDegree_lt hn, map_zero]
+  simpa using congrArg (coeff · j) hz
+
+/-- A constant that is algebraic over `F` is algebraic over `K` when all constants of `F` lie
+in `K`. -/
+lemma isIntegral_of_const {F : Type*} [Field F] [Differential F] [CharZero F] [Algebra F E]
+    [DifferentialAlgebra F E] [Algebra K F] [IsScalarTower K F E]
+    (hconst : ∀ a : F, a′ = 0 → a ∈ Set.range (algebraMap K F))
+    {c : E} (hc : c′ = 0) (hi : IsIntegral F c) : IsIntegral K c := by
+  set p := minpoly F c with hp
+  have hmon := minpoly.monic hi
   obtain ⟨q, hq⟩ : ∃ q : K[X], q.map (algebraMap K F) = p := by
-    refine (mem_lifts p).1 ((lifts_iff_coeff_lifts p).2 fun n ↦ hconst _ ?_)
-    have := congrArg (coeff · n) hz
-    simpa using this
+    refine (mem_lifts p).1 ((lifts_iff_coeff_lifts p).2 fun n ↦ hconst _ (minpoly_const hc hi n))
   have hqm : q.Monic := by
     refine Polynomial.monic_of_injective (algebraMap K F).injective ?_
     rw [hq]; exact hmon
@@ -216,6 +221,82 @@ def LogCover (K : Type) [Field K] {L : Type} [Field L] [Differential L] [Algebra
         ((algebraMap L E).comp ((algebraMap K[X] L).comp C)).IsIntegralElem a ∧
         ∃ m : ℕ → ℤ, u ^ n = a * ∏ i ∈ Finset.range r, algebraMap L E (us i) ^ m i
 
+/-- **A choice of units** over every extension `E` of `L`: the units to which a caller applies `LogCover`. -/
+abbrev UnitSel (L : Type) [Field L] [Differential L] : Type 1 :=
+  ∀ (E : Type) [Field E] [Differential E] [Algebra L E] [DifferentialAlgebra L E], E → Prop
+
+/-- **`LogCover` on the chosen units only**: over every finite extension `E` of `L` by constants, a power of a unit away from `e`
+that `S` chooses is a product of integer powers of the `us`, up to a factor that is algebraic over `K`. -/
+def LogCoverOn (K : Type) [Field K] {L : Type} [Field L] [Differential L] [Algebra K[X] L]
+    (e : K[X]) (r : ℕ) (us : ℕ → L) (S : UnitSel L) : Prop :=
+  (∀ i < r, us i ≠ 0) ∧
+  ∀ (E : Type) [Field E] [Differential E] [Algebra L E] [DifferentialAlgebra L E]
+    [FiniteDimensional L E], adjoin L {c : E | c′ = 0} = ⊤ →
+    ∀ u : E, S E u → AwayUnit ((algebraMap L E).comp (algebraMap K[X] L)) e u →
+      ∃ n : ℕ, n ≠ 0 ∧ ∃ a : E, a ≠ 0 ∧
+        ((algebraMap L E).comp ((algebraMap K[X] L).comp C)).IsIntegralElem a ∧
+        ∃ m : ℕ → ℤ, u ^ n = a * ∏ i ∈ Finset.range r, algebraMap L E (us i) ^ m i
+
+section On
+
+variable {K : Type} [Field K] {L : Type} [Field L] [Differential L] [Algebra K[X] L] {e : K[X]} {r : ℕ} {us : ℕ → L}
+
+/-- **Covering all units covers the chosen ones.** -/
+lemma LogCover.on (h : LogCover K e r us) (S : UnitSel L) : LogCoverOn K e r us S :=
+  ⟨h.1, fun E _ _ _ _ _ hE u _ hu ↦ h.2 E hE u hu⟩
+
+/-- Fewer chosen units. -/
+lemma LogCoverOn.mono {S T : UnitSel L} (h : LogCoverOn K e r us S)
+    (hTS : ∀ (E : Type) [Field E] [Differential E] [Algebra L E] [DifferentialAlgebra L E] (u : E), T E u → S E u) :
+    LogCoverOn K e r us T :=
+  ⟨h.1, fun E _ _ _ _ _ hE u hu ↦ h.2 E hE u (hTS E u hu)⟩
+
+end On
+
+/-- **The logarithms of the Liouville forms of `f`**: over `E`, the `U j` of every `f = v′ + Σ bⱼ Uⱼ′/Uⱼ` in `E` with constants `bⱼ`
+independent over `ℤ`. These are the units `exists_liouville_cover` uses. -/
+def liouvSel {L : Type} [Field L] [Differential L] (f : L) : UnitSel L :=
+  fun E _ _ _ _ u ↦ ∃ (n : ℕ) (b U : Fin n → E) (v : E), (∀ j, (b j)′ = 0) ∧ (∀ j, U j ≠ 0) ∧ LinearIndependent ℤ b ∧
+    algebraMap L E f = v′ + ∑ j, b j * Differential.logDeriv (U j) ∧ ∃ j, u = U j
+
+/-- **Choices of units over every extension `B` of `L`**; `ConstCoversOn` applies the choice at `B = L(γ)`. -/
+abbrev LSel (L : Type) [Field L] [Differential L] : Type 1 :=
+  ∀ (B : Type) [Field B] [Differential B] [Algebra L B] [DifferentialAlgebra L B], UnitSel B
+
+/-- **The units of the integration of `f`**: over `B`, the logarithms of the Liouville forms of `f`. -/
+def intSel {L : Type} [Field L] [Differential L] (f : L) : LSel L := fun B _ _ _ _ ↦ liouvSel (algebraMap L B f)
+
+/-- **The units of the logarithmic derivative test of `f`, `ws`**: the `v ∈ L` of the relations `n f = v′/v + Σ cᵢ wᵢ`, `n ≠ 0`,
+`cᵢ ∈ ℚ` (`IsLogDerivRel`, written out, so that no `CharZero` instance is needed here). -/
+def ldrSel {L : Type} [Field L] [Differential L] (f : L) (ws : List L) : LSel L :=
+  fun B _ _ _ _ E _ _ _ _ u ↦ ∃ (n : ℤ) (cs : List ℚ) (v : L),
+    (n ≠ 0 ∧ cs.length = ws.length ∧ v ≠ 0 ∧ (n : L) * f = Differential.logDeriv v + combo (cs.map fun c : ℚ ↦ (c : L)) ws) ∧
+      u = algebraMap B E (algebraMap L B v)
+
+/-- **The units of one call with the elements `gs`**: those of the integration of the first element, and those of the logarithmic
+derivative test of the first element against the others. Integration calls with `[f]`, the logarithmic derivative test with
+`f :: ws`. -/
+def useSel {L : Type} [Field L] [Differential L] (gs : List L) : LSel L :=
+  fun B _ _ _ _ E _ _ _ _ u ↦ (∃ f, gs.head? = some f ∧ intSel f B E u) ∨ ∃ f ws, gs = f :: ws ∧ ldrSel f ws B E u
+
+/-- The integration units of `[f]`. -/
+lemma intSel_useSel {L : Type} [Field L] [Differential L] (f : L) (B : Type) [Field B] [Differential B] [Algebra L B]
+    [DifferentialAlgebra L B] (E : Type) [Field E] [Differential E] [Algebra B E] [DifferentialAlgebra B E] (u : E)
+    (h : intSel f B E u) : useSel [f] B E u :=
+  .inl ⟨f, rfl, h⟩
+
+/-- The relation units of `f :: ws`. -/
+lemma ldrSel_useSel {L : Type} [Field L] [Differential L] (f : L) (ws : List L) (B : Type) [Field B] [Differential B] [Algebra L B]
+    [DifferentialAlgebra L B] (E : Type) [Field E] [Differential E] [Algebra B E] [DifferentialAlgebra B E] (u : E)
+    (h : ldrSel f ws B E u) : useSel (f :: ws) B E u :=
+  .inr ⟨f, ws, rfl, h⟩
+
+/-- A relation of `IsLogDerivRel` gives a unit of `ldrSel` in every extension. -/
+lemma ldrSel_of_rel {L : Type} [Field L] [Differential L] [CharZero L] {f : L} {ws : List L} {n : ℤ} {cs : List ℚ} {v : L}
+    (h : IsLogDerivRel f ws n cs v) (B : Type) [Field B] [Differential B] [Algebra L B] [DifferentialAlgebra L B] :
+    ldrSel f ws B B (algebraMap L B v) :=
+  ⟨n, cs, v, h, rfl⟩
+
 /-- `x − Tr(x)/[L : F]`. -/
 noncomputable def traceless (F : Type*) {L : Type*} [Field F] [Field L] [Algebra F L] (x : L) : L :=
   x - algebraMap F L ((Module.finrank F L : F)⁻¹ * Algebra.trace F L x)
@@ -263,18 +344,15 @@ lemma traceless_deriv (x : L) : traceless F x′ = (traceless F x)′ := by
 
 end Traceless
 
-/-- **The logarithms that are enough.** See the head of the file. -/
-theorem exists_primitive_of_trace_zero (w : K[X])
+/-- An elementary `f ∈ L` without poles away from `e` is `v′ + ρ + Σ cᵢ uᵢ′/uᵢ` in `L`, with constants `cᵢ` and `ρ` algebraic over `K`, for
+`uᵢ` that cover the logarithms of the Liouville forms of `f` (`liouvSel f`). -/
+theorem exists_liouville_cover (w : K[X])
     (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
     (hconst : ∀ a : F, a′ = 0 → ∃ c : K, a = algebraMap K[X] F (C c))
-    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c))
     {e : K[X]} (he : e ≠ 0) (hnorm : ∀ p : K[X], Irreducible p → ¬ p ∣ e → ¬ p ∣ implicitDeriv w p)
-    {r : ℕ} {us : ℕ → L} (hus : LogCover K e r us) {f : L}
-    (hf : AwayInt (algebraMap K[X] L) e f) (htr : Algebra.trace F L f = 0)
-    (hel : HasElementaryIntegral f) :
-    ∃ (Z : L) (c : ℕ → K), (∀ i < r, (c i)′ = 0) ∧
-      f = Z′ + ∑ i ∈ Finset.range r, algebraMap K[X] L (C (c i)) *
-        traceless F (Differential.logDeriv (us i)) := by
+    {r : ℕ} {us : ℕ → L} {f : L} (hus : LogCoverOn K e r us (liouvSel f))
+    (hf : AwayInt (algebraMap K[X] L) e f) (hel : HasElementaryIntegral f) :
+    ∃ (v ρ : L) (c : ℕ → L), IsIntegral K ρ ∧ (∀ i, (c i)′ = 0) ∧ f = v′ + ρ + ∑ i ∈ Finset.range r, c i * Differential.logDeriv (us i) := by
   classical
   have : CharZero F := charZero_of_injective_algebraMap (R := K[X]) (IsFractionRing.injective _ _)
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap F L).injective
@@ -322,7 +400,8 @@ theorem exists_primitive_of_trace_zero (w : K[X])
   have hUu := awayUnit_of_liouville (E := E) w hDE he hnorm Finset.univ b U (fun j _ ↦ hb j)
     (fun j _ ↦ hU j) hfE heq fun m hm j _ ↦
       Fintype.linearIndependent_iff.1 hli m (by simpa [zsmul_eq_mul] using hm) j
-  choose N hN0 a ha0 haK m hm using fun j ↦ hus.2 E hgen (U j) (hUu j (Finset.mem_univ j))
+  choose N hN0 a ha0 haK m hm using fun j ↦
+    hus.2 E hgen (U j) ⟨n, b, U, v, hb, hU, hli, heq, j, rfl⟩ (hUu j (Finset.mem_univ j))
   have hlog : ∀ j, Differential.logDeriv (U j) = (N j : E)⁻¹ * Differential.logDeriv (a j) +
       ∑ i ∈ Finset.range r, (N j : E)⁻¹ * (m j i : E) *
         algebraMap L E (Differential.logDeriv (us i)) := fun j ↦ by
@@ -369,27 +448,53 @@ theorem exists_primitive_of_trace_zero (w : K[X])
   simp only [map_add, map_sum, ← Algebra.smul_def, map_smul, Algebra.trace_algebraMap,
     trace_deriv, smul_eq_mul, nsmul_eq_mul, mul_add, Finset.mul_sum] at ht
   rw [← hDdef, inv_mul_cancel_left₀ hD0] at ht
-  obtain ⟨ρ, hρ⟩ := hcl (D⁻¹ * Algebra.trace L E r0) (hDi.mul (Algebra.isIntegral_trace hr0i))
-  have hdi : ∀ i, ∃ c : K, D⁻¹ * Algebra.trace L E (d0 i) = algebraMap K[X] L (C c) := fun i ↦
-    hcl _ (hDi.mul (Algebra.isIntegral_trace (hint _ (hd0c i))))
-  choose c hc using hdi
-  have hcc : ∀ i, (c i)′ = 0 := fun i ↦ by
-    have h1 : (D⁻¹ * Algebra.trace L E (d0 i))′ = 0 := by
-      rw [Derivation.leibniz, hDc, ← trace_deriv, hd0c, map_zero, smul_zero, smul_zero, add_zero]
-    rw [hc i, hD, implicitDeriv_C] at h1
-    exact C_eq_zero.1 ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 h1)
-  refine ⟨traceless F (D⁻¹ * Algebra.trace L E v), c, fun i _ ↦ hcc i, ?_⟩
+  refine ⟨D⁻¹ * Algebra.trace L E v, D⁻¹ * Algebra.trace L E r0, fun i ↦ D⁻¹ * Algebra.trace L E (d0 i),
+    hDi.mul (Algebra.isIntegral_trace hr0i), fun i ↦ ?_, ?_⟩
+  · rw [Derivation.leibniz, hDc, ← trace_deriv, hd0c, map_zero, smul_zero, smul_zero, add_zero]
+  · rw [ht, Derivation.leibniz, hDc, smul_zero, add_zero, smul_eq_mul]
+    congr 1
+    exact Finset.sum_congr rfl fun i _ ↦ by ring
+
+/-- The constants of `L` lie in `K`, when `K` is algebraically closed in `L`. -/
+lemma const_mem_base (w : K[X]) (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
+    (hconst : ∀ a : F, a′ = 0 → ∃ c : K, a = algebraMap K[X] F (C c))
+    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c)) {x : L} (hx : x′ = 0) :
+    ∃ c : K, x = algebraMap K[X] L (C c) ∧ c′ = 0 := by
+  have : CharZero F := charZero_of_injective_algebraMap (R := K[X]) (IsFractionRing.injective _ _)
+  let _ : Algebra K F := ((algebraMap K[X] F).comp C).toAlgebra
+  have : IsScalarTower K F L := IsScalarTower.of_algebraMap_eq fun c ↦ by
+    rw [IsScalarTower.algebraMap_apply K K[X] L, IsScalarTower.algebraMap_apply K[X] F L]; rfl
+  have : DifferentialAlgebra K L := ⟨fun c ↦ by rw [IsScalarTower.algebraMap_apply K K[X] L, IsScalarTower.algebraMap_apply K K[X] L, algebraMap_eq, hD, implicitDeriv_C]⟩
+  obtain ⟨c, rfl⟩ := hcl x (isIntegral_of_const (F := F) (fun a ha ↦ by obtain ⟨c, rfl⟩ := hconst a ha; exact ⟨c, rfl⟩) hx
+    (Algebra.IsIntegral.isIntegral x))
+  rw [hD, implicitDeriv_C] at hx
+  exact ⟨c, rfl, C_eq_zero.1 ((map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] L)).1 hx)⟩
+
+/-- **The logarithms that are enough.** See the head of the file. -/
+theorem exists_primitive_of_trace_zero (w : K[X])
+    (hD : ∀ p : K[X], (algebraMap K[X] L p)′ = algebraMap K[X] L (implicitDeriv w p))
+    (hconst : ∀ a : F, a′ = 0 → ∃ c : K, a = algebraMap K[X] F (C c))
+    (hcl : ∀ x : L, IsIntegral K x → ∃ c : K, x = algebraMap K[X] L (C c))
+    {e : K[X]} (he : e ≠ 0) (hnorm : ∀ p : K[X], Irreducible p → ¬ p ∣ e → ¬ p ∣ implicitDeriv w p)
+    {r : ℕ} {us : ℕ → L} (hus : LogCover K e r us) {f : L}
+    (hf : AwayInt (algebraMap K[X] L) e f) (htr : Algebra.trace F L f = 0)
+    (hel : HasElementaryIntegral f) :
+    ∃ (Z : L) (c : ℕ → K), (∀ i < r, (c i)′ = 0) ∧
+      f = Z′ + ∑ i ∈ Finset.range r, algebraMap K[X] L (C (c i)) *
+        traceless F (Differential.logDeriv (us i)) := by
+  have : CharZero F := charZero_of_injective_algebraMap (R := K[X]) (IsFractionRing.injective _ _)
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap F L).injective
+  obtain ⟨v, ρ, c, hρ, hc, h⟩ := exists_liouville_cover (F := F) w hD hconst he hnorm (hus.on _) hf hel
+  obtain ⟨ρ, rfl⟩ := hcl ρ hρ
+  choose c' hc' using fun i ↦ const_mem_base (F := F) w hD hconst hcl (hc i)
+  refine ⟨traceless F v, c', fun i _ ↦ (hc' i).2, ?_⟩
   have hf0 : traceless F f = f := by rw [traceless, htr, mul_zero, map_zero, sub_zero]
-  have hv : D⁻¹ * (Algebra.trace L E v)′ = (D⁻¹ * Algebra.trace L E v)′ := by
-    rw [Derivation.leibniz, hDc, smul_zero, add_zero, smul_eq_mul]
   rw [← hf0]
-  conv_lhs => rw [ht]
-  rw [traceless_add, traceless_add, traceless_sum, hv, traceless_deriv, hρ,
-    IsScalarTower.algebraMap_apply K[X] F L, traceless_algebraMap, add_zero]
+  conv_lhs => rw [h]
+  rw [traceless_add, traceless_add, traceless_sum, traceless_deriv, IsScalarTower.algebraMap_apply K[X] F L (C ρ), traceless_algebraMap, add_zero]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [mul_left_comm, mul_comm (Differential.logDeriv (us i)), hc i,
-    IsScalarTower.algebraMap_apply K[X] F L, traceless_mul]
+  rw [(hc' i).1, IsScalarTower.algebraMap_apply K[X] F L, traceless_mul]
 
 end Main
 

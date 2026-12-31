@@ -56,7 +56,7 @@ lemma pMat_det_ne_of {oI : Ord α} (hd : toPoly M oI.1 ≠ 0)
 include S hsp in
 /-- **`P` is nonsingular.** -/
 lemma pMat_det_ne {oI : Ord α} {Ob : Subalgebra K[X] (AtInf L)}
-    (I : Inv M (etaInf K θ (mInf fs)) k oI Ob) : (pMat M fs k oI.2).det ≠ 0 :=
+    (I : Inv M (etaInf K θ (mC (k + 1) fs)) k oI Ob) : (pMat M fs k oI.2).det ≠ 0 :=
   pMat_det_ne_of F I.good.d0 fun g h j ↦ vInf_li F S hsp I g h j
 
 /-- **`R = N_W adj(P)` is nonsingular.** -/

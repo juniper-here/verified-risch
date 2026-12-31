@@ -20,5 +20,15 @@ import VerifiedRisch.Examples.CurveIntL
 import VerifiedRisch.Examples.ParElem
 import VerifiedRisch.Examples.Params
 import VerifiedRisch.Examples.Dependent
+import VerifiedRisch.Examples.ConstTowerEx
+import VerifiedRisch.Examples.RootTower
+import VerifiedRisch.Examples.OddRoot
+import VerifiedRisch.Examples.ConstTower
+import VerifiedRisch.Examples.CovG0
+import VerifiedRisch.Examples.CovG0Inf
+import VerifiedRisch.Examples.CovG0Tower
+import VerifiedRisch.Examples.TowerAt
+import VerifiedRisch.Examples.OddRoot
+import VerifiedRisch.Examples.ConstTower
 
 /-! Worked examples. Theorems here may use `native_decide`; the axiom audit labels them. -/

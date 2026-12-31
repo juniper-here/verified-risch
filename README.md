@@ -39,6 +39,15 @@ Scope (minimal core first, extensions later): [docs/SCOPE.md](docs/SCOPE.md).
 - `.github/workflows/audit-rtb.yml` rebuilds RischTragerBronstein at a pinned commit and audits
   its headline theorems (manual trigger).
 
+## Try it
+
+After `lake build VerifiedRisch.Formula` and `scripts/native.py` (which compiles the program; without it the answers come from Lean's interpreter, more slowly):
+
+    scripts/integrate.py 'x*atan(x)' 'exp(x)/x' '1/(x^2 + a)'
+
+The answer is an antiderivative whose derivative is proved to be the integrand, "not elementary" with the point at which that is proved (given Schanuel's
+conjecture for the constants), or a refusal with its reason, for example a curve of genus 1 or more.
+
 ## Parametric elementary integration
 
 For a tower of exponentials and logarithms over `C(x)`, `C` being ℚ or a number field, and
@@ -94,6 +103,37 @@ open gap. State on `main`, 2026-12-23:
 - **Done: the decision, given the logarithms** (`decideL_spec`). If the elements `us` generate, up to
   powers and constants, the units away from the poles, `decideL` returns an antiderivative or a proof
   that there is none. The logarithms may use larger algebraic constants (`decideCurve_constExt`).
+- **Done, given the logarithms: towers with roots at any level** (`RootLevel`). A tower is built from a field of
+  constants by adjoining `x`, then logarithms, exponentials and roots in any order, as long as no step adds a constant.
+  The Risch equation, integration and the logarithmic derivative test work on every such level (`ExtSpec.alg`,
+  `ExtSpec.step`). The logarithms that may occur are an argument at each step. A list has to cover the units of the curve
+  of each root that is adjoined above it (`CovOk`, `RootLevel.Covered`), and it may use constants that the tower does not
+  contain. Such lists always exist (`exists_covOk`), but that proof does not compute them. An answer "elementary" is right
+  without a complete list (`step_int_sound`, for one step over a level that is right); only "not elementary" needs one.
+  For `y² = x³ + 1`, and curves like it with one place at infinity and no poles, the list is proved, so the run shows that
+  `√(x³ + 1)` has no elementary integral with no hypothesis left (`Examples/OddRoot.lean`).
+- **Done: every elementary function lies in such a tower** (`exists_tower`): for functions built from `x` and constants by
+  logarithms, exponentials and algebraic equations, with any relations between them, some tower has the field they
+  generate as its values, after some constants are added. This is an existence proof, not a program.
+- **Done: a program that builds the tower** (`towerAt`, `towerAt_decide`): the input is a list of logarithms, exponentials
+  and radicals over `x`, constants and earlier steps, and a point. It drops steps that are not new, finds the constants
+  that are missing (`log 2` for `log(2x)` after `log x`, `i` for `√(−x)` after `√x`) and starts again with them. It is
+  proved that this ends, and that a constant is given up only when the constant tower has no code for it (`towerAt_stop`). The
+  integrator's answer on the result is proved exact for functions near the point with principal values there, given
+  Schanuel's conjecture for the constants. Roots need a curve of genus 0; others are refused.
+- **Done: from a formula to a printed answer** (`Formula.run`): it reads the steps off the formula, builds the tower, integrates and prints. A printed
+  answer comes with the proof that its derivative is the integrand. "Not elementary" is proved for the formula itself, near a point
+  that the verdict names, where the formula has a value, and with principal values there (`decide_notElem`), also when the program changed the variable
+  first. Where that is not proved, the verdict says "one step unproved". Formulas can have parameters, as in `1/√(a + bx + cx²)`,
+  and they are read as symbols. The derivative of a printed answer is proved for all values of the parameters near fixed sample numbers, so the answer is right in the
+  differential field with these symbols; roots and logs have the branches that they have near these numbers, and the choices that this makes are printed.
+  "Not elementary" is proved for the symbols, also with constants that depend on them (`withParams_notElem`). Special values can differ:
+  `∫ eˣ (1/x − a/x²)` is elementary for `a = 1`, and `∫ 1/(1 + xᵃ)` for each rational `a`. For a printed answer, the values where a denominator in it is `0`
+  are named, as `a ≠ −1` for `x^(a + 1)/(a + 1)`.
+- **Constants** (`ConstLevel`): any field of constants with a zero test, rational null spaces, rational roots and
+  factoring can be the base. `ℚ`, roots over such a field and parameters are done, so `ℚ(√2)(a)` is a base.
+- **Is a root new?** `rootKind` decides whether a root is in the field already, is new, or needs a constant first
+  (`rootKind_spec`): `√(−x)` is `±i √x` over `ℚ(i)(x, √x)`, and needs a root of `Z² + 1` over `ℚ(x, √x)`.
 - **Not started:** finding these logarithms on a curve over a tower level: the integer relations
   between the points over the poles and over infinity (the torsion test, T4, is the case of one
   relation). Then the milestone theorem extends.

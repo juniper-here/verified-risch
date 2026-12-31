@@ -1,3 +1,4 @@
+import VerifiedRisch.KtRows
 import VerifiedRisch.R2InfCode
 import VerifiedRisch.R2Zmap
 import VerifiedRisch.R2Bound
@@ -38,15 +39,7 @@ lemma le_mInf (fs : Row α) (j : ℕ) : (ent j fs).length ≤ mInf fs := by
   · simp
   · have hf := List.mem_of_getElem? h
     simp only [Option.getD_some, mInf]
-    suffices ∀ l : List ℕ, f.length ∈ l → f.length ≤ l.foldr max 0 from
-      this _ (List.mem_map.2 ⟨f, hf, rfl⟩)
-    intro l hl
-    induction l with
-    | nil => simp at hl
-    | cons a l ih =>
-      rcases List.mem_cons.1 hl with rfl | hl
-      · exact le_max_left _ _
-      · exact (ih hl).trans (le_max_right _ _)
+    exact le_foldr_max' _ 0 _ (List.mem_map.2 ⟨f, hf, rfl⟩)
 
 lemma natDegree_le_mInf (fs : Row α) (j : ℕ) : (rsem M fs j).natDegree ≤ mInf fs := by
   refine le_trans ?_ (le_mInf fs j)
@@ -57,13 +50,24 @@ lemma natDegree_le_mInf (fs : Row α) (j : ℕ) : (rsem M fs j).natDegree ≤ mI
     rw [degree_eq_natDegree h'] at this
     exact_mod_cast this.le
 
+/-- `deg f_j ≤ m (n - j)`. -/
+lemma natDegree_le_mC {n : ℕ} (fs : Row α) {j : ℕ} (hj : j < n) : (rsem M fs j).natDegree ≤ mC n fs * (n - j) := by
+  have h1 : (rsem M fs j).natDegree ≤ (ent j fs).length - 1 := by
+    rw [natDegree_le_iff_coeff_eq_zero]
+    exact fun N hN ↦ (coeff_eq_zero_of_degree_lt ((degree_toPoly_lt M (ent j fs)).trans_le (by exact_mod_cast (by omega : (ent j fs).length ≤ N))))
+  have h2 : ((ent j fs).length - 1 + (n - j - 1)) / (n - j) ≤ mC n fs := le_foldr_max' _ 0 _ (List.mem_map.2 ⟨j, List.mem_range.2 hj, rfl⟩)
+  refine h1.trans (le_trans ?_ (Nat.mul_le_mul_right _ h2))
+  have h3 := Nat.div_add_mod ((ent j fs).length - 1 + (n - j - 1)) (n - j)
+  have h4 := Nat.mod_lt ((ent j fs).length - 1 + (n - j - 1)) (show 0 < n - j by omega)
+  rw [mul_comm]; omega
+
 lemma rsem_infFs (n : ℕ) (fs : Row α) {j : ℕ} (hj : j < n) :
-    rsem M (infFs O n fs) j = reflect (mInf fs * (n - j)) (rsem M fs j) := by
+    rsem M (infFs O n fs) j = reflect (mC n fs * (n - j)) (rsem M fs j) := by
   rw [infFs, rsem_mkRow]
   simp only [hj, ↓reduceIte]
   rw [toPoly_revPad]
   · rfl
-  · exact (natDegree_le_mInf M fs j).trans (Nat.le_mul_of_pos_right _ (by omega))
+  · exact natDegree_le_mC M fs (by omega)
 
 section Curve
 
@@ -92,11 +96,11 @@ variable {fs : Row α} (S : Setup M θ k fs)
 
 include F S in
 /-- **The data of the curve of `η` over `K[z]`.** -/
-theorem setupInf : Setup M (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) where
+theorem setupInf : Setup M (etaInf K θ (mC (k + 1) fs)) k (infFs O (k + 1) fs) where
   hfs j hj := by rw [infFs, rsem_mkRow]; simp [show ¬j < k + 1 by omega]
   hθ := by
     have := nzUnit_of_tower (K := K) (L := L) F
-    set m := mInf fs
+    set m := mC (k + 1) fs
     show ((Ring.inverse (tE K L)) ^ m * θ) ^ (k + 1) = -∑ j ∈ Finset.range (k + 1),
       zMap K L (rsem M (infFs O (k + 1) fs) j) * ((Ring.inverse (tE K L)) ^ m * θ) ^ j
     have key : ∀ j ∈ Finset.range (k + 1), zMap K L (rsem M (infFs O (k + 1) fs) j) *
@@ -105,7 +109,7 @@ theorem setupInf : Setup M (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) where
       intro j hj
       have hj := Finset.mem_range.1 hj
       rw [rsem_infFs M _ fs hj, zMap_reflect' _ _
-        ((natDegree_le_mInf M fs j).trans (Nat.le_mul_of_pos_right _ (by omega))), mul_pow,
+        (natDegree_le_mC M fs (by omega)), mul_pow,
         ← pow_mul, show m * (k + 1) = m * (k + 1 - j) + m * j by
           rw [← Nat.mul_add, Nat.sub_add_cancel hj.le], pow_add]
       ring
@@ -114,15 +118,15 @@ theorem setupInf : Setup M (etaInf K θ (mInf fs)) k (infFs O (k + 1) fs) where
   hli := by
     have hF := (LinearIndependent.iff_fractionRing K[X] F).1 S.hli
     have hz : (tE K F)⁻¹ ≠ 0 := inv_ne_zero tE_ne_zero
-    have h1 := hF.units_smul fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mInf fs * j)) (pow_ne_zero _ hz)
-    have h2 : ((fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mInf fs * j)) (pow_ne_zero _ hz)) •
+    have h1 := hF.units_smul fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mC (k + 1) fs * j)) (pow_ne_zero _ hz)
+    have h2 : ((fun j : Fin (k + 1) ↦ Units.mk0 ((tE K F)⁻¹ ^ (mC (k + 1) fs * j)) (pow_ne_zero _ hz)) •
         fun j : Fin (k + 1) ↦ θ ^ (j : ℕ)) = fun j : Fin (k + 1) ↦ ((Ring.inverse
-            (tE K L)) ^ mInf fs * θ) ^ (j : ℕ) := by
+            (tE K L)) ^ mC (k + 1) fs * θ) ^ (j : ℕ) := by
       funext j
       rw [Pi.smul_apply', Units.smul_def, Units.val_mk0, Algebra.smul_def, map_pow, tE_inv_tower,
           mul_pow, pow_mul]
     rw [h2] at h1
-    have h3 : LinearIndependent (AtInf F) (fun j : Fin (k + 1) ↦ (etaInf K θ (mInf fs)) ^ (j : ℕ)) := h1
+    have h3 : LinearIndependent (AtInf F) (fun j : Fin (k + 1) ↦ (etaInf K θ (mC (k + 1) fs)) ^ (j : ℕ)) := h1
     exact h3.restrict_scalars' K[X]
 
 variable [NzUnit K L]
@@ -130,21 +134,21 @@ variable [NzUnit K L]
 include S in
 lemma span_inf (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ))) :
     ⊤ ≤ Submodule.span (AtInf F)
-      (Set.range fun i : Fin (k + 1) ↦ (etaInf K θ (mInf fs)) ^ (i : ℕ)) := by
+      (Set.range fun i : Fin (k + 1) ↦ (etaInf K θ (mC (k + 1) fs)) ^ (i : ℕ)) := by
   intro x _
   have hx := hsp (Submodule.mem_top : ofInf x ∈ ⊤)
   set P := Submodule.span (AtInf F)
-      (Set.range fun i : Fin (k + 1) ↦ (etaInf K θ (mInf fs)) ^ (i : ℕ))
+      (Set.range fun i : Fin (k + 1) ↦ (etaInf K θ (mC (k + 1) fs)) ^ (i : ℕ))
   show toInf (ofInf x) ∈ P
   generalize ofInf x = y at hx
   induction hx using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨i, rfl⟩ := hy
-    have hmem : (etaInf K θ (mInf fs)) ^ (i : ℕ) ∈ P := Submodule.subset_span ⟨i, rfl⟩
-    have := P.smul_mem (show AtInf F from tE K F ^ (mInf fs * i)) hmem
+    have hmem : (etaInf K θ (mC (k + 1) fs)) ^ (i : ℕ) ∈ P := Submodule.subset_span ⟨i, rfl⟩
+    have := P.smul_mem (show AtInf F from tE K F ^ (mC (k + 1) fs * i)) hmem
     convert this using 1
     show toInf (θ ^ (i : ℕ)) =
-      toInf ((tE K F ^ (mInf fs * i)) • ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ (i : ℕ))
+      toInf ((tE K F ^ (mC (k + 1) fs * i)) • ((Ring.inverse (tE K L)) ^ mC (k + 1) fs * θ) ^ (i : ℕ))
     congr 1
     rw [Algebra.smul_def, map_pow, tE_tower, mul_pow, ← pow_mul, ← mul_assoc, ← mul_pow,
         Ring.mul_inverse_cancel _ tE_isUnit,
@@ -159,7 +163,7 @@ include S in
 /-- **Round 2 at infinity always returns**, an order of the curve of `η` that is maximal at `z`. -/
 theorem infBasis_spec (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ))) :
     ∃ o, infBasis O (k + 1) fs = some o ∧ ∃ Ob : Subalgebra K[X] (AtInf L),
-      Inv M (etaInf K θ (mInf fs)) k o Ob ∧ PMax Ob X := by
+      Inv M (etaInf K θ (mC (k + 1) fs)) k o Ob ∧ PMax Ob X := by
   have := nzUnit_of_tower (K := K) (L := L) F
   have S' := setupInf M F S
   have hsp' := span_inf M F S hsp

@@ -61,8 +61,8 @@ theorem elem_split (w : K[X])
     obtain ⟨Z, c, hc, hZ⟩ := exists_primitive (F := F) w hD hconst hcl he hnorm hus haway hel
     refine ⟨c, hc, ⟨Z, ?_⟩, ?_⟩
     · rw [← htl, hZ]; ring
-    · have := hasElementaryIntegral_rest hel r (fun i ↦ algebraMap K[X] F (C (c i))) us
-        (fun i hi ↦ hcF _ (hc i hi)) hus0
+    · have := hasElementaryIntegral_rest hel r (fun i ↦ algebraMap K[X] F (C (c i))) (fun i ↦ Differential.logDeriv (us i))
+        fun i hi ↦ (hasElementaryIntegral_logDeriv (hus0 i hi)).const_mul _ (by rw [deriv_algebraMap, hcF _ (hc i hi), map_zero])
       rwa [hnt] at this
   · rintro ⟨c, hc, ⟨Z, hZ⟩, hrest⟩
     have hcL : ∀ i < r, (algebraMap K[X] L (C (c i)))′ = 0 := fun i hi ↦ by
@@ -167,7 +167,7 @@ theorem curvePe_spec (T : XLevel) {L : Type} [Field L] [Differential L] [Algebra
         (fun x ↦ HasElementaryIntegral (lin (GFrac.sem T.R.M) qs x)) (peF qs))
     (gs : List (El T.α)) (hgs : ∀ g ∈ gs, ElOk T.R.M k g) (us : List (El T.α))
     (e : GPoly T.α) (he : GPoly.toPoly T.R.M e ≠ 0) (heX : exp = true → X ∣ GPoly.toPoly T.R.M e)
-    (heg : ∀ g ∈ gs, GPoly.toPoly T.R.M g.1 ∣ GPoly.toPoly T.R.M e) (hcover : Covers T θ k e us) :
+    (heg : ∀ g ∈ gs, GPoly.toPoly T.R.M g.1 ∣ GPoly.toPoly T.R.M e) (hcover : Covers T.R.M θ k e us) :
     SpanSpec T.R.M gs.length (fun x ↦ HasElementaryIntegral (∑ m ∈ Finset.range gs.length,
         algebraMap T.K[X] L (C (x m)) * esem T.R.M θ k (gs.getD m ([], []))))
       (curvePe (k + 1) fs T.P (T.orc exp (ktEta T.P.O exp u)) peF exp (ktEta T.P.O exp u) us gs) := by

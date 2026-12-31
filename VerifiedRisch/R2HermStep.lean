@@ -124,11 +124,6 @@ lemma associated_monicC {p : GPoly α} (hp : tp p ≠ 0) : Associated (tp (monic
   exact (associated_unit_mul_left _ _ (isUnit_C.2 (isUnit_iff_ne_zero.2 (inv_ne_zero hl)))).symm
     |>.symm
 
-lemma toPoly_powP (p : GPoly α) (j : ℕ) : tp (powP O p j) = tp p ^ j := by
-  induction j with
-  | zero => simp [powP, M.sem_one]
-  | succ j ih => simp [powP, ih, pow_succ]
-
 lemma dvd_sub_modP (V p : GPoly α) : tp V ∣ tp p - tp (modP O V p) := by
   have := divMod_spec M p V
   refine ⟨tp (GPoly.divMod O p V).1, ?_⟩
@@ -205,7 +200,7 @@ theorem hermStep_some (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) =
   set ch := gcdChain O D.length D with hch
   set m := ch.length - 1 with hm
   set V := monicC O (ch.getD m [O.one]) with hV
-  set U0 := GPoly.div O D (powP O V (m + 1)) with hU0
+  set U0 := GPoly.div O D (prodC O (List.replicate (m + 1) V)) with hU0
   set g := GPoly.gcd O E (GPoly.mul O U0 V) with hg
   set Mf := GPoly.div O E g with hMf
   set U := GPoly.mul O Mf U0 with hU
@@ -238,10 +233,10 @@ theorem hermStep_some (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) =
   have hVdeg : 0 < (tp V).natDegree := by
     rw [natDegree_eq_of_degree_eq (degree_eq_degree_of_associated hVa)]; exact hVcdeg
   -- `D = U₀ V^(m+1)`, `U₀` coprime to `V`
-  have hpow0 : tp (powP O V (m + 1)) ≠ 0 := by rw [toPoly_powP]; exact pow_ne_zero _ hV0
+  have hpow0 : tp (prodC O (List.replicate (m + 1) V)) ≠ 0 := by rw [toPoly_prodC_replicate]; exact pow_ne_zero _ hV0
   have hDU0 : tp D = tp U0 * tp V ^ (m + 1) := by
-    rw [hU0, ← toPoly_powP]
-    exact GPoly.div_mul_of_dvd M D _ hpow0 (by rw [toPoly_powP]; exact hVdvd)
+    rw [hU0, ← toPoly_prodC_replicate]
+    exact GPoly.div_mul_of_dvd M D _ hpow0 (by rw [toPoly_prodC_replicate]; exact hVdvd)
   have hU0V : IsCoprime (tp U0) (tp V) := by
     refine isCoprime_of_irreducible_dvd (fun h ↦ hV0 h.2) fun p hp hpU hpV ↦ hmulD p hp ?_
     rw [hDU0, pow_succ']
@@ -398,14 +393,14 @@ theorem hermStep_some (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) =
   have hU0ne : tp U0 ≠ 0 := fun h0 ↦ hD0 (by rw [hDU0, h0, zero_mul])
   have hMf0 : tp Mf ≠ 0 := hMfsq.ne_zero
   have hUne : tp U ≠ 0 := by rw [hUt]; exact mul_ne_zero hMf0 hU0ne
-  have hD'eq : tp (GPoly.mul O U (powP O V m)) = tp Mf * tp U0 * tp V ^ m := by
-    rw [GPoly.toPoly_mul, toPoly_powP, hUt]
+  have hD'eq : tp (GPoly.mul O U (prodC O (List.replicate m V))) = tp Mf * tp U0 * tp V ^ m := by
+    rw [GPoly.toPoly_mul, toPoly_prodC_replicate, hUt]
   have key : ∀ Crow : Row α, (∀ j < k + 1, rsem M Crow j * tp V = Nsem j) →
       (∑ j ∈ Finset.range (k + 1), alg (rsem M A j) * wv M θ k o j) / alg (tp D) =
         ((∑ j ∈ Finset.range (k + 1), alg (rsem M Brow j) * wv M θ k o j) /
-          alg (tp (powP O V m)))′ +
+          alg (tp (prodC O (List.replicate m V))))′ +
         (∑ j ∈ Finset.range (k + 1), alg (rsem M Crow j) * wv M θ k o j) /
-          alg (tp (GPoly.mul O U (powP O V m))) := by
+          alg (tp (GPoly.mul O U (prodC O (List.replicate m V)))) := by
     intro Crow hC
     have hX := hermX_eq (tp w) hD b (tp E) (tp UVE) (tp U) (tp V) Mx' hEMF hQ hV0 hm1 Bf
     have hSB : ∑ kk, alg (Bf kk) * b kk =
@@ -431,7 +426,7 @@ theorem hermStep_some (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) =
       ring
     have hDrel : alg (tp Mf) * alg (tp D) = alg (tp U) * alg (tp V) ^ (m + 1) := by
       rw [← map_mul, ← map_pow, ← map_mul, hDU0, hUt]; ring_nf
-    rw [GPoly.toPoly_mul, toPoly_powP, map_mul, map_pow]
+    rw [GPoly.toPoly_mul, toPoly_prodC_replicate, map_mul, map_pow]
     have hD0' := algne hD0
     have hV0' := algne hV0
     have hU' := algne hUne
@@ -444,7 +439,7 @@ theorem hermStep_some (hinv : invOk O (k + 1) fs ([O.one], fYRow O (k + 1) fs) =
     rw [pow_succ]
     field_simp
   -- the conclusions
-  refine ⟨by rw [toPoly_powP]; exact pow_ne_zero _ hV0,
+  refine ⟨by rw [toPoly_prodC_replicate]; exact pow_ne_zero _ hV0,
     by rw [hD'eq]; exact mul_ne_zero (mul_ne_zero hMf0 hU0ne) (pow_ne_zero _ hV0),
     key _ fun j hj ↦ ?_, fun p hp hpd ↦ ?_, m, hm1, ?_, ?_⟩
   · rw [rsem_mkRow, if_pos hj]

@@ -26,14 +26,14 @@ variable {fs : Row α} (S : Setup M θ k fs)
 include S hsp in
 /-- **Integral at infinity** means: put into the order at infinity by some `s(z)`, `s(0) ≠ 0`. -/
 theorem intInf_iff {o : Ord α} {Ob : Subalgebra K[X] (AtInf L)}
-    (I : Inv M (etaInf K θ (mInf fs)) k o Ob) (hP : PMax Ob X) (x : L) :
+    (I : Inv M (etaInf K θ (mC (k + 1) fs)) k o Ob) (hP : PMax Ob X) (x : L) :
     IntInf K L x ↔ ∃ s : K[X], s.coeff 0 ≠ 0 ∧ toInf (zMap K L s * x) ∈ Ob := by
   constructor
   · rintro ⟨s, hs, hint⟩
     have hy : IsIntegral K[X] (toInf (zMap K L s * x)) := hint
     have hD := disc_mul_mem (AtInf F) (setupInf M F S) (span_inf M F S hsp) hy
     have hD0 := disc_ne_zero (AtInf F) (setupInf M F S) (span_inf M F S hsp)
-    have hadj : Algebra.adjoin K[X] {etaInf K θ (mInf fs)} ≤ Ob :=
+    have hadj : Algebra.adjoin K[X] {etaInf K θ (mC (k + 1) fs)} ≤ Ob :=
       Algebra.adjoin_le (Set.singleton_subset_iff.2 I.hθ)
     obtain ⟨u, hu, hXu⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd _ hD0 0
     rw [map_zero, sub_zero] at hu hXu

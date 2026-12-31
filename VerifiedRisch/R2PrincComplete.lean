@@ -76,7 +76,7 @@ theorem princGen_complete {oI : Ord α} (hI : infBasis O (k + 1) fs = some oI) {
     (hinf : ∀ β : IBr (S.curve fs) (AlgebraicClosure K), (β.emb u).order = 0) :
     ∃ g, princGen O (k + 1) fs oW oI I = some (some g) := by
   classical
-  obtain ⟨o, es, hr, hlen, hsp', hli, hrr⟩ := rrLat_spec F S hsp G Ob hO hI hIr hl hd hq
+  obtain ⟨o, es, hr, hlen, -, hsp', hli, hrr⟩ := rrLat_spec F S hsp G Ob hO hI hIr hl hd hq
   simp only [princGen, hr, Option.map_some, Option.some.injEq, Option.map_eq_some_iff]
   by_contra hno
   have hall : ∀ i : Fin (k + 1), es.getD i 0 ≠ 0 := by

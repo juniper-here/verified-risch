@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Risch coverage tree</title>
-<meta name="claude:search" content="Flowchart of the minimal Risch algorithm for exp, log and algebraic functions: monomial case (rational, log, exp), algebraic case (Trager, mixed), RDE, parametric problems, with milestone 1 marked and RTB (Lean-verified) coverage; a separate section for later work: front end, real and special-function answers, faster methods, and a comparison with FriCAS and SymPy">
+<meta name="claude:search" content="Flowchart of the minimal Risch algorithm for exp, log and algebraic functions: monomial case (rational, log, exp), algebraic case (Trager, mixed), RDE, parametric problems, with milestone 1 marked and RTB (Lean-verified) coverage; a separate section for later work: front end, real answers, faster methods, and a comparison with FriCAS and SymPy">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
@@ -447,16 +447,6 @@ const LATER = [
     s:{rtb:["p", "No hypertangent monomial; tan(x/2) and tan x readings exist in the front end."],
      fricas:["i", "Implemented, including the hypertangent structure theorems."],
      sympy:["n", "No hypertangent support; the tan special denominator and tan cancellation raise."]}},
-   {t:"L3. Special-function answers: erf, Ei, li, Γ, Jₙ",
-    d:"Not part of the Risch decision problem. Liouvillian extensions decide integrals in terms of a fixed set of special functions, e.g. ∫e^{−x²} = (√π/2)·erf x and ∫eˣ/x = Ei x.",
-    s:{rtb:["p", "Proves some integrals are not elementary (e.g. erf_not_elementary); outputs no special functions."],
-     fricas:["p", "Ei, erf, li, Si/Ci, Γ partly, with gaps."],
-     sympy:["p", "Through heuristics outside risch_integrate."]}},
-   {t:"L4. Definite integrals: Raab's parametric integration and creative telescoping",
-    d:"Raab extended the parametric Risch machinery (5) so that definite integrals with parameters, in Raab's classes of integrands, can be computed or shown to satisfy a differential equation in the parameter (creative telescoping), even when the indefinite integral is not elementary.",
-    s:{rtb:["n", ""],
-     fricas:["u", "Not assessed; FriCAS's definite integration evaluates elementary antiderivatives at the limits."],
-     sympy:["u", "Not assessed; its definite integration uses other methods (Meijer G)."]}},
    {t:"L5. Symbolic parameters entering non-linearly (exp(a·x), xⁿ·eˣ)",
     d:"When a parameter enters non-linearly, the answer can depend on its value: ∫exp(a·x) is exp(a·x)/a unless a = 0, and ∫xⁿeˣ is elementary exactly when n is a non-negative integer. This needs a case split on the parameter, beyond the core. Parameters entering linearly are already handled by 5.",
     s:{rtb:["n", "Constants are fixed numbers."],
@@ -678,7 +668,7 @@ function draw(){
   if(sw) el("rect",{class:"f-m2",x:1006,y:556,width:16,height:16,rx:4,"stroke-width":1.6},svg); T(1030,569,"After milestone 1: A7, the mixed case,");
   T(1030,585,"a root above an exp or log. It reuses"); T(1030,599,"4 and 5 over the curve.");
   T(1006,628,"In: exp(√x)/√x, log(x)·√(x³ + 1)"); T(1006,646,"Out (until A7): √(x + eˣ), ∛(log x)");
-  T(1006,676,"Not in the core: reading a typed formula,"); T(1006,690,"trig, real and special-function answers,");
+  T(1006,676,"Not in the core: reading a typed formula,"); T(1006,690,"trig and real answers,");
   T(1006,704,"other constants, faster methods. They"); T(1006,718,"are under \u201cOnce it works\u201d below.");
   T(1006,748,"Dot R: RTB's status at the step (Lean).");
   el("rect",{class:"grp",x:24,y:1120,width:920,height:280,rx:12},svg);

@@ -123,7 +123,7 @@ theorem elTr_spec (a : El α) (ha : ElOk M k a) :
     rw [Fin.sum_univ_eq_sum_range (fun i ↦ algebraMap K[X] (RatFunc K)
       (rsem M (pmul O (k + 1) fs (eRow O (k + 1) i) a.2) i))]
     rfl
-  rw [elTr, CField.sem_normFrac, GFrac.sem, htr, finrank_curve M S hsp, toPoly_smul,
+  rw [elTr, sem_normFrac, GFrac.sem, htr, finrank_curve M S hsp, toPoly_smul,
     M.sem_natCast, map_mul, map_natCast, map_natCast]
   field_simp
 

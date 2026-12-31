@@ -22,6 +22,39 @@ local notation "aX" => algebraMap K[X] (integralClosure K[X] F) X
 lemma aX_ne_zero : aX ≠ 0 := fun h ↦ X_ne_zero (FaithfulSMul.algebraMap_injective K[X] F
   (by have := congrArg ιB h; rw [map_zero] at this; rw [map_zero]; exact this))
 
+/-- A place over `X` contains `q ∈ K[X]` exactly when `q(0) = 0`. -/
+lemma mem_iff_X_dvd (v : HeightOneSpectrum BI) (hv : aX ∈ v.asIdeal) (q : K[X]) :
+    algebraMap K[X] BI q ∈ v.asIdeal ↔ X ∣ q := by
+  constructor
+  · intro hq
+    rw [X_dvd_iff]
+    by_contra h0
+    have h1 : algebraMap K[X] BI (C (q.coeff 0)) ∈ v.asIdeal := by
+      have : algebraMap K[X] BI (C (q.coeff 0)) =
+          algebraMap K[X] BI q - aX * algebraMap K[X] BI (divX q) := by
+        rw [← map_mul, ← map_sub]; congr 1; linear_combination X_mul_divX_add q
+      rw [this]; exact v.asIdeal.sub_mem hq (v.asIdeal.mul_mem_right _ hv)
+    refine v.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h1 ?_)
+    exact (isUnit_C.2 (isUnit_iff_ne_zero.2 h0)).map _
+  · rintro ⟨r, rfl⟩
+    rw [map_mul]; exact v.asIdeal.mul_mem_right _ hv
+
+/-- **Divisibility by a power of `X` in `K[X]`, read at one place over `X`.** -/
+lemma X_pow_dvd_of_val (v : HeightOneSpectrum BI) (hv : aX ∈ v.asIdeal) {m : ℕ} {q : K[X]}
+    (h : v.valuation F (algebraMap K[X] F q) ≤ v.valuation F (algebraMap K[X] F X) ^ m) : X ^ m ∣ q := by
+  rcases eq_or_ne q 0 with rfl | hq
+  · exact dvd_zero _
+  obtain ⟨r, hr, hr'⟩ := (FiniteMultiplicity.of_not_isUnit not_isUnit_X hq).exists_eq_pow_mul_and_not_dvd
+  have hX1 : v.valuation F (algebraMap K[X] F X) < 1 := (v.valuation_lt_one_iff_mem (K := F) aX).2 hv
+  have hX0 : 0 < v.valuation F (algebraMap K[X] F X) := by
+    rw [zero_lt_iff, Ne, map_eq_zero, map_eq_zero_iff _ (FaithfulSMul.algebraMap_injective K[X] F)]
+    exact X_ne_zero
+  have hr1 : v.valuation F (algebraMap K[X] F r) = 1 :=
+    (v.valuation_eq_one_iff_notMem (K := F)).2 (mt (mem_iff_X_dvd v hv r).1 hr')
+  rw [hr, map_mul, Valuation.map_mul, hr1, mul_one, map_pow, map_pow] at h
+  rw [hr]
+  exact dvd_mul_of_dvd_left (pow_dvd_pow X ((pow_le_pow_iff_right_of_lt_one₀ hX0 hX1).1 h)) r
+
 /-- The places over `X`, as a finite set. -/
 noncomputable def placesX : Finset (HeightOneSpectrum BI) :=
   (Ideal.finite_factors (I := Ideal.span {aX})
@@ -66,6 +99,20 @@ lemma exists_X_mul_of_val (y : BI)
         exact w.valuation_le_one _
   refine ⟨y', IsFractionRing.injective BI F ?_⟩
   rw [map_mul, hy', mul_div_cancel₀ _ hX0]
+
+/-- **An element without poles over `X`** becomes integral after multiplication by some `s ∈ K[X]` with `s(0) ≠ 0`. -/
+lemma exists_clear_X {Y : F} (hY : ∀ w ∈ placesX (K := K) (F := F), w.valuation F Y ≤ 1) :
+    ∃ (s : K[X]) (b : BI), s.coeff 0 ≠ 0 ∧ algebraMap K[X] F s * Y = ιB b := by
+  have hinj : Function.Injective (algebraMap K[X] BI) := fun p p' hp ↦
+    FaithfulSMul.algebraMap_injective K[X] F (by
+      rw [IsScalarTower.algebraMap_apply K[X] BI F, hp, ← IsScalarTower.algebraMap_apply])
+  have hP : Ideal.span {(X : K[X])} ≠ ⊥ := by
+    rw [Ne, Ideal.span_singleton_eq_bot]; exact X_ne_zero
+  have : (Ideal.span {(X : K[X])}).IsPrime := (Ideal.span_singleton_prime X_ne_zero).2 prime_X
+  obtain ⟨s, hs, b, hb⟩ := Seid.exists_mul_mem_of_val (B := BI) (L := F) hinj
+    (Ideal.span {X}) hP Y fun w hw ↦ hY w (mem_placesX.2 (by
+      rw [← Ideal.mem_comap, hw]; exact Ideal.subset_span rfl))
+  exact ⟨s, b, fun h0 ↦ hs (Ideal.mem_span_singleton.2 (X_dvd_iff.2 h0)), hb⟩
 
 /-- **In every place over `X` gives nilpotent mod `X`.** -/
 lemma exists_pow_eq_X_mul (x : BI) (hx : ∀ w ∈ placesX (K := K) (F := F), x ∈ w.asIdeal) :

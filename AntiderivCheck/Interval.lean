@@ -20,8 +20,11 @@ def Mem (I : Iv) (v : ℝ) : Prop := (I.1 : ℝ) ≤ v ∧ v ≤ I.2
 /-- Bits kept after the binary point. -/
 def prec : ℕ := 40
 
-def rdown (q : ℚ) : ℚ := (⌊q * 2 ^ prec⌋ : ℚ) / 2 ^ prec
-def rup (q : ℚ) : ℚ := (⌈q * 2 ^ prec⌉ : ℚ) / 2 ^ prec
+/-- Binary digits after the point for `q`: `prec` significant ones when `q` is small. -/
+def digits (q : ℚ) : ℕ := prec + (q.den.log2 - q.num.natAbs.log2)
+
+def rdown (q : ℚ) : ℚ := (⌊q * 2 ^ digits q⌋ : ℚ) / 2 ^ digits q
+def rup (q : ℚ) : ℚ := (⌈q * 2 ^ digits q⌉ : ℚ) / 2 ^ digits q
 
 theorem rdown_le (q : ℚ) : rdown q ≤ q := by
   unfold rdown

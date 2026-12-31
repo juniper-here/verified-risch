@@ -27,7 +27,7 @@ variable {fs : Row α} (S : Setup M θ k fs)
   (hsp : ⊤ ≤ Submodule.span F (Set.range fun i : Fin (k + 1) ↦ θ ^ (i : ℕ)))
 
 /-- The basis at infinity, in `L`. -/
-noncomputable def vInf (o : Ord α) (j : ℕ) : L := ofInf (wv M (etaInf K θ (mInf fs)) k o j)
+noncomputable def vInf (o : Ord α) (j : ℕ) : L := ofInf (wv M (etaInf K θ (mC (k + 1) fs)) k o j)
 
 lemma infRing_map {c : F} (hc : c ∈ infRing K F) : algebraMap F L c ∈ infRing K L := by
   obtain ⟨a, b, hb, h⟩ := hc
@@ -36,7 +36,7 @@ lemma infRing_map {c : F} (hc : c ∈ infRing K F) : algebraMap F L c ∈ infRin
 
 include S hsp in
 /-- The basis at infinity is independent over `K(t)`. -/
-lemma vInf_li {o : Ord α} {Ob : Subalgebra K[X] (AtInf L)} (I : Inv M (etaInf K θ (mInf fs)) k o Ob)
+lemma vInf_li {o : Ord α} {Ob : Subalgebra K[X] (AtInf L)} (I : Inv M (etaInf K θ (mC (k + 1) fs)) k o Ob)
     (g : Fin (k + 1) → F)
     (h : ∑ j, algebraMap F L (g j) * vInf (M := M) (θ := θ) (k := k) (fs := fs) o j = 0)
     (j : Fin (k + 1)) : g j = 0 :=
@@ -47,7 +47,7 @@ lemma vInf_li {o : Ord α} {Ob : Subalgebra K[X] (AtInf L)} (I : Inv M (etaInf K
 include S hsp in
 /-- **Coordinates at infinity**: integral at infinity iff every coordinate has no pole there. -/
 theorem intInf_coord_iff {o : Ord α} {Ob : Subalgebra K[X] (AtInf L)}
-    (I : Inv M (etaInf K θ (mInf fs)) k o Ob) (hP : PMax Ob X) (c : Fin (k + 1) → F) :
+    (I : Inv M (etaInf K θ (mC (k + 1) fs)) k o Ob) (hP : PMax Ob X) (c : Fin (k + 1) → F) :
     IntInf K L (∑ j, algebraMap F L (c j) * vInf (M := M) (θ := θ) (k := k) (fs := fs) o j) ↔
       ∀ j, c j ∈ infRing K F := by
   set S' := setupInf M F S

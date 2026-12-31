@@ -7,12 +7,12 @@ import Mathlib.Logic.Equiv.List
 
 `base` is the field `ℚ(i)`. `adjoinExp z` gives a level with a code for `exp z`, for any `z` of a
 level, `adjoinLog w l` one with a code for a given logarithm `l` of `w`. Neither asks whether the
-new number is algebraic over the level.
+new number is algebraic over the level. `adjoinRoot` adjoins a root of `Xⁿ = aᵖ` without a search.
 
 The search (`Rel`) looks for integers `n > 0`, `mⱼ` with `n z = Σ mⱼ zⱼ` over the exponents `zⱼ` of
 the level. Every candidate is tested exactly, so candidates may come from anywhere: `guess i` is a
-list of suggestions for step `i`, and one vector of an enumeration of all vectors is added, so that
-no vector is missed. That the search ends when it has to is where Schanuel's conjecture is used
+list of suggestions for step `i`, and the vectors with numbers up to `4 ^ i` in an enumeration of all
+vectors are added, so that no vector is missed. That the search ends when it has to is where Schanuel's conjecture is used
 (`exists_relation`); it is an argument of both functions.
 -/
 
@@ -67,11 +67,6 @@ section Codes
 
 variable {α : Type} (O : COps α)
 
-/-- `aⁿ` for an integer `n`. -/
-def zpowCode (a : α) : ℤ → α
-  | .ofNat n => CodeEval.powC O a n
-  | .negSucc n => O.inv (CodeEval.powC O a (n + 1))
-
 /-- `Σ mⱼ zⱼ` over the generators. -/
 def dotCode : List ℤ → List (α × α) → α
   | m :: ms, g :: gs =>
@@ -80,7 +75,7 @@ def dotCode : List ℤ → List (α × α) → α
 
 /-- `∏ (exp zⱼ) ^ mⱼ` over the generators. -/
 def prodCode : List ℤ → List (α × α) → α
-  | m :: ms, g :: gs => if m = 0 then prodCode ms gs else O.mul (zpowCode O g.2 m) (prodCode ms gs)
+  | m :: ms, g :: gs => if m = 0 then prodCode ms gs else O.mul (CodeEval.zpowC O g.2 m) (prodCode ms gs)
   | _, _ => O.one
 
 /-- `Xⁿ - b`, for `n > 0`. -/
@@ -95,10 +90,8 @@ variable {L : CLevel}
 lemma sem_powC (a : L.α) (n : ℕ) : L.sem (CodeEval.powC L.O a n) = L.sem a ^ n :=
   CodeEval.sem_powC L.O L.M a n
 
-lemma sem_zpowCode (a : L.α) (m : ℤ) : L.sem (zpowCode L.O a m) = L.sem a ^ m := by
-  cases m with
-  | ofNat n => simp [zpowCode, sem_powC]
-  | negSucc n => simp [zpowCode, sem_powC, zpow_negSucc]
+lemma sem_zpowC (a : L.α) (m : ℤ) : L.sem (CodeEval.zpowC L.O a m) = L.sem a ^ m :=
+  CodeEval.sem_zpowC L.O L.M a m
 
 lemma sem_dotCode (ms : List ℤ) (gs : List (L.α × L.α)) :
     L.sem (dotCode L.O ms gs) = zdot ms (gs.map fun g ↦ L.sem g.1) := by
@@ -127,7 +120,7 @@ lemma sem_prodCode (ms : List ℤ) {gs : List (L.α × L.α)} (h : ∀ g ∈ gs,
       rw [prodCode, List.map_cons, zdot_cons]
       split_ifs with h
       · simp [h2, h]
-      · simp [h2, sem_zpowCode, ← h1, Complex.exp_add, Complex.exp_int_mul]
+      · simp [h2, sem_zpowC, ← h1, Complex.exp_add, Complex.exp_int_mul]
 
 lemma toPoly_binom {n : ℕ} (hn : 0 < n) (b : L.α) :
     GPoly.toPoly L.M (binom L.O n b) = X ^ n - C (L.sem b) := by
@@ -146,21 +139,63 @@ end Sem
 `(n, m)` that may satisfy `n z = Σ mⱼ zⱼ`. -/
 abbrev Guess := CSeq → List CSeq → ℕ → List (ℕ × List ℤ)
 
-/-- Step `i` of a search: the suggestions, then the `i`-th of all candidates. -/
+/-- The numbers below `4 ^ i` that are not below `4 ^ (i - 1)`. -/
+def window (i : ℕ) : List ℕ := List.range' (4 ^ i / 4) (4 ^ i - 4 ^ i / 4)
+
+lemma exists_window (j : ℕ) : ∃ i, j ∈ window i := by
+  have h : ∃ i, j < 4 ^ i := ⟨j, Nat.lt_pow_self (by norm_num)⟩
+  refine ⟨Nat.find h, List.mem_range'_1.2 ⟨?_, by have := Nat.find_spec h; omega⟩⟩
+  rcases hi : Nat.find h with _ | i
+  · simp
+  · have := Nat.find_min h (m := i) (by omega)
+    rw [pow_succ, Nat.mul_div_cancel _ (by norm_num)]; omega
+
+/-- Step `i` of a search: the suggestions, then the candidates whose numbers lie in `window i`. -/
 def searchStep {γ β : Type} [Encodable γ] (guess : ℕ → List γ) (test : γ → Option β) (i : ℕ) :
     Option β :=
-  (guess i ++ (Encodable.decode (α := γ) i).toList).findSome? test
+  (guess i).findSome? test <|> (window i).findSome? fun j ↦ (Encodable.decode (α := γ) j).bind test
 
 lemma test_of_searchStep {γ β : Type} [Encodable γ] {guess : ℕ → List γ} {test : γ → Option β}
     {i : ℕ} {b : β} (h : searchStep guess test i = some b) : ∃ r, test r = some b := by
-  obtain ⟨r, -, h⟩ := List.exists_of_findSome?_eq_some h
-  exact ⟨r, h⟩
+  rcases (Option.orElse_eq_some _ _ _).1 h with h | ⟨-, h⟩
+  · obtain ⟨r, -, h⟩ := List.exists_of_findSome?_eq_some h
+    exact ⟨r, h⟩
+  · obtain ⟨j, -, h⟩ := List.exists_of_findSome?_eq_some h
+    obtain ⟨r, -, h⟩ := Option.bind_eq_some_iff.1 h
+    exact ⟨r, h⟩
 
 lemma exists_searchStep {γ β : Type} [Encodable γ] (guess : ℕ → List γ) {test : γ → Option β}
     {r : γ} (h : (test r).isSome = true) : ∃ i, (searchStep guess test i).isSome = true := by
-  refine ⟨Encodable.encode r, ?_⟩
-  rw [searchStep, List.findSome?_isSome_iff, Encodable.encodek]
-  exact ⟨r, by simp, h⟩
+  obtain ⟨i, hi⟩ := exists_window (Encodable.encode r)
+  refine ⟨i, ?_⟩
+  have h2 : ((window i).findSome? fun j ↦ (Encodable.decode (α := γ) j).bind test).isSome = true :=
+    List.findSome?_isSome_iff.2 ⟨_, hi, by rw [Encodable.encodek]; exact h⟩
+  rw [searchStep]
+  cases h3 : (guess i).findSome? test with
+  | none => simpa using h2
+  | some b => simp
+
+/-! ### Roots -/
+
+section Root
+
+variable (L : CLevel) (a : L.α) (q : ℚ) (x : CNum)
+
+/-- `Xⁿ - aᵖ`, for `q = p / n`. -/
+def rootPoly : GPoly L.α := binom L.O q.den (CodeEval.zpowC L.O a q.num)
+
+lemma isRel_rootPoly (hx : x.val ^ q.den = L.sem a ^ q.num) (ha : L.sem a ≠ 0) :
+    IsRel L x (rootPoly L a q) := by
+  rw [IsRel, CLevel.ev, rootPoly, toPoly_binom q.den_pos, sem_zpowC]
+  refine ⟨squarefree_X_pow_sub (zpow_ne_zero _ ha) q.den_pos, ?_⟩
+  rw [eval_sub, eval_pow, eval_X, eval_C, hx, sub_self]
+
+/-- **A level with a code for a root `x` of `Xⁿ = aᵖ`**, `q = p / n`, `a ≠ 0`. There is no search, and
+Schanuel's conjecture is not used. -/
+def adjoinRoot (hx : x.val ^ q.den = L.sem a ^ q.num) (ha : L.sem a ≠ 0) : Ext L x.val :=
+  Rel.adjoinAlg (rootPoly L a q) (isRel_rootPoly L a q x hx ha)
+
+end Root
 
 /-! ### Exponentials -/
 
@@ -262,13 +297,15 @@ lemma val_logDiff (r : ℕ × List ℤ) : (logDiff L l r).val = r.1 * l.val - zd
   rw [CLevel.sem] at this
   rw [this, CLevel.zs, sub_eq_add_neg]; simp
 
-/-- The test of `n l = Σ mⱼ zⱼ`: exactly for the exponentials, then roughly for the numbers. It gives
-`X - (Σ mⱼ zⱼ) / n`. -/
+/-- The test of `n l = Σ mⱼ zⱼ`: exactly for the exponentials and roughly for the numbers. The powers are
+only computed if the balls leave it open. It gives `X - (Σ mⱼ zⱼ) / n`. -/
 def logTest (r : ℕ × List ℤ) : Option (GPoly L.α) :=
-  if 0 < r.1 ∧ r.2.length = L.gs.length ∧
-      L.O.isZero (L.O.add (CodeEval.powC L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ∧
+  if 0 < r.1 ∧ r.2.length = L.gs.length then
+    if (logDiff L l r).f.sep (prec 1) = true then none else
+    if L.O.isZero (L.O.add (CodeEval.powC L.O w r.1) (L.O.neg (prodCode L.O r.2 L.gs))) = true ∧
       (logDiff L l r).small = true
-  then some (binom L.O 1 (L.O.mul (dotCode L.O r.2 L.gs) (L.O.inv (L.O.natCast r.1)))) else none
+    then some (binom L.O 1 (L.O.mul (dotCode L.O r.2 L.gs) (L.O.inv (L.O.natCast r.1)))) else none
+  else none
 
 include hl in
 lemma logTest_iff (r : ℕ × List ℤ) :
@@ -284,8 +321,14 @@ lemma logTest_iff (r : ℕ × List ℤ) :
       (logDiff L l r).small = true := by
     rw [← sub_eq_zero, ← val_logDiff]
     exact ⟨fun h ↦ ⟨by simp [h], (small_iff (by simp [h])).2 h⟩, fun h ↦ (small_iff h.1).1 h.2⟩
-  rw [logTest, h2, ← h1]
-  split_ifs with h <;> simp [h]
+  have h3 : (logDiff L l r).f.sep (prec 1) = true → ¬(r.1 : ℂ) * l.val = zdot r.2 L.zs := fun h h' ↦
+    (logDiff L l r).to_val.ne_of_sep h (by rw [val_logDiff, h', sub_self])
+  rw [logTest]
+  split_ifs with g1 g2 g3
+  · simp [h3 g2]
+  · simp [g1, h2, ← h1, g3]
+  · simp only [h2, ← h1, g3, and_false, Option.isSome_none, Bool.false_eq_true]
+  · simp only [← and_assoc, g1, false_and, Option.isSome_none, Bool.false_eq_true]
 
 /-- The search for `l`. -/
 def logRel (hS : Statement) (G : Guess) : Rel L l where

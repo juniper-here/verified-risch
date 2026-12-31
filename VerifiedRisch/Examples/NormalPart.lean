@@ -24,7 +24,7 @@ def runQx (A D : List ℚ) : String :=
 
 /-- `1 / (x² − 2)`: `s = x² − 2`, `r = x / 4`, so `∫ = Σ_{β² = 2} (β/4) log(x − β)`. -/
 theorem normalPart_inv_x2_sub_2 : runQx [1] [-2, 0, 1] =
-    "g = []/[1], q = [], s = (some [[-2], [0], [1]]), r = (some [[0], [1/4]])" := by
+    "g = []/[-2], q = [], s = (some [[-2], [0], [1]]), r = (some [[0], [1/4]])" := by
   native_decide
 
 /-- `x³ / (x² + 1)`: `q = x` and `r = −1/2`, so `∫ = x²/2 − ½ Σ_{β² = −1} log(x − β)`. -/

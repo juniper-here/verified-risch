@@ -44,18 +44,7 @@ theorem Level.decide (L : Level) (f : L.α) :
 
 /-- An `elem` answer is an elementary antiderivative, and `nonElem` means there is none. -/
 theorem Level.decide_iff (L : Level) (f : L.α) :
-    HasElementaryIntegral (L.R.M.sem f) ↔ L.P.integrate f ≠ .nonElem := by
-  have h := L.decide f
-  constructor
-  · intro he hn
-    rw [hn] at h
-    exact h he
-  · intro hn
-    cases hr : L.P.integrate f with
-    | nonElem => exact absurd hr hn
-    | elem g logs =>
-      rw [hr] at h
-      exact hasElementaryIntegral_of_holds h
+    HasElementaryIntegral (L.R.M.sem f) ↔ L.P.integrate f ≠ .nonElem := (L.decide f).hasElementaryIntegral_iff
 
 /-- The base level `ℚ(x)`, `x′ = 1`. -/
 noncomputable def Level.base : Level where
@@ -65,15 +54,20 @@ noncomputable def Level.base : Level where
   P := xOps ratOps
   R := xField ratRischField rat_deriv trivial
 
+lemma sem_ktEta {α K : Type*} [Field K] [Differential K] [CharZero K] {O : COps α} (M : CField α K O) (exp : Bool) (u : α) :
+    M.sem (ktEta O exp u) = if exp then (M.sem u)′ else Differential.logDeriv (M.sem u) := by
+  cases exp
+  · simp [ktEta, sem_logCoef]
+  · simp [ktEta, M.sem_deriv]
+
 /-- `t`'s own `η` (`u′/u`, or `u′`) is always in `K`'s class: it is a log derivative or a
 derivative. -/
 lemma ktEta_ok {α : Type*} {P : RischOps α} {K : Type} [Field K] [Differential K] [CharZero K]
     (R : RischField K P) (exp : Bool) (u : α) : R.ldrOk (R.M.sem (ktEta P.O exp u)) := by
+  rw [sem_ktEta]
   cases exp
-  · rw [show ktEta P.O false u = logCoef P.O u from rfl, sem_logCoef]
-    exact R.ldrOk_logDeriv _
-  · rw [show ktEta P.O true u = P.O.deriv u from rfl, R.M.sem_deriv]
-    exact R.ldrOk_deriv _
+  · exact R.ldrOk_logDeriv _
+  · exact R.ldrOk_deriv _
 
 /-- **Theorem A, as a step of a tower.** Adjoin `t = log u` (`exp = false`) or `t = exp u`. -/
 noncomputable def Level.ext (L : Level) (exp : Bool) (u : L.α)

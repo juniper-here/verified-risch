@@ -11,6 +11,9 @@ witness point (and, through `hasDerivAt_of_check`, wherever `F` and `f` are good
 namespace AntiderivCheck.NodeTests
 open Expr Filter Topology
 
+set_option linter.unusedSectionVars false
+variable [ParVal]
+
 -- T05_known: F = exp(3*x)/3
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in

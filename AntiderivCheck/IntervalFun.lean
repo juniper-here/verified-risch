@@ -1,4 +1,5 @@
 import AntiderivCheck.Interval
+import AntiderivCheck.MultiQuad
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -9,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
   `k` squarings for `t = 2 ^ k * s`.
 * `log`: a candidate found by bisection, accepted only if the `exp` bounds confirm it; otherwise
   the always-valid bounds `1 - 1/a ≤ log a ≤ a - 1`.
-* roots: a candidate found by bisection, accepted only if `m ^ q` confirms it.
+* roots: a candidate from an integer root, accepted only if `m ^ q` confirms it.
 -/
 
 namespace AntiderivCheck
@@ -82,11 +83,11 @@ theorem le_sqUp (k : ℕ) {h : ℚ} {y : ℝ} (hh : Real.exp y ≤ (h : ℝ)) :
 /-- Halvings needed to bring `t` into `[-1, 1]`, found by search. -/
 def halvings (t : ℚ) : ℕ := (List.range 64).find? (fun k => |t / 2 ^ k| ≤ 1) |>.getD 64
 
-/-- Rational bounds for `exp t`. -/
+/-- Rational bounds for `exp t`; none for `|t| > 1000`, where they would be very long. -/
 def expI (t : ℚ) : Option Iv :=
   let k := halvings t
   let s := t / 2 ^ k
-  if |s| ≤ 1 then
+  if |t| ≤ 1000 ∧ |s| ≤ 1 then
     some (sqDown k (max (taylor s - terr s) 0), sqUp k (taylor s + terr s))
   else none
 
@@ -94,7 +95,7 @@ theorem mem_expI {t : ℚ} {I : Iv} (h : expI t = some I) : Mem I (Real.exp t) :
   simp only [expI] at h
   split_ifs at h with hs
   cases h
-  obtain ⟨b1, b2⟩ := exp_mem_base hs
+  obtain ⟨b1, b2⟩ := exp_mem_base hs.2
   have ht : (t : ℝ) = 2 ^ halvings t * ((t / 2 ^ halvings t : ℚ) : ℝ) := by
     push_cast; field_simp
   constructor
@@ -164,14 +165,21 @@ theorem le_logHi {b : ℚ} (hb : 0 < b) : Real.log b ≤ (logHi b : ℝ) := by
   · have := Real.log_le_sub_one_of_pos hb'
     push_cast; simpa using this
 
+/-- `(⌊2 ^ k a ^ (1 / q)⌋, 2 ^ k)`, with about 60 correct bits also for a small `a`. -/
+def rootQ (a : ℚ) (q : ℕ) : ℕ × ℕ :=
+  let s := 2 ^ (61 + (a.den.log2 - a.num.natAbs.log2) / q)
+  (MQ.natRoot q (a.num.natAbs * s ^ q / a.den), s)
+
 /-- Lower bound for `a ^ (1 / q)`, `a > 0`, `q > 0`. -/
 def rootLo (a : ℚ) (q : ℕ) : ℚ :=
-  let L := bisectLo (fun m => decide (m ^ q ≤ a)) 50 0 (max a 1)
+  let r := rootQ a q
+  let L : ℚ := r.1 / r.2
   if 0 ≤ L ∧ L ^ q ≤ a then L else 0
 
 /-- Upper bound for `b ^ (1 / q)`, if one is confirmed. -/
 def rootHi (b : ℚ) (q : ℕ) : Option ℚ :=
-  let U := bisectHi (fun m => decide (b ≤ m ^ q)) 50 0 (max b 1)
+  let r := rootQ b q
+  let U : ℚ := (r.1 + 1) / r.2
   if 0 ≤ U ∧ b ≤ U ^ q then some U else none
 
 theorem rootLo_le {a : ℚ} {q : ℕ} (ha : 0 < a) (hq : 0 < q) :
@@ -179,7 +187,7 @@ theorem rootLo_le {a : ℚ} {q : ℕ} (ha : 0 < a) (hq : 0 < q) :
   have ha' : (0 : ℝ) < a := by exact_mod_cast ha
   simp only [rootLo]
   split_ifs with hL
-  · generalize bisectLo _ 50 _ _ = L at hL ⊢
+  · generalize ((rootQ a q).1 / (rootQ a q).2 : ℚ) = L at hL ⊢
     obtain ⟨h0, h1⟩ := hL
     have h0' : (0 : ℝ) ≤ L := by exact_mod_cast h0
     have h1' : (L : ℝ) ^ q ≤ a := by exact_mod_cast h1
@@ -193,7 +201,7 @@ theorem le_rootHi {b U : ℚ} {q : ℕ} (hb : 0 < b) (hq : 0 < q) (h : rootHi b 
   simp only [rootHi] at h
   split_ifs at h with hU
   cases h
-  generalize bisectHi _ 50 _ _ = U at hU ⊢
+  generalize (((rootQ b q).1 + 1) / (rootQ b q).2 : ℚ) = U at hU ⊢
   obtain ⟨h0, h1⟩ := hU
   have h0' : (0 : ℝ) ≤ U := by exact_mod_cast h0
   have h1' : (b : ℝ) ≤ (U : ℝ) ^ q := by exact_mod_cast h1

@@ -29,8 +29,9 @@ def adjEnt (n : ℕ) (P : List (Row α)) (l j : ℕ) : GPoly α :=
 
 /-- The rows `[R_i | N_W,i]`, `R = N_W adj(P)`. -/
 def augRows (n : ℕ) (NW P : List (Row α)) : List (Row α) :=
+  let A := (List.range n).map fun l ↦ mkRow n fun c ↦ adjEnt O n P l c
   (List.range n).map fun i ↦ mkRow (2 * n) fun c ↦
-    if c < n then sumN O (fun l ↦ GPoly.mul O (ent l (NW.getD i [])) (adjEnt O n P l c)) n
+    if c < n then sumN O (fun l ↦ GPoly.mul O (ent l (NW.getD i [])) (ent c (A.getD l []))) n
     else ent (c - n) (NW.getD i [])
 
 /-- The number of leading zero coefficients: the order of vanishing at `0`. -/
@@ -51,6 +52,6 @@ def normLat (n m : ℕ) (oW oI : Ord α) : Option (Ord α × List ℤ) := do
 def normBasis (n : ℕ) (fs : Row α) : Option (Ord α × List ℤ) := do
   let oW ← intBasisT O n fs
   let oI ← infBasis O n fs
-  normLat O n (mInf fs) oW oI
+  normLat O n (mC n fs) oW oI
 
 end VerifiedRisch.R2

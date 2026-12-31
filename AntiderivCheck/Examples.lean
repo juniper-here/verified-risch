@@ -11,6 +11,9 @@ namespace AntiderivCheck.Examples
 
 open Expr
 
+set_option linter.unusedSectionVars false
+variable [ParVal]
+
 /-- `√x`. -/
 def sx : Expr := root var 2
 

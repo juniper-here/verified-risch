@@ -20,10 +20,6 @@ open GPoly Ech
 
 variable {α K : Type*} [Field K] [Differential K] {O : COps α} (M : CField α K O)
 
-lemma getD_map_range {β : Type*} (n : ℕ) (f : ℕ → β) (d : β) {i : ℕ} (hi : i < n) :
-    ((List.range n).map f).getD i d = f i := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_range hi]
-
 lemma length_pRows (m n E : ℕ) (NI : List (Row α)) : (pRows O m n E NI).length = n := by
   simp [pRows]
 
@@ -74,9 +70,11 @@ lemma rsem_aug_left (hP : P.length = n) (i c : Fin n) :
     rsem M ((augRows O n NW P).getD i []) c = (matOf M n NW * (matOf M n P).adjugate) i c := by
   rw [augRows, getD_map_range _ _ _ i.2, rsem_mkRow]
   simp only [show (c : ℕ) < 2 * n by omega, c.2, ↓reduceIte]
-  rw [toPoly_sumN, Matrix.mul_apply, ← Fin.sum_univ_eq_sum_range (fun l ↦ toPoly M (GPoly.mul O _ (adjEnt O n P l c)))]
+  rw [toPoly_sumN, Matrix.mul_apply, Finset.sum_range]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
-  rw [toPoly_mul, toPoly_adjEnt M hP]
+  rw [toPoly_mul, ← toPoly_adjEnt M hP, getD_map_range _ _ _ l.2]
+  change _ * rsem M _ _ = _
+  rw [rsem_mkRow, ite_eq_left c.2]
   rfl
 
 lemma rsem_aug_right (i c : Fin n) :

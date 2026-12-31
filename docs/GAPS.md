@@ -143,7 +143,7 @@ but it does block using it.
   (5a–5c), and A1–A6 over ℚ(x). These are inside its total classes, though some are conditional
   on the certificate check of G5.
 - **Deferred layers:** cˣ and other transcendental constants (L6), tan and atan as generators
-  (L2), real forms (L1), special-function answers (L3), definite integrals (L4), and symbolic
+  (L2), real forms (L1), and symbolic
   parameters (L5).
 - **Not RTB errors:** the 18 Rubi disagreements, which are label errors after substituting
   parameters.

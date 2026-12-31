@@ -7,8 +7,8 @@ import VerifiedRisch.R2RedDiscr
 Each order `Ō` met by Round 2 has a discriminant `disc Ō` over `K[t]`. When `Ō ⊊ Ō'`, the
 change of basis `P` has `disc Ō = (det P)² disc Ō'` with `det P` not a unit, so the degree
 of the discriminant drops (`mu_lt`). Round 2 starts at `deg D`, so `deg D + 1` steps are
-enough (`loop_bound`), and `intBasisT`, which runs with the length of `D` as fuel, always returns
-the integral closure (`intBasisT_spec`).
+enough (`loop_bound`), and `intBasisR`, which runs with the length of `D` as fuel, always returns
+the integral closure (`intBasisR_spec`). So does `intBasisT` (`intBasisT_spec`), which runs it for `θ / h`.
 -/
 
 open Polynomial
@@ -138,9 +138,9 @@ theorem loop_bound (fuel : ℕ) {o : Ord α} {Ob : Subalgebra K[X] L} (I : Inv M
 end Loop
 
 include S hsp in
-/-- **Round 2, total**: `intBasisT` always returns, and what it returns is a good order whose
+/-- **Round 2, total**: `intBasisR` always returns, and what it returns is a good order whose
 span is exactly the integral closure of `K[t]` in `L`. -/
-theorem intBasisT_spec : ∃ o, intBasisT O (k + 1) fs = some o ∧
+theorem intBasisR_spec : ∃ o, intBasisR O (k + 1) fs = some o ∧
     Good M k o ∧ ∀ x, x ∈ ordOf M θ k o ↔ IsIntegral K[X] x := by
   have hD := disc_ne_zero F S hsp
   obtain ⟨hp0, hsq, -⟩ := sqf_spec M _ hD
@@ -152,5 +152,121 @@ theorem intBasisT_spec : ∃ o, intBasisT O (k + 1) fs = some o ∧
     exact degree_toPoly_lt M _
   obtain ⟨o, ho⟩ := loop_bound F S hsp _ hp0 (discRad O (k + 1) fs) rfl _ (inv_ord0 S) hlen
   exact ⟨o, ho, intBasis_spec F S hsp ho⟩
+
+section Shrink
+
+omit [CharZero K] [IsReduced L]
+
+variable {h : GPoly α} {θ₁ : L} (h0 : toPoly M h ≠ 0) (hθ : θ = algebraMap K[X] L (toPoly M h) * θ₁)
+include h0 hθ
+
+/-- `Σ f_j h ^ (k - j) θ ^ j = h ^ k Σ f_j θ₁ ^ j`. -/
+lemma evF_shrink (f : ℕ → K[X]) :
+    ∑ j ∈ Finset.range (k + 1), algebraMap K[X] L (f j * toPoly M h ^ (k - j)) * θ ^ j = algebraMap K[X] L (toPoly M h) ^ k * evF θ₁ k f := by
+  rw [evF, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  rw [hθ, mul_pow, map_mul, map_pow, ← Nat.sub_add_cancel (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)), pow_add, Nat.add_sub_cancel]
+  ring
+
+/-- The data of the curve of `θ₁`. -/
+lemma Setup.shrink {fs fs₁ : Row α} (S : Setup M θ k fs) (hs : rsem M fs₁ ∈ supp (k + 1))
+    (hf : ∀ j < k + 1, rsem M fs j = rsem M fs₁ j * toPoly M h ^ (k + 1 - j)) : Setup M θ₁ k fs₁ := by
+  have hu : IsUnit (algebraMap K[X] L (toPoly M h)) := NzUnit.isUnit_algebraMap h0
+  refine ⟨hs, (hu.pow (k + 1)).mul_left_cancel ?_, ?_⟩
+  · have h1 := S.hθ
+    rw [hθ, mul_pow] at h1
+    rw [h1, mul_neg, neg_inj, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j hj ↦ ?_
+    have hj := Finset.mem_range.1 hj
+    rw [hf j hj, mul_pow, map_mul, map_pow]
+    have : algebraMap K[X] L (toPoly M h) ^ (k + 1) = algebraMap K[X] L (toPoly M h) ^ (k + 1 - j) * algebraMap K[X] L (toPoly M h) ^ j := by
+      rw [← pow_add]; congr 1; omega
+    rw [this]; ring
+  · rw [Fintype.linearIndependent_iff]
+    intro c hc
+    have h2 := S.evF_eq_zero (f := fun j ↦ if hj : j < k + 1 then c ⟨j, hj⟩ * toPoly M h ^ (k - j) else 0) (fun j hj ↦ dite_eq_right (by omega)) (by
+      have h3 := evF_shrink (k := k) h0 hθ fun j ↦ if hj : j < k + 1 then c ⟨j, hj⟩ else 0
+      have h4 : evF θ₁ k (fun j ↦ if hj : j < k + 1 then c ⟨j, hj⟩ else 0) = 0 := by
+        rw [evF, Finset.sum_range, ← hc]
+        exact Finset.sum_congr rfl fun j _ ↦ by simp only [j.2, ↓reduceDIte, Fin.eta, Algebra.smul_def]
+      rw [h4, mul_zero] at h3
+      rw [evF, ← h3]
+      exact Finset.sum_congr rfl fun j hj ↦ by simp only [Finset.mem_range.1 hj, ↓reduceDIte])
+    intro i
+    have h5 := congrFun h2 i
+    simp only [i.2, ↓reduceDIte, Pi.zero_apply, Fin.eta] at h5
+    exact (mul_eq_zero.1 h5).resolve_right (pow_ne_zero _ h0)
+
+lemma rsem_widen (o : Ord α) (i j : ℕ) : rsem M ((widen O (k + 1) h o).2.getD i []) j =
+    if j < k + 1 then rsem M (o.2.getD i []) j * toPoly M h ^ (k - j) else 0 := by
+  rw [widen, List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
+  cases o.2[i]? with
+  | none => simp
+  | some r => simp only [Option.map_some, Option.getD_some, rsem_mkRow, toPoly_mul, toPoly_prodC_replicate, Nat.add_sub_cancel]; rfl
+
+lemma wv_widen (o : Ord α) (hd : toPoly M o.1 ≠ 0) (i : ℕ) : wv M θ k (widen O (k + 1) h o) i = wv M θ₁ k o i := by
+  have hu : IsUnit (algebraMap K[X] L (toPoly M h)) := NzUnit.isUnit_algebraMap h0
+  have hd' : IsUnit (algebraMap K[X] L (toPoly M o.1)) := NzUnit.isUnit_algebraMap hd
+  have h1 : ev M θ (k + 1) ((widen O (k + 1) h o).2.getD i []) = algebraMap K[X] L (toPoly M h) ^ k * ev M θ₁ (k + 1) (o.2.getD i []) := by
+    change evF θ k _ = _ * evF θ₁ k _
+    rw [← evF_shrink h0 hθ, evF]
+    exact Finset.sum_congr rfl fun j hj ↦ by rw [rsem_widen h0 hθ, ite_eq_left (Finset.mem_range.1 hj)]
+  rw [wv, wv, h1]
+  change Ring.inverse (algebraMap K[X] L (toPoly M (GPoly.mul O o.1 (prodC O (List.replicate k h))))) * _ = _
+  rw [toPoly_mul, toPoly_prodC_replicate, map_mul, map_pow, Ring.mul_inverse_rev' (Commute.all _ _), mul_comm (Ring.inverse _), mul_assoc, ← mul_assoc (Ring.inverse _) (_ ^ k),
+    Ring.inverse_mul_cancel _ (hu.pow k), one_mul]
+
+lemma good_widen {o : Ord α} (G : Good M k o) : Good M k (widen O (k + 1) h o) where
+  d0 := by
+    change toPoly M (GPoly.mul O o.1 (prodC O (List.replicate k h))) ≠ 0
+    rw [toPoly_mul, toPoly_prodC_replicate]; exact mul_ne_zero G.d0 (pow_ne_zero _ h0)
+  supp r hr j hj := by
+    obtain ⟨r, -, rfl⟩ := List.mem_map.1 hr
+    rw [rsem_mkRow, ite_eq_right (by omega)]
+  tri := by
+    have key : ∀ (L' : List (Row α)) (j : ℕ), j + L'.length ≤ k + 1 → IsTri M (k + 1) j L' →
+        IsTri M (k + 1) j (L'.map fun r ↦ mkRow (k + 1) fun j ↦ GPoly.mul O (ent j r) (prodC O (List.replicate (k + 1 - 1 - j) h))) := by
+      intro L'
+      induction L' with
+      | nil => intro j _ h; exact h
+      | cons r L' ih =>
+        intro j hj ⟨h1, h2, h3⟩
+        simp only [List.length_cons] at hj
+        refine ⟨fun i hi ↦ ?_, ?_, ih (j + 1) (by omega) h3⟩
+        · rw [rsem_mkRow, toPoly_mul, show toPoly M (ent i r) = 0 from h1 i hi]; simp
+        · rw [rsem_mkRow, ite_eq_left (by omega), toPoly_mul, toPoly_prodC_replicate]; exact mul_ne_zero h2 (pow_ne_zero _ h0)
+    exact key o.2 0 (by rw [G.length]; omega) G.tri
+
+end Shrink
+
+include S hsp in
+/-- **The integral basis**: `intBasisT` always returns, and what it returns is a good order whose span is exactly the integral closure of `K[t]` in `L`. -/
+theorem intBasisT_spec : ∃ o, intBasisT O (k + 1) fs = some o ∧ Good M k o ∧ ∀ x, x ∈ ordOf M θ k o ↔ IsIntegral K[X] x := by
+  rw [intBasisT]
+  split_ifs with hc
+  · exact intBasisR_spec F S hsp
+  rw [Bool.or_eq_true, not_or, decide_eq_true_eq, Bool.not_eq_true', Bool.not_eq_false] at hc
+  obtain ⟨hh, hq⟩ := hc
+  set h := rootContent O (k + 1) fs
+  have h0 : toPoly M h ≠ 0 := fun h1 ↦ hh (by rw [(GPoly.trim_eq_nil_iff M h).2 h1]; simp)
+  have hu : IsUnit (algebraMap K[X] L (toPoly M h)) := NzUnit.isUnit_algebraMap h0
+  set θ₁ := Ring.inverse (algebraMap K[X] L (toPoly M h)) * θ with hθ₁
+  have hθ : θ = algebraMap K[X] L (toPoly M h) * θ₁ := by rw [hθ₁, ← mul_assoc, Ring.mul_inverse_cancel _ hu, one_mul]
+  rw [List.map_map]
+  set fs₁ := (List.range (k + 1)).map (Prod.fst ∘ fun j ↦ divMod O (ent j fs) (prodC O (List.replicate (k + 1 - j) h)))
+  have hfs : ∀ j, rsem M fs₁ j = if j < k + 1 then toPoly M (divMod O (ent j fs) (prodC O (List.replicate (k + 1 - j) h))).1 else 0 := rsem_mkRow M (k + 1) _
+  have S₁ : Setup M θ₁ k fs₁ := S.shrink h0 hθ (fun j hj ↦ by rw [hfs, ite_eq_right (by omega)]) fun j hj ↦ by
+    have h1 := List.all_eq_true.1 hq _ (List.mem_map_of_mem (List.mem_range.2 hj))
+    have h2 := divMod_spec M (ent j fs) (prodC O (List.replicate (k + 1 - j) h))
+    rw [(isZero_iff M _).1 h1, add_zero, toPoly_prodC_replicate] at h2
+    rw [hfs, ite_eq_left hj]; exact h2
+  obtain ⟨o, ho, G, hm⟩ := intBasisR_spec F S₁ (hsp.trans (Submodule.span_le.2 (by
+    rintro _ ⟨i, rfl⟩
+    dsimp only
+    rw [hθ, mul_pow, ← map_pow, ← Algebra.smul_def, ← algebraMap_smul F]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))))
+  refine ⟨_, by rw [ho]; rfl, good_widen h0 hθ G, fun x ↦ ?_⟩
+  rw [← hm, ordOf, ordOf]
+  simp only [wv_widen h0 hθ o G.d0]
 
 end VerifiedRisch.R2

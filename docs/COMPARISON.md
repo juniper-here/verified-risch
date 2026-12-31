@@ -99,3 +99,30 @@ Both are radicals over an exponential over a radical, the mixed case (A7 in the 
   - "no answer at this bound"
 
 These match the 'No decider' rows of RTB's README.
+
+## Roots that depend on each other (29 December 2026)
+
+√x and √(−x) are independent as symbols but not as functions: √(−x) is i√x for x > 0 and −i√x for x < 0. An integrator that writes one through the other drops a side.
+`compare/branch_tests.tsv` has ten such integrands, each with one antiderivative that is right on every side of the branch points.
+
+**Scoring** (`compare/run_branch_tests.py`): the answer F is read with principal roots and logs, and F′ = f is checked with 40 digits at three points of every side.
+An answer with no condition attached claims every side. Results are in `compare/results/branch-tests.jsonl`.
+
+| integrand | FriCAS 1.3.10 | SymPy 1.14 `integrate` | Maxima 5.46 |
+|---|---|---|---|
+| √x·√(−x) | x > 0 only | x > 0 only | right |
+| (√(−x) − i√x)/x | x > 0 only | right | right |
+| √(x²) | x > 0 only | right | right |
+| √x·√(1/x) | x > 0 only | right | x > 0 only |
+| √(2x) − √2·√x | right | right | right |
+| √(−2x) − i√2·√x | x > 0 only | right | right |
+| 1/(√x·√(−x)) | x > 0 only | x > 0 only | right |
+| 1/(√x + √(−x)) | right | unevaluated | x > 0 only |
+| √(x²−1) − √(x−1)·√(x+1) | timeout | right | unevaluated |
+| 1/(√(−2−3x)·√(2+3x)) | x > −2/3 only | x > −2/3 only | x < −2/3 only |
+
+"x > 0 only" means the answer is wrong for x < 0 and does not say so.
+
+- **FriCAS** writes one root through the other where they are related, for example √x·√(−x) as x·√(−1). As algebraic functions that is right for some choice of the roots, but the answer does not say which.
+- **SymPy**'s three failures are `Piecewise` answers with conditions on |x| only.
+- **rtb** and Rubi were not run on this set. verified-risch has no step from a formula to a tower with roots yet, so it is not listed either.

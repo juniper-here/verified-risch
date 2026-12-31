@@ -1,7 +1,8 @@
+import VerifiedRisch.MapCode
 import VerifiedRisch.NormMono
 import VerifiedRisch.LogPart
+import VerifiedRisch.HermiteSmall
 import RischTragerBronstein.Computable.CFrac
-import RischTragerBronstein.Computable.GHermite
 import RischTragerBronstein.Computable.GResidueTest
 
 /-!
@@ -10,7 +11,7 @@ import RischTragerBronstein.Computable.GResidueTest
 At a tower level `K(t)`, `t′ = W` with `W = η + e t`, the integrand `A / D` (codes over a
 computable model of `K`) is processed by
 
-1. Hermite reduction (RTB's `GPoly.hermite`, with its certificate `hermiteCheck`):
+1. Hermite reduction (`hermiteS`, with RTB's certificate `hermiteCheck`):
    `A / D = g′ + b / s` with `s` squarefree;
 2. division `b = q s + b₀`, so `b / s = q + b₀ / s` with `q ∈ K[t]`;
 3. the residue polynomial `r` (`r · Ds ≡ b₀ mod s`, checked by a division);
@@ -48,7 +49,7 @@ def residueLogCodes (s r : GPoly α) (θ : GFrac α) : List (LogTerm (GFrac α))
 /-- Hermite reduction, division and the residue polynomial, with their checks: returns
 `(g, q, b₀, s, r)` with `A / D = g′ + q + b₀ / s`, `s` squarefree, `r · Ds ≡ b₀ mod s`. -/
 def normalCore (w A D : GPoly α) : Option (GFrac α × GPoly α × GPoly α × GPoly α × GPoly α) :=
-  let h := GPoly.hermite O w A D
+  let h := hermiteS O w A D
   if !GPoly.hermiteCheck O w A D h then none else
   let qb := GPoly.divMod O h.b h.s
   let r := GPoly.residuePoly O w qb.2 h.s
@@ -78,10 +79,8 @@ lemma sem_tC : GFrac.sem M (tC O) = RatFunc.X := by
 lemma toPoly_map_liftC {Dk : Differential (RatFunc K)} {O₁ : COps (GFrac α)}
     (M₁ : CField (GFrac α) (RatFunc K) O₁)
     (hM₁ : ∀ q, M₁.sem q = GFrac.sem M q) (p : GPoly α) :
-    GPoly.toPoly M₁ (p.map (liftC O)) = (GPoly.toPoly M p).map (algebraMap K (RatFunc K)) := by
-  induction p with
-  | nil => simp
-  | cons a p ih => simp [ih, hM₁, sem_liftC]
+    GPoly.toPoly M₁ (p.map (liftC O)) = (GPoly.toPoly M p).map (algebraMap K (RatFunc K)) :=
+  toPoly_map_hom M M₁ _ (fun a ↦ by rw [hM₁, sem_liftC]) p
 
 /-- Adding a derivative to the integrand adds it to the rational part. -/
 lemma holds_add_deriv {F : Type u} [Field F] [Differential F] {f : F} {logs : List (LogPoly F)}
@@ -105,7 +104,7 @@ theorem normalCore_spec (w A D : GPoly α) {g : GFrac α} {q b₀ s r : GPoly α
         algebraMap K[X] (RatFunc K) (GPoly.toPoly M b₀) /
           algebraMap K[X] (RatFunc K) (GPoly.toPoly M s) := by
   let _ := ratFuncOfDeriv (GPoly.toPoly M w)
-  set H := GPoly.hermite O w A D with hH
+  set H := hermiteS O w A D with hH
   set qb := GPoly.divMod O H.b H.s with hqb
   simp only [normalCore, ← hH, ← hqb] at h
   by_cases hc : GPoly.hermiteCheck O w A D H = true

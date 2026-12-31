@@ -11,7 +11,7 @@ exhaustive search is not reached.
 
 * `∫ dx/√x` is elementary (`2 √x`);
 * `∫ exp(√x)/√x` is elementary (`2 exp(√x)`), one of DESIGN.md's examples;
-* `∫ exp(√x)/x` is not elementary (it is `2 Ei(√x)`);
+* `∫ exp(√x)/x` is not elementary;
 * `∫ √x / log x` is not elementary.
 
 That the exp and log levels add no new constants (the condition of `Level.ext`) is not proved

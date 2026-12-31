@@ -91,7 +91,7 @@ theorem expData_iff (u : α)
   obtain ⟨G, b, r, hsq, hdeg, hbez, hres, hf⟩ :=
     par_shape R.M (expW P.O u) kd.2 us hn hd x hx
   have hsd : GPoly.toPoly R.M (parS P.O (expW P.O u) kd.2) ∣ GPoly.toPoly R.M kd.2 :=
-    GPoly.hermite_s_dvd R.M _ [] kd.2 hd
+    by rw [parS, hermiteS_s]; exact GPoly.hermite_s_dvd R.M _ [] kd.2 hd
   have hXs : ¬X ∣ GPoly.toPoly R.M (parS P.O (expW P.O u) kd.2) := fun h ↦ hXd (h.trans hsd)
   have hlus : us.length = fs.length := by rw [hus, List.length_map, hlen]
   set Λs := cd.2.map fun G ↦ GPoly.add P.O (GPoly.mul P.O

@@ -100,4 +100,13 @@ lemma mem_spanR_map_range (n : ℕ) (f : ℕ → Row α) (v : ℕ → K[X]) :
   · rintro ⟨c, rfl⟩
     exact ⟨fun i ↦ c i, by rw [Finset.sum_range (fun i ↦ c i • rsem M (f i))]⟩
 
+/-- A product of codes is the product of the polynomials. -/
+lemma toPoly_foldr_mul (l : List (GPoly α)) : toPoly M (prodC O l) = (l.map (toPoly M)).prod := by
+  induction l with
+  | nil => simp [prodC, toPoly_cons, M.sem_one]
+  | cons a l ih => simp only [prodC] at ih ⊢; simp [ih]
+
+lemma toPoly_prodC_replicate (p : GPoly α) (j : ℕ) : toPoly M (prodC O (List.replicate j p)) = toPoly M p ^ j := by
+  rw [toPoly_foldr_mul, List.map_replicate, List.prod_replicate]
+
 end VerifiedRisch.R2

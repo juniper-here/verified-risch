@@ -22,12 +22,12 @@ variable {L : Type*} [CommRing L] [IsReduced L] [Algebra K[X] L] [FaithfulSMul K
   {θ : L} {k : ℕ} {fs : Row α}
 
 /-- `E = m n + Σ_j mInf(N∞_j)`. -/
-def bigE (fs : Row α) (k : ℕ) (NI : List (Row α)) : ℕ := mInf fs * (k + 1) + (NI.map mInf).sum
+def bigE (fs : Row α) (k : ℕ) (NI : List (Row α)) : ℕ := mC (k + 1) fs * (k + 1) + (NI.map mInf).sum
 
 variable (M) in
 /-- The matrix `P`. -/
 noncomputable abbrev pMat (fs : Row α) (k : ℕ) (NI : List (Row α)) : Matrix (Fin (k + 1)) (Fin (k + 1)) K[X] :=
-  matOf M (k + 1) (pRows O (mInf fs) (k + 1) (bigE fs k NI) NI)
+  matOf M (k + 1) (pRows O (mC (k + 1) fs) (k + 1) (bigE fs k NI) NI)
 
 lemma zMap_mul_pow (N : ℕ) (f : K[X]) (hf : f.natDegree ≤ N) :
     zMap K L f * tE K L ^ N = algebraMap K[X] L (reflect N f) := by
@@ -41,25 +41,25 @@ lemma v_eq (oI : Ord α) (hd : toPoly M oI.1 ≠ 0) (j : Fin (k + 1)) :
   have hv : vInf (M := M) (θ := θ) (k := k) (fs := fs) oI j = Ring.inverse (zMap K L
       (toPoly M oI.1)) *
       ∑ l ∈ Finset.range (k + 1), zMap K L (rsem M (oI.2.getD j []) l) *
-        ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ l := rfl
+        ((Ring.inverse (tE K L)) ^ mC (k + 1) fs * θ) ^ l := rfl
   have hz : IsUnit (zMap K L (toPoly M oI.1)) := zMap_isUnit hd
   rw [hv, ← mul_assoc, mul_comm _ (Ring.inverse (zMap K L _)), ← mul_assoc,
       Ring.inverse_mul_cancel _ hz, one_mul,
     Finset.mul_sum, ← Fin.sum_univ_eq_sum_range
       (fun l ↦ tE K L ^ bigE fs k oI.2 * (zMap K L (rsem M (oI.2.getD j []) l) *
-        ((Ring.inverse (tE K L)) ^ mInf fs * θ) ^ l))]
+        ((Ring.inverse (tE K L)) ^ mC (k + 1) fs * θ) ^ l))]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [pMat, bigE, matOf_pRows, Matrix.of_apply, ← zMap_mul_pow _ _ (natDegree_le_E M _ _ _ l.2)]
-  have hle : mInf fs * l ≤ mInf fs * (k + 1) + (oI.2.map mInf).sum :=
+  have hle : mC (k + 1) fs * l ≤ mC (k + 1) fs * (k + 1) + (oI.2.map mInf).sum :=
     le_add_right (Nat.mul_le_mul_left _ l.2.le)
-  have hp : tE K L ^ (mInf fs * (k + 1) + (oI.2.map mInf).sum) =
-      tE K L ^ (mInf fs * (k + 1) + (oI.2.map mInf).sum - mInf fs * l) * tE K L ^ (mInf fs * l) := by
+  have hp : tE K L ^ (mC (k + 1) fs * (k + 1) + (oI.2.map mInf).sum) =
+      tE K L ^ (mC (k + 1) fs * (k + 1) + (oI.2.map mInf).sum - mC (k + 1) fs * l) * tE K L ^ (mC (k + 1) fs * l) := by
     rw [← pow_add, Nat.sub_add_cancel hle]
   rw [hp, mul_pow, ← pow_mul]
-  have h1 : tE K L ^ (mInf fs * (l : ℕ)) * Ring.inverse (tE K L) ^ (mInf fs * (l : ℕ)) = 1 := by
+  have h1 : tE K L ^ (mC (k + 1) fs * (l : ℕ)) * Ring.inverse (tE K L) ^ (mC (k + 1) fs * (l : ℕ)) = 1 := by
     rw [← mul_pow, Ring.mul_inverse_cancel _ tE_isUnit, one_pow]
-  linear_combination (zMap K L (rsem M (oI.2.getD (j : ℕ) []) l) * tE K L ^ (mInf fs * (k + 1) +
-    (List.map mInf oI.2).sum - mInf fs * (l : ℕ)) * θ ^ (l : ℕ)) * h1
+  linear_combination (zMap K L (rsem M (oI.2.getD (j : ℕ) []) l) * tE K L ^ (mC (k + 1) fs * (k + 1) +
+    (List.map mInf oI.2).sum - mC (k + 1) fs * (l : ℕ)) * θ ^ (l : ℕ)) * h1
 
 variable (M) in
 /-- `c = d∞(1/t) t^E` in `L`. -/

@@ -130,57 +130,49 @@ lemma alg_rsem_fs (k : ℕ) (hsem : ∀ q, M.sem q = GFrac.sem R.M q) (L : GPoly
     show k + 1 - j - 1 + 1 = k + 1 - j by omega]
   simp only [alg_eq (A := A), map_mul, map_pow]
 
-/-- `θ = L Z` has independent powers over `K`. -/
-theorem theta_li {L : GPoly β} (hc : IsTable M n b c)
-    (hp : primEltC n O c cand (n ^ 3) = some (v, m)) (hL0 : GPoly.toPoly R.M L ≠ 0) :
-    LinearIndependent (RatFunc κ) fun j : Fin n ↦
-      (algebraMap κ[X] A (GPoly.toPoly R.M L) * eltB M n b v) ^ (j : ℕ) := by
-  haveI := Module.Finite.of_basis b
-  have hV := powers_linearIndependent M n b hc hp
+/-- `θ = L Z` has independent powers over `K` when `Z` has. -/
+theorem scaled_li {L : GPoly β} {Z : A} (hZ : LinearIndependent (RatFunc κ) fun j : Fin n ↦ Z ^ (j : ℕ))
+    (hL0 : GPoly.toPoly R.M L ≠ 0) :
+    LinearIndependent (RatFunc κ) fun j : Fin n ↦ (algebraMap κ[X] A (GPoly.toPoly R.M L) * Z) ^ (j : ℕ) := by
   have ha : algebraMap κ[X] (RatFunc κ) (GPoly.toPoly R.M L) ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective κ[X] (RatFunc κ))).2 hL0
-  have h2 := hV.units_smul fun j : Fin n ↦ (Units.mk0 _ ha) ^ (j : ℕ)
+  have h2 := hZ.units_smul fun j : Fin n ↦ (Units.mk0 _ ha) ^ (j : ℕ)
   convert h2 using 1
   funext j
-  show _ = (Units.mk0 _ ha ^ (j : ℕ)) • eltB M n b v ^ (j : ℕ)
+  show _ = (Units.mk0 _ ha ^ (j : ℕ)) • Z ^ (j : ℕ)
   rw [Units.smul_def, Algebra.smul_def]
   simp only [mul_pow, alg_eq (A := A), map_pow, Units.val_pow_eq_pow_val, Units.val_mk0]
 
-/-- **The inner `Setup`**: `θ = L Z` satisfies the scaled equation `fs`. -/
-theorem inner_setup (k : ℕ) (hsem : ∀ q, M.sem q = GFrac.sem R.M q) (hn : n = k + 1)
-    (hc : IsTable M n b c) (hp : primEltC n O c cand (n ^ 3) = some (v, m)) (L : GPoly β)
-    (hL : L = (List.range n).foldl (fun l i ↦ lcmP Pi.O l (fixDen Pi (m.getD i O.zero)).2)
-        [Pi.O.one]) (fs : Row β)
-    (hfs : fs = (List.range n).map (fun i ↦ GPoly.trim Pi.O (GPoly.mul Pi.O (GPoly.mul Pi.O
-        (fixDen Pi (m.getD i O.zero)).1 (GPoly.div Pi.O L (fixDen Pi (m.getD i O.zero)).2))
-        (gpow Pi.O L (n - i - 1))))) :
-    Setup R.M (algebraMap κ[X] A (GPoly.toPoly R.M L) * eltB M n b v) k fs := by
-  subst hn
+/-- `θ = L v` has independent powers over `K`. -/
+theorem theta_li {L : GPoly β} (hc : IsTable M n b c)
+    (hp : primEltC n O c cand (n ^ 3) = some (v, m)) (hL0 : GPoly.toPoly R.M L ≠ 0) :
+    LinearIndependent (RatFunc κ) fun j : Fin n ↦
+      (algebraMap κ[X] A (GPoly.toPoly R.M L) * eltB M n b v) ^ (j : ℕ) :=
+  haveI := Module.Finite.of_basis b
+  scaled_li Pi n R (powers_linearIndependent M n b hc hp) hL0
+
+/-- **The scaled equation**: for a root `Z` of a monic `m` of degree `n`, `θ = L Z` satisfies `fs`. -/
+theorem scaled_setup (k : ℕ) (hsem : ∀ q, M.sem q = GFrac.sem R.M q) {Z : A} (hmon : (GPoly.toPoly M m).Monic)
+    (hdeg : (GPoly.toPoly M m).natDegree = k + 1) (hv0 : aeval Z (GPoly.toPoly M m) = 0)
+    (hZ : LinearIndependent (RatFunc κ) fun j : Fin (k + 1) ↦ Z ^ (j : ℕ)) (L : GPoly β) (hL : L = scaleDen (k + 1) Pi O m)
+    (fs : Row β) (hfs : fs = scaleRow (k + 1) Pi O L m) :
+    Setup R.M (algebraMap κ[X] A (GPoly.toPoly R.M L) * Z) k fs := by
   obtain ⟨hL0, hLd⟩ := tp_foldl_lcm Pi (k + 1) R (fun i ↦ (fixDen Pi (m.getD i O.zero)).2)
     (fun i ↦ toPoly_fixDen_snd_ne Pi R.M _)
+  rw [scaleDen] at hL
+  rw [scaleRow] at hfs
   rw [← hL] at hL0 hLd
-  obtain ⟨hmon, hdeg⟩ := primElt_monic (k + 1) M b hc hp
-  haveI := Module.Finite.of_basis b
-  obtain ⟨h1, -⟩ := charpoly_of_primEltC M (k + 1) b hc hp
-  have hv0 := aeval_eq_zero_of_charpoly (eltB M (k + 1) b v) h1
   rw [hmon.as_sum, hdeg] at hv0
   simp only [map_add, map_pow, aeval_X, map_sum, map_mul, aeval_C] at hv0
   have hlen : fs.length = k + 1 := by rw [hfs]; simp
-  have hrs : ∀ j, j < k + 1 → rsem R.M fs j = GPoly.toPoly R.M
-      (GPoly.trim Pi.O (GPoly.mul Pi.O (GPoly.mul Pi.O
-        (fixDen Pi (m.getD j O.zero)).1 (GPoly.div Pi.O L (fixDen Pi (m.getD j O.zero)).2))
-        (gpow Pi.O L (k + 1 - j - 1)))) := by
-    intro j hj
-    rw [rsem, ent, hfs, getD_fs (k + 1) _ hj]
   refine ⟨fun j hj ↦ ?_, ?_, ?_⟩
   · simp only [rsem, ent]
     rw [List.getD_eq_default _ _ (by omega)]
     simp
   · have hterm : ∀ j ∈ Finset.range (k + 1),
-        algebraMap κ[X] A (rsem R.M fs j) *
-          (algebraMap κ[X] A (GPoly.toPoly R.M L) * eltB M (k + 1) b v) ^ j =
+        algebraMap κ[X] A (rsem R.M fs j) * (algebraMap κ[X] A (GPoly.toPoly R.M L) * Z) ^ j =
         algebraMap κ[X] A (GPoly.toPoly R.M L) ^ (k + 1) *
-          (algebraMap (RatFunc κ) A ((GPoly.toPoly M m).coeff j) * eltB M (k + 1) b v ^ j) := by
+          (algebraMap (RatFunc κ) A ((GPoly.toPoly M m).coeff j) * Z ^ j) := by
       intro j hj
       have hj := Finset.mem_range.1 hj
       rw [alg_rsem_fs Pi R M k hsem L fs hLd hfs hj]
@@ -194,13 +186,29 @@ theorem inner_setup (k : ℕ) (hsem : ∀ q, M.sem q = GFrac.sem R.M q) (hn : n 
       ring
     rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, mul_pow]
     have hv1 : ∑ j ∈ Finset.range (k + 1), algebraMap (RatFunc κ) A ((GPoly.toPoly M m).coeff j) *
-        eltB M (k + 1) b v ^ j = -eltB M (k + 1) b v ^ (k + 1) := by
+        Z ^ j = -Z ^ (k + 1) := by
       linear_combination hv0
     rw [hv1]
     ring
-  · exact (theta_li Pi (k + 1) R M b hc hp hL0).restrict_scalars (fun x y h ↦
+  · exact (scaled_li Pi (k + 1) R hZ hL0).restrict_scalars (fun x y h ↦
       IsFractionRing.injective κ[X] (RatFunc κ) (by
         simpa [Algebra.algebraMap_eq_smul_one] using h))
+
+/-- **The inner `Setup`**: `θ = L Z` satisfies the scaled equation `fs`. -/
+theorem inner_setup (k : ℕ) (hsem : ∀ q, M.sem q = GFrac.sem R.M q) (hn : n = k + 1)
+    (hc : IsTable M n b c) (hp : primEltC n O c cand (n ^ 3) = some (v, m)) (L : GPoly β)
+    (hL : L = (List.range n).foldl (fun l i ↦ lcmP Pi.O l (fixDen Pi (m.getD i O.zero)).2)
+        [Pi.O.one]) (fs : Row β)
+    (hfs : fs = (List.range n).map (fun i ↦ GPoly.trim Pi.O (GPoly.mul Pi.O (GPoly.mul Pi.O
+        (fixDen Pi (m.getD i O.zero)).1 (GPoly.div Pi.O L (fixDen Pi (m.getD i O.zero)).2))
+        (gpow Pi.O L (n - i - 1))))) :
+    Setup R.M (algebraMap κ[X] A (GPoly.toPoly R.M L) * eltB M n b v) k fs := by
+  subst hn
+  haveI := Module.Finite.of_basis b
+  obtain ⟨hmon, hdeg⟩ := primElt_monic (k + 1) M b hc hp
+  obtain ⟨h1, -⟩ := charpoly_of_primEltC M (k + 1) b hc hp
+  exact scaled_setup Pi R M k hsem hmon hdeg (aeval_eq_zero_of_charpoly (eltB M (k + 1) b v) h1)
+    (powers_linearIndependent M (k + 1) b hc hp) L hL fs hfs
 
 end SetupSec
 

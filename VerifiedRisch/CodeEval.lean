@@ -33,6 +33,11 @@ def powC (a : α) : ℕ → α
   | 0 => O.one
   | k + 1 => O.mul (powC a k) a
 
+/-- Integer powers. -/
+def zpowC (y : α) : ℤ → α
+  | .ofNat n => powC O y n
+  | .negSucc n => O.inv (powC O y (n + 1))
+
 /-- `Σ aᵢ`. -/
 def sumC : List α → α
   | [] => O.zero
@@ -64,6 +69,11 @@ lemma sem_powC (a : α) (k : ℕ) : M.sem (powC O a k) = M.sem a ^ k := by
   | zero => simp [powC, M.sem_one]
   | succ k ih => simp [powC, M.sem_mul, ih, pow_succ]
 
+lemma sem_zpowC (y : α) (i : ℤ) : M.sem (zpowC O y i) = M.sem y ^ i := by
+  cases i with
+  | ofNat n => rw [zpowC, sem_powC]; exact (zpow_natCast _ _).symm
+  | negSucc n => rw [zpowC, M.sem_inv, sem_powC, zpow_negSucc]
+
 omit [CommRing R] in
 lemma sem_sumC (l : List α) : M.sem (sumC O l) = (l.map M.sem).sum := by
   induction l with
@@ -85,5 +95,30 @@ lemma sem_sumC_range (n : ℕ) (g : ℕ → α) :
       Finset.sum_range_succ]; simp
 
 end CodeEval
+
+section Horner
+
+/-- Horner's scheme: the value of a polynomial at `τ`, its coefficients mapped by `f`. -/
+def horner {α β : Type*} (O : COps β) (f : α → β) (τ : β) (p : GPoly α) : β :=
+  p.foldr (fun a acc ↦ O.add (f a) (O.mul τ acc)) O.zero
+
+variable {α β : Type*} {A : COps α} {O : COps β} {K E : Type*} [Field K] [Differential K]
+  [Field E] [Differential E] (M : CField α K A) (N : CField β E O)
+
+/-- `horner` evaluates at `τ`, when `f` is a homomorphism on codes. -/
+lemma sem_horner_hom {f : α → β} (γ : K →+* E) (hf : ∀ a, N.sem (f a) = γ (M.sem a)) (τ : β)
+    (p : GPoly α) : N.sem (horner O f τ p) = (GPoly.toPoly M p).eval₂ γ (N.sem τ) := by
+  induction p with
+  | nil => simp [horner, N.sem_zero]
+  | cons a p ih =>
+    rw [horner, List.foldr_cons, ← horner, N.sem_add, N.sem_mul, ih, hf, GPoly.toPoly_cons,
+      eval₂_add, eval₂_C, eval₂_mul, eval₂_X]
+
+/-- `horner` with the identity on coefficients. -/
+lemma sem_horner_id (x : β) (p : GPoly β) :
+    N.sem (horner O id x p) = (GPoly.toPoly N p).eval (N.sem x) :=
+  sem_horner_hom N N (RingHom.id E) (fun _ ↦ rfl) x p
+
+end Horner
 
 end VerifiedRisch

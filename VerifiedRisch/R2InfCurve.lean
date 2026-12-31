@@ -91,15 +91,22 @@ structure Inner (β : Type*) where
   o : Ord β
   e : List ℤ
 
+/-- A common denominator `L` of the coefficients of `m`. -/
+def scaleDen (m : GPoly (GFrac β)) : GPoly β :=
+  (List.range n).foldl (fun l i ↦ lcmP Pi.O l (fixDen Pi (m.getD i O.zero)).2) [Pi.O.one]
+
+/-- The coefficients `Lⁿ⁻ⁱ mᵢ` of the equation of `θ = L Z`, for a root `Z` of the monic `m` of degree `n`. -/
+def scaleRow (L : GPoly β) (m : GPoly (GFrac β)) : Row β :=
+  (List.range n).map fun i ↦ GPoly.trim Pi.O (GPoly.mul Pi.O (GPoly.mul Pi.O
+    (fixDen Pi (m.getD i O.zero)).1 (GPoly.div Pi.O L (fixDen Pi (m.getD i O.zero)).2))
+    (gpow Pi.O L (n - i - 1)))
+
 /-- The inner curve, computed once per residue algebra. -/
 def inner (c : List (List (List (GFrac β)))) (cands : List (List (GFrac β))) (M : ℕ) :
     Option (Inner β) := do
   let (v, m) ← primEltC n O c cands M
-  let L := (List.range n).foldl (fun l i ↦ lcmP Pi.O l (fixDen Pi (m.getD i O.zero)).2)
-    [Pi.O.one]
-  let fs := (List.range n).map fun i ↦ GPoly.trim Pi.O (GPoly.mul Pi.O (GPoly.mul Pi.O
-    (fixDen Pi (m.getD i O.zero)).1 (GPoly.div Pi.O L (fixDen Pi (m.getD i O.zero)).2))
-    (gpow Pi.O L (n - i - 1)))
+  let L := scaleDen n Pi O m
+  let fs := scaleRow n Pi O L m
   let (o, e) ← normBasis Pi.O n fs
   pure ⟨v, L, fs, o, e⟩
 

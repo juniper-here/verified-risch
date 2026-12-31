@@ -80,21 +80,15 @@ noncomputable def M : CField L.α ℂ L.O where
 noncomputable def ev (x : ℂ) (p : GPoly L.α) : ℂ := (GPoly.toPoly L.M p).eval x
 
 /-- The value of a polynomial on codes, computed. -/
-def horner (x : CSeq) : GPoly L.α → CSeq
-  | [] => CSeq.const 0
-  | [a] => (L.num a).f
-  | a :: p => ((L.num a).f.add (x.mul (horner x p))).round
+def horner (x : CSeq) (p : GPoly L.α) : CSeq := CSeq.horner (fun a ↦ (L.num a).f) x p
 
 variable {L}
 
 lemma horner_to {x : CSeq} {v : ℂ} (hx : x.To v) (p : GPoly L.α) : (L.horner x p).To (L.ev v p) := by
-  induction p using horner.induct with
-  | case1 => simpa [ev, horner] using CSeq.to_const 0
-  | case2 a => simpa [ev, horner, sem] using (L.num a).to_val
-  | case3 a p hp ih =>
-    rw [horner.eq_3 _ _ _ _ hp]
-    refine (((L.num a).to_val.add (hx.mul ih)).round).cast ?_
-    simp [ev, sem]
+  refine (CSeq.horner_to hx p fun a _ ↦ (L.num a).to_val).cast ?_
+  induction p with
+  | nil => simp [polyEval, ev]
+  | cons a p ih => rw [polyEval, ih]; simp [ev, sem]
 
 lemma ev_mem {x : ℂ} {T : Set ℂ} (hT : ∀ a, L.sem a ∈ AC T) (hx : x ∈ AC T) (p : GPoly L.α) :
     L.ev x p ∈ AC T := by
@@ -118,11 +112,30 @@ end CLevel
 def IsRel (L : CLevel) (x : CNum) (P : GPoly L.α) : Prop :=
   Squarefree (GPoly.toPoly L.M P) ∧ L.ev x.val P = 0
 
+/-- The values `f 0, …, f 23`, each computed once when it is first asked for. -/
+@[irreducible, noinline] def memoTab {β : Type} (f : ℕ → β) : Array (Thunk β) :=
+  Array.ofFn (n := 24) fun i ↦ Thunk.mk fun _ ↦ f i
+
+lemma memoTab_get {β : Type} (f : ℕ → β) (i : ℕ) (h : i < (memoTab f).size) :
+    (memoTab f)[i].get = f i := by
+  unfold memoTab at h ⊢; simp [Thunk.get]
+
 /-- A search for a squarefree polynomial over `L` with root `x`. -/
 structure Rel (L : CLevel) (x : CNum) where
   rel : ℕ → Option (GPoly L.α)
   root : ∀ i P, rel i = some P → IsRel L x P
   ex : ∀ c, GPoly.toPoly L.M c ≠ 0 → L.ev x.val c = 0 → ∃ i, (rel i).isSome = true
+  /-- the first steps, each computed once (a `Thunk` keeps its value) -/
+  tab : Array (Thunk (Option (GPoly L.α))) := memoTab rel
+  tab_get : ∀ i (h : i < tab.size), tab[i].get = rel i := by intro i h; exact memoTab_get _ i h
+
+/-- Step `i` of the search, from the table if it is there. -/
+def Rel.at {L : CLevel} {x : CNum} (R : Rel L x) (i : ℕ) : Option (GPoly L.α) :=
+  if h : i < R.tab.size then R.tab[i].get else R.rel i
+
+lemma Rel.at_eq {L : CLevel} {x : CNum} (R : Rel L x) (i : ℕ) : R.at i = R.rel i := by
+  unfold Rel.at; split_ifs with h
+  exacts [R.tab_get i h, rfl]
 
 /-- The working precision of step `i`. -/
 def prec (i : ℕ) : ℕ := 32 * 2 ^ i
@@ -197,7 +210,8 @@ namespace Rel
 variable {L : CLevel} {x : CNum} (R : Rel L x) (m : Known L x)
 
 lemma exists_stage {c : GPoly L.α} (hc : ¬ GPoly.isZero L.O c = true) :
-    ∃ i, ((L.horner x.f c).sep (prec i) || (R.rel i).isSome) = true := by
+    ∃ i, ((L.horner x.f c).sep (prec i) || (R.at i).isSome) = true := by
+  simp only [Rel.at_eq]
   by_cases h : L.ev x.val c = 0
   · obtain ⟨i, hi⟩ := R.ex c (fun h0 ↦ hc ((GPoly.isZero_iff L.M c).2 h0)) h
     exact ⟨i, by simp [hi]⟩
@@ -215,8 +229,8 @@ def isRoot (c : GPoly L.α) : Bool :=
   | some P => (m.2 P hm).decide c
   | none =>
     let i := Nat.find (R.exists_stage h)
-    match hP : R.rel i with
-    | some P => (R.root i P hP).decide c
+    match hP : R.at i with
+    | some P => (R.root i P ((R.at_eq i).symm.trans hP)).decide c
     | none => false
 
 /-- **The zero test is correct.** -/

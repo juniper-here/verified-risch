@@ -1,16 +1,18 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import AntiderivCheck.Special
 
 /-!
 # Expressions in one real variable, and their symbolic derivative
 
 `Expr` is the syntax that antiderivatives from other tools are translated into: rational
-constants, the variable `x`, field operations, natural powers, `exp`, `log` and positive roots
-`u ^ (1 / q)`.
+constants, `π`, the variable `x`, field operations, natural powers, `exp`, `log`, positive roots
+`u ^ (1 / q)` and the unary functions of the table `Fn` (trigonometric, hyperbolic and inverse functions).
 
 * `Expr.eval e x` is the real value of `e` at `x`.
 * `Expr.Good e x` collects the conditions under which `e` is differentiable at `x` by the usual
-  rules: every divisor and every `log` argument is nonzero, every root argument is positive.
+  rules: every divisor and every `log` argument is nonzero, every root argument is positive, and arguments of table functions
+  lie in their domain (`Fn.Dom`).
 * `Expr.D e` is the symbolic derivative.
 
 The main result, `Expr.hasDerivAt_D`, says that `D e` is the derivative of `e` at every point
@@ -18,6 +20,9 @@ where `Good e` holds.
 -/
 
 namespace AntiderivCheck
+
+set_option linter.unusedSectionVars false
+variable [ParVal]
 
 /-- Real expressions in one variable `x`. `root a q` is `a ^ (1 / q)`. -/
 inductive Expr where
@@ -31,9 +36,14 @@ inductive Expr where
   | exp (a : Expr)
   | log (a : Expr)
   | root (a : Expr) (q : ℕ)
+  | pi
+  | fn (f : Fn) (a : Expr)
   deriving DecidableEq, Repr
 
 namespace Expr
+
+/-- The parameter `i`. -/
+abbrev par (i : ℕ) : Expr := fn (.par i) (const 0)
 
 /-- The value of an expression at a real point. `Real.log` is `log |·|`, so `log` needs only a
 nonzero argument. -/
@@ -48,6 +58,8 @@ noncomputable def eval : Expr → ℝ → ℝ
   | exp a, x => Real.exp (eval a x)
   | log a, x => Real.log (eval a x)
   | root a q, x => eval a x ^ ((q : ℝ)⁻¹)
+  | pi, _ => Real.pi
+  | fn f a, x => f.val (eval a x)
 
 /-- Where the differentiation rules apply: divisors and `log` arguments are nonzero, root
 arguments are positive, and root indices are positive. -/
@@ -62,6 +74,60 @@ def Good : Expr → ℝ → Prop
   | exp a, x => Good a x
   | log a, x => Good a x ∧ eval a x ≠ 0
   | root a q, x => Good a x ∧ 0 < eval a x ∧ 0 < q
+  | pi, _ => True
+  | fn f a, x => Good a x ∧ f.Dom (eval a x)
+
+/-- Does a table function with the property `p` occur? -/
+def hasFn (p : Fn → Bool) : Expr → Bool
+  | const _ | var | pi => false
+  | add x y | mul x y | div x y => hasFn p x || hasFn p y
+  | neg x | pow x _ | root x _ | log x | exp x => hasFn p x
+  | fn f x => p f || hasFn p x
+
+/-- A sum without zeros. -/
+def plus (a b : Expr) : Expr := if a = const 0 then b else if b = const 0 then a else add a b
+
+theorem eval_plus (a b : Expr) (x : ℝ) : eval (plus a b) x = eval a x + eval b x := by
+  unfold plus; split_ifs with h h <;> simp [eval, h]
+
+/-- The derivative of a table function at `a`, as an expression. -/
+def dFn : Fn → Expr → Expr
+  | .sin, a => fn .cos a
+  | .cos, a => neg (fn .sin a)
+  | .sinh, a => fn .cosh a
+  | .cosh, a => fn .sinh a
+  | .arctan, a => div (const 1) (add (const 1) (pow a 2))
+  | .arcsin, a => div (const 1) (root (add (const 1) (neg (pow a 2))) 2)
+  | .arsinh, a => div (const 1) (root (add (const 1) (pow a 2)) 2)
+  | .artanh, a => div (const 1) (add (const 1) (neg (pow a 2)))
+  | .par _, _ => const 0
+
+theorem eval_root_two (a : Expr) (x : ℝ) : eval (root a 2) x = √(eval a x) := by
+  simp [eval, Real.sqrt_eq_rpow]
+
+theorem eval_dFn (f : Fn) {a : Expr} {x : ℝ} : eval (dFn f a) x = f.der (eval a x) := by
+  cases f
+  all_goals simp [dFn, eval, Fn.der, Fn.val, Real.sqrt_eq_rpow, sub_eq_add_neg]
+
+theorem good_dFn {f : Fn} {a : Expr} {x : ℝ} (h : Good (fn f a) x) : Good (dFn f a) x := by
+  obtain ⟨ha, hd⟩ := h
+  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
+  cases f
+  case arctan => exact ⟨trivial, ⟨trivial, ha⟩, by simp only [eval]; positivity⟩
+  case arcsin =>
+    have h' : 0 < 1 - eval a x ^ 2 := hd
+    have h2 : 0 < eval (add (const 1) (neg (pow a 2))) x := by
+      simpa [eval, sub_eq_add_neg] using h'
+    exact ⟨trivial, ⟨⟨trivial, ha⟩, h2, two_pos⟩, by rw [eval_root_two]; exact (Real.sqrt_pos.2 h2).ne'⟩
+  case arsinh =>
+    have h2 : 0 < eval (add (const 1) (pow a 2)) x := by simp only [eval]; positivity
+    exact ⟨trivial, ⟨⟨trivial, ha⟩, h2, two_pos⟩, by rw [eval_root_two]; exact (Real.sqrt_pos.2 h2).ne'⟩
+  case artanh =>
+    have h' : eval a x ^ 2 ≠ 1 := hd
+    refine ⟨trivial, ⟨trivial, ha⟩, ?_⟩
+    simpa [eval, ← sub_eq_add_neg, sub_eq_zero] using h'.symm
+  case par => trivial
+  all_goals exact ⟨ha, trivial⟩
 
 /-- The symbolic derivative with respect to `x`. -/
 def D : Expr → Expr
@@ -76,6 +142,8 @@ def D : Expr → Expr
   | exp a => mul (exp a) (D a)
   | log a => div (D a) a
   | root a q => div (mul (root a q) (D a)) (mul (const q) a)
+  | pi => const 0
+  | fn f a => mul (dFn f a) (D a)
 
 /-- `D e` is the derivative of `e` wherever `Good e` holds. -/
 theorem hasDerivAt_D (e : Expr) (x : ℝ) (h : Good e x) :
@@ -113,6 +181,10 @@ theorem hasDerivAt_D (e : Expr) (x : ℝ) (h : Good e x) :
     rw [Real.rpow_sub_one hne]
     push_cast
     field_simp
+  | pi => simpa [eval, D] using hasDerivAt_const x Real.pi
+  | fn f a iha =>
+    simp only [eval, D, eval_dFn f]
+    exact (f.hasDerivAt h.2).comp x (iha h.1)
 
 /-- The derivative of a good expression is good. -/
 theorem good_D (e : Expr) (x : ℝ) (h : Good e x) : Good (D e) x := by
@@ -136,8 +208,10 @@ theorem good_D (e : Expr) (x : ℝ) (h : Good e x) : Good (D e) x := by
     refine ⟨⟨⟨ha, hpos, hq⟩, iha ha⟩, ⟨trivial, ha⟩, ?_⟩
     have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
     simp [eval, hq', hpos.ne']
+  | pi => trivial
+  | fn f a iha => exact ⟨good_dFn h, iha h.1⟩
 
-/-- The atoms of an expression: the variable and every `exp`, `log` and root subterm. -/
+/-- The atoms of an expression: the variable, `π` and every `exp`, `log`, root and table-function subterm. -/
 def atoms : Expr → List Expr
   | const _ => []
   | var => [var]
@@ -149,6 +223,8 @@ def atoms : Expr → List Expr
   | exp a => exp a :: atoms a
   | log a => log a :: atoms a
   | root a q => root a q :: atoms a
+  | pi => [pi]
+  | fn f a => fn f a :: atoms a
 
 /-- Every atom of a good expression is good. -/
 theorem good_of_mem_atoms {e a : Expr} {x : ℝ} (h : Good e x) (ha : a ∈ atoms e) : Good a x := by
@@ -169,6 +245,10 @@ theorem good_of_mem_atoms {e a : Expr} {x : ℝ} (h : Good e x) (ha : a ∈ atom
     simp only [atoms, List.mem_cons] at ha
     exact ha.elim (fun e => e ▸ h) (ih h.1)
   | root b q ih =>
+    simp only [atoms, List.mem_cons] at ha
+    exact ha.elim (fun e => e ▸ h) (ih h.1)
+  | pi => simp only [atoms, List.mem_singleton] at ha; subst ha; trivial
+  | fn f b ih =>
     simp only [atoms, List.mem_cons] at ha
     exact ha.elim (fun e => e ▸ h) (ih h.1)
 

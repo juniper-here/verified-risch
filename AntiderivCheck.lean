@@ -1,4 +1,11 @@
 import AntiderivCheck.Main
 import AntiderivCheck.Witness
+import AntiderivCheck.Principal
 import AntiderivCheck.Examples
 import AntiderivCheck.NodeTests
+import AntiderivCheck.TanHalf
+import AntiderivCheck.RealForm.Start
+import AntiderivCheck.RealForm.Exact
+import AntiderivCheck.RealForm.AnswerC
+import AntiderivCheck.RealForm.Examples
+import AntiderivCheck.Simplify.Run

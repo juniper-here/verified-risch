@@ -81,7 +81,7 @@ theorem constDim_one {oI : Ord α} (hI : infBasis O (k + 1) fs = some oI)
     (h : constDim O (k + 1) fs oW oI = some 1) :
     ∀ x : L, IsIntegral K x → x ∈ Set.range (algebraMap K L) := by
   obtain ⟨hIr, hl, hd, hq⟩ := idOne_ok (M := M) (k := k) O
-  obtain ⟨o, es, hr, hlen, hsp', hli, hrr⟩ := rrLat_spec F S hsp G Ob hO hI hIr hl hd hq
+  obtain ⟨o, es, hr, hlen, -, hsp', hli, hrr⟩ := rrLat_spec F S hsp G Ob hO hI hIr hl hd hq
   simp only [constDim, hr, Option.map_some, Option.some.injEq] at h
   have hfi := fracI_idOne (O := O) S G Ob hO
   set f : ℕ → ℕ := fun i ↦ if 0 ≤ es.getD i 0 then (es.getD i 0).toNat + 1 else 0 with hf

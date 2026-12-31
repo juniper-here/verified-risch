@@ -93,8 +93,10 @@ def run : ℕ → ℕ → LLLState → LLLState
 
 end LLLState
 
-/-- Reduce the rows of `b`, which have to be linearly independent. -/
-def lll (b : Array IRow) : Array IRow := ((LLLState.init b).run (200 * b.size * b.size) 1).b
+/-- Reduce the rows of `b`, which have to be linearly independent, with entries of about `bits` bits.
+The number of exchanges is at most about `d² bits` for `d` rows, so the step limit grows with `bits`. -/
+def lll (b : Array IRow) (bits : ℕ) : Array IRow :=
+  ((LLLState.init b).run ((200 + 8 * bits) * b.size * b.size) 1).b
 
 /-- Combine two rows until the first entry of the second is `0` (Euclid's algorithm). -/
 def euclidRow : ℕ → IRow → IRow → IRow × IRow
@@ -120,7 +122,7 @@ def lllAt (xs : List CSeq) (p : ℕ) : List (ℕ × List ℤ) :=
     ((Array.range d).map fun j ↦ if j = i then (1 : ℤ) else 0) ++
       #[⌊b.1.1 * 2 ^ B⌋, ⌊b.1.2 * 2 ^ B⌋]
   -- a relation is much shorter than a random short vector, whose size is about `2 ^ (B / d)`
-  let short := (lll rows).toList.filter fun u ↦ IRow.dot u u < 4 * 2 ^ (B / d)
+  let short := (lll rows B).toList.filter fun u ↦ IRow.dot u u < 4 * 2 ^ (B / d)
   let best := short.foldl (fun (u : Option IRow) v ↦ match u with
     | none => if v.getD 0 0 = 0 then none else some v
     | some u => some (euclidRow (2 * p) u v).1) none

@@ -44,6 +44,9 @@
   fraction model with `add`, `mul` and `deriv` followed by `normFrac` (gcd and monic
   denominator); `CField.nmonomial` has the same semantics, since `normFrac` keeps the value. All
   levels use it; three proofs needed one more unfolding, and every example still passes.
+  Since 2026-12-30 common factors are taken out before the products are formed (`mulLow`, `addLow`,
+  `derivLow`), and `hermiteS` (`HermiteSmall.lean`) keeps the rational parts of Hermite reduction over
+  one denominator: `1/qᵐ` needs `q^(m-1)` there and not `q^(m(m-1)/2)`.
 - **Speed on curves.** Integration on a curve enumerates all certificate codes
   (`decideEnumKW`); it is proved to halt, but `∫ 1` on `y² = x` did not finish in 20 minutes.
   The DESIGN examples on curves need a direct certificate construction, checked, with the
@@ -61,7 +64,7 @@
 ### Scope decision (2026-12-14)
 
 The goal is the simplest complete verified Risch algorithm, with no redundant branches.
-- **Deferred:** tan/atan, real forms and special-function answers are later extensions.
+- **Deferred:** tan/atan and real forms are later extensions.
 - **Recorded in:** docs/SCOPE.md.
 - **Chart:** the coverage chart was redrawn to show only that core, with the extensions in a separate panel.
 
@@ -80,14 +83,29 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 ### First verified piece: the antiderivative checker (2026-12-14)
 - **Separate from the integrator** (decided 2026-12-14): it is a verifier only, in its own Lean library `AntiderivCheck` (directory `AntiderivCheck/`). The Risch library `VerifiedRisch` does not import it.
 - **What it proves:** `AntiderivCheck.hasDerivAt_of_check`: if `check F f = true`, then `F` has derivative `f` at every real `x` where divisors and `log` arguments are nonzero and root arguments positive. Standard axioms only.
-- **Syntax:** rational constants, `x`, field operations, natural powers, `exp`, `log`, roots `u^(1/q)`. No trig, inverse trig or implicit algebraic `y` yet.
+- **Syntax:** rational constants, `x`, field operations, natural powers, `π`, `exp`, `log`, roots `u^(1/q)`, and a table of functions with their derivatives (`AntiderivCheck/Special.lean`): trigonometric, hyperbolic and inverse. No implicit algebraic `y` yet.
 - **How:** symbolic derivative (`AntiderivCheck/Expr.lean`), a value-preserving `exp`/`log` rewrite (`AntiderivCheck/Rewrite.lean`), `F′ − f` as a quotient of polynomials in the atoms (`AntiderivCheck/RatFn.lean`), root relations `r^q = u` (`AntiderivCheck/Reduce.lean`), cancellation test (`AntiderivCheck/Poly.lean`). `check` runs in the kernel with `decide +kernel`.
-- **Sound, not complete:** it answers `false` when the zero needs an identity it does not use, such as `exp(log a) = a`, `log 4 = 2 log 2` or `exp(x/2) = √(exp x)`.
+- **Sound, not complete:** it answers `false` when the zero needs an identity it does not use, such as an addition theorem for `arctan`, or `exp(log a) = a` when `a` is not known to be positive.
 - **Not vacuous (`AntiderivCheck/Witness.lean`, `AntiderivCheck/Interval*.lean`):** `hasDerivAt_near`: if `check F f` and `witness F f x₀` pass, `F′ = f` at every point of a neighbourhood of the rational point `x₀`. The witness test bounds every subterm at `x₀` with verified rational interval arithmetic (Taylor bounds for `exp`, bisection checked by `exp` for `log`, checked bisection for roots). Without it, an empty domain (e.g. `√(−1−x²)` over ℝ) would make the theorem vacuous.
 - **Node tests (`compare/lean_check.py`, `compare/results/lean-check.tsv`):** all 90 antiderivatives within the syntax proved on a neighbourhood of x = 2 (88) or x = 5 (2) (`AntiderivCheck/NodeTests.lean`, generated, so over 300 lines), including FriCAS's missed `exp(√x)/√(√x+1)`. 13 outside the syntax (trig, atan, RootSum), 8 on implicit curves.
 
+### Real forms and simplification (2026-12-28)
+- **Syntax:** `π`, trigonometric, hyperbolic and inverse functions (`Special.lean`), each with a proved derivative.
+- **Zero test:** a proved rewrite (`Rewrite.lean`) with settings proposed by an untrusted planner (`Plan.lean`): common arguments, relations between logs, common indices, nested roots.
+- **`RealForm/`:** `realForm f A` turns a complex antiderivative `A` of a real `f` into a real one, accepted only through the check.
+- **Order and signs:** printed terms have one fixed order, and arguments of odd functions a positive leading coefficient, so the output does not depend on how the integrand is ordered (`RealForm/Print.lean`).
+- **Shortest spelling:** `RealForm/Short.lean` writes each part of an answer in a fixed list of forms (`tan`, `sec`, `sinh`, `tanh` and their relatives, multiple angles, factored powers, one log or arctangent for each coefficient, `artanh` for two opposite logs, one root for a product of roots) and keeps the shortest.
+- **Every rewrite is proved** (`Split`, `Value`, `Spell`, `OrderValue`, `Table`, `ShortValue`, `LogValue`, `SumValue`, `StageValue`, `Start`): `RealForm.assemble_spec`, from the real part as a fraction over the table of functions to the printed expression the value stays the same, up to a constant around every point where the assumptions of the run hold (`Need`: entries of the table are defined, denominators are not zero). `Near.hasDerivAt`: so every derivative stays the same. `RealForm.written_spec` and `written_hasDerivAt` say this for the whole run, from the empty table on: every step that writes the real and imaginary part keeps the relations of the table (`keep_ev`), so that the relations hold is proved, not assumed. The derivative check is needed for the real part itself, which has no such theorem.
+- **Arguments without poles:** `upright` (`RealForm/Stage.lean`), the last step before the check, writes `artanh (x / a)` for `artanh (a / x)` and `-arctan (1 / u)` for `arctan u` where the denominator has a zero at which the integrand has a value, and the numerator has none. Zeros and values are numerical, and the step has no theorem of its own: the check `F′ = f` comes after it.
+- **Principal values:** `AnswerC` (`Principal.lean`, `RealForm/AnswerC.lean`) has the theorem for answers `F` or `i F` with principal complex values at real points (`AnswerC.near`, `holds_of`). It tells `log x` from `log (-x)`, `artanh u` from `artanh (1 / u)`, and covers roots of negative numbers. The proof is two real checks, for the real and the imaginary part.
+- **Default printing** takes the shortest form that passes the check and names a choice of roots where the form needs one, or the point `x = p` near which it was checked where that is another choice (of a log). `Conv.exact` prefers forms that need none: the real branch points of integrand and answer cut the line into intervals (`Sides.lean`), and the form has to agree with the integrand on each, by complex floating-point values.
+- **Real printing** (`RealForm/Exact.lean`): `Answer.hasDerivAt_of_exact`, `F′ = f` at every real point where `f` is defined (`Good`: denominators not zero, roots of positive numbers only, `log` as `log |·|` and so `artanh u` for every `u ≠ ±1`), with no other condition. `Answer.ofExact` takes the shortest form if this is proved for it, or else the shortest other one with that proof, without a pair of logs if there is one: also `artanh (1 / u)` for `artanh u`, and arctangents without jumps, and `artanh` without conditions, for `tan (x / 2)` (`TanHalf.lean`). Where the argument of an `artanh` still has a pole, or is not proved to be other than `± 1`, one `artanh` of another argument takes its place: with a constant factor in one of the two logs that makes the denominator a number, up to a constant (`is_scaled`), or, where there is none, an argument that is defined and gives the same value wherever the two logs are (`is_oneArtanh`). If no form has the proof, the conditions left are printed.
+- **Real and imaginary part:** `Parts` prints an answer as real part + `i` · imaginary part on the interval of a point, and says when one of them is constant.
+- **`artanh u`** is `log |(1 + u) / (1 - u)| / 2` for every `u ≠ ±1`.
+- **`Simplify/`:** `Answer f` carries the proof of `F′ = f` and a point where it holds; `simplify` takes suggestions of an outside program (FriCAS) only when the check passes, and keeps the default on any failure or time limit; accepted ones print in the order of all other forms. With `exact`, for real printing, a proof for every real point is not given up for a shorter form.
+
 ## Next step
-- Checker: kept as a separate verifier (2026-12-14). Later: implicit algebraic `y` (curves), trig via `exp(ix)` if needed.
+- Checker: kept as a separate verifier (2026-12-14). Later: implicit algebraic `y` (curves).
 - Risch part (2026-12-14): tentatively assume RTB gets a Mathlib-like license; docs/GAPS.md lists what is then left for a minimal full Risch (G1–G8, also marked on the chart). No integrator code yet.
 - Design (2026-12-14): docs/DESIGN.md, a slow-but-total skeleton with the simplest correct method per step (also on the chart). Missing, reusing RTB's general parts: about 40–115k lines for milestone 1 (one algebraic level over C(x), any exp/log tower above it, no root above an exp or log; DESIGN.md section 3), 70–195k with the mixed case.
 
@@ -825,8 +843,9 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
     `f = Z′ + Σ cₖ (uₖ′/uₖ − Tr(uₖ′/uₖ)/n)` with `Z ∈ L` and constants `cₖ ∈ K`.
   - `elTr_spec` (`R2ElTr`): the normalized trace, computed.
 - `LogCover e us`: over every finite extension of `L` by constants, a power of a unit away from `e` is
-  a product of integer powers of the `us` times an element algebraic over `K`. It only has solutions
-  when the constants contain those of the residue fields over `e` and infinity.
+  a product of integer powers of the `us` times an element algebraic over `K`. Such `us` exist in `L` only
+  when the constants contain those of the residue fields over `e` and infinity (up to powers), so `decideL_spec`
+  asks for them for the one denominator of `f`, over constants that the caller chooses.
 - **Larger constants** (`R2ConstExt`, `R2CurveField`): `decideCurve_constExt` runs `decideL` over a
   tower `T₁` with more constants and answers for the integrand over the small tower: an
   antiderivative in the larger field, or no elementary integral at all. `Tower.toX` gives the
@@ -842,7 +861,200 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
   same procedure for `K(t)`.
 - **Covering from `L` alone** (`R2CoverUnits`): `logCover_of_units` needs the units of `L` only, if
   conjugate units differ by constants. `logCover_ratFunc_X`: on the line, `t` covers.
-- Left: the `us` themselves, from the integer relations between the points over `e` and infinity.
+- **Relations → covering logarithms** (`R2CoverRel`, `R2CoverPlaces`). Places as orders
+  (`PlaceOrds`: additive, and a unit away from `e` with orders `≥ 0` at the places over `e` and
+  infinity is algebraic over `K`). `logCover_of_rel`/`covers_of_rel` (any genus): certified
+  relations (units with the given order vectors) that span the relations modulo torsion (`RelSpan`)
+  cover. `placeOrds_plc`, `plcOrd_const`, `finite_plc`: the height-one primes over `e` and over
+  `z = 1/t` satisfy `PlaceOrds` for a Round 2 setup; `covers_of_rel_plc` is the statement with these
+  places. Constant extensions enter only through `ExtSplit` (a conjugate of a unit differs from it by
+  a constant): it holds when every place over `e` and infinity has residue field `K`, or residue
+  fields that add no constants; otherwise `LogCover` has no solution in `L` and the constants must be
+  extended first (`decideCurve_constExt`).
+- **Relation functions** (`R2CoverExt`, `R2CoverRelFun`). `extSplit_plc`: constant extensions
+  split when every place over `e` and infinity has residue field `K` (`PlcResK`). `princGen_of`:
+  the principality test with any lattice at infinity (`rrLat_spec_of`) finds `c u` for `I = u Ō`.
+  `relFun_spec`: from an ideal code of the finite part of a relation and a lattice code of its part
+  at infinity (`InfBound`), `relFun` has exactly the relation's orders. `covers_relUs` (any genus,
+  relations that span, `PlcResK` and the codes).
+- **Divisor codes from prime codes** (`R2CoverDiv`). `exists_val_eq`: approximation with an
+  exact valuation at one place (Chinese remainder theorem). `divCode_idInv`: `(Ō : J)` by
+  valuations. `relCode_spec`: `(Ō : (Ō : I) I₀)` codes `r − r₀` (`DivCode`) with the code facts.
+- **Pieces of Riemann's inequality** (`R2CoverCount`, `R2CoverRiemann`, `R2CoverDeg`, `R2CoverG0`).
+  `ResK`: valuations with residue field `K`. The orders of `e`, `z`, `t` at the places;
+  `finrank_polyComb`: the `Σ pᵢ wᵢ` with `deg pᵢ < rᵢ` have dimension `Σ rᵢ`; elements of exact order
+  at one place over `e` or infinity (`exists_fin_val`, `exists_inf_val`); `isRel_of_ge_pair`: orders
+  `≥ D` and `≥ −D` give a relation (no product formula: `x x'` is a constant). `rrLat_basis`: the
+  basis of `Ō` normal at infinity that `rrLat` computes. The count itself is weighted by the degrees
+  of the places (below).
+- **The lattice at infinity of a divisor** (`R2CoverInfLat`). `jInf r`: the fractional ideal of the
+  integral closure of `K[1/t]` of `r` at the places over infinity; `infBound_iff_jInf`: `InfBound r x`
+  iff some `s(z)`, `s(0) ≠ 0`, puts `x` into `jInf r`.
+- **Codes at the places** (`R2CoverQuot`, `R2CoverQuotP`, `R2CoverPrime`, `R2CoverEnum`, `R2CoverInfCode`,
+  `R2CoverG0C`). `qxBasis`: `B / (t − a) B` has the basis `w̄` over `K`; `primesP_of_resFields`: over any
+  irreducible `p`, the residue fields of `B / p B` (`resFields`) give the maximal ideals over `p`, of any
+  degree. `rootsOf`: the roots of `e` from its linear factors. At infinity the same codes over the integral
+  closure of `K[1/t]` (`intBasisT` of the curve at infinity, over `z = 0`) code the places at infinity;
+  `infBound_coord_iff`: a free basis of `jInf r` is a lattice code at infinity.
+- `R2CoverG0Ext`: the Dedekind instances on `K(t)[Z]/(F)` (`AL M₁ Fc`, `algTheta`, as `extInt_spec` uses it) and
+  the genus-`0` check `G0Check` on the computed exponents.
+- `PlcResK` is not reached by extending constants in general: over `K = ℚ(x)`, `t = log x`, the place over `t² − x` has
+  residue field `K(√x)`, which no constant extension makes equal to the constants. What holds instead: when the residue fields
+  add no algebraic constants, constant extensions split (`ExtSplit`) and, in genus `0`, the functions with divisor
+  `deg(P₀) P − deg(P) P₀` cover. Over smaller constants (`t² − 2` over `ℚ(x)`), `Covers` fails for every list in `L`, so the
+  constants have to be extended first (`decideCurve_constExt`); `CovOk` has no such step.
+- **Residue fields that add no constants** (`R2CoverExtCl`): `ResCl ν`: every monic irreducible polynomial over `K` with
+  constant coefficients stays irreducible over the residue field of `ν`. `extSplit_of_resCl`: `ExtSplit` from `ResCl` at the
+  places (constant primitive element `exists_const_primitive_top`; inverses modulo the maximal ideal in its powers, `exists_inv_mod`,
+  `cint_inv_pb`). `PlcResCl` at the places.
+- **Places of any degree** (`R2CoverCountD`, `R2CoverDegD`, `R2CoverG0D`, `R2CoverW`): `ResD`/`PlcResD` (residue bases),
+  `exists_val_le_d`, `sum_le_of_span_d`, `sum_plcN_fin_le_d`, `sum_plcN_inf_le_d`, `isRel_of_rrLat_d` (genus `0`: every vector
+  of weighted degree `0` is a relation), `relSpan_of_wHyperplane`, `wHyperplane_of_base`, `covers_g0_weighted` (relations
+  `deg(P₀) P − deg(P) P₀`, `PlcResCl` and `PlcResD` in place of `PlcResK`, relation codes `Js` assumed). `R2CoverResB`: residue
+  bases of `Ō / P` are residue bases of the valuation.
+- **Places of degree `> 1`, computed** (`R2CoverQuotP`, `R2CoverPrimeP`, `R2CoverEnumP`, `R2CoverWDiv`). `Ō / p Ō` for a monic `p`
+  of degree `δ` has the basis `tˢ w̄ᵢ` over `K` (`qpBasis`) and the table `tabP`; `primesP_of_resFields`: its residue fields (`resFields`)
+  give the maximal ideals over `p`, as kernels of `φⱼ : Ō → K[Y]/(mⱼ)`; `mem_ker_iff_span`: the kernel is spanned over `K[t]` by the
+  `p wᵢ` and the lifts of `linNull` of "`Σ v_N z_N ≡ 0` mod `mⱼ`". `placeCodesP_spec`: prime codes, degrees `deg mⱼ` and residue bases;
+  `codesOverP_spec`: over the distinct factors of `e` (or `z` at infinity) every place once. `wJs`, `wUs`: codes of
+  `deg(P₀) P − deg(P) P₀` by iterating `relCode` (`addCode`, `subCode`, `divCode_iter`).
+
+## Covering logarithms over `K(γ)` (2026-12-29, branch `covers`)
+- **`L(γ)` as a curve over `K' = K(γ)`** (`R2ConstBase`). `H` monic irreducible over `K` with constant coefficients stays
+  irreducible over `L` when `K` is algebraically closed in `L` (`irreducible_map_of_intClosed`). `LG = L[y]/(H)`: `K'[t] → LG` is
+  injective (`polyMap_injective`, by `p = Σ ρˡ pₗ`), `LG` is finite over `K'(t)` with the same generator `θ` and equation
+  (`setup_lg`, `span_lg`), `K'` is algebraically closed in `LG` (`cl_lg`, by a primitive element of `K(x, γ)`), the constants of `LG`
+  lie in `K'` (`const_lg`), and logarithms that cover over `K'[t]` cover over `K[t]` (`logCover_lg`).
+- **The bridge** `constCovers_of_lg`: from `Covers (algM M H) θ k (liftK e) us` on `LG`, `ConstCovers M θ k e H (us.map splitEl)`
+  on `L`; `splitEl` writes an element coded over `K'` as `Σ γˡ Sₗ`, `Sₗ ∈ L` (`splitEl_spec`, by inverting the denominator in
+  `K(t)[y]/(H)`). **`constCovers_g0`**: the same from the genus-`0` hypotheses over `K'` (`covers_g0_relUs_w` on `LG`); what is left
+  to deliver is the codes over `K'` (`oW`, `hR`, `hres`, `Js`).
+- The cover files take a `CodeField` (a model `M` and its operations) in place of a `Level`, because `K(γ)` has new constants
+  and no `RischField`.
+
+## Exp and log above roots, given the logarithms (2026-12-29, branch `above-roots`)
+- **`RootLevel`** (`ExtTower`): a level of a tower that carries procedures for all finite extensions `K[y]/(F)` of its field
+  (`ExtOps`, specification `ExtSpec`): factoring, the parametric Risch equation, integration, the logarithmic derivative test.
+  The base is a field of constants (`ExtSpec.const`). The steps are a root (`ExtSpec.alg`), `x` over constants (`ExtSpec.x`),
+  and an exp or a log (`ExtSpec.kt`), so after `x`, roots, exps and logs can alternate in any order. No step may add a constant.
+- **Bases** (`ConstBase`): `ConstLevel` is a field of constants with a zero test, rational null spaces, rational roots and factoring in one
+  variable; roots in the field follow from the factors (`linRoots`). `ℚ`, a root of an irreducible polynomial and a parameter are instances, so
+  `ℚ(√2)`, `ℚ(a)` and `ℚ(√2)(a)` are bases (`Examples/ConstTower`).
+- Why all finite extensions: over `K(t)`, a curve needs the Risch equation of `K` over the residue fields at the points above
+  special places, which are finite extensions of `K`.
+- **A root over a level:** an extension of an extension is an extension, by a primitive element (`tower_iso`); factoring over
+  `K[y]/(F)` is Trager's norm method (`FactorAlg`).
+- **An exp or a log over a level** (`ExtStep`), for an extension `L` of `K(t)`:
+  - `closK` (`CurveClosure`): the algebraic closure `K₂` of `K` in `L`; `upPoly` (`ExtBase`): `L` as an extension of `K₂(t)`.
+  - `extSol` (`CurveSol`): the Risch equation on `L`. Finite places bound the denominator (`R2DenL`), the places at infinity,
+    and at `t = 0` for an exp, bound the rest (`PlaceInf…`). At one place the coefficients are found one after the other over
+    the residue field (`resFields`, `ResFields`). What is left is linear algebra over the constants.
+  - `extInt` (`ExtInt`): `decideL`'s method with `extSol` in place of the oracles at infinity.
+  - `extLdr` (`ExtLdr`, `AlgLdr`): an element whose logarithmic derivative is allowed is, up to powers, a product of units of `L`
+    away from the poles and an element of `K₂(t)`, so the test on `L` becomes the one on `K₂(t)`.
+  - `facKt` (`FactorKt`): factoring over `K(t)`: the factors at one point `a`, lifted as power series in `t − a` (`FactorLift`). The divisors at `a`
+    are still tried one by one, so many factors at `a` that belong together are slow.
+- **The logarithms and their constants** (`R2ConstCover`): elements of `L` that cover the units away from `e` (`Covers`) need not exist,
+  because a point over `e` or infinity can have a residue field with new constants (`e = x² − 2` over `ℚ`). So the list is a monic
+  irreducible polynomial `H` over the constants with polynomials `S` over `L`: the `S(γ)`, `H(γ) = 0`, cover the units of `L(γ)` (`ConstCovers`).
+  - The integrator stays on `L`: the traces of `γʲ S(γ)′/S(γ)` are the derivatives it has to try (`exists_primitive_trace`), and
+    the trace of `γʲ log S(γ)` is a log term over the roots of `H` (`HoldsTrace`, `conjItems`).
+  - The logarithmic derivative test uses the norms of the `S(γ)` (`conjUnits`).
+- **Such lists always exist** (`exists_constCover`, `exists_covOk`): over all algebraic constants, a unit away from `e` is determined, up to a
+  constant, by its valuations at the finitely many places over `e` and infinity (`exists_unit_gens`), so the units have finitely many generators, and these
+  need finitely many constants. `RootLevel.adjoinX` and `RootLevel.adjoinExt` are the steps without a hypothesis on the logarithms.
+  They pick the lists by choice, so `RootLevel.decide_iff` on them says that the hypothesis can be met, not that a program decides.
+- **What the hypothesis covers:** a level has the set `Covered` of the extensions on which its lists cover (`CovOk`: one curve, every denominator).
+  `RootLevel.alg` asks that the root's extension is in it. "Not elementary" rests on the lists of this level and of every level below, for the curves
+  in use.
+- **What needs no complete list:** an answer "elementary" is right when the lists are only usable, that is their entries are what they claim
+  (`UsableAt`, `step_int_sound`). Proved for one exp, log or `x` step over a level that is right.
+- **A list that is proved to cover** (`OddCurve`): on `y² = f` with `f` squarefree of odd degree, the only units without finite poles are constants
+  (`const_of_unit_odd`), so the empty list covers there. `Examples/OddRoot`: `√(x³ + 1)` has no elementary integral.
+- **Is a root new?** (`RootKind`): `rootKind` says for an irreducible factor of the polynomial whether the root is in the field, is new, or brings a
+  constant, which it returns with its minimal polynomial. For `yⁿ = a` this is a question over the field below (`radConst`).
+- **Every elementary function lies in a tower** (`ElemTower`): `exists_tower`, by values in a differential field (`Realization`). A logarithm that is
+  not new is an element plus a constant, a power of an exponential that is not new is an element times a constant, and a root is an element or needs a
+  constant (`rootStep`). A missing constant is added at the base, as a root or a parameter (`exists_addConst`), and the tower is built again. This stops
+  because the constants lie in one finitely generated field (`FgSubfield`: an intermediate field of a finitely generated extension is finitely generated).
+- **A program that builds the tower** (`TowerCode`, `TowerBuild`, `ConstTowerLevel`, `TowerSupply`): `buildTower` takes a list of steps (`TStep`: a logarithm,
+  an exponential or a root over expressions in `x`, constants and earlier steps) and returns the procedures of a tower with a code for every step.
+  - A step that is not new is rewritten (`logIn`, `expIn`, `rootKind`). A missing constant is named by an expression in `x` and the steps, and the tower is
+    started again over a field that has it. All constants are coded again then, so no map between fields of constants is needed.
+  - `buildTower_ok`: the codes have the values of the steps in any differential field where the steps satisfy their equations. `buildTower_decide`: the
+    integrator is exact there. Both take a supply of constants (`ConstSupply`, `SupplyOk`).
+  - It stops without a limit on the number of starts (`buildFrom`, `Restarts`): a missing constant has a rank (steps left, exponent, degree of the root), and
+    the program goes on only when the rank goes down. When it does not, the constant lies in the field of constants already (`need_again`), so the supply had
+    a constant without a code for it. `StopSpec`, `towerAt_stop`: a constant ends the run only when the tower of the constants has no code for it.
+    The other reasons to stop (`Stop`): a root whose curve has genus 1 or more, no proof of which factor belongs to a root, `log 0`, or a wrong reference.
+  - `supply`: fields of constants from the constant tower (`towerR`), each with factoring (`Tower.level`) and an expression for every code (`Tower.ex`). A constant
+    germ at `x₀` is its value there, so a missing constant is found by evaluating its expression at `x₀`; the factor that belongs to a root is the one whose
+    values at `x₀` leave no other choice.
+  - `towerAt_decide`: germs at `x₀` that solve the equations of the steps, with principal values, exist (`exists_germs`), and the integrator of the tower is
+    exact for them. Schanuel's conjecture is a hypothesis, for the constants only.
+  - The logarithms on the curves are those of genus 0 (`covFunG0`); `TCode.chk` tests the genus, and a root whose curve has genus 1 or more is refused.
+  - Runs (`Examples/TowerAt`, `scripts/bench/TowerAt.lean`, interpreted, not theorems): `√x √(−x)` finds `i` (17 s), `√x √(2x)` finds `√2` (16 s), `log(2x)` after
+    `log x` finds `log 2` (0.4 s), `x^√2` (0.9 s), `1/(x √(log x))` elementary and `√(log x)` not (3 to 4 s), `exp(√x)` elementary and `exp(√x)/x` not (1 to 2 s).
+  - A constant is one fraction of two sparse polynomials with rational coefficients, in all roots and parameters of the field of constants at once (`FlatPoly`, `FlatRed`,
+    `FlatCode`, `FlatStep`, `FlatRoots`, `FlatTower`), and not a fraction of fractions, one per level. The roots have relations (`Rels`), and powers above their degrees are
+    reduced. `Tower.flat` carries the proved operations of the tower over to these codes (`Recode`), and `codeAt` reads the field operations of a constant into them.
+    The gcd that keeps the fractions small (`PP.gcd`) is a hint, checked by exact division: it takes out monomials, drops powers that the others determine
+    (`PP.shape`, for homogeneous polynomials), and reads the gcd off one integer value (`PP.gcdValue`).
+    The tower works with `Lz` codes (`FlatLazy`): a fraction that is worked out only when it is needed, with its value at one integer point. A value other
+    than `0` shows that the fraction is not `0`, so Euclid's algorithm for two polynomials without a common factor (`gcdM`) works out no fraction.
+  - Not yet: roots that are not radicals (their value at the point has no name), constants that are roots of irrational constants outside the field (`√(1 + √2)`),
+    parameters, and curves of genus 1 or more.
+- **From a formula to a printed answer** (`Formula`, `FormulaText`, `FormulaChange`, `FormulaSound`, `ElemGerm`): `Formula.run` takes a formula of `AntiderivCheck`.
+  - `read` lists its steps, `towerAt` builds the tower at one of twelve points, the integrator decides, `Back.answer` writes the antiderivative, and
+    `AnswerC` prints it. Each stage gives a result or its reason (`Verdict`).
+  - `changes` removes levels first: `exp (q log a)` becomes a power of a root, several roots become one if their products are powers of one root, a root whose curve has a parametrisation is replaced by
+    the variable of it (conics with the square root of the first coefficient), and `u = xᵍ`, `u = exp`, `u = log x` where the integrand is a function of `u` times `u′`. The answer
+    is written back in `x` and the root, `Σ cᵢ(x) yⁱ` plus logarithms.
+  - Proved: `IsGerm` gives a formula its germ at a point, with principal values there; `read` keeps it (`read_ok`); so "not elementary" means that no germ
+    of an elementary function (`ElemGerm`: field operations, exponentials, logarithms, algebraic functions) has the integrand as its derivative
+    (`NotElemAt`, `decide_notElem`), given Schanuel's conjecture for the constants. The integrand has a value at the point: at a pole with a residue no
+    meromorphic function at all has it as its derivative, and the statement would be empty. The verdict names the point, since a formula can be elementary
+    on one side of a branch point only (`exp(x²)(1 + √(x²)/x)`). `complexify` keeps the value of the input at real points (`FormulaInput`).
+    A printed answer has the proof about its derivative, and names the points around which it is proved if that is not everywhere its numbers agree.
+  - On a curve of genus 1 or more (`genusPos`, Riemann–Hurwitz) `search` integrates with the logarithms that the genus-0 program finds there. The list may miss
+    some, so only an answer whose derivative is checked counts; else the integral is refused.
+  - A change of the variable is proved for the result, not for the search (`ChangeSound`): for any formula `v`, if `f(v) v′` has no elementary antiderivative
+    near `p`, then `f` has none near `v(p)` (`not_elem_of_pull`). So `decide` runs the tower once more on `pulled f = f(v) v′`, with its own roots, and
+    only that run counts. If it finds another branch than the changed integrand, there is no verdict. Refusals prove nothing.
+    `scripts/bench/Formula.lean change` compares each changed integrand with the integrand at three complex points, numerically.
+  - Trigonometric integrands run with `u = exp (i z)`. If that leaves a curve of genus 1 or more, or several roots, `sin z`, `cos z` and `tan (z/2)` are tried as the variable, and
+    `sinh`, `cosh` and `tanh (z/2)` for a real exponent (`trigChange`): `cos³/(a + b sin²)^(3/2)` is a function of `sin` times its derivative.
+  - Parameters (`Fn.par i`) are symbols in the formula. A run takes logarithms of primes, or powers of them where a root of the parameter is needed (`parConst`, `withParams`),
+    which are independent given Schanuel's conjecture. A printed answer has its derivative proved for all values of the parameters near those numbers (`ParVal`). Where a choice
+    of a branch depends on them, as in `√((a + bx²)²) = a + bx²`, the answer is tried with other values of both signs, and the choices that fail there are printed (`AnswerC.print`),
+    and so are the factors of its denominators that depend on parameters only (`parDenoms`).
+  - "Not elementary" with parameters (`Param*.lean`): let the parameters be functions `ν i ∈ ℂ⟦X⟧` of a new constant symbol, with the sample numbers as their values at
+    `X = 0`. The formula is then a series `F` over the field `E` of elementary germs at the point (`IsSer`, `exists_ser`). If `F` has an elementary integral over any
+    extension of `E((X))`, its constant coefficient has a Liouville form over `E` (`Ser.liouvilleForm_coeff`): the constants of the integral become series in
+    `X^(1/N)` (Puiseux, from RTB), and each `c u′/u` has the coefficient `c₀ u₀′/u₀ + w′`. The verdict for the numbers excludes that. So the towers and
+    their constants need no parameters in their proofs. `NotElemAt` says a little more for this: also no antiderivative with a log that is singular at the point.
+  - Constants in an answer are written in lowest terms as sums of products of roots (`Back.Rads`), and logarithms of constants are left out.
+  - `facRatZ` (certified modular factors) replaces Kronecker's search in the constants too: `1/√(2 − x²)` ran out of memory before.
+  - A radicand may also be a sum of constants with one root of its own, like `√(b² − 4ac)` or `√(1 + √2)` (`TowerRootSupply`, `supplyR`).
+  - The logarithms of a term are collected by their coefficients if the roots of the residue polynomial have no short formula: `Σ c log N(c)` over the roots of
+    the minimal polynomial of the coefficient, `N(c)` by a resultant (`Back.collect`). The derivative of the printed answer is checked as before.
+  - Special functions are not part of the program: a formula with an unknown function is refused.
+- **Speed** (2026-12-31, compiled):
+  - Factoring over `ℚ` (`FactorScale`, `FactorZLift`): the variable is scaled to small coefficients, the factors modulo a small prime are lifted to a power
+    of it that is above twice Mignotte's bound (`liftAll`), and products of them are tried (`findDiv`). The lifting is a search. The result is checked: the factors multiply to the
+    polynomial, and `irrL_sound` proves each of them irreducible from its factors modulo the power and the bound. The former search stays as a fallback.
+  - Kernels modulo a polynomial are worked out with every entry reduced (`KtEchMod`, `echMod`), determinants over `K[t]` by fraction-free elimination
+    (`detB`, `R2Det`), and the adjugate of a lattice once per lattice.
+  - The integral basis is computed for `θ / h`, where `h` collects the high powers in the coefficients of the curve (`rootContent`, `widen`,
+    `intBasisT_spec`); the curve at infinity is taken at its smallest size (`mC`).
+- **Speed** (2026-12-29, interpreted): the solver over constants had one unknown too many, so its lists filled with zero solutions (the equation at
+  infinity for `∫ √2 x √(x + √2)`: 50 s, now 8 s); the logarithmic derivative test cleared exponents with the product of their denominators instead of
+  the least common multiple (powers of 1944 instead of 3 on `y² = x³ + 1`: over 10 minutes, now 0.1 s); factoring over `K(t)` tried all combinations of
+  divisors at many points (`y² = 1/x` over `ℚ(x, √x)`: not done after 200 s, now a few seconds).
+- **Examples** (`Examples/RootTower`), with every hypothesis proved: `ℚ(x, √(x + 1))`, where `1/((x² − 2)√(x + 1))` has irrational poles, and
+  `ℚ(x, √x, exp x, √(exp x + 1))`. With the logarithms `log(√(x + 1) − γ)`, `γ⁴ − 2γ² − 1 = 0`, given by hand, the program integrates
+  `1/((x² − 2)√(x + 1))`.
+- Left: computing the lists, from the integer relations between the points over a denominator and infinity.
 
 ## A zero test for constants built with exp and log (2026-12-28)
 - `CExpr.isZero_iff` (`ConstExpr`): for an expression in Gaussian rationals, field operations, `exp` and the principal `log`, the
@@ -854,8 +1066,140 @@ The goal is the simplest complete verified Risch algorithm, with no redundant br
 - `exists_relation` (`ExpRelation`): under Schanuel, if `z` and `exp z` are both algebraic over the tower, then `n z = Σ mⱼ zⱼ` over
   the earlier exponents. This is why no factoring, no triangular sets and no degree bounds are needed.
 - `RelationGuess`: suggestions by LLL. Nothing is proved about them; every suggestion is tested exactly.
-- `scripts/ConstZeroTests.lean` runs 22 identities and near misses. It passes RTB's axiom as the argument; the library never does.
+- Roots without a search: `exp (log a · q)` with rational `q` is adjoined as a root of `Xⁿ = aᵖ` (`adjoinRoot`, `Rel.adjoinAlg`, `Out.rpow`),
+  with no new generator and no search; a positive real root is its own conjugate, and a root that occurs twice is adjoined once
+  (`RootEntry`). For expressions of roots alone (`RootsOnly`, decidable), `isZeroRoots` needs no conjecture (`isZeroRoots_iff`).
+  With the conjecture available, only a first square root goes this way (and is used again when it recurs). The others still go through their logarithm, since the search
+  then finds relations between roots such as `∛20 = ∛4 · ∛5`, which root levels don't, and that was faster on the test cases.
+- The first 24 steps of each search are kept once computed (`Rel.tab`, `memoTab`), the suggestions are tried before the window of
+  candidates, and the step limit of LLL grows with the precision.
+- `ConstFunctions`: `π`, powers, roots, the trigonometric and hyperbolic functions and `arctan`, `arsinh`, `arcsin` at constants, with their values
+  (`val_pi`, `val_nthRoot`, `val_arcsin`, …). `arsinh` and `arcsin` are for real arguments, `arcsin` for `|r| < 1`.
+- `ConstOfExpr`: `CExpr.ofExpr` translates every expression of `AntiderivCheck` without the variable, and `isZero_ofExpr` decides whether its value
+  is `0` wherever the rules of the checker apply (`Good`). The checker does not call it yet.
+- `scripts/ConstZeroTests.lean` runs 27 identities and near misses. It passes RTB's axiom as the argument; the library never does.
 - Two things that made it a hundred times faster: balls at the usual precisions are kept in a field of `CNum` (a table bound by `let` in
   front of a function is computed again at each call), and elements without a denominator skip the reduction of fractions.
+- Rounding: each step of the series for `exp` and `log` is rounded to a little more than the precision asked for (`expT_round`, `logH_round`), so
+  a value at precision `k` has about `k` bits instead of `k²`. `log(2^1000 · 3^700 · 5^300) = 1000 log 2 + 700 log 3 + 300 log 5` takes about 20 s;
+  before it did not finish.
+- Fallback: step `i` of the search tries every relation with number below `4^i` (`window`, `exists_window`), not only the `i`-th one. With almost all
+  suggestions switched off, `log 4 = 2 log 2`, `log 8 = 3 log 2` and `log 6 = log 2 + log 3` are found in at most a second, but `√2 · √3 = √6` is
+  not found in 40 s. So for relations between several numbers, or with large coefficients, a zero is still reached in practice only through a suggestion.
 - Left: a version with a step limit that needs no conjecture; algebraic numbers given by a polynomial and an approximate value; the
   operations that `constRischFieldOf` asks for (rational null spaces, roots), so that such constants can be used in integrands.
+
+## A tower of constants with independent generators (2026-12-29, local branch `const-tower`)
+- `ConstTower`: constants made of rationals, field operations, roots `exp (log a · q)`, logarithms of positive rationals and
+  exponentials of elements of the base are written in `C(a₁, …, a_r)`, VR's parameter field, with `C = ℚ` or `ℚ(θ)`, `θ = exp (log a / n)`.
+  The parameters are `log bⱼ` over a coprime base found by gcds (no factoring) and `exp βₖ` over a lattice basis of the exponents.
+  `log 2 + log 3 − log 6` becomes `0`, and `e^(1/2)` after `e` makes `e^(1/2)` the parameter. The integrator runs over this field as over any
+  field of parameters: `∫ log(6) x`, `∫ e^(log(6) x)`, `∫ x^√2`, `∫ (log 2 + log 3 − log 6)/log x` (elementary, constant `0`), `∫ 1/(x² − log 6)`
+  (`Examples/ConstTowerEx`).
+- `ConstTowerSem`, assuming Schanuel's conjecture as a hypothesis: the parameters are algebraically independent over the algebraic
+  numbers (`algebraicIndependent_of_logs`), so the field embeds into `ℂ` with each parameter sent to its value (`towerModel`), and the
+  code of an expression is sent to its value (`Tower.code_val`). The hypotheses hold over `ℚ` and `ℚ(θ)` once the computed checks pass
+  (`soundQ`, `soundNf`). Unproved code (factor refinement, elimination, lattice basis) is checked where it is used.
+- `πi` is a parameter when a negative rational has a logarithm, `log(−q) = log q + πi`; with `C = ℚ(i)`, `π = −i · πi` (`∫ π x`,
+  `∫ 1/(x² + π)`). Its independence from the other parameters is in `algebraicIndependent_of_logs` (`logsPi_hA`, `logsPi_hB`).
+- Exponentials of elements of the field of the other parameters, such as `e^π` or `e^(log 2 · log 3)`, are parameters `exp uᵢ` above
+  them (`upB`), on a lattice basis of the exponents modulo the others; an exponential whose exponent is an integer combination of all the
+  exponents is a product of powers (`codeUp`, `relZ` with the rational null space). Independence of all the parameters given Schanuel:
+  `algebraicIndependent_of_logs` with the upper block, the check `upOk`, and `Tower.Sound.trans`. `e^π − (e^(π/2))²` and `e^(πi) + 1` are `0`.
+- Logarithms of elements of the field of the other parameters, such as `log(e² − 1)`, are parameters `log wₖ` above them (`logW`), kept
+  when no product of integer powers of the `wₖ` is a monomial in the exponential parameters over `C`. The check `logsOk` computes, for
+  each Euler derivation `D = aᵢ ∂/∂aᵢ` (`dW`), `D(Dwₖ/wₖ)`, or `Dwₖ/wₖ` itself when `aᵢ` is a logarithm (`logRow`), and asks the rational
+  null space for a relation. So `log(log 2)` and `log π` are new. Given Schanuel, a
+  rational relation of the `log wₖ` with the other exponents gives, after `exp`, such a monomial in the field (the embedding is injective),
+  whose logarithmic derivatives give a rational relation among the `logRow`s (`EulerData.rel`, over the derivations of the tower built
+  with RTB's `CField.monomial`, `eulerTower`), so the check rules it out (`Sound.hrelL`); `algebraicIndependent_append` then gives the
+  independence of all the parameters (`Tower.Sound.trans`). `∫ log(e² − 1) x` is elementary; `log(e² − 1)` and `log(e² + 1)` are two
+  parameters; next to them `log((e² − 1)²)` is not new: it is `2 log(e² − 1)` (below).
+- Logarithms of monomials `c = q θᵏ ∏ (exp βⱼ)^nⱼ` over `C` (`logMono`): `log c = log|q| + (k/n) log|a| + Σ nⱼ βⱼ + σ πi`, the
+  exponents `nⱼ` read off the code (`monoExps`) and checked (`c ∏ (exp βⱼ)^(−nⱼ)` lies in `C` and is `q θᵏ` there), the imaginary parts
+  of the `βⱼ` read in `C` (`imPart`), and the branch `σ` fixed by `3.141592 < π < 3.141593` (`branchM`); the base and `πi` grow to hold
+  `|q|`, `|a|` and `σ πi` (`mkExtra`). Proved, given Schanuel as for the rest: the code has the logarithm's value, its branch included
+  (`logMono_val`). `log(e²) = 2`, `log(−e) = 1 + πi`, over `ℚ(i)` `log i = πi/2` and `log(e^(4i)) = 4i − 2πi`.
+- Logarithms that depend on the upper ones (`logDep`): for `b` with a rational relation `row(b) = Σ Gₖ row(wₖ)` among the `logRow`s
+  (`depRel`, found by the rational null space and not proved), `d` the common denominator of the `Gₖ` and `nₖ = d Gₖ`, the code
+  `q = b^d ∏ wₖ^(−nₖ)` must be a monomial (`logMonoData`, checked as for `logMono`), and then `d log b = Σ nₖ log wₖ + log q + 2πi j`.
+  The integer `j` is the one with `2πj` in the interval from balls for `Im log b` and the `Im log wₖ` (`logImCode`, exact for real codes;
+  `partsIm`; `intIn`). Proved, given Schanuel: `logDep_val`, from `exp(d log b) = b^d = q ∏ wₖ^(nₖ)` and the bounds. `log(e + 1)` next to
+  `log(e² − 1)` and `log(e − 1)`, `log(1 − e)`, `log((e − 1)²)/2` and, over `ℚ(i)`, `log(i(e + 1))` (`Examples/ConstTowerEx`, `z5` to `z9`).
+- `ConstTowerZero`: the zero test on the tower (`zeroQ`, `zeroI`, `zeroNf`): the code of the constant tested for `0` in the field,
+  `none` where there is no code. Given Schanuel, an explicit hypothesis of every verdict theorem, the verdict is right both ways
+  (`zeroQ_spec`, `zeroI_spec`, `zeroNf_spec`): the embedding is injective, so `≠ 0` needs no digits. `log 2 · log 3 ≠ 1` and
+  `π ≠ 355/113` (`Examples/ConstTowerEx`). `scripts/ConstZeroTests.lean` shows its verdict next to `CExpr.isZero`'s; on the 29 tests it
+  answers 14, all right, and has no code for the rest (`arctan`, `cos`, nested roots, `√2` over `ℚ`).
+- `zeroAuto`: the zero test with `C = ℚ(a^(1/n))` read off the expression (`rootFor`: one integral `a`, `n` the least common
+  denominator of its exponents), after Kronecker's test that `Xⁿ − a` is irreducible (`Kron.irredQ`, RTB), and over `ℚ`, or else
+  `ℚ(i)`, when there is no root. Right both ways given Schanuel (`zeroAuto_spec`, from `zeroNf_spec` with `θ = exp(log a / n)`).
+  `√2 · √2 = 2`, `√2 ≠ 1.414`, `log √2 = log 2 / 2`, `e^√2 · e^√2 = e^(2√2)`, `√−3 · √−3 = −3`, `(2^(1/3))³ = 2`
+  (`Examples/ConstTowerEx`, `z10` to `z15`); on the script it adds `√2 + 10⁻⁴⁰ ≠ √2`, so 15 of 29.
+- Several roots (`ConstRootChain`, on top of the merged `above-roots` branch): `C = ℚ(θ₁, …, θ_k)` built one root at a time as
+  `K[y]/(yⁿ − b)` over the field before it, with the operations and field of `ConstLevel.root` (now `rootOps`, `rootField`, shared), each
+  `yⁿ − b` checked to be one of that field's irreducible factors (`rcOk`; the factors are proved complete, `FacCl`), each `θⱼ` sent to
+  `exp(log bⱼ / nⱼ)` (`rcModel`). Proved: the values are algebraic, real when every `bⱼ > 0`, and the basis `∏ θⱼ^iⱼ` is linearly
+  independent over `ℚ` (`rcω_indep`), so the tower over it is sound (`soundR`). The tower now takes a list of roots (monomials
+  `q ∏ θⱼ^kⱼ`, their logarithms and branch); for `a > 0`, `exp(q log a)` is a product of powers of the roots of a coprime base of the
+  positive radicands (`rootProd`, `rootsFor`), perfect powers reduced first (`primRoot`). `zeroRoots` (`zeroAuto` when its check
+  fails), right both ways given Schanuel (`zeroRoots_spec`): `√2 · √3 = √6`, `(√2 + √3)² = 5 + 2√6`, `√2 + √3 ≠ 3.146`, `(12^(1/4))⁴ = 12`,
+  `√2 · 2^(1/3) = 32^(1/6)`, `√4 = 2`, `√8 = 2√2` (`z16` to `z22`).
+- Nested roots (`nestedRoot`): `exp(q log b)` for an element `b ≠ 0` of `C` is looked for in `C`, as `uᵖ` for a root `u` of `yⁿ − b` there
+  (`cRoots`, unproved; `uⁿ = b` checked) with `n log u = log b`, shown by balls for the imaginary parts (`intIn` finds `0`); only while
+  `n` times the degree of `C` is at most 16, since the factoring costs much beyond. Proved: `nestedRoot_val`. `√(5 + 2√6) = √2 + √3`,
+  `√(3 + 2√2) = 1 + √2`, `√(3 + 2√2) ≠ 1 + √3` (`z26` to `z28`); on the script `zeroRoots` answers 19 of 29, all right. Not yet: a nested
+  root outside `C` (it would be one more root of the chain), Ramanujan's `(2^(1/3) − 1)^(1/3)` (degree 27).
+- Codes of a parity (`parCode`): real or purely imaginary, given the parities of the parameters (`πi` imaginary), by Horner: so
+  `π − 1` is seen to be real and `log(1 − π) = log(π − 1) + πi`, `log(−π) = log π + πi` get their branch (`z23` to `z25`).
+- Roots of `−1` and other negative rationals, cos, sin and tan of rational multiples of `π`: `exp (c log (−1))` with `c` rational is
+  written as the root `exp (log (−1) · c)` (`piNorm`, proved to keep the value), `i` is a power of a root of `−1` (`rcImag`), and each
+  root `exp (log a / n)` of `C` is adjoined by the factor of `yⁿ − a` over the field before that its principal value is a root of: the
+  one factor at which balls show all the others not `0` (`rcPick`; proved with the minimal polynomial and the completeness of the
+  factors, `eval₂_rcF`). So `C` has degree the product of the factors' degrees. Examples: `cos(π/5) = (1 + √5)/4`, `cos(π/4) = √2/2`
+  (`√2` has degree 1 over `ℚ(exp(πi/4))`), `sin(π/6) = 1/2`, `(−4)^(1/4) = 1 + i`, `cos(π/5) ≠ (√5 − 1)/4` (`z29` to `z33`), and the
+  17-gon sum `Σ cos(2kπ/17) = −1/2` on the script. Over `ℚ` the roots' factors come from `facRatZ` (`FactorRatFast`, certified
+  modular factors), which factors `y²² + 1` to `y³⁰ + 1` at once (`facRat` ran out of memory at `y²² + 1`), and `facAlg` makes the
+  squarefree part monic before the norm. Kept to `n ≤ 30` over `ℚ` and to `n` times the degree of the field before at most 12 over a
+  larger field, where factoring the norm is the cost (degree 16 takes minutes); so `tan(3π/11) + 4 sin(2π/11) = √11` (degree 40)
+  gets no answer, nor `sin(π/12) = (√6 − √2)/4` (`√6` is a product of roots, and `rootProd` needs every root positive). On the
+  script `zeroRoots` answers 22 of 29, all right.
+- Roots of elements of `C` as levels (`RStep`): each root `exp (log b / n)` of the chain has its radicand written in the roots
+  before it (`rad`, `Σ q ∏ θⱼ^kⱼ`; code `radC`, value `radV`, balls `radB`), its principal value from a certified logarithm of the
+  radicand's balls (`logQ`, `rootB`; a radicand that is not rational needs a positive real part, shown by balls), and the
+  roots' codes are proved to have the roots' values (`RCModel.GensOk`). `rootsFor` adds a level for each `exp (q log w)` with
+  `w` written in the rational roots (`radOf`). The tower takes such roots as extra generators for coordinates (`Tower.xg`, with
+  balls; `Sound.xg`). Examples: `√(1 + √2)² = 1 + √2`, `√(2 + √2) √(2 − √2) = √2`, `√(1 + √2) ≠ 14/9` (`z34` to `z36`).
+  Not yet: a radicand written in roots that are not rational (one level of nesting), a radicand with a product of roots of
+  different rationals (`√6` beside `√2`, `√3`, as for `rootProd`).
+- Robustness of the constants with roots (`ConstRootChain`, `ConstTower`): exponentials of `r + Σ c log a` (Gaussian
+  rationals `r`, `c`, rationals `a`; so `c πi` too) are written as `e^r ∏ a^c`, roots of rationals (`logLin`, `rootProd`,
+  in `piNorm`; `e^(x + ½ log 2) = √2 eˣ` in the builder). The logarithm search of a radicand that is not rational runs
+  only on numbers that balls show to have a real part in `(2⁻²⁰, 2²⁰)` (`logSafe`): negative and tiny radicands are
+  refused at once. Speed: the tower's coordinates read the roots' factors from a table made once (`rcDs`, proved equal),
+  a root of a rational is coded without looking for the logarithm of its exponent, and `nestedRoot` tries the field's
+  own generators first. On a list of 99 constants (roots of negative rationals, trigonometric values, nested roots,
+  mixed with e and π, each also shifted by 10⁻⁶): 61 decided, all right, 39 no answer, none past 150 s or 6 GB.
+- Symbolic parameters (`ConstParams`): constants with named parameters `aᵢ` that enter by field operations (`PExpr`), the field
+  `C(a₀, …, a_{m−1})` as `m` more parameter levels above the tower of the constants (`pfOps`, `pfCode`), and its embedding
+  `aᵢ ↦ νᵢ` (`pfModel`) under Schanuel's conjecture and `ParamsFree`: each `νᵢ` transcendental over the field of the constants and
+  all the other parameters, so the order does not matter; the model needs only the sequential form (`ParamsFree.seq`). Proved:
+  `pfCode_val`, `pfIsZero_iff`, `PRat.integrate_spec`. Examples: `∫ a x² dx = a x³/3`, `∫ dx/(x² + a)`, `∫ dx/(x − a)`,
+  `∫ (a + b x) dx = a x + b x²/2`, `∫ √2 a x dx`. Free values exist (`ParamsFree.exists`). Not yet: the converse (the sequential form implies
+  `ParamsFree`; both are algebraic independence), and `e^a`, `log a`, `√a` with `a` symbolic (levels above a second variable).
+- The field of constants for the integrator (`ConstTowerField`): `cfOps es` built from the constants themselves, `cfCode es e`
+  (`none` when `e` can't be placed), `cfModel hS h` with `cfCode_val`, `cfIsZero_iff` under Schanuel as a hypothesis, and
+  `XRat.integrate` with `XRat.integrate_spec` for rational functions of `x` whose constants are expressions. Examples:
+  `∫ log(6) x dx = log(6) x²/2` and `∫ √2 x dx = √2 x²/2` with the fields `ℚ(log 6)` and `ℚ(√2)` read off the integrand.
+- Not yet: logarithms of Gaussian rationals that are not monomials (`log(−1 − i)`), exponentials of exponentials and of upper
+  logarithms (one upper level each); exponents that are combinations of the others with fractions, such as `e^(π + 1/2)` next to
+  `e` and `e^π`, and `e^(πi/3)`.
+- Speed: `normFrac` (lowest terms, used by every parameter field) skips the gcd when the denominator is a constant, and only scales.
+  Before, each addition ran a gcd at every level, so one addition of two parameters took 2 ms with 2 parameters and 6.5 s with 5
+  (interpreted); now 9 ms with 5. It also skips the gcd when the numerator is constant in the top parameter (it only makes the
+  denominator monic) and when the denominator is a monomial `c xᵏ` (it takes out the common power of `x`), and otherwise runs Euclid
+  without the cofactors, checked to divide both (`gcdAux`, `byGcd`; `normFrac_spec` unchanged). Monomials have their exponents read off
+  the code (`monoExps`, checked by `monoData` as before), monomial log arguments are not tested as new logarithms, and powers of a
+  parameter are written as monomials (`genPow`). The review's pair `log((5/6) e^(5/2 − 7i/2))`, `log(2 e^(−2 + 2i))` over `ℚ(i)`, six
+  parameters, went from more than 55 s to about 16 s interpreted. A denominator that is not a monomial, such as `e − 1`, still costs a
+  gcd at each level: about 4 to 5 times more per parameter.

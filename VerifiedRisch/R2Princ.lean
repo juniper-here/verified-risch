@@ -40,7 +40,7 @@ theorem rr_eq_zero {oI : Ord α} (hI : infBasis O (k + 1) fs = some oI) {I : Idl
     (hq : (matOf M (k + 1) I.2).det ≠ 0) {o : Ord α} {es : List ℤ}
     (hr : rrLat O (k + 1) fs oW oI I = some (o, es)) (hneg : ∀ e ∈ es, e < 0) (x : L)
     (hx : x ∈ fracI M S G Ob hO I) (hinf : IntInf K L x) : x = 0 := by
-  obtain ⟨o', es', hr', hlen, -, -, hrr⟩ := rrLat_spec F S hsp G Ob hO hI hIr hl hd hq
+  obtain ⟨o', es', hr', hlen, -, -, -, hrr⟩ := rrLat_spec F S hsp G Ob hO hI hIr hl hd hq
   rw [hr, Option.some.injEq, Prod.mk.injEq] at hr'
   obtain ⟨rfl, rfl⟩ := hr'
   obtain ⟨p, hp, rfl⟩ := (hrr x).1 ⟨hx, hinf⟩

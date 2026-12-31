@@ -63,17 +63,12 @@ variable {α β K K₁ : Type*} [Field K] [Differential K] [Field K₁] [Differe
   (hc : ∀ a, M₁.sem (c a) = σ (M.sem a))
 include hc
 
-lemma toPoly_mapCode (p : GPoly α) : toPoly M₁ (p.map c) = (toPoly M p).map σ := by
-  induction p with
-  | nil => simp
-  | cons a p ih => simp [ih, hc]
-
 lemma rsem_mapCode (r : Row α) (j : ℕ) :
     rsem M₁ (r.map (List.map c)) j = (rsem M r j).map σ := by
   simp only [rsem, ent]
   rcases lt_or_ge j r.length with hj | hj
   · rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
-      List.getD_eq_getElem _ _ hj, toPoly_mapCode M M₁ σ c hc]
+      List.getD_eq_getElem _ _ hj, toPoly_map_hom M M₁ σ hc]
   · rw [List.getD_eq_default _ _ (by simpa using hj), List.getD_eq_default _ _ hj]; simp
 
 variable {L L₁ : Type*} [Field L] [Field L₁] [Algebra K[X] L] [Algebra K₁[X] L₁] (θ : L) (k : ℕ)
@@ -81,14 +76,14 @@ variable {L L₁ : Type*} [Field L] [Field L₁] [Algebra K[X] L] [Algebra K₁[
 
 lemma ElOk.map {a : El α} (h : ElOk M k a) : ElOk M₁ k (elMap c a) := by
   refine ⟨?_, fun i hi ↦ ?_⟩
-  · rw [elMap, toPoly_mapCode M M₁ σ c hc]
+  · rw [elMap, toPoly_map_hom M M₁ σ hc]
     exact (Polynomial.map_ne_zero_iff σ.injective).2 h.1
   · rw [elMap, rsem_mapCode M M₁ σ c hc, h.2 i hi, Polynomial.map_zero]
 
 include hj in
 /-- The mapped element has the mapped value. -/
 lemma esem_elMap (a : El α) : esem M₁ (j θ) k (elMap c a) = j (esem M θ k a) := by
-  rw [esem_eq_div, esem_eq_div, map_div₀, hj, elMap, toPoly_mapCode M M₁ σ c hc]
+  rw [esem_eq_div, esem_eq_div, map_div₀, hj, elMap, toPoly_map_hom M M₁ σ hc]
   congr 1
   simp only [ev, map_sum, map_mul, map_pow, hj, rsem_mapCode M M₁ σ c hc]
 
@@ -116,7 +111,7 @@ theorem decideL_constExt (T T₁ : XLevel) (σ : LevelMap T.toLevel T₁.toLevel
       (implicitDeriv (GPoly.toPoly T₁.R.M (ktW T₁.P.O exp (ktEta T₁.P.O exp u))) p))
     (hcl : ∀ x : L₁, IsIntegral T₁.K x → ∃ c : T₁.K, x = algebraMap T₁.K[X] L₁ (C c))
     (f : El T.α) (hf : ElOk T.R.M k f) {us : List (El T₁.α)}
-    (hcover : Covers T₁ (j θ) k (poleDen T₁.P.O exp (elMap σ.code f)) us) :
+    (hcover : Covers T₁.R.M (j θ) k (poleDen T₁.P.O exp (elMap σ.code f)) us) :
     match decideL (k + 1) (fs.map (List.map σ.code)) T₁.P (T₁.orc exp (ktEta T₁.P.O exp u)) exp u us
       (elMap σ.code f) with
     | .elem g logs => Holds (j (esem T.R.M θ k f)) (esem T₁.R.M (j θ) k g)
